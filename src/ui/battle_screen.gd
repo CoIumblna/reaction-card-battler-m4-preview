@@ -1,0 +1,562 @@
+extends Control
+## 战斗界面：把 Battle 的只读快照画出来，把点击翻译成 core 的调用。
+##
+## 规格：docs/implementation-tasks.md §37.1–§37.9（M4 主干）
+##
+## 【分层】
+## Battle（core）→ snapshot() → sheet（纯数据）→ 四个 controller（纯计算）→ 本文件（摆控件）
+## 本文件是唯一同时认识「Battle」和「节点」的地方；controller 谁都不认识 Battle 的字段。
+##
+## 【为什么输入要过 controller】
+## 「点这张牌能打谁」「点这个单位能走哪」是规则，规则只能有一份。
+## 这里只做：拿到点击 → 问 controller → 拿到 {"action": ...} → 拿着参数调 core。
+
+const TXT := "res://data/tables/ui_text.json"
+
+## AI 每步之间的间隔（秒）。太小看不清，太大像卡住。
+const AI_STEP_INTERVAL := 0.16
+
+var battle: Battle = null
+var hand_ctl = null
+var play_ctl = null
+var board_ctl = null
+var turn_ctl = null
+var fx = null
+
+var _hand_view: Control
+var _board_view: Control
+var _top: Control
+var _log_panel: Control
+var _log_label: Label
+var _hint: Label
+var _turn_label: Label
+var _energy_label: Label
+var _hq_label: Label
+var _deck_label: Label
+var _end_btn: Button
+var _mulligan_btn: Button
+var _hq_btn: Button
+var _result_layer: Control
+var _result_label: Label
+var _result_box: Control
+
+var _ai_accum: float = 0.0
+var _dirty: bool = true
+var _last_log_len: int = -1
+var _demo: bool = false
+
+
+func _ready() -> void:
+	theme = UiTheme.make_theme()
+	_demo = OS.get_cmdline_user_args().has("--demo")
+	hand_ctl = load("res://src/ui/hand_controller.gd").new()
+	play_ctl = load("res://src/ui/play_controller.gd").new()
+	board_ctl = load("res://src/ui/board_controller.gd").new()
+	turn_ctl = load("res://src/ui/turn_controller.gd").new()
+	fx = load("res://src/ui/fx.gd").new()
+
+	var sg = load("res://src/ui/settings.gd").new()
+	sg.call("load")
+	fx.call("set_enabled", bool(sg.get("fx_enabled")))
+
+	_build()
+	_new_battle(1)
+	_refresh()
+
+
+# ================================================================ 开局
+
+func _new_battle(seed_value: int = 1) -> void:
+	var table := ReactionTable.new()
+	table.load_from_file("res://data/tables/reactions.json")
+
+	var deck := DataLoader.load_deck("res://data/decks/player_deck.json")
+	var enemy_deck := DataLoader.load_deck("res://data/decks/enemy_deck.json")
+	var phq := DataLoader.load_deck_hq("res://data/decks/player_deck.json")
+	var ehq := DataLoader.load_deck_hq("res://data/decks/enemy_deck.json")
+
+	var me := Unit.from_dict({
+		"id": "player", "name": UiText.t("battle_player_name"), "hp": 60, "attack": 0,
+		"owner": "player",
+	})
+	var foe := Unit.from_dict({
+		"id": "enemy", "name": UiText.t("battle_enemy_name"), "hp": 9999, "attack": 0,
+		"owner": "enemy",
+	})
+
+	battle = Battle.new()
+	var foes: Array[Unit] = [foe]
+	battle.setup(me, foes, deck, table, seed_value, phq, ehq, enemy_deck)
+	battle.ai_sides = {"player": false, "enemy": true}
+	# --demo：双方都交给 AI，用来截「打了几回合」的展示图（正常游玩不加这个参数）。
+	if OS.get_cmdline_user_args().has("--demo"):
+		battle.ai_sides = {"player": true, "enemy": true}
+	battle.start_battle()
+	# 先手随机的：敌方先手时由 begin_first_turn 走完敌方回合再交给自己
+	battle.begin_first_turn()
+
+	play_ctl.call("cancel")
+	board_ctl.call("cancel")
+	hand_ctl.call("clear_selection")
+	hand_ctl.call("clear_mulligan")
+	_last_log_len = -1
+	_dirty = true
+
+
+# ================================================================ 静态界面
+
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = UiTheme.BG
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+
+	# ---- 顶栏
+	_top = PanelContainer.new()
+	var top_sb := StyleBoxFlat.new()
+	top_sb.bg_color = UiTheme.PANEL
+	top_sb.set_corner_radius_all(0)
+	_top.add_theme_stylebox_override("panel", top_sb)
+	_top.position = Vector2(0, 0)
+	_top.size = Vector2(1280, 64)
+	add_child(_top)
+
+	var wrap := MarginContainer.new()
+	wrap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	wrap.add_theme_constant_override("margin_left", 16)
+	wrap.add_theme_constant_override("margin_right", 16)
+	wrap.add_theme_constant_override("margin_top", 10)
+	wrap.add_theme_constant_override("margin_bottom", 10)
+	_top.add_child(wrap)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	wrap.add_child(row)
+
+	_turn_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
+	row.add_child(_turn_label)
+	_energy_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.ACCENT)
+	row.add_child(_energy_label)
+	_hq_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
+	row.add_child(_hq_label)
+	_deck_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+	row.add_child(_deck_label)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+
+	_hq_btn = Button.new()
+	_hq_btn.text = U("battle_hq_skill")
+	_hq_btn.pressed.connect(_on_hq_skill)
+	row.add_child(_hq_btn)
+
+	_mulligan_btn = Button.new()
+	_mulligan_btn.text = U("battle_mulligan_confirm")
+	_mulligan_btn.pressed.connect(_on_mulligan)
+	row.add_child(_mulligan_btn)
+
+	_end_btn = Button.new()
+	_end_btn.text = U("battle_end_turn")
+	_end_btn.pressed.connect(_on_end_turn)
+	row.add_child(_end_btn)
+
+	var back := Button.new()
+	back.text = U("battle_back")
+	back.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+	row.add_child(back)
+
+	# ---- 棋盘
+	_board_view = load("res://src/ui/board_view.gd").new()
+	_board_view.position = Vector2(24, 84)
+	add_child(_board_view)
+	_board_view.cell_clicked.connect(_on_cell_clicked)
+	_board_view.unit_clicked.connect(_on_unit_clicked)
+	_board_view.blank_clicked.connect(_on_blank_clicked)
+
+	# ---- 战报
+	_log_panel = PanelContainer.new()
+	var lp_sb := StyleBoxFlat.new()
+	lp_sb.bg_color = UiTheme.PANEL
+	lp_sb.set_corner_radius_all(8)
+	lp_sb.set_border_width_all(1)
+	lp_sb.border_color = UiTheme.LINE
+	lp_sb.set_content_margin_all(10)
+	_log_panel.add_theme_stylebox_override("panel", lp_sb)
+	_log_panel.position = Vector2(840, 84)
+	_log_panel.size = Vector2(416, 340)
+	add_child(_log_panel)
+
+	var log_col := VBoxContainer.new()
+	log_col.add_theme_constant_override("separation", 6)
+	_log_panel.add_child(log_col)
+
+	var log_title := UiTheme.label(U("battle_log"), UiTheme.FONT_LG, UiTheme.ACCENT)
+	log_col.add_child(log_title)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	log_col.add_child(scroll)
+
+	_log_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_log_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_log_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_log_label)
+
+	# ---- 提示行
+	_hint = UiTheme.label("", UiTheme.FONT_MD, UiTheme.WARN)
+	_hint.position = Vector2(24, 440)
+	_hint.size = Vector2(1280, 24)
+	add_child(_hint)
+
+	# ---- 手牌
+	_hand_view = load("res://src/ui/hand_view.gd").new()
+	_hand_view.position = Vector2(0, 468)
+	_hand_view.size = Vector2(1280, 320)
+	add_child(_hand_view)
+	_hand_view.card_clicked.connect(_on_card_clicked)
+
+
+func U(key: String) -> String:
+	return UiText.t(key)
+
+
+# ================================================================ 刷新
+
+func _refresh() -> void:
+	if battle == null:
+		return
+	var sheet := battle.snapshot()
+	var moves := _legal_moves_map(sheet)
+	var attacks := _legal_attacks_map(sheet)
+
+	_turn_label.text = "%s %d" % [U("battle_turn"), int(sheet.get("turn", 0))]
+	_energy_label.text = "%s %d/%d" % [U("battle_energy"), int(sheet.get("energy", 0)), int(sheet.get("max_energy", 0))]
+	_hq_label.text = "%s %d   %s %d" % [
+		U("battle_player_hq"), int(sheet.get("player_hq_hp", 0)),
+		U("battle_enemy_hq"), int(sheet.get("enemy_hq_hp", 0))]
+	_deck_label.text = "%s %d" % [U("battle_deck_left"), int(sheet.get("deck_left", 0))]
+
+	var sel: int = int(hand_ctl.get("selected"))
+	_hand_view.call("refresh", sheet, sel, hand_ctl.get("mulligan_picked"))
+
+	var selected_unit: Unit = board_ctl.get("selected")
+	_board_view.call("refresh", sheet, moves, attacks, selected_unit)
+
+	var log_text: String = str(sheet.get("log", ""))
+	var lines: PackedStringArray = log_text.split("\n")
+	var tail: Array = []
+	var start: int = max(0, lines.size() - 14)
+	for i in range(start, lines.size()):
+		tail.append(lines[i])
+	_log_label.text = "\n".join(tail)
+
+	var ai_busy: bool = str(turn_ctl.call("state")) == "ai_busy"
+	_end_btn.disabled = ai_busy or bool(sheet.get("is_over", false))
+	_mulligan_btn.visible = bool(hand_ctl.call("is_mulligan_visible", sheet))
+	_hq_btn.visible = not (sheet.get("player_hq_abilities", []) as Array).is_empty()
+
+	if ai_busy:
+		_hint.text = U("battle_ai_thinking")
+	elif bool(hand_ctl.call("is_mulligan_visible", sheet)):
+		_hint.text = U("battle_mulligan")
+	else:
+		_hint.text = U("battle_hint_idle")
+
+	_update_result(sheet)
+
+
+func _update_result(sheet: Dictionary) -> void:
+	var over := bool(turn_ctl.call("should_show_result", sheet))
+	if not over:
+		if _result_layer != null and is_instance_valid(_result_layer):
+			_result_layer.queue_free()
+			_result_layer = null
+		return
+	if _result_layer != null and is_instance_valid(_result_layer):
+		_result_label.text = str(turn_ctl.call("result_text", sheet))
+		return
+	_result_layer = Control.new()
+	_result_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_result_layer)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.62)
+	_result_layer.add_child(dim)
+
+	_result_box = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiTheme.PANEL
+	sb.set_corner_radius_all(12)
+	sb.set_border_width_all(2)
+	sb.border_color = UiTheme.ACCENT
+	sb.set_content_margin_all(28)
+	_result_box.add_theme_stylebox_override("panel", sb)
+	_result_box.position = Vector2(400, 280)
+	_result_box.custom_minimum_size = Vector2(480, 200)
+	_result_layer.add_child(_result_box)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 18)
+	_result_box.add_child(col)
+
+	_result_label = UiTheme.label(str(turn_ctl.call("result_text", sheet)), UiTheme.FONT_XL, UiTheme.TEXT)
+	_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(_result_label)
+
+	var btns := HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 16)
+	col.add_child(btns)
+
+	var again := Button.new()
+	again.text = U("result_restart")
+	again.pressed.connect(_on_restart)
+	btns.add_child(again)
+
+	var menu := Button.new()
+	menu.text = U("result_main_menu")
+	menu.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+	btns.add_child(menu)
+
+
+func _legal_moves_map(sheet: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var lines: Dictionary = sheet.get("lines", {})
+	for line in lines.keys():
+		var arr = lines[line]
+		if typeof(arr) != TYPE_ARRAY:
+			continue
+		for u in arr:
+			if u is Unit and u.owner == "player" and not u.is_hq:
+				out[u] = battle.legal_moves(u)
+	return out
+
+
+func _legal_attacks_map(sheet: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var lines: Dictionary = sheet.get("lines", {})
+	for line in lines.keys():
+		var arr = lines[line]
+		if typeof(arr) != TYPE_ARRAY:
+			continue
+		for u in arr:
+			if u is Unit and u.owner == "player" and not u.is_hq:
+				out[u] = battle.legal_attacks(u)
+	return out
+
+
+# ================================================================ 输入
+
+func _on_card_clicked(index: int) -> void:
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	var sheet := battle.snapshot()
+	var hand: Array = sheet.get("hand", [])
+	if index < 0 or index >= hand.size():
+		return
+	# 先手换牌阶段：点牌 = 勾选要换掉的
+	if bool(hand_ctl.call("is_mulligan_visible", sheet)):
+		hand_ctl.call("toggle_mulligan", index)
+		_refresh()
+		return
+
+	var card: Card = hand[index]
+	var sel: int = int(hand_ctl.get("selected"))
+	if sel == index:
+		# 再点同一张 = 取消
+		hand_ctl.call("clear_selection")
+		play_ctl.call("cancel")
+		_refresh()
+		return
+
+	hand_ctl.call("click_card", index)
+	board_ctl.call("cancel")
+	var with_targets := _sheet_with_targets(sheet)
+	play_ctl.call("click_card", with_targets, card)
+	if str(play_ctl.call("state")) == "card_selected":
+		# 需要指定目标：等玩家点单位
+		_refresh()
+		return
+
+	# legal_targets 为空：单位卡 / 无需目标的指令卡，直接落地
+	_play(card, null)
+	hand_ctl.call("clear_selection")
+	play_ctl.call("cancel")
+	_refresh()
+
+
+func _on_unit_clicked(u: Unit) -> void:
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	var sheet := _sheet_with_targets(battle.snapshot())
+	# 有指令卡在选中态 → 把这次点击当成「选目标」
+	if str(play_ctl.call("state")) == "card_selected":
+		var resp: Dictionary = play_ctl.call("click_target", sheet, u)
+		if str(resp.get("action", "")) == "play_card":
+			_play(resp.get("card", null), resp.get("target", null))
+			play_ctl.call("notify_played")
+			hand_ctl.call("clear_selection")
+		_refresh()
+		return
+
+	# 否则当作棋盘操作：选中 / 攻击
+	var sel: Unit = board_ctl.get("selected")
+	if sel != null and sel != u:
+		var resp2: Dictionary = board_ctl.call("click_unit", _sheet_with_legal(sheet), u)
+		if str(resp2.get("action", "")) == "attack_unit":
+			_attack(resp2.get("attacker", null), resp2.get("target", null))
+			board_ctl.call("cancel")
+			_refresh()
+			return
+	board_ctl.call("select", sheet, u)
+	_refresh()
+
+
+func _on_cell_clicked(line: String, index: int) -> void:
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	var sheet := _sheet_with_legal(battle.snapshot())
+	var sel: Unit = board_ctl.get("selected")
+	if sel == null:
+		return
+	var resp: Dictionary = board_ctl.call("click_cell", sheet, line, index)
+	if str(resp.get("action", "")) == "move_unit":
+		_move(resp.get("unit", null), str(resp.get("to_line", "")), int(resp.get("to_index", -1)))
+		board_ctl.call("cancel")
+	else:
+		board_ctl.call("cancel")
+	_refresh()
+
+
+func _on_blank_clicked() -> void:
+	board_ctl.call("cancel")
+	play_ctl.call("cancel")
+	hand_ctl.call("clear_selection")
+	_refresh()
+
+
+func _on_end_turn() -> void:
+	if battle == null or battle.is_over():
+		return
+	turn_ctl.call("request_end_turn", battle)
+	board_ctl.call("cancel")
+	play_ctl.call("cancel")
+	hand_ctl.call("clear_selection")
+	_ai_accum = 0.0
+	_refresh()
+
+
+func _on_mulligan() -> void:
+	var sheet := battle.snapshot()
+	var payload: Array = hand_ctl.call("mulligan_payload", sheet)
+	if not payload.is_empty():
+		battle.mulligan("player", payload)
+	hand_ctl.call("clear_mulligan")
+	# 换完牌就结束开局面（opening_phase 由 core 在 begin_first_turn 后仍为 true，
+	# 这里只把本地勾选清掉；真正的开局在 start_battle 时已经定好）
+	_refresh()
+
+
+func _on_hq_skill() -> void:
+	var sheet := battle.snapshot()
+	var ids: Array = sheet.get("player_hq_abilities", [])
+	if ids.is_empty():
+		return
+	var eff: Dictionary = battle.effect_engine.get_effect(str(ids[0]))
+	if str(eff.get("kind", "")) == "damage":
+		# 炮击类：挑敌方最靠前的单位
+		var target := _pick_enemy_target()
+		if target != null:
+			battle.use_hq_active("player", str(ids[0]), target)
+	else:
+		battle.use_hq_active("player", str(ids[0]), null)
+	_refresh()
+
+
+func _pick_enemy_target() -> Unit:
+	# 不直接遍历 battle.board（preflight [9] 禁止 src/ui 碰 board），改问 core。
+	for u in battle.units_on_board("enemy"):
+		if not u.is_hq:
+			return u
+	return null
+
+
+func _on_restart() -> void:
+	_new_battle(int(Time.get_unix_time_from_system()) % 100000)
+	_refresh()
+
+
+# ================================================================ 动作落地
+
+func _play(card: Card, target: Unit) -> void:
+	if card == null:
+		return
+	if card.type == "unit":
+		battle.play_card(card, battle.player)
+		return
+	battle.play_card(card, target)
+
+
+func _move(u: Unit, line: String, index: int) -> void:
+	if u == null:
+		return
+	battle.move_unit(u, line, index)
+
+
+func _attack(a: Unit, t: Unit) -> void:
+	if a == null or t == null:
+		return
+	battle.attack_unit(a, t)
+
+
+## sheet + legal_targets（手牌卡 → 可打目标）。
+func _sheet_with_targets(sheet: Dictionary) -> Dictionary:
+	var out := sheet.duplicate()
+	var table: Dictionary = {}
+	for card in out.get("hand", []):
+		table[card] = battle.legal_targets(card)
+	out["legal_targets"] = table
+	return out
+
+
+## sheet + legal_moves / legal_attacks。
+func _sheet_with_legal(sheet: Dictionary) -> Dictionary:
+	var out := sheet.duplicate()
+	out["legal_moves"] = _legal_moves_map(sheet)
+	out["legal_attacks"] = _legal_attacks_map(sheet)
+	return out
+
+
+# ================================================================ 帧循环：推进 AI
+
+func _process(delta: float) -> void:
+	if battle == null:
+		return
+	var st := str(turn_ctl.call("state"))
+	# --demo：玩家侧也归 AI，自动一路打下去（仅供截图/演示，不参与正常游玩）
+	if _demo and st == "player_turn" and not battle.is_over():
+		_ai_accum += delta
+		if _ai_accum >= AI_STEP_INTERVAL:
+			_ai_accum = 0.0
+			battle.ai_step()
+			_refresh()
+		return
+	if st == "ai_busy":
+		_ai_accum += delta
+		if _ai_accum >= AI_STEP_INTERVAL:
+			_ai_accum = 0.0
+			turn_ctl.call("next_action", battle)
+			_refresh()
+			return
+	# 玩家回合且没结束：只在「有新日志」时重画（避免每帧重建手牌）
+	var n: int = battle.log_lines.size()
+	if n != _last_log_len:
+		_last_log_len = n
+		_refresh()

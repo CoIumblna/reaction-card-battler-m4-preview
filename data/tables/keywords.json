@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "_note": "词条（keyword）目录。作用有三：①卡面上显示什么中文名；②给作者看的规则说明；③implemented 标记「代码到底认不认这个词条」—— false 表示只是数据、写进 cards.json 也不会生效。加新词条 = 在这一项里加一条，然后同步 src/core/unit.gd 的 is_xxx() 与 tools/validate_data.gd 的 KNOWN_KEYWORDS。用 tools/unit_maker.bat 的词条页签可以直接编辑本文件。",
+  "keywords": [
+    { "id": "blitz", "name": "闪击", "desc": "上场当回合就能移动和攻击，不等一个回合的召唤失调。", "implemented": true },
+    { "id": "guard", "name": "护卫", "desc": "相邻格的友军受攻击时，攻击者必须先打它（除非攻击者无视护卫）。", "implemented": true }
+  ]
+}

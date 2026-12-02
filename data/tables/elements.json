@@ -1,0 +1,12 @@
+{
+  "schema_version": 3,
+  "_note": "元素定义（v3）。只有基础元素，不再有 composite 复合 id —— 感电/冻结改为「两槽共存 + 状态」表示，见 docs/element-reactions-v3.md。duration = 该元素附着默认持续几回合（强附着 >1U 用 element.gd 的 STRONG_DURATION=3）。加元素时同步更新 src/core/element.gd 的常量与 BASE_DURATION。",
+  "elements": [
+    { "id": "fire", "name": "火", "kind": "base", "duration": 2 },
+    { "id": "water", "name": "水", "kind": "base", "duration": 2 },
+    { "id": "lightning", "name": "雷", "kind": "base", "duration": 2 },
+    { "id": "ice", "name": "冰", "kind": "base", "duration": 2 },
+    { "id": "wind", "name": "风", "kind": "base", "duration": 2 },
+    { "id": "geo", "name": "岩", "kind": "base", "duration": 2 }
+  ]
+}

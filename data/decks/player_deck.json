@@ -1,0 +1,18 @@
+{
+  "_note": "玩家构筑牌组：1 张总部卡 + 39 张普通卡。hq = 总部卡 id（见 data/tables/hqs.json），不进牌库、不抽上手，开局自动部署到己方支援线 0 号格。每张卡的上限看 cards.json 里那张卡的 limit（缺省 4）。",
+  "name": "玩家默认牌组",
+  "hq": "hq_default",
+  "cards": [
+    { "id": "footman", "count": 4 },
+    { "id": "archer", "count": 4 },
+    { "id": "fire_mage", "count": 4 },
+    { "id": "tank", "count": 4 },
+    { "id": "fire_bolt", "count": 4 },
+    { "id": "water_blade", "count": 4 },
+    { "id": "thunder_strike", "count": 4 },
+    { "id": "heavy_strike", "count": 4 },
+    { "id": "guard", "count": 3 },
+    { "id": "mend", "count": 2 },
+    { "id": "fire_burst", "count": 2 }
+  ]
+}

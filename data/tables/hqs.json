@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "_note": "总部（HQ）卡表。一个卡组 = 1 张总部卡 + 39 张普通卡。总部不进牌库、不抽上手，开局由系统自动部署到己方支援线 0 号格。defense = 总部防御力（打空即输）。abilities = 常态特效 / 主动技能 id，见 data/tables/effects.json；空的写 []。",
+  "hqs": [
+    {
+      "id": "hq_default",
+      "name": "联合指挥部",
+      "type": "hq",
+      "element": "none",
+      "defense": 20,
+      "abilities": [],
+      "desc": "最朴素的总部：20 点防御，没有任何特效。新卡组的默认选择。"
+    },
+    {
+      "id": "hq_fortress",
+      "name": "山地要塞",
+      "type": "hq",
+      "element": "geo",
+      "defense": 24,
+      "abilities": ["hq_fortify"],
+      "desc": "24 点防御，偏防守。特效：我方回合开始时总部恢复 1 点防御。"
+    },
+    {
+      "id": "hq_command",
+      "name": "前线指挥所",
+      "type": "hq",
+      "element": "lightning",
+      "defense": 18,
+      "abilities": ["hq_barrage"],
+      "desc": "18 点防御，偏进攻。主动技能：花 2 能量对敌方一个单位造成 4 点伤害，每回合一次。"
+    },
+    {
+      "id": "hq_levy",
+      "name": "征召站",
+      "type": "hq",
+      "element": "fire",
+      "defense": 20,
+      "abilities": ["hq_conscription"],
+      "desc": "20 点防御，偏续航。主动技能：花 3 能量把 1 张步兵加入手牌，每回合一次。"
+    },
+    {
+      "id": "hq_bunker",
+      "name": "混凝土掩体",
+      "type": "hq",
+      "element": "ice",
+      "defense": 26,
+      "abilities": ["entrench"],
+      "desc": "26 点防御，纯挨打。特效：不能移动（总部本来也不动），受到的伤害 -2。"
+    }
+  ]
+}

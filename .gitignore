@@ -1,0 +1,17 @@
+# Godot 编辑器缓存
+.godot/
+
+# 导出产物
+build/
+export/
+
+# 临时文件
+*.tmp
+*.log
+.DS_Store
+
+# 验收脚本的运行日志（tools/ui_smoke.bat 与 tools/ai_order_report.ps1 会往这里写）
+/logs/
+
+# 平衡模拟输出（M3.6）
+/balance*.csv
