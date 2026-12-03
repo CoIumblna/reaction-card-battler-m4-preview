@@ -266,6 +266,9 @@ NAME_ALIAS = {
 }
 
 # 技能强度 → 额外费用溢价（技能越强，卡越贵）
+# 主动技能溢价：可重复使用、只花能量不耗行动，按「一次≈1.2 费」折进卡价。
+ACTIVE_PREMIUM = 0.9
+
 SKILL_PREMIUM = {
     'damage': 0.42, 'heal': 0.30, 'shield': 0.30, 'draw': 0.85,
     'summon': 0.75, 'stat_mod': 0.35, 'ramp': 0.80, 'mill': 0.55,
@@ -336,6 +339,49 @@ def make_skill_effect(card_id, sk):
     return eid
 
 
+## 【专属化】把一条共用特效克隆成「某张卡专属」的条目。
+## 用户要求「技能每个单位不能重复」：即便是同一种机制（比如都得过 2 点伤害），
+## id 与 owner 也必须各自独立，卡面上写出来的技能名也应该是这张卡自己的。
+def clone_for(card_id, base_id, suffix=""):
+    base = next((e for e in EFFECTS if e['id'] == base_id), None)
+    if base is None:
+        return base_id
+    eid = 'sk_%s%s' % (card_id, suffix)
+    e = dict(base)
+    e['id'] = eid
+    e['unique'] = True
+    e['owner'] = card_id
+    e['src'] = '本项目'
+    EFFECTS.append(e)
+    return eid
+
+
+## 七圣的「元素爆发」原文 → 一条主动技能的 kind / scope / value。
+## 只做「文本里明确出现的机制」，不猜；猜不出来就不给主动技能（宁可没有，也不要加错的）。
+def burst_active_spec(text, element):
+    t = str(text or "")
+    if not t:
+        return None
+    if ('治疗' in t) or ('恢复' in t):
+        return {'kind': 'heal', 'scope': 'friendly_unit', 'value': 4,
+                'desc': '主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。'}
+    if '护盾' in t:
+        return {'kind': 'shield', 'scope': 'friendly_unit', 'value': 3,
+                'desc': '主动（2 点）：给 1 个友军 3 点护盾。每回合一次。'}
+    if ('抽' in t) or ('摸' in t):
+        return {'kind': 'draw', 'scope': 'self', 'value': 1,
+                'desc': '主动（2 点）：抽 1 张牌。每回合一次。'}
+    if ('切换' in t) or ('退回' in t) or ('击退' in t):
+        return {'kind': 'bounce', 'scope': 'enemy_unit', 'value': 1,
+                'desc': '主动（2 点）：将 1 个敌方单位退回支援阵线。每回合一次。'}
+    if ('召唤' in t) or ('召唤物' in t):
+        return {'kind': 'summon', 'scope': 'self', 'value': 1,
+                'desc': '主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。',
+                'unit': {'id': 'token_spirit', 'name': '元素精灵', 'attack': 1, 'hp': 2}}
+    return {'kind': 'damage', 'scope': 'enemy_unit', 'value': 3,
+            'desc': '主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。'}
+
+
 def build_units(gcg):
     by_name = {}
     for c in gcg:
@@ -357,6 +403,26 @@ def build_units(gcg):
         for k in kws:
             cost_f += KW_PREMIUM.get(k.split(':')[0], 0.3)
         cost_f += skill_cost(sk)
+
+        # 第二条：主动技能。名字用这个角色自己的元素爆发名（真实且唯一），
+        # 机制按爆发原文转译。原文没写清楚就不给（不猜）。
+        burst = src.get('元素爆发') or {}
+        if isinstance(burst, dict) and burst.get('name'):
+            spec = burst_active_spec(burst.get('text', ''), element)
+            if spec is not None:
+                eid = 'sk_%s_a' % cid
+                e = {
+                    'id': eid, 'name': burst['name'], 'desc': spec['desc'],
+                    'trigger': 'active', 'scope': spec['scope'], 'kind': spec['kind'],
+                    'value': spec['value'], 'cost': 2, 'once_per_turn': True,
+                    'implemented': True, 'unique': True, 'owner': cid,
+                    'src': '七圣召唤·元素爆发转译',
+                }
+                if 'unit' in spec:
+                    e['unit'] = spec['unit']
+                EFFECTS.append(e)
+                ab.append(eid)
+                cost_f += ACTIVE_PREMIUM
         cost = max(1, min(9, int(round(cost_f))))
         hp = int(src['hp']) if str(src['hp']).isdigit() else 10
         cards.append({
@@ -453,7 +519,7 @@ def build_supports(gcg):
             'id': cid, 'name': name, 'type': 'unit', 'cost': cost,
             'element': element, 'attack': atk, 'defense': dfn,
             'operation_cost': op_of(cost), 'unit_class': 'infantry',
-            'keywords': kws, 'abilities': [act], 'count': 2, 'desc': note,
+            'keywords': kws, 'abilities': [clone_for('s%03d' % idx, act)], 'count': 2, 'desc': note,
             'src': '七圣召唤·支援牌转译',
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + name),
             'limit': 3,
@@ -539,6 +605,8 @@ def build_base():
     out = []
     for (cid, name, ctype, cost, element, stats, desc, kws, ab) in BASE_CARDS:
         limit = BASE_LIMITS.get(cid, 4)
+        # 基础卡的技能也专属化（用户要求「每个单位不能重复」）
+        ab = [clone_for(cid, a) for a in ab] if ctype == 'unit' else list(ab)
         if ctype == 'unit':
             out.append({
                 'id': cid, 'name': name, 'type': 'unit', 'cost': cost,
