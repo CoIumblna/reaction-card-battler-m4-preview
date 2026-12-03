@@ -128,7 +128,7 @@ func show_card(card_id: String) -> void:
 			"element_name": "", "stats_text": "", "desc": "", "src": "", "url": ""}
 
 	_name.text = str(d.get("name", card_id))
-	_cost.text = "%s %d" % [UiText.t("battle_energy"), int(d.get("cost", 0))]
+	_cost.text = "%s %d" % [UiText.t("card_cost"), int(d.get("cost", 0))]
 	_stats.text = str(d.get("stats_text", ""))
 	_desc.text = str(d.get("desc", ""))
 	var src := str(d.get("src", ""))

@@ -1,6 +1,6 @@
 {
  "_note": "界面文案表。src/ui/*.gd 里不许出现中文字面量（tools/ui_check.ps1 [3] 会扫），所有要显示的中文都从这里读。加文案 = 改本文件，不用改代码。",
- "schema_version": 5,
+ "schema_version": 6,
  "texts": {
   "game_title": "共鸣卡牌战",
   "menu_subtitle": "选择对手开始一局",
@@ -64,6 +64,7 @@
   "card_stat_atk": "攻",
   "card_stat_def": "御",
   "mark_moved": "已移动",
-  "mark_attacked": "已攻击"
+  "mark_attacked": "已攻击",
+  "card_cost": "费用"
  }
 }
