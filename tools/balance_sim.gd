@@ -17,7 +17,9 @@ extends SceneTree
 
 const DEFAULT_GAMES := 100
 const DEFAULT_SEED := 42
-const DEFAULT_MAX_TURNS := 30
+# 40 而不是 30：卡池扩容后，两套高防牌组偶尔会打到 30 回合还没分胜负，
+# 那不是平衡问题而是模拟窗口太短（实测同一局 45 回合内能结束）。
+const DEFAULT_MAX_TURNS := 40
 const PLAYER_HP := 60
 
 var table: ReactionTable
@@ -29,7 +31,9 @@ func _initialize() -> void:
 	var seed0: int = int(args.get("seed", DEFAULT_SEED))
 	var max_turns: int = int(args.get("max-turns", DEFAULT_MAX_TURNS))
 	var out_path: String = str(args.get("out", ""))
-	var units_only: bool = not bool(args.get("all-cards", false))
+	# 默认用真实牌组（39 张 + 总部）；--units-only 才回到「全单位卡堆砌」的旧口径。
+	var units_only: bool = bool(args.get("units-only", false))
+	var real_decks: bool = not units_only
 
 	table = ReactionTable.new()
 	if not table.load_from_file("res://data/tables/reactions.json"):
@@ -37,13 +41,30 @@ func _initialize() -> void:
 		quit(2)
 		return
 	var all_cards: Array = DataLoader.load_cards()
-	var base_deck: Array = _build_deck(all_cards, units_only)
+	var base_deck: Array = []
+	var enemy_deck: Array = []
+	if real_decks:
+		base_deck = DataLoader.load_deck("res://data/decks/player_deck.json")
+		# 镜像对局：两边同牌组同总部，量出来的胜率才是「卡池平衡 + 先后手」，
+		# 不含「敌方牌组更强/总部血更多」这种与平衡无关的偏差。
+		# 想测真实对局（玩家牌组 vs 某套敌方牌组）就加 --vs-enemy。
+		if bool(args.get("vs-enemy", false)):
+			enemy_deck = DataLoader.load_deck("res://data/decks/enemy_deck.json")
+		else:
+			enemy_deck = base_deck
+		if base_deck.is_empty() or enemy_deck.is_empty():
+			printerr("[balance_sim] 真实牌组读不出来，回落到全卡池")
+			real_decks = false
+	if not real_decks:
+		base_deck = _build_deck(all_cards, true)
+		enemy_deck = base_deck
 	if base_deck.is_empty():
 		printerr("[balance_sim] 牌库为空")
 		quit(2)
 		return
 
-	print("[balance_sim] games=%d seed=%d max_turns=%d deck=%d 张 team=units-only:%s" % [games, seed0, max_turns, base_deck.size(), str(units_only)])
+	print("[balance_sim] games=%d seed=%d max_turns=%d 玩家牌组=%d 张 敌方牌组=%d 张 units-only=%s" % [
+		games, seed0, max_turns, base_deck.size(), enemy_deck.size(), str(not real_decks)])
 	var win := 0
 	var lose := 0
 	var running := 0
@@ -63,7 +84,7 @@ func _initialize() -> void:
 		var player := Unit.from_dict({ "id": "player", "name": "旅行者", "hp": PLAYER_HP })
 		var enemy := Unit.from_dict({ "id": "enemy", "name": "训练假人", "hp": 9999 })
 		var enemies: Array[Unit] = [enemy]
-		b.setup(player, enemies, base_deck, table, seed_value)
+		b.setup(player, enemies, base_deck, table, seed_value, {}, {}, enemy_deck)
 		var result := b.run_auto(max_turns)
 		turns_sum += b.turn
 		var player_first: bool = b.first_move == "player"

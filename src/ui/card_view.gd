@@ -45,6 +45,7 @@ var _badge_label: Label
 var _name: Label
 var _meta: Label
 var _keywords: Label
+var _rule: Label           # 规则文字带（desc 的第一句）
 var _atk_value: Label
 var _def_value: Label
 var _atk_title: Label
@@ -147,6 +148,14 @@ func _build() -> void:
 	_keywords.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	box.add_child(_keywords)
 
+	# ---- 规则文字带（KARDS 卡面那行说明）
+	_rule = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_rule.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_rule.max_lines_visible = 2
+	_rule.custom_minimum_size = Vector2(0, 26)
+	_rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_rule)
+
 	var sep := HSeparator.new()
 	box.add_child(sep)
 
@@ -232,12 +241,24 @@ func set_card(card: Dictionary) -> void:
 		_art_hint.text = "卡图占位\n" + art_path.get_file()
 		_art_hint.tooltip_text = art_path
 
-	# 关键词
+	# 关键词：走 CardLib.keyword_name，这样 heavy_armor:1 会显示成「重甲 1」
+	# 而不是把 JSON 里的 id 原样甩到卡面上（用户报过这个）。
 	var kws: Array[String] = []
 	for kw in card.get("keywords", []):
-		kws.append(str(CardLib.KEYWORD_NAMES.get(str(kw), str(kw))))
+		kws.append(CardLib.keyword_name(str(kw)))
 	_keywords.text = "、".join(kws) if not kws.is_empty() else " "
 	_keywords.add_theme_color_override("font_color", UiTheme.WARN)
+
+	# 规则文字带：KARDS 的卡面有一行说明文字，玩家不用点开也能知道这张卡干嘛。
+	# 这里只放 desc 的第一句（长的会被省略号截断），完整版在详情浮层里。
+	var rule := str(card.get("desc", "")).strip_edges()
+	if rule == "":
+		var ab_ids: Array = card.get("abilities", [])
+		if not ab_ids.is_empty():
+			rule = str(ab_ids[0])
+	if _rule != null:
+		_rule.text = rule
+		_rule.visible = rule != ""
 
 	# 单位卡：左攻右御。指令卡没有攻防，改成「效果 / 目标」——
 	# 以前指令卡底部一律显示「攻 0 御 0」，一排指令卡全是 0，等于没信息。

@@ -1,25 +1,119 @@
 {
-  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
-  "name": "万象中速",
-  "hq": "hq_default",
-  "cards": [
-    { "id": "archer", "count": 2 },
-    { "id": "artillery", "count": 2 },
-    { "id": "g017", "count": 2 },
-    { "id": "g020", "count": 2 },
-    { "id": "g045", "count": 2 },
-    { "id": "g047", "count": 2 },
-    { "id": "g059", "count": 2 },
-    { "id": "g066", "count": 2 },
-    { "id": "g078", "count": 2 },
-    { "id": "g129", "count": 2 },
-    { "id": "g131", "count": 2 },
-    { "id": "g084", "count": 3 },
-    { "id": "g085", "count": 3 },
-    { "id": "g089", "count": 3 },
-    { "id": "g097", "count": 2 },
-    { "id": "g103", "count": 2 },
-    { "id": "g104", "count": 2 },
-    { "id": "g111", "count": 2 }
-  ]
+ "_note": "什么都有，按费用曲线平铺的万金油。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
+ "name": "万象中速",
+ "hq": "hq_default",
+ "cards": [
+  {
+   "id": "g001",
+   "count": 1
+  },
+  {
+   "id": "g002",
+   "count": 1
+  },
+  {
+   "id": "g003",
+   "count": 2
+  },
+  {
+   "id": "g004",
+   "count": 2
+  },
+  {
+   "id": "g005",
+   "count": 1
+  },
+  {
+   "id": "g006",
+   "count": 1
+  },
+  {
+   "id": "g007",
+   "count": 2
+  },
+  {
+   "id": "g008",
+   "count": 1
+  },
+  {
+   "id": "g009",
+   "count": 2
+  },
+  {
+   "id": "g010",
+   "count": 1
+  },
+  {
+   "id": "g011",
+   "count": 1
+  },
+  {
+   "id": "g012",
+   "count": 2
+  },
+  {
+   "id": "g013",
+   "count": 1
+  },
+  {
+   "id": "g014",
+   "count": 2
+  },
+  {
+   "id": "g015",
+   "count": 2
+  },
+  {
+   "id": "g016",
+   "count": 1
+  },
+  {
+   "id": "g017",
+   "count": 1
+  },
+  {
+   "id": "g018",
+   "count": 2
+  },
+  {
+   "id": "g019",
+   "count": 2
+  },
+  {
+   "id": "g020",
+   "count": 2
+  },
+  {
+   "id": "g021",
+   "count": 1
+  },
+  {
+   "id": "g022",
+   "count": 1
+  },
+  {
+   "id": "g023",
+   "count": 1
+  },
+  {
+   "id": "g024",
+   "count": 1
+  },
+  {
+   "id": "g025",
+   "count": 2
+  },
+  {
+   "id": "g026",
+   "count": 1
+  },
+  {
+   "id": "g027",
+   "count": 1
+  },
+  {
+   "id": "g028",
+   "count": 1
+  }
+ ]
 }

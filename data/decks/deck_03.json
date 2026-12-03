@@ -1,28 +1,115 @@
 {
-  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
-  "name": "雷霆节奏",
-  "hq": "hq_command",
-  "cards": [
-    { "id": "water", "count": 2 },
-    { "id": "artillery", "count": 2 },
-    { "id": "g078", "count": 2 },
-    { "id": "fighter", "count": 2 },
-    { "id": "g031", "count": 2 },
-    { "id": "g034", "count": 2 },
-    { "id": "g037", "count": 2 },
-    { "id": "g072", "count": 2 },
-    { "id": "dog", "count": 2 },
-    { "id": "g033", "count": 2 },
-    { "id": "g035", "count": 2 },
-    { "id": "g103", "count": 2 },
-    { "id": "g104", "count": 2 },
-    { "id": "g111", "count": 2 },
-    { "id": "g112", "count": 2 },
-    { "id": "g113", "count": 2 },
-    { "id": "g114", "count": 2 },
-    { "id": "g115", "count": 2 },
-    { "id": "g084", "count": 1 },
-    { "id": "g085", "count": 1 },
-    { "id": "g089", "count": 1 }
-  ]
+ "_note": "中速铺场，靠元素反应与指令卡换血。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
+ "name": "雷霆节奏",
+ "hq": "hq_command",
+ "cards": [
+  {
+   "id": "archer",
+   "count": 3
+  },
+  {
+   "id": "dog",
+   "count": 2
+  },
+  {
+   "id": "fighter",
+   "count": 2
+  },
+  {
+   "id": "g001",
+   "count": 1
+  },
+  {
+   "id": "g003",
+   "count": 2
+  },
+  {
+   "id": "g006",
+   "count": 1
+  },
+  {
+   "id": "g007",
+   "count": 2
+  },
+  {
+   "id": "g011",
+   "count": 1
+  },
+  {
+   "id": "g013",
+   "count": 1
+  },
+  {
+   "id": "g021",
+   "count": 1
+  },
+  {
+   "id": "g022",
+   "count": 1
+  },
+  {
+   "id": "g024",
+   "count": 1
+  },
+  {
+   "id": "g026",
+   "count": 1
+  },
+  {
+   "id": "g028",
+   "count": 1
+  },
+  {
+   "id": "g031",
+   "count": 1
+  },
+  {
+   "id": "g038",
+   "count": 1
+  },
+  {
+   "id": "g039",
+   "count": 1
+  },
+  {
+   "id": "g040",
+   "count": 2
+  },
+  {
+   "id": "g041",
+   "count": 1
+  },
+  {
+   "id": "g045",
+   "count": 2
+  },
+  {
+   "id": "g050",
+   "count": 1
+  },
+  {
+   "id": "g051",
+   "count": 1
+  },
+  {
+   "id": "g053",
+   "count": 2
+  },
+  {
+   "id": "g054",
+   "count": 1
+  },
+  {
+   "id": "g073",
+   "count": 1
+  },
+  {
+   "id": "g082",
+   "count": 2
+  },
+  {
+   "id": "s008",
+   "count": 3
+  }
+ ]
 }

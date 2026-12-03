@@ -29,6 +29,11 @@ var kind: String = "damage"      # M1：damage / shield / heal
 var power: int = 0
 var aura_amount: float = 1.0     # 本次攻击的附着量（1U 普通 / 2U 强附着）
 var target: String = "enemy"     # enemy / self
+# 指令卡的效果 id：指向 effects.json 里的一条特效（新卡池统一走特效引擎）。
+# 老卡只写 kind/power，effect 为空时仍走 play_card 里的老分支。
+var effect: String = ""
+# 卡面规则说明（KARDS 语言风格，cards.json 的 desc 字段）。界面直接显示这一行。
+var desc: String = ""
 # 同一套牌组里这张卡最多能带几张。缺省 4（= 老规则 MAX_SAME_CARD）；
 # 想限制某张（例如 key 卡只许 1 张）就在 cards.json 里给它写 "limit": 1。
 var limit: int = DEFAULT_LIMIT
@@ -50,6 +55,8 @@ static func from_dict(d: Dictionary) -> Card:
 	c.defense = int(d.get("defense", 0))
 	c.aura_amount = float(d.get("aura_amount", 1.0))
 	c.limit = int(d.get("limit", DEFAULT_LIMIT))
+	c.effect = str(d.get("effect", ""))
+	c.desc = str(d.get("desc", ""))
 	var default_target := "enemy" if c.kind == "damage" else "self"
 	c.target = str(d.get("target", default_target))
 	for x in d.get("keywords",[]):

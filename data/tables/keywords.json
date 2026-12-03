@@ -1,8 +1,23 @@
 {
-  "schema_version": 1,
-  "_note": "词条（keyword）目录。作用有三：①卡面上显示什么中文名；②给作者看的规则说明；③implemented 标记「代码到底认不认这个词条」—— false 表示只是数据、写进 cards.json 也不会生效。加新词条 = 在这一项里加一条，然后同步 src/core/unit.gd 的 is_xxx() 与 tools/validate_data.gd 的 KNOWN_KEYWORDS。用 tools/unit_maker.bat 的词条页签可以直接编辑本文件。",
+  "schema_version": 2,
+  "_note": "词条（keyword）目录。作用有三：①卡面上显示什么中文名；②给作者看的规则说明；③implemented 标记「代码到底认不认这个词条」。加新词条 = 在这一项里加一条，然后同步 src/core/unit.gd 的 is_xxx()/has_keyword() 与 tools/validate_data.gd 的 KNOWN_KEYWORDS。用 tools/unit_maker.bat 的词条页签可以直接编辑本文件。",
   "keywords": [
-    { "id": "blitz", "name": "闪击", "desc": "上场当回合就能移动和攻击，不等一个回合的召唤失调。", "implemented": true },
-    { "id": "guard", "name": "护卫", "desc": "相邻格的友军受攻击时，攻击者必须先打它（除非攻击者无视护卫）。", "implemented": true }
+    { "id": "blitz", "name": "闪击", "desc": "进场当回合就能移动和攻击，不吃召唤失调。", "implemented": true, "src": "KARDS Blitz" },
+    { "id": "guard", "name": "护卫", "desc": "相邻格的友军被攻击时，攻击者必须先打它（除非攻击者无视护卫）。", "implemented": true, "src": "KARDS Guard" },
+    { "id": "smokescreen", "name": "烟幕", "desc": "进场后的第一个己方回合内不能被攻击，也不能被指令卡指定为目标。", "implemented": true, "src": "KARDS Smokescreen" },
+    { "id": "fury", "name": "狂怒", "desc": "每回合可以攻击两次。", "implemented": true, "src": "KARDS Fury" },
+    { "id": "ambush", "name": "伏击", "desc": "被攻击时先造成一次反伤（无视射程），每场战斗一次。", "implemented": true, "src": "KARDS Ambush" },
+    { "id": "heavy_armor", "name": "重甲", "desc": "受到的所有伤害减 1（可叠加，最多减 3）。", "implemented": true, "src": "KARDS Heavy Armor 1/2/3" },
+    { "id": "shock", "name": "震慑", "desc": "被它攻击的单位不会反击。", "implemented": true, "src": "KARDS Shock" },
+    { "id": "bond", "name": "羁绊", "desc": "己方每有另一个同兵科单位在场，攻击力 +1（最多 +3）。", "implemented": true, "src": "KARDS Bond" },
+    { "id": "alpine", "name": "山地", "desc": "身处前线时攻击力 +2。", "implemented": true, "src": "KARDS Alpine" },
+    { "id": "pincer", "name": "钳击", "desc": "同线左右两侧都有友军单位时，攻击力 +2。", "implemented": true, "src": "KARDS Pincer" },
+    { "id": "intel", "name": "情报", "desc": "进场时查看对手最上面的 2 张牌库（战报里会显示出来）。", "implemented": true, "src": "KARDS Intel 1" },
+    { "id": "covert", "name": "隐蔽", "desc": "不能被指令卡和敌方单位主动选为目标（仍会被范围效果波及）。", "implemented": true, "src": "KARDS Covert" },
+    { "id": "salvage", "name": "回收", "desc": "阵亡时抽 1 张牌。", "implemented": true, "src": "KARDS Salvage" },
+    { "id": "mobilize", "name": "动员", "desc": "进场时相邻友军攻击力 +1。", "implemented": true, "src": "KARDS Mobilize" },
+    { "id": "veteran", "name": "老兵", "desc": "该单位首次造成伤害后，攻击力与防御力各 +1。", "implemented": true, "src": "KARDS Veteran" },
+    { "id": "overwatch", "name": "警戒", "desc": "敌方单位移动到它的射程内时，立刻对其造成一次 2 点伤害。", "implemented": true, "src": "本项目原创（KARDS 无）" },
+    { "id": "entrench_kw", "name": "固守", "desc": "该单位不能移动，但防御力 +2。", "implemented": true, "src": "本项目原创（KARDS 无）" }
   ]
 }

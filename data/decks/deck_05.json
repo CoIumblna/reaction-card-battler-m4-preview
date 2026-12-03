@@ -1,28 +1,87 @@
 {
-  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
-  "name": "疾风扩散",
-  "hq": "hq_command",
-  "cards": [
-    { "id": "g045", "count": 2 },
-    { "id": "g047", "count": 2 },
-    { "id": "g042", "count": 2 },
-    { "id": "g043", "count": 2 },
-    { "id": "g048", "count": 2 },
-    { "id": "g049", "count": 2 },
-    { "id": "wind", "count": 2 },
-    { "id": "dog", "count": 2 },
-    { "id": "g023", "count": 2 },
-    { "id": "g027", "count": 2 },
-    { "id": "g033", "count": 2 },
-    { "id": "g114", "count": 2 },
-    { "id": "fire_bolt", "count": 2 },
-    { "id": "g098", "count": 2 },
-    { "id": "g099", "count": 2 },
-    { "id": "g117", "count": 2 },
-    { "id": "thunder_strike", "count": 2 },
-    { "id": "water_blade", "count": 2 },
-    { "id": "g084", "count": 1 },
-    { "id": "g085", "count": 1 },
-    { "id": "g089", "count": 1 }
-  ]
+ "_note": "机动单位轮转，靠扩散与警戒蹭伤害。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
+ "name": "疾风扩散",
+ "hq": "hq_command",
+ "cards": [
+  {
+   "id": "footman",
+   "count": 3
+  },
+  {
+   "id": "g007",
+   "count": 2
+  },
+  {
+   "id": "g008",
+   "count": 1
+  },
+  {
+   "id": "g012",
+   "count": 2
+  },
+  {
+   "id": "g035",
+   "count": 2
+  },
+  {
+   "id": "g036",
+   "count": 2
+  },
+  {
+   "id": "g043",
+   "count": 2
+  },
+  {
+   "id": "g046",
+   "count": 1
+  },
+  {
+   "id": "g047",
+   "count": 2
+  },
+  {
+   "id": "g058",
+   "count": 1
+  },
+  {
+   "id": "g062",
+   "count": 1
+  },
+  {
+   "id": "g064",
+   "count": 2
+  },
+  {
+   "id": "g079",
+   "count": 1
+  },
+  {
+   "id": "guarder",
+   "count": 2
+  },
+  {
+   "id": "s001",
+   "count": 3
+  },
+  {
+   "id": "s002",
+   "count": 3
+  },
+  {
+   "id": "s004",
+   "count": 3
+  },
+  {
+   "id": "s006",
+   "count": 3
+  },
+  {
+   "id": "s010",
+   "count": 1
+  },
+  {
+   "id": "wind_mage",
+   "count": 2
+  }
+ ]
 }

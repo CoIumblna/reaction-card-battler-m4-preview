@@ -13,8 +13,13 @@ var errors: Array[String] = []
 var warnings: Array[String] = []
 
 const KNOWN_EFFECT_KINDS := ["damage", "status", "aura", "shield", "heal", "dot", "disable", "stat_mod"]
-const KNOWN_CARD_KINDS := ["damage", "shield", "heal", "draw", "buff", "energy"]
-const KNOWN_KEYWORDS := ["blitz", "guard"]   # M3 首批；以后加关键词同步这里
+const KNOWN_CARD_KINDS := ["damage", "shield", "heal", "draw", "buff", "energy",
+	"stat_mod", "suppress", "bounce", "mill", "execute", "summon", "ramp",
+	"deny_draw", "reduce_damage"]
+## M4 扩到 17 条（见 data/tables/keywords.json）。重甲带档位写作 "heavy_armor:1"。
+const KNOWN_KEYWORDS := ["blitz", "guard", "smokescreen", "fury", "ambush",
+	"heavy_armor", "shock", "bond", "alpine", "pincer", "intel", "covert",
+	"salvage", "mobilize", "veteran", "overwatch", "entrench_kw"]
 # 与 docs/adr/004-m3-keywords.md 决定 3 保持一致（5 类兵科；"" = 未标注，M3.4 补）
 const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bomber"]
 # 卡牌可以填的元素：只有 6 个基础元素（+ none 占位）。
@@ -31,11 +36,12 @@ const EFFECT_TRIGGERS := [
 ]
 const EFFECT_SCOPES := [
 	"self", "adjacent_friendly", "all_friendly", "all_enemy",
-	"enemy_unit", "enemy_hq", "friendly_hq",
+	"enemy_unit", "enemy_hq", "friendly_hq", "friendly_unit", "ally_unit",
 ]
 const EFFECT_KINDS := [
 	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
 	"draw", "add_card", "no_counter", "forbid_move", "shield",
+	"suppress", "ramp", "mill", "bounce", "execute", "summon",
 ]
 
 
@@ -247,7 +253,9 @@ func _check_cards(cards: Array, statuses: Dictionary, element_ids: Array[String]
 			if c.has("operation_cost") and int(c["operation_cost"]) < 0:
 				_error(where, "operation_cost 不能为负")
 			for kw in _as_array(c.get("keywords", [])):
-				if not KNOWN_KEYWORDS.has(str(kw)):
+				# heavy_armor:1 / heavy_armor:2 这种带档位的词条，比对时只看基名
+				var kw_base := str(kw).split(":")[0]
+				if not KNOWN_KEYWORDS.has(kw_base):
 					warnings.append("%s：未知关键词 `%s`（M3 只实现 %s）" % [where, str(kw), "、".join(KNOWN_KEYWORDS)])
 		elif ctype == "order":
 			var kind := str(c.get("kind", ""))
@@ -338,11 +346,24 @@ func _check_effects(entries: Array) -> void:
 			"stat_mod":
 				if str(e.get("stat", "")) != "attack" and str(e.get("stat", "")) != "defense":
 					_error(where, "stat_mod 必须写 stat = attack 或 defense")
+				# value 可以是 0（纯加防御的强化），但必须显式写出来；
+				# value_defense 是「同时给防御力」的可选第二维。
 				if not _is_number(e.get("value")):
-					_error(where, "stat_mod 必须写数字 value")
-			"reduce_damage", "deny_draw", "damage", "heal", "draw", "shield":
+					_error(where, "stat_mod 必须写数字 value（只加防御也要写 value: 0）")
+				if e.has("value_defense") and not _is_number(e.get("value_defense")):
+					_error(where, "stat_mod 的 value_defense 必须是数字")
+			"reduce_damage", "deny_draw", "damage", "heal", "draw", "shield", \
+			"suppress", "ramp", "mill", "bounce", "execute":
 				if not _is_number(e.get("value")):
 					_error(where, "%s 必须写数字 value" % kind)
+			"summon":
+				var spec: Dictionary = {}
+				if typeof(e.get("unit")) == TYPE_DICTIONARY:
+					spec = e["unit"]
+				if spec.is_empty():
+					_error(where, "summon 必须写 unit = {id,name,attack,hp}")
+				elif not (_is_number(spec.get("attack")) and _is_number(spec.get("hp"))):
+					_error(where, "summon.unit 必须写数字 attack / hp")
 			"add_card":
 				var cid := str(e.get("card_id", ""))
 				var card_ids: Array = []

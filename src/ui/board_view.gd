@@ -12,6 +12,7 @@ extends Control
 
 signal cell_clicked(line: String, index: int)
 signal unit_clicked(unit: Unit)
+signal unit_right_clicked(unit: Unit)
 signal blank_clicked()
 
 const TILE_GAP := 6.0
@@ -144,13 +145,21 @@ func _on_cell_input(event: InputEvent, line: String, index: int) -> void:
 	if not (event is InputEventMouseButton):
 		return
 	var mb := event as InputEventMouseButton
-	if not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+	if not mb.pressed:
+		return
+	if mb.button_index != MOUSE_BUTTON_LEFT and mb.button_index != MOUSE_BUTTON_RIGHT:
 		return
 	var key := "%s:%d" % [line, index]
 	if _tiles.has(key) and _tiles[key].visible and _tiles[key].unit != null:
+		# 右键 = 查看详情（KARDS 里右键也是看卡）
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			unit_right_clicked.emit(_tiles[key].unit)
+			accept_event()
+			return
 		unit_clicked.emit(_tiles[key].unit)
 	else:
-		cell_clicked.emit(line, index)
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			cell_clicked.emit(line, index)
 	accept_event()
 
 

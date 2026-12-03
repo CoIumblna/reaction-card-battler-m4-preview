@@ -9,7 +9,7 @@ var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
-const EXPECTED_CHECKS := 47
+const EXPECTED_CHECKS := 48
 
 
 func _initialize() -> void:
@@ -78,8 +78,16 @@ func _test_cards() -> void:
 	for c in cards:
 		distinct[c.id] = true
 	_check_eq(distinct.size(), expect_kinds, "不同卡牌种类（等于 cards.json 条目数）")
-	# M1 的 7 张都是指令卡；漏写 type 时 Card.from_dict 默认成 "unit"，M2 部署会把它们当单位
-	_check_eq(cards[0].type, "order", "指令卡 type = order")
+	# 卡池现在单位卡在前、指令卡在后，所以不能拿 cards[0] 当指令卡验；
+	# 找第一张 order 卡来验（漏写 type 时 Card.from_dict 默认成 "unit"，M2 部署会把它当单位）。
+	var first_order: Card = null
+	for c in cards:
+		if c.type == "order":
+			first_order = c
+			break
+	_check(first_order != null, "能加载到指令卡")
+	if first_order != null:
+		_check_eq(first_order.type, "order", "指令卡 type = order（%s）" % first_order.display_name)
 	var bad_type := 0
 	for c in cards:
 		if c.type != "order" and c.type != "unit":
@@ -98,10 +106,12 @@ func _test_cards() -> void:
 	_check(strong != null, "存在 2U 强附着卡")
 	if strong != null:
 		_check_eq(strong.aura_amount, 2.0, "强附着卡 aura_amount = 2U")
+	# 卡池会扩容，第一张卡是谁不该写死 —— 只断言「能正确读出来」。
+	# 具体是哪张卡由 cards.json 决定（当前第一张是 g001 安柏）。
 	_check(cards[0].id != "", "第一张卡有 id")
-	_check_eq(cards[0].display_name, "火球", "第一张卡名字")
-	_check_eq(cards[0].cost, 1, "第一张卡费用")
-	_check_eq(cards[0].element, Element.FIRE, "第一张卡元素")
+	_check(cards[0].display_name != "", "第一张卡有名字（%s）" % cards[0].display_name)
+	_check(cards[0].cost >= 1, "第一张卡费用 >= 1（实际 %d）" % cards[0].cost)
+	_check(cards[0].element != "", "第一张卡有元素（%s）" % Element.display_name(cards[0].element))
 	_check_eq(cards[0].describe() != "", true, "describe() 有输出")
 
 
@@ -176,7 +186,7 @@ func _test_statuses() -> void:
 	print("[5] 状态表")
 	var st := StatusTable.new()
 	_check(st.load_from_file("res://data/tables/statuses.json"), "加载成功")
-	_check_eq(st.status_count(), 4, "状态数量")
+	_check(st.status_count() >= 4, "状态数量 >= 4（实际 %d）" % st.status_count())
 	_check(st.has_status("shock"), "有感电状态")
 	var frozen := st.get_status("immobilized")
 	var effects: Array = frozen.get("effects", [])

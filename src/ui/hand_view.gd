@@ -58,6 +58,7 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 			"defense": card.defense, "keywords": card.keywords,
 			"unit_class": card.unit_class, "kind": card.kind, "power": card.power,
 			"target": card.target, "count": 1,
+			"desc": card.desc, "abilities": card.abilities,
 		})
 		var x: float = float(xs[i]) if i < xs.size() else 0.0
 		# 宽度按 controller 给的卡宽缩放；高度再兜一次底，保证不超出可见区

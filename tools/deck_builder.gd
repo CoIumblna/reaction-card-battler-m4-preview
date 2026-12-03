@@ -19,7 +19,7 @@ const TITLE := "牌组构筑"
 const POOL_W := 300
 const DECK_W := 420
 
-const SELFTEST_CHECKS := 27
+const SELFTEST_CHECKS := 28
 
 var _decks: Array[String] = []
 var _path := ""
@@ -88,6 +88,14 @@ func _total_of(cards: Array) -> int:
 
 func _card_of(id: String) -> Dictionary:
 	return CardLib.find_entry(_cards, id)
+
+
+## 这张卡在 cards.json 里的张数上限（不写就按默认 4）。
+func _limit_of(card_id: String) -> int:
+	for c in _cards:
+		if str(c.get("id", "")) == card_id:
+			return int(c.get("limit", CardLib.DEFAULT_LIMIT))
+	return CardLib.DEFAULT_LIMIT
 
 
 func _count_of(id: String) -> int:
@@ -702,30 +710,66 @@ func _run_selftest() -> void:
 	_refresh_pool()
 	_st(_pool_ids.size() > 5, "清空筛选 → 卡池恢复 %d 张" % _pool_ids.size())
 
-	# ---- 3. 加减张数（用一张还没到上限的卡：guard 3 张 / limit 4）
-	var probe := "guard"
-	var before := _count_of(probe)
-	_st(before < 4, "%s 当前 %d 张，未到 limit 4（可以再加）" % [probe, before])
-	_change_count(probe, 1)
-	_st(_count_of(probe) == before + 1, "%s +1 → %d" % [probe, _count_of(probe)])
-	_change_count(probe, -1)
-	_st(_count_of(probe) == before, "%s -1 → 回到 %d" % [probe, _count_of(probe)])
+	# ---- 3~5 用的卡从当前牌组里挑，别写死 id（牌组内容是生成的，会变）
+	var probe := ""
+	for row in _deck["cards"]:
+		var cid := str(row.get("id", ""))
+		var lim := _limit_of(cid)
+		if int(row.get("count", 0)) < lim and int(row.get("count", 0)) >= 1:
+			probe = cid
+			break
+	_st(probe != "", "找到一张还没到上限的卡（%s）" % probe)
 
-	# ---- 4. 到上限的卡加不进去（footman 已经是 4 = limit）
-	var capped := _count_of("footman")
-	_change_count("footman", 1)
-	_st(_count_of("footman") == capped, "footman 已到 limit %d → 再加还是 %d" % [capped, _count_of("footman")])
+	# ---- 3. 加减张数
+	if probe != "":
+		var before := _count_of(probe)
+		_st(before >= 1, "%s 当前 %d 张（可以减）" % [probe, before])
+		_change_count(probe, 1)
+		_st(_count_of(probe) == before + 1, "%s +1 → %d" % [probe, _count_of(probe)])
+		_change_count(probe, -1)
+		_st(_count_of(probe) == before, "%s -1 → 回到 %d" % [probe, _count_of(probe)])
+
+	# ---- 4. 到上限的卡加不进去（挑一张已经等于自己 limit 的卡）
+	var capped_id := ""
+	for row in _deck["cards"]:
+		var cid2 := str(row.get("id", ""))
+		if int(row.get("count", 0)) >= _limit_of(cid2):
+			capped_id = cid2
+			break
+	if capped_id == "":
+		# 牌组里没有满的卡：先把某张加满，再验
+		for row in _deck["cards"]:
+			var cid3 := str(row.get("id", ""))
+			while _count_of(cid3) < _limit_of(cid3):
+				_change_count(cid3, 1)
+			capped_id = cid3
+			break
+	var capped := _count_of(capped_id)
+	_change_count(capped_id, 1)
+	_st(_count_of(capped_id) == capped,
+		"%s 已到 limit %d → 再加还是 %d" % [capped_id, _limit_of(capped_id), _count_of(capped_id)])
 	_st(_status.text.contains("最多"), "状态栏提示上限（%s）" % _status.text)
+	# 把刚才为了造「满」而多加的张数还原，免得影响后面的总张数断言
+	while _total_of(_deck["cards"]) > CardLib.DECK_SIZE:
+		for row in _deck["cards"]:
+			var cid4 := str(row.get("id", ""))
+			if _count_of(cid4) > 1:
+				_change_count(cid4, -1)
+				break
 
 	# ---- 5. 删一种卡 → 总张数不足 → 保存被拦；补回来 → 恢复
-	var victim := "archer"
+	var victim := ""
+	for row in _deck["cards"]:
+		if int(row.get("count", 0)) >= 1:
+			victim = str(row.get("id", ""))
+			break
 	var victim_n := _count_of(victim)
 	_remove_card(victim)
-	_st(_count_of(victim) == 0, "移除 archer 成功")
-	_st(_save_btn.disabled, "总张数 %d ≠ 39 → 保存被拦" % _total_of(_deck["cards"]))
+	_st(_count_of(victim) == 0, "移除 %s 成功" % victim)
+	_st(_save_btn.disabled, "总张数 %d ≠ %d → 保存被拦" % [_total_of(_deck["cards"]), CardLib.DECK_SIZE])
 	for i in range(victim_n):
 		_change_count(victim, 1)
-	_st(_count_of(victim) == victim_n, "archer 加回 %d 张" % _count_of(victim))
+	_st(_count_of(victim) == victim_n, "%s 加回 %d 张" % [victim, _count_of(victim)])
 	_st(not _save_btn.disabled, "恢复 %d 张 → 保存按钮可用" % _total_of(_deck["cards"]))
 
 	# ---- 6. 换总部 → 保存 → 文件里真的变了

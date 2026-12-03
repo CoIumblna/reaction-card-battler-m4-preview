@@ -78,6 +78,19 @@ func _count_by_id(cards: Array) -> Dictionary:
 	return out
 
 
+## 读牌组文件原始条目（不展开），给上面的「张数一致」断言用。
+func _raw_deck(path: String) -> Array:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return []
+	var data = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(data) != TYPE_DICTIONARY:
+		return []
+	var arr = data.get("cards", [])
+	return arr if typeof(arr) == TYPE_ARRAY else []
+
+
 func _write_user_deck(name: String, entries: Array) -> String:
 	var path := "user://test_deck_%s.json" % name
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -104,8 +117,16 @@ func _test_load_player_deck() -> void:
 	var deck: Array = _load_deck("res://data/decks/player_deck.json")
 	_check_eq(deck.size(), 39, "牌组展开后 39 张（HQ 不进牌库）")
 	var counts := _count_by_id(deck)
-	_check_eq(int(counts.get("footman", 0)), 4, "同名卡展开正确（footman 4 张）")
-	_check_eq(int(counts.get("guard", 0)), 3, "同名卡展开正确（guard 3 张）")
+	# 牌组内容是数据（data/decks/*.json 由 tools/gen_decks.py 生成），
+	# 所以这里不写死「footman 几张」——只断言「展开后的张数与文件里写的一致」。
+	var raw := _raw_deck("res://data/decks/player_deck.json")
+	var ok_counts := true
+	for e in raw:
+		var cid := str(e.get("id", ""))
+		if int(counts.get(cid, 0)) != int(e.get("count", 0)):
+			ok_counts = false
+	_check(ok_counts, "同名卡展开与牌组文件里写的张数一致（%d 种卡）" % raw.size())
+	_check(int(counts.get("footman", 0)) >= 1, "牌组里有步兵（%d 张）" % int(counts.get("footman", 0)))
 
 
 func _test_enemy_deck_independent() -> void:
@@ -147,7 +168,7 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
 		{ "id": "heavy_strike", "count": 4 },
-		{ "id": "guard", "count": 3 },
+		{ "id": "guard_order", "count": 3 },
 		{ "id": "mend", "count": 2 }])          # 合计 37 张
 	_check_eq(_load_deck(bad_total).size(), 0, "总张数不是 39 → 空数组")
 
@@ -161,7 +182,7 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
 		{ "id": "heavy_strike", "count": 4 },
-		{ "id": "guard", "count": 4 },
+		{ "id": "guard_order", "count": 4 },
 		{ "id": "mend", "count": 4 },
 		{ "id": "fire_burst", "count": 3 }])    # 0 + 4×9 + 3 = 39 张，只违反 count<=0
 	_check_eq(_load_deck(bad_count).size(), 0, "count <= 0 → 空数组")
@@ -177,7 +198,7 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
 		{ "id": "heavy_strike", "count": 4 },
-		{ "id": "guard", "count": 4 },
+		{ "id": "guard_order", "count": 4 },
 		{ "id": "mend", "count": 2 }])          # 5 + 4×8 + 2 = 39 张
 	_check_eq(_load_deck(bad_dup).size(), 0, "超过默认上限 4 张 → 空数组")
 
@@ -194,7 +215,7 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
 		{ "id": "heavy_strike", "count": 4 },
-		{ "id": "guard", "count": 4 },
+		{ "id": "guard_order", "count": 4 },
 		{ "id": "mend", "count": 4 },
 		{ "id": "footman", "count": 1 }])      # 2 + 4×9 + 1 = 39
 	_check_eq(_load_deck(bad_limit).size(), 0, "超过这张卡自己的 limit → 空数组")
@@ -210,7 +231,7 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
 		{ "id": "heavy_strike", "count": 4 },
-		{ "id": "guard", "count": 4 },
+		{ "id": "guard_order", "count": 4 },
 		{ "id": "mend", "count": 4 },
 		{ "id": "footman", "count": 2 }])      # 1 + 4×9 + 2 = 39
 	_check_eq(_load_deck(ok_limit).size(), 39, "limit 之内（每张都不超）→ 正常加载 39 张")

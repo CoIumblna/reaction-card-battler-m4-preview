@@ -110,10 +110,14 @@ const EFFECT_TRIGGERS: Array[String] = [
 const EFFECT_SCOPES: Array[String] = [
 	"self", "adjacent_friendly", "all_friendly", "all_enemy",
 	"enemy_unit", "enemy_hq", "friendly_hq",
+	# 单目标友军（治疗 / 护盾 / 强化类指令与技能用这个；all_friendly 是全体）
+	"friendly_unit", "ally_unit",
 ]
 const EFFECT_KINDS: Array[String] = [
 	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
 	"draw", "add_card", "no_counter", "forbid_move", "shield",
+	# 2026-12-04 卡池扩容新增：压制 / 补给 / 弃牌 / 逼退 / 处决 / 召唤
+	"suppress", "ramp", "mill", "bounce", "execute", "summon",
 ]
 
 const EFFECT_TRIGGER_NAMES := {
@@ -256,12 +260,18 @@ static func keyword_catalog() -> Array:
 ## 词条 id → 显示名。表里没有就回落到内置 KEYWORD_NAMES，再没有就返回 id 本身。
 ## （CardView 将来该调这个，而不是直接读 KEYWORD_NAMES —— 但 src/ui 归学员写，见 README 的待办。）
 static func keyword_name(id: String) -> String:
+	# heavy_armor:1 / heavy_armor:2 这种带档位的词条：查基名，再把档位接在后面。
+	# 规则：不带档位的词条原样返回名字；带档位的显示成「重甲 1」。
+	var parts: PackedStringArray = id.split(":")
+	var base: String = parts[0]
+	var tier: String = parts[1] if parts.size() > 1 else ""
 	for kw in keyword_catalog():
-		if typeof(kw) == TYPE_DICTIONARY and str(kw.get("id", "")) == id:
+		if typeof(kw) == TYPE_DICTIONARY and str(kw.get("id", "")) == base:
 			var nm := str(kw.get("name", ""))
 			if nm != "":
-				return nm
-	return str(KEYWORD_NAMES.get(id, id))
+				return nm + (" " + tier if tier != "" else "")
+	var fallback := str(KEYWORD_NAMES.get(base, base))
+	return fallback + (" " + tier if tier != "" else "")
 
 
 ## 当前合法的词条 id 清单（给校验用）。表不存在时回落成内置 KEYWORDS。

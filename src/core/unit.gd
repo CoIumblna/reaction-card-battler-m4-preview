@@ -240,6 +240,81 @@ func is_guard() -> bool:
 	return "guard" in keywords
 
 
+## 以下关键词是 M4 新增的 12 条（见 data/tables/keywords.json）。
+## 每个都只做「读属性」这一件事，具体怎么结算在 battle.gd 里 —— 关键词存在 Unit 上，
+## 规则存在 Battle 上，这样同一张卡放进不同模式还能复用。
+func is_smokescreen() -> bool:
+	return "smokescreen" in keywords
+
+
+func is_fury_kw() -> bool:
+	return "fury" in keywords
+
+
+func is_ambush() -> bool:
+	return "ambush" in keywords
+
+
+func is_shock() -> bool:
+	return "shock" in keywords
+
+
+func is_bond() -> bool:
+	return "bond" in keywords
+
+
+func is_alpine() -> bool:
+	return "alpine" in keywords
+
+
+func is_pincer() -> bool:
+	return "pincer" in keywords
+
+
+func is_intel() -> bool:
+	return "intel" in keywords
+
+
+func is_covert() -> bool:
+	return "covert" in keywords
+
+
+func is_salvage() -> bool:
+	return "salvage" in keywords
+
+
+func is_mobilize_kw() -> bool:
+	return "mobilize" in keywords
+
+
+func is_veteran() -> bool:
+	return "veteran" in keywords
+
+
+func is_overwatch() -> bool:
+	return "overwatch" in keywords
+
+
+## 固守：不能移动（防御 +2 在 stat_of 里按关键词补）。
+func is_entrenched() -> bool:
+	return "entrench_kw" in keywords
+
+
+## 能无视「隐蔽」的兵种：炮兵与轰炸机本来就是越过前排打的，看不见也能打。
+func ignores_target() -> bool:
+	return unit_class == "artillery" or unit_class == "bomber"
+
+
+## 重甲档位：keywords 里 "heavy_armor" 存的是档位数字（1/2/3），
+## 因为 KARDS 的重甲是分级词条（Heavy Armor 1/2/3），用同一个 id 会分不清强度。
+func heavy_armor_level() -> int:
+	for kw in keywords:
+		if kw.begins_with("heavy_armor"):
+			var n := kw.split(":")[1] if kw.contains(":") else "1"
+			return maxi(0, int(n))
+	return 0
+
+
 func reset_actions() -> void:
 	has_attacked = false
 	has_moved = false
@@ -251,6 +326,8 @@ func block_actions() -> void:
 
 
 func can_move() -> bool:
+	if is_entrenched():
+		return false
 	if has_moved:
 		return false
 	if has_attacked and not is_tank():
@@ -258,7 +335,11 @@ func can_move() -> bool:
 	return true
 
 func can_attack() -> bool:
-	if has_attacked:
+	# 狂怒每回合能攻击两次；其余一律一次
+	if is_fury_kw():
+		if int(has_attacked) >= 2:
+			return false
+	elif int(has_attacked) != 0:
 		return false
 	if has_moved and not is_tank():
 		return false

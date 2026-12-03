@@ -363,7 +363,7 @@ func ai_step() -> bool:
 	if _ai_side != side:
 		_ai_side = side
 		_ai_phase = 0
-	if _ai_phase >= 3:
+	if _ai_phase >= 4:
 		_reset_ai_step()
 		if side == "player":
 			# 只把敌方回合的开头摆好，敌方那三步留给后续 ai_step() 一步一步走，
@@ -379,6 +379,8 @@ func ai_step() -> bool:
 			_ai_advance(side)
 		2:
 			_ai_attack_all(side)
+		3:
+			_ai_play_orders(side)
 	_ai_phase += 1
 	if is_over():
 		_reset_ai_step()
@@ -398,6 +400,148 @@ func _ai_deploy_best(owner: String) -> void:
 			utmp = u
 	if utmp != null:
 		_deploy_unit(utmp, owner)
+
+
+## _ai() 的第 4 段：把手里能用的指令卡打出去。
+## 老版本这里直接跳过 order 卡，导致 AI 永远不造成指令伤害，balance_sim 大量 RUNNING。
+func _ai_play_orders(owner: String) -> void:
+	if _energy_of(owner) <= 0:
+		return
+	# 一轮最多打 2 张，免得一张低费牌把整回合能量烧光还看不见节奏
+	for _round in range(2):
+		var piece: Card = _ai_pick_order(owner)
+		if piece == null:
+			return
+		var tgt := _ai_order_target(owner, piece)
+		if not _play_order_for(owner, piece, tgt):
+			return
+
+
+## 挑一张「现在打了不亏」的指令卡：按 kind 的优先级排队。
+func _ai_pick_order(owner: String) -> Card:
+	var best: Card = null
+	var best_score := -99.0
+	for c in _hand_of(owner):
+		if c.type != "order" or c.cost > _energy_of(owner):
+			continue
+		var sc := 0.0
+		match str(c.kind):
+			"damage":
+				# 能打死东西的优先；打总部要能量富余
+				var t := _ai_order_target(owner, c)
+				if t != null and not t.is_hq and t.hp <= int(c.power):
+					sc = 10.0
+				else:
+					sc = 4.0
+			"execute":
+				sc = 9.0
+			"heal", "shield", "stat_mod", "buff":
+				sc = 6.0
+			"suppress", "bounce", "mill", "deny_draw":
+				sc = 5.0
+			"draw", "energy", "ramp":
+				sc = 3.0
+			_:
+				sc = 2.0
+		# 同分时便宜的优先（省能量去打别的牌）
+		sc -= float(c.cost) * 0.1
+		if sc > best_score:
+			best_score = sc
+			best = c
+	return best
+
+
+## 给一张指令卡挑目标。返回 null 表示这张卡这次不打。
+func _ai_order_target(owner: String, card: Card) -> Unit:
+	var foe := _opposite(owner)
+	match str(card.kind):
+		"damage", "suppress", "bounce", "execute":
+			# 先找「一击能打死」或「威胁最大」的敌方单位
+			var cand: Unit = null
+			var best_hp := 9999
+			for u in units_on_board(foe):
+				if u.is_hq:
+					continue
+				if str(card.kind) == "execute" and u.attack > int(card.power):
+					continue
+				if u.hp < best_hp:
+					best_hp = u.hp
+					cand = u
+			if cand != null:
+				return cand
+			# 没有单位可打就打总部（只在伤害类里允许）
+			if str(card.kind) == "damage" and str(card.target) == "enemy":
+				return _opposite_hq(owner)
+			return null
+		"heal", "shield", "stat_mod", "buff":
+			var own_best: Unit = null
+			var gap := -1
+			for u in units_on_board(owner):
+				if u.is_hq:
+					continue
+				var d := int(u.max_hp) - int(u.hp)
+				if d > gap:
+					gap = d
+					own_best = u
+			if own_best == null:
+				for u in units_on_board(owner):
+					if not u.is_hq:
+						return u
+			return own_best
+		_:
+			return null
+
+
+## AI 出指令卡：和 player 的 play_card 同一套结算，只是「谁出」由 owner 决定。
+## 返回是否真的打出去了。
+func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
+	if card == null or card.cost > _energy_of(owner):
+		return false
+	if not _hand_of(owner).has(card):
+		return false
+	var e := effect_engine.get_effect(card.effect)
+	var extra := {}
+	if not e.is_empty():
+		var need := str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+		if need:
+			if target == null:
+				return false
+			extra["target"] = target
+		var src := _hq_of(owner)
+		if not _apply_effect_on_targets(src, e, extra, card.display_name):
+			return false
+		_spend(owner, card.cost)
+		_hand_of(owner).erase(card)
+		_discard_of(owner).append(card)
+		return true
+	# 老式指令卡（只有 kind/power）：直接按 kind 结算
+	match card.kind:
+		"damage":
+			if target == null:
+				return false
+			var hit := compute_damage(card.power, card.element, target)
+			target.take_damage(hit["damage"])
+			_log("%s对%s使用%s，造成%d伤害" % [
+				"我方" if owner == "player" else "敌方", target.display_name,
+				card.display_name, int(hit["damage"])])
+		"heal":
+			if target == null:
+				return false
+			target.heal(card.power)
+		"shield":
+			if target == null:
+				return false
+			target.shield += card.power
+		"draw":
+			_draw_into(owner, card.power)
+		"energy":
+			_gain(owner, card.power)
+		_:
+			return false
+	_spend(owner, card.cost)
+	_hand_of(owner).erase(card)
+	_discard_of(owner).append(card)
+	return true
 
 
 ## _ai() 的第 2 段：前线没有敌人时，把支援线单位推到前线。
@@ -630,6 +774,16 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 		})
 	if nu.is_blitz():nu.reset_actions()
 	else:nu.block_actions()
+	# 情报：进场时看对手牌库顶 2 张（KARDS Intel）
+	if nu.is_intel():
+		var peek: Array = []
+		var foe_deck: Array = _deck_of(_opposite(owner))
+		for i in range(mini(2, foe_deck.size())):
+			peek.append((foe_deck[i] as Card).display_name)
+		if peek.is_empty():
+			_log("%s的情报：对手牌库已空" % nu.display_name)
+		else:
+			_log("%s的情报：对手牌库顶是 %s" % [nu.display_name, "、".join(peek)])
 	board.place(nu,_line_of(owner),board.first_empty_unit_slot(_line_of(owner)))
 	_hand_of(owner).erase(card)
 	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
@@ -652,6 +806,15 @@ func play_card(card: Card, target: Unit) -> bool:
 		# 注意：本函数目前只服务玩家方（§43.A.1），敌方 AI 走的还是 _ai()，
 		# 所以下面这条派发写在真正打出的那一刻，两边将来都能复用。
 		_dispatch_enemy_order_hooks()
+		# 新卡池的指令卡都带 effect（指向 effects.json 的一条特效），统一走特效引擎；
+		# 老卡没有 effect 时仍走下面的 kind/power 老分支，保持既有测试与数值不变。
+		if card.effect != "":
+			if _play_order_effect(card, target):
+				energy -= card.cost
+				hand.erase(card)
+				_discard_of("player").append(card)
+				return true
+			return false
 		match card.kind:
 			"damage":
 				var hit := compute_damage(card.power,card.element,target)
@@ -695,6 +858,74 @@ func play_card(card: Card, target: Unit) -> bool:
 ## 伤害计算：**具体算法在 src/core/damage.gd，这里只做转接**
 ## 为什么这样拆：M2 加棋盘后，"单位 A 打单位 B"也要用同一套伤害公式，
 ## 如果把算法写死在 battle.gd 里，M2 就得复制一遍。
+## 打出一张「带 effect 的指令卡」：把 effects.json 里那条特效结算掉。
+## 指令卡没有施法单位，所以把玩家总部当作 src（owner 正确、且不会被特效打掉）。
+## 返回 false 表示这张卡这次打不出去（例如需要目标但没有合法目标）。
+func _play_order_effect(card: Card, target: Unit) -> bool:
+	var e := effect_engine.get_effect(card.effect)
+	if e.is_empty():
+		return false
+	var extra := {}
+	var need_target := str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+	if need_target:
+		if target == null:
+			return false
+		var want_enemy := str(e.get("scope", "")) == "enemy_unit"
+		if want_enemy and target.owner != "enemy":
+			return false
+		if not want_enemy and target.owner != "player":
+			return false
+		extra["target"] = target
+	var src := _hq_of("player")
+	var ok := _apply_effect_on_targets(src, e, extra, card.display_name)
+	if not ok:
+		return false
+	# 复合效果（七圣卡常见的「治疗 + 护盾」「抽牌 + 强化」）
+	match str(e.get("extra", "")):
+		"shield1":
+			for t in _effect_targets(src, str(e.get("scope", "")), extra):
+				t.shield += 1
+			_log("%s：额外获得 1 点护盾" % card.display_name)
+		"shield2":
+			for t in _effect_targets(src, str(e.get("scope", "")), extra):
+				t.shield += 2
+			_log("%s：额外获得 2 点护盾" % card.display_name)
+		"buff_attack":
+			for t in _effect_targets(src, str(e.get("scope", "")), extra):
+				t.attack += 1
+			_log("%s：额外攻击力 +1" % card.display_name)
+		"draw":
+			_draw_into("player", 1)
+			_log("%s：额外抽 1 张牌" % card.display_name)
+		"ramp1":
+			_gain("player", 1)
+			_log("%s：额外获得 1 点指挥点" % card.display_name)
+		"mill":
+			var foe := _deck_of("enemy")
+			if not foe.is_empty():
+				_discard_of("enemy").append(foe.pop_back())
+			_log("%s：对手额外弃 1 张牌" % card.display_name)
+		"heal_all1":
+			for t in units_on_board("player"):
+				t.heal(1)
+			_log("%s：额外全体恢复 1 点生命" % card.display_name)
+		"suppress":
+			if target != null:
+				target.add_buff(Buff.make("suppressed", 1, 1))
+				_log("%s：额外压制%s" % [card.display_name, target.display_name])
+		_:
+			pass
+	# 召唤类可以一次叫多个（旁白的注脚 = 2 个积木小人）
+	var n := int(e.get("count", 1))
+	if str(e.get("kind", "")) == "summon" and n > 1:
+		for i in range(n - 1):
+			var again := _summon_token(src, e.get("unit", {}))
+			if again == null:
+				break
+			_log("%s：又召唤了%s" % [card.display_name, again.display_name])
+	return true
+
+
 ## 我方打出一张指令卡时，扫描敌方（以及任何挂着 on_enemy_order 的单位）触发特效。
 ## 「谁的视野里我打了指令」= 敌方单位的 on_enemy_order 全部触发。
 func _dispatch_enemy_order_hooks() -> void:
@@ -726,6 +957,62 @@ func stat_of(unit:Unit, stat:String) -> int:
 			res += int(round(float(e.get("value",0.0)))) * b.stacks
 	# 常态特效的属性加成（§45.4.2：加在既有 buff 循环之后，defense 仍按上面的 0 起算）
 	res += effect_engine.stat_bonus(board, unit, stat)
+	# 关键词的属性加成（羁绊 / 山地 / 钳击 / 固守），与特效分开算：
+	# 关键词是「卡面上印着的那行字」，特效是「abilities 里挂的」。混在一起调平衡会互相看不见。
+	res += _keyword_stat_bonus(unit, stat)
+	return res
+
+
+## 关键词给的减伤：重甲 N 级 + 己方在场的「集团军旗」光环。
+func _keyword_damage_reduction(unit: Unit) -> int:
+	if unit == null:
+		return 0
+	var red := unit.heavy_armor_level()
+	# 光环式减伤：己方场上任何单位带 aura_armor 类特效时由 effect_engine 算，
+	# 这里只管关键词本身（重甲）。上限 3 与 KARDS 一致。
+	return mini(3, red)
+
+
+## 关键词给的属性加成。只有 attack/defense 两类，别的 stat 直接 0。
+func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
+	if unit == null:
+		return 0
+	var res := 0
+	if stat == "attack":
+		# 羁绊：己方每有另一个同兵科单位在场，+1（上限 3）
+		if unit.is_bond():
+			var same := 0
+			for u in units_on_board(unit.owner):
+				if u != unit and u.unit_class == unit.unit_class:
+					same += 1
+			res += mini(3, same)
+		# 山地：在前线时 +2
+		if unit.is_alpine():
+			var pos: Array = board.position_of(unit)
+			if not pos.is_empty() and str(pos[0]) == "front":
+				res += 2
+		# 钳击：同线左右两侧都有友军时 +2
+		if unit.is_pincer():
+			var pp: Array = board.position_of(unit)
+			if not pp.is_empty():
+				var left_ok := false
+				var right_ok := false
+				for u in board.units_in(str(pp[0])):
+					if u == null or u == unit or u.owner != unit.owner:
+						continue
+					var p2: Array = board.position_of(u)
+					if p2.is_empty():
+						continue
+					if int(p2[1]) == int(pp[1]) - 1:
+						left_ok = true
+					elif int(p2[1]) == int(pp[1]) + 1:
+						right_ok = true
+				if left_ok and right_ok:
+					res += 2
+	elif stat == "defense":
+		# 固守：防御 +2（它同时也被禁止移动）
+		if unit.is_entrenched():
+			res += 2
 	return res
 
 
@@ -884,8 +1171,10 @@ func _dispatch_effects(src: Unit, trigger: String, extra: Dictionary = {}) -> vo
 
 
 ## 把一条特效作用到它 scope 指向的目标上。返回是否真的结算了（写日志也算）。
-func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bool:
+func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
 	var kind := str(e.get("kind", ""))
+	# 指令卡没有「施法单位」，借总部的 owner 结算；日志要显示卡名而不是总部名。
+	var who_name: String = caption if caption != "" else src.display_name
 	var value := int(e.get("value", 0))
 	var scope := str(e.get("scope", ""))
 	var foe := _opposite(src.owner)
@@ -893,11 +1182,11 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bo
 	match kind:
 		"draw":
 			_draw_into(src.owner, value)
-			_log("%s的「%s」生效：%s抽 %d 张牌" % [src.display_name, str(e.get("name", "")), who, value])
+			_log("%s的「%s」生效：%s抽 %d 张牌" % [who_name, str(e.get("name", "")), who, value])
 			return true
 		"deny_draw":
 			draw_blocked[foe] = int(draw_blocked.get(foe, 0)) + value
-			_log("%s的「%s」生效：%s下回合不抽牌" % [src.display_name, str(e.get("name", "")), "敌方" if foe == "enemy" else "我方"])
+			_log("%s的「%s」生效：%s下回合不抽牌" % [who_name, str(e.get("name", "")), "敌方" if foe == "enemy" else "我方"])
 			return true
 		"add_card":
 			var cid := str(e.get("card_id", ""))
@@ -905,10 +1194,35 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bo
 			if proto == null:
 				return false
 			_hand_of(src.owner).append(proto)
-			_log("%s的「%s」生效：%s获得 1 张卡" % [src.display_name, str(e.get("name", "")), who])
+			_log("%s的「%s」生效：%s获得 1 张卡" % [who_name, str(e.get("name", "")), who])
 			return true
 		"reduce_damage", "no_counter", "forbid_move":
-			return false   # 常驻类，由 stat_of / damage_reduction / no_counter 查询，不在这里结算
+			# 常驻类：由 stat_of / damage_reduction / no_counter / can_move 查询，不在这里结算
+			# forgive：scope 为 all_friendly 的 reduce_damage 是光环，也不在这里打日志
+			if kind == "reduce_damage":
+				return false
+			return false
+		"ramp":
+			_gain(src.owner, value)
+			_log("%s的「%s」生效：获得 %d 点指挥点" % [who_name, str(e.get("name", "")), value])
+			return true
+		"mill":
+			var foe_owner := _opposite(src.owner)
+			for i in range(maxi(1, value)):
+				var dk: Array = _deck_of(foe_owner)
+				if dk.is_empty():
+					break
+				var thrown: Card = dk.pop_back()
+				_discard_of(foe_owner).append(thrown)
+			_log("%s的「%s」生效：对手弃 %d 张牌库顶的牌" % [who_name, str(e.get("name", "")), value])
+			return true
+		"summon":
+			var spec: Dictionary = e.get("unit", {})
+			var summoned := _summon_token(src, spec)
+			if summoned == null:
+				return false
+			_log("%s的「%s」召唤了%s" % [who_name, str(e.get("name", "")), summoned.display_name])
+			return true
 	var targets := _effect_targets(src, scope, extra)
 	if targets.is_empty():
 		return false
@@ -918,13 +1232,13 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bo
 		match kind:
 			"damage":
 				var dealt: int = t.take_damage(value)
-				_log("%s的「%s」对%s造成 %d 点伤害" % [src.display_name, str(e.get("name", "")), t.display_name, dealt])
+				_log("%s的「%s」对%s造成 %d 点伤害" % [who_name, str(e.get("name", "")), t.display_name, dealt])
 			"heal":
 				t.heal(value)
-				_log("%s的「%s」为%s恢复 %d 点生命" % [src.display_name, str(e.get("name", "")), t.display_name, value])
+				_log("%s的「%s」为%s恢复 %d 点生命" % [who_name, str(e.get("name", "")), t.display_name, value])
 			"shield":
 				t.shield += value
-				_log("%s的「%s」为%s添加 %d 点护盾" % [src.display_name, str(e.get("name", "")), t.display_name, value])
+				_log("%s的「%s」为%s添加 %d 点护盾" % [who_name, str(e.get("name", "")), t.display_name, value])
 			"stat_mod":
 				if str(e.get("stat", "")) == "attack":
 					t.attack += value
@@ -932,7 +1246,33 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bo
 				if vd > 0:
 					t.max_hp += vd
 					t.hp += vd
-				_log("%s的「%s」强化了%s" % [src.display_name, str(e.get("name", "")), t.display_name])
+				_log("%s的「%s」强化了%s" % [who_name, str(e.get("name", "")), t.display_name])
+			"suppress":
+				# 压制 = 下回合不能行动（挂 action 时机的 disable，回合开始的 _settle_status 会 block_actions）
+				t.add_buff(Buff.make("suppressed", 1, 1))
+				_log("%s的「%s」压制了%s" % [who_name, str(e.get("name", "")), t.display_name])
+			"bounce":
+				# 强制撤退：退回它自己的支援阵线第一个空格
+				var bpos: Array = board.position_of(t)
+				if bpos.is_empty():
+					continue
+				var back_line := _line_of(t.owner)
+				var slit := board.first_empty_unit_slot(back_line)
+				if slit == -1:
+					continue
+				board.move(str(bpos[0]), int(bpos[1]), back_line, slit)
+				t.has_moved = false
+				_log("%s的「%s」把%s逼退了" % [who_name, str(e.get("name", "")), t.display_name])
+			"execute":
+				# 处决：只看当前攻击力（不含 buff），够小就直接消灭
+				if t.is_hq:
+					continue
+				if t.attack > value:
+					_log("%s的「%s」无法处决%s（攻击力 %d 太高）" % [
+						who_name, str(e.get("name", "")), t.display_name, t.attack])
+					continue
+				t.hp = 0
+				_log("%s的「%s」消灭了%s" % [who_name, str(e.get("name", "")), t.display_name])
 			_:
 				pass
 		# 被特效打死的单位要清场，否则棋盘上会留一个 hp<=0 的幽灵格
@@ -941,6 +1281,28 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bo
 			board.remove(t)
 			_log("%s退场" % t.display_name)
 	return true
+
+
+## 召唤一个衍生物到我方支援阵线（满了就放弃）。返回召唤出来的 Unit 或 null。
+func _summon_token(src: Unit, spec: Dictionary) -> Unit:
+	var line := _line_of(src.owner)
+	var slot := board.first_empty_unit_slot(line)
+	if slot == -1:
+		return null
+	var u := Unit.from_dict({
+		"id": str(spec.get("id", "token")),
+		"name": str(spec.get("name", "援军")),
+		"hp": int(spec.get("hp", 1)),
+		"attack": int(spec.get("attack", 1)),
+		"owner": src.owner,
+		"operation_cost": 1,
+		"element": "none",
+		"unit_class": "infantry",
+	})
+	u.block_actions()
+	if not board.place(u, line, slot):
+		return null
+	return u
 
 
 ## 按 scope 解析出这次特效要作用到哪些单位（都相对于 src.owner）。
@@ -967,6 +1329,14 @@ func _effect_targets(src: Unit, scope: String, extra: Dictionary) -> Array:
 			var et = extra.get("target")
 			if et is Unit and et.owner == _opposite(own):
 				out.append(et)
+			elif et == null:
+				out.append_array(units_on_board(_opposite(own)))
+		"friendly_unit", "ally_unit":
+			var ft = extra.get("target")
+			if ft is Unit and ft.owner == own:
+				out.append(ft)
+			elif ft == null:
+				out.append_array(units_on_board(own))
 		"enemy_hq":
 			out.append(_opposite_hq(own))
 		"friendly_hq":
@@ -1010,8 +1380,20 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		return false
 	if _is_guarded(target) and not attacker.ignores_guard(): return false
 	if attacker.is_bomber() and board.has_fighter(tar[0]) and not target.is_fighter(): return false
+	# 烟幕：进场后的第一个己方回合内不能被攻击（KARDS Smokescreen）
+	if target.is_smokescreen() and _turn_of(target.owner) <= 1: return false
+	# 隐蔽：不能被主动选为目标（KARDS Covert）
+	if target.is_covert() and not attacker.ignores_target(): return false
 	_spend(attacker.owner,attacker.operation_cost)
-	attacker.has_attacked = true
+	# 狂怒可以攻击两次，所以这里累加而不是置 true；其余单位第二次也进不来（can_attack 挡住）
+	attacker.has_attacked = int(attacker.has_attacked) + 1
+	# 老兵：首次出手后攻防各 +1（KARDS Veteran）
+	if attacker.is_veteran() and not attacker.has_fired("kw_veteran"):
+		attacker.fired_effects.append("kw_veteran")
+		attacker.attack += 1
+		attacker.max_hp += 1
+		attacker.hp += 1
+		_log("%s晋升为老兵（攻防 +1）" % attacker.display_name)
 	# on_attack：只派发「号令」这类全局增益；fury 改成 passive（见 effects.json），
 	# 所以这里不会出现「攻击时对自己造成伤害」这种荒唐结算。
 	_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_ATTACK, {"target": target})
@@ -1019,9 +1401,19 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
 	# 被 AI 评分 / 预览 / 指令卡共用；塞进去会让指令卡也吃 Heavy Armor（§45.4.2 约定 3）。
 	if not dam.get("immune", false):
-		var red := effect_engine.damage_reduction(target)
+		var red := effect_engine.damage_reduction(target) + _keyword_damage_reduction(target)
 		if red > 0:
 			dam["damage"] = max(0, int(dam["damage"]) - red)
+	# 伏击：被攻击的单位先来一下（KARDS Ambush），每场战斗一次
+	if target.is_ambush() and not target.has_fired("kw_ambush"):
+		target.fired_effects.append("kw_ambush")
+		var amb: int = attacker.take_damage(maxi(1, stat_of(target, "attack")))
+		_log("%s伏击，先对%s造成%d点伤害" % [target.display_name, attacker.display_name, amb])
+		if attacker.hp <= 0:
+			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DESTROYED)
+			board.remove(attacker)
+			_log("%s退场" % attacker.display_name)
+			return true
 	var disc:int = target.take_damage(dam["damage"])
 	if not dam["immune"]:
 		_log("%s攻击%s,造成%d%s元素伤害"%[attacker.display_name,target.display_name,disc,Element.display_name(attacker.element)])
@@ -1046,6 +1438,10 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			_log("%s退场"%attacker.display_name)
 	if target.hp <= 0:
 		_dispatch_effects(target, EffectEngine.TRIGGER_ON_DESTROYED)
+		# 回收：阵亡时抽 1 张（KARDS Salvage）
+		if target.is_salvage():
+			_draw_into(target.owner, 1)
+			_log("%s的回收生效：抽 1 张牌" % target.display_name)
 		board.remove(target)
 		_log("%s退场"%target.display_name)
 	return true
@@ -1214,6 +1610,8 @@ func no_counter(attacker:Unit, target:Unit) -> bool:
 		return true
 	if attacker.is_artillery():
 		return true
+	if attacker.is_shock():
+		return true      # 震慑：被它打的单位不反击（KARDS Shock）
 	if target.is_bomber():
 		return true
 	return false

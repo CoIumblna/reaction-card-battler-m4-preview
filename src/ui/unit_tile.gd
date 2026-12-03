@@ -32,6 +32,7 @@ var _def_box: PanelContainer
 var _cost: PanelContainer
 var _cost_label: Label
 var _marks: Label
+var _kw: Label            # 词条带（名字带下面一行小字）
 var _hp_bar: ColorRect
 var _hp_bg: ColorRect
 
@@ -107,6 +108,19 @@ func _init() -> void:
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_name)
+
+	# ---- 词条带：名字带下面一行，斜体小字（KARDS 单位牌左下也是这个位置）
+	_kw = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_kw.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_kw.offset_left = 3
+	_kw.offset_right = -3
+	_kw.offset_top = NAME_H + 1
+	_kw.offset_bottom = NAME_H + 15
+	_kw.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kw.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_kw.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_kw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_kw)
 
 	# ---- 左上角行动花费（KARDS 的「行动点数」小圆牌）
 	_cost = PanelContainer.new()
@@ -203,6 +217,23 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 		_art_hint.text = str(u.display_name).substr(0, 1)
 
 	_name.text = str(u.display_name)
+
+	# 词条：用 CardLib.keyword_name 转中文（重甲 1 而不是 heavy_armor:1）
+	var kws: Array[String] = []
+	for k in u.keywords:
+		kws.append(CardLib.keyword_name(str(k)))
+	_kw.text = "、".join(kws)
+	_kw.visible = not kws.is_empty()
+
+	# 悬停显示完整规则（词条说明 + 技能说明），打仗时不用翻手册
+	var tips: Array[String] = []
+	for k in u.keywords:
+		var kd := CardLib.keyword_desc(str(k).split(":")[0])
+		if kd != "":
+			tips.append(kd)
+	if not u.abilities.is_empty():
+		tips.append(UiText.tf("tile_abilities", [u.abilities.size()]))
+	tooltip_text = "\n".join(tips)
 
 	# 行动花费：还要花几点行动点才能动（KARDS 黄色=可动 / 白色=动过了）
 	var op := int(u.operation_cost)

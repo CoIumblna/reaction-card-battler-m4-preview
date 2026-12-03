@@ -247,6 +247,7 @@ func _build() -> void:
 	add_child(_board_view)
 	_board_view.cell_clicked.connect(_on_cell_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
+	_board_view.unit_right_clicked.connect(_on_unit_right_clicked)
 	_board_view.blank_clicked.connect(_on_blank_clicked)
 
 	# ---- 战报
@@ -482,6 +483,13 @@ func _on_card_clicked(index: int) -> void:
 	hand_ctl.call("clear_selection")
 	play_ctl.call("cancel")
 	_refresh()
+
+
+## 右键场上单位 → 打开详情浮层（与手牌右键同一个 CardDetail）。
+func _on_unit_right_clicked(u: Unit) -> void:
+	if u == null or u.is_hq:
+		return
+	_detail.call("show_card", str(u.id))
 
 
 func _on_unit_clicked(u: Unit) -> void:
