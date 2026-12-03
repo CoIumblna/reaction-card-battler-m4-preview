@@ -13,8 +13,9 @@ extends Control
 
 signal close_requested()
 
-const PANEL_W := 560.0
-const PANEL_H := 460.0
+const PANEL_W := 700.0
+## 固定高度：卡片说明最多 3~4 行，再长就在右列里滚动，不撑高整块浮层。
+const PANEL_H := 336.0
 
 var _info = null            # CardInfo 实例
 var _card_id: String = ""
@@ -25,6 +26,7 @@ var _name: Label
 var _cost: Label
 var _stats: Label
 var _desc: Label
+var _rules: Label          # 词条 + 技能名（中文）
 var _src: Label
 var _link_btn: Button
 
@@ -61,23 +63,37 @@ func _build() -> void:
 	_panel.add_child(row)
 
 	# 左：卡图
+	# 卡图是 368x300 的横向画带，框也按这个比例给（312x254），
+	# 等比显示时才刚好铺满；给竖框会缩成中间一小块。
 	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(210, 360)
+	frame.custom_minimum_size = Vector2(312, 254)
+	# 不参与纵向拉伸：否则 HBox 会把它拉到整列高，卡图在留边里掉到底部去。
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	frame.clip_contents = true
 	row.add_child(frame)
 
 	_art = TextureRect.new()
 	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	# 详情是「看卡」的地方，卡图必须完整可见：
+	# KEEP_ASPECT_COVERED 会把 368x300 的画带拉进 210x360 的竖框里放大裁切，
+	# 结果只看得见半张脸（用户截图反馈）。这里改成等比留边显示。
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_art)
 
 	# 右：文字
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.add_child(scroll)
+
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
+	col.custom_minimum_size = Vector2(PANEL_W - 312.0 - 42.0, 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(col)
+	scroll.add_child(col)
 
 	_name = UiTheme.label("", UiTheme.FONT_XL, UiTheme.TEXT)
 	col.add_child(_name)
@@ -96,13 +112,14 @@ func _build() -> void:
 	_desc.custom_minimum_size = Vector2(280, 0)
 	col.add_child(_desc)
 
+	_rules = UiTheme.label("", UiTheme.FONT_SM, UiTheme.WARN)
+	_rules.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_rules.custom_minimum_size = Vector2(280, 0)
+	col.add_child(_rules)
+
 	_src = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_src.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	col.add_child(_src)
-
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(spacer)
 
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 8)
@@ -143,12 +160,29 @@ func show_card(card_id: String) -> void:
 	_art.texture = tex
 	_art.visible = tex != null
 
+	# 词条与技能：都翻成中文名，直接显示在详情里（不用再去翻 settings.json）
+	var bits: Array[String] = []
+	var kws: Array = d.get("keywords", [])
+	if not kws.is_empty():
+		var kn: Array[String] = []
+		for k in kws:
+			kn.append(CardLib.keyword_name(str(k)))
+		bits.append(UiText.t("battle_detail_keywords") + "：" + "、".join(kn))
+	var abs_: Array = d.get("abilities", [])
+	if not abs_.is_empty():
+		var an: Array[String] = []
+		for a in abs_:
+			an.append(CardLib.effect_name(str(a)) if CardLib.effect_name(str(a)) != str(a) else str(a))
+		bits.append(UiText.t("battle_detail_abilities") + "：" + "、".join(an))
+	_rules.text = "\n".join(bits)
+
 	var has_src := bool(_info.call("has_source", d))
 	_link_btn.visible = has_src
 	_link_btn.set_meta("url", str(d.get("url", "")))
 	visible = true
 	# 居中摆一下（父容器尺寸可能还没定，用 viewport 兜底）
 	var vp := get_viewport_rect().size
+	_panel.size = Vector2(PANEL_W, PANEL_H)
 	_panel.position = Vector2((vp.x - PANEL_W) * 0.5, maxf(20.0, (vp.y - PANEL_H) * 0.5))
 
 

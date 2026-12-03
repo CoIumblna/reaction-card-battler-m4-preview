@@ -13,7 +13,10 @@ signal card_right_clicked(index: int)
 const CARD_H := 300.0
 ## CardView 里 VBox 的实际内容高度会略超 300（名字条 + 卡图 + 元素 + 关键词 + 分隔 + 攻御 + 页脚），
 ## 缩放时按这个「真实占用高度」算，否则底部攻御数字会被切掉。
-const CARD_FULL_H := 332.0
+# 实测（tools 里量过 get_combined_minimum_size）= 351：名字 24 + 卡图 150 +
+# 元素行 23 + 词条 23 + 规则带 26 + 分隔 4 + 攻御 50 + 页脚 23，再加上 VBox 的间距。
+# 写小了底部「攻/御」就被窗口边缘切掉。
+const CARD_FULL_H := 352.0
 
 var _ctl = null
 var _cards: Array = []      # CardView 数组
@@ -61,12 +64,14 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 			"desc": card.desc, "abilities": card.abilities,
 		})
 		var x: float = float(xs[i]) if i < xs.size() else 0.0
-		# 宽度按 controller 给的卡宽缩放；高度再兜一次底，保证不超出可见区
-		# （CardView 内部 VBox 的内容可能撑到略高于 300，留 8px 余量）
+		# 宽度按 controller 给的卡宽缩放；高度按「这张卡的真实内容高度」再兜一次底。
+		# 不再用写死的 CARD_FULL_H：卡面版式一改（多一行说明、名字折行）常量就过期，
+		# 结果是底部的攻/御被窗口边缘切掉。get_combined_minimum_size() 每帧都是实测值。
+		var content_h: float = maxf(CARD_FULL_H, v.get_combined_minimum_size().y)
 		var scale: float = w / float(CardView.CARD_W)
 		var avail_h: float = maxf(1.0, size.y - 8.0)
-		scale = minf(scale, avail_h / CARD_FULL_H)
-		var drawn_h: float = CARD_FULL_H * scale
+		scale = minf(scale, avail_h / content_h)
+		var drawn_h: float = content_h * scale
 		var y: float = maxf(0.0, size.y - drawn_h)
 		if i == _selected:
 			y -= 14.0    # 选中的那张抬起来一点

@@ -46,6 +46,7 @@ var _name: Label
 var _meta: Label
 var _keywords: Label
 var _rule: Label           # 规则文字带（desc 的第一句）
+var _rule_bg: PanelContainer  # 规则文字的深色底
 var _atk_value: Label
 var _def_value: Label
 var _atk_title: Label
@@ -149,12 +150,22 @@ func _build() -> void:
 	box.add_child(_keywords)
 
 	# ---- 规则文字带（KARDS 卡面那行说明）
-	_rule = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	# 文字直接压在卡图上会看不清，所以套一层半透明深色底（KARDS 卡面的效果框也是深底）。
+	_rule_bg = PanelContainer.new()
+	var rsb := StyleBoxFlat.new()
+	rsb.bg_color = Color(0.04, 0.05, 0.07, 0.72)
+	rsb.set_corner_radius_all(4)
+	rsb.set_content_margin_all(3)
+	_rule_bg.add_theme_stylebox_override("panel", rsb)
+	_rule_bg.custom_minimum_size = Vector2(0, 30)
+	box.add_child(_rule_bg)
+
+	_rule = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
 	_rule.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_rule.max_lines_visible = 2
-	_rule.custom_minimum_size = Vector2(0, 26)
 	_rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_rule)
+	_rule.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_rule_bg.add_child(_rule)
 
 	var sep := HSeparator.new()
 	box.add_child(sep)
@@ -259,6 +270,8 @@ func set_card(card: Dictionary) -> void:
 	if _rule != null:
 		_rule.text = rule
 		_rule.visible = rule != ""
+	if _rule_bg != null:
+		_rule_bg.visible = rule != ""
 
 	# 单位卡：左攻右御。指令卡没有攻防，改成「效果 / 目标」——
 	# 以前指令卡底部一律显示「攻 0 御 0」，一排指令卡全是 0，等于没信息。

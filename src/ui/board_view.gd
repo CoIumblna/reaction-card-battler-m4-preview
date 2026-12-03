@@ -16,6 +16,8 @@ signal unit_right_clicked(unit: Unit)
 signal blank_clicked()
 
 const TILE_GAP := 6.0
+## 左侧线名条宽度：棋盘整体右移这么多，给「敌方支援线 / 前线 / 我方支援线」让位。
+const LANE_LABEL_W := 62.0
 
 var _layout = null            # BoardLayout 实例
 var _cells: Dictionary = {}   # "line:index" -> PanelContainer
@@ -24,6 +26,7 @@ var _marks: Dictionary = {}   # 同上 -> 高亮类型 "move" / "attack" / ""
 var _flash: Dictionary = {}   # "line:index" -> 剩余闪烁秒数
 
 var _flash_timer: float = 0.0
+var _lane_labels: Array = []
 
 
 func _ready() -> void:
@@ -40,6 +43,41 @@ func _build() -> void:
 	_cells.clear()
 	_tiles.clear()
 
+	# ---- 前线底带：中间那条比两边亮一点，KARDS 的前线是最显眼的一条
+	var grid: Rect2 = _layout.grid_rect()
+	var front_rect: Rect2 = _layout.cell_rect("front", 0)
+	var band := ColorRect.new()
+	band.position = Vector2(LANE_LABEL_W - 6.0, front_rect.position.y - 6.0)
+	band.size = Vector2(grid.size.x + 12.0, front_rect.size.y + 12.0)
+	band.color = Color(1.0, 0.78, 0.30, 0.055)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(band)
+	var band_line := ColorRect.new()
+	band_line.position = band.position
+	band_line.size = Vector2(band.size.x, 1.0)
+	band_line.color = Color(1.0, 0.78, 0.30, 0.22)
+	band_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(band_line)
+	var band_line2 := ColorRect.new()
+	band_line2.position = band.position + Vector2(0, band.size.y - 1.0)
+	band_line2.size = Vector2(band.size.x, 1.0)
+	band_line2.color = Color(1.0, 0.78, 0.30, 0.22)
+	band_line2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(band_line2)
+
+	# ---- 左侧三条线名（竖排、竖排字太麻烦，就横排 3 字 + 小字号）
+	for line in _layout.line_order():
+		var r: Rect2 = _layout.cell_rect(str(line), 0)
+		var nm := UiTheme.label(UiText.t("lane_" + str(line)), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+		nm.position = Vector2(2.0, r.position.y)
+		nm.size = Vector2(LANE_LABEL_W - 6.0, r.size.y)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nm.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(nm)
+		_lane_labels.append(nm)
+
 	for cell in _layout.all_cells():
 		var line := str(cell["line"])
 		var index := int(cell["index"])
@@ -47,12 +85,13 @@ func _build() -> void:
 		var key := "%s:%d" % [line, index]
 
 		var panel := PanelContainer.new()
-		panel.position = rect.position
+		panel.position = rect.position + Vector2(LANE_LABEL_W, 0.0)
 		panel.size = rect.size
 		panel.custom_minimum_size = rect.size
 		panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = UiTheme.PANEL.darkened(0.25)
+		# 支援线是后方，底色压暗；前线保持原色，配合上面的淡金底带
+		sb.bg_color = UiTheme.PANEL.darkened(0.38) if line != "front" else UiTheme.PANEL.darkened(0.12)
 		sb.set_corner_radius_all(8)
 		sb.set_border_width_all(1)
 		sb.border_color = UiTheme.LINE
@@ -67,8 +106,8 @@ func _build() -> void:
 		panel.add_child(tile)
 		_tiles[key] = tile
 
-	custom_minimum_size = _layout.grid_rect().size
-	size = _layout.grid_rect().size
+	custom_minimum_size = _layout.grid_rect().size + Vector2(LANE_LABEL_W, 0.0)
+	size = custom_minimum_size
 
 
 ## 外部（battle_screen）每次刷新时调。

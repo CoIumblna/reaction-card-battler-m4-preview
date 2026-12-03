@@ -74,8 +74,16 @@ func _list_deck_paths() -> Array:
 	dir.list_dir_begin()
 	var fn := dir.get_next()
 	while fn != "":
-		if not dir.current_is_dir() and fn.ends_with(".json") and not fn.begins_with("enemy_"):
-			out.append(DECKS_DIR + fn)
+		# 跳过敌方牌组（enemy_*）与默认兜底牌组（player_deck.json）。
+		# player_deck.json 只是「battle_screen 找不到选中的牌组时」的兜底，
+		# 它和 deck_01 内容相同，列出来菜单里会出现两条一模一样的「烈焰快攻」。
+		if dir.current_is_dir() or not fn.ends_with(".json"):
+			fn = dir.get_next()
+			continue
+		if fn.begins_with("enemy_") or fn == "player_deck.json":
+			fn = dir.get_next()
+			continue
+		out.append(DECKS_DIR + fn)
 		fn = dir.get_next()
 	dir.list_dir_end()
 	out.sort()      # 目录顺序不保证稳定，排序后菜单里每次顺序一致

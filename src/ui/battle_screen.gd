@@ -36,7 +36,9 @@ var _hint: Label
 var _turn_label: Label
 var _energy_label: Label
 var _hq_label: Label
-var _deck_label: Label
+var _deck_label: Button      # 「牌库 N」做成了按钮，点开能看牌库里还剩什么
+var _discard_label: Button   # 「弃牌 N」同理
+var _pile: Control           # 牌堆查看器浮层
 var _end_btn: Button
 var _mulligan_btn: Button
 var _hq_btn: Button
@@ -213,8 +215,19 @@ func _build() -> void:
 	row.add_child(_energy_label)
 	_hq_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
 	row.add_child(_hq_label)
-	_deck_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+	_deck_label = Button.new()
+	_deck_label.flat = true
+	_deck_label.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
+	_deck_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
+	_deck_label.pressed.connect(_on_deck_pressed)
 	row.add_child(_deck_label)
+
+	_discard_label = Button.new()
+	_discard_label.flat = true
+	_discard_label.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
+	_discard_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
+	_discard_label.pressed.connect(_on_discard_pressed)
+	row.add_child(_discard_label)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -243,7 +256,7 @@ func _build() -> void:
 
 	# ---- 棋盘
 	_board_view = load("res://src/ui/board_view.gd").new()
-	_board_view.position = Vector2(24, 84)
+	_board_view.position = Vector2(12, 84)
 	add_child(_board_view)
 	_board_view.cell_clicked.connect(_on_cell_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
@@ -259,8 +272,8 @@ func _build() -> void:
 	lp_sb.border_color = UiTheme.LINE
 	lp_sb.set_content_margin_all(10)
 	_log_panel.add_theme_stylebox_override("panel", lp_sb)
-	_log_panel.position = Vector2(840, 84)
-	_log_panel.size = Vector2(416, 340)
+	_log_panel.position = Vector2(884, 84)
+	_log_panel.size = Vector2(372, 340)
 	add_child(_log_panel)
 
 	var log_col := VBoxContainer.new()
@@ -282,17 +295,25 @@ func _build() -> void:
 
 	# ---- 提示行
 	_hint = UiTheme.label("", UiTheme.FONT_MD, UiTheme.WARN)
-	_hint.position = Vector2(24, 440)
-	_hint.size = Vector2(1280, 24)
+	# 提示行贴在战报面板下面：棋盘到 438 就结束了，中间这行不再占手牌的位置，
+# 手牌区因此能拿到 356px（CardView 实测最小高 352，少一点都不够）。
+	_hint.position = Vector2(884, 428)
+	_hint.size = Vector2(372, 20)
 	add_child(_hint)
 
 	# ---- 手牌
 	_hand_view = load("res://src/ui/hand_view.gd").new()
-	_hand_view.position = Vector2(0, 468)
-	_hand_view.size = Vector2(1280, 320)
+	_hand_view.position = Vector2(0, 444)
+	_hand_view.size = Vector2(1280, 356)
 	add_child(_hand_view)
 	_hand_view.card_clicked.connect(_on_card_clicked)
 	_hand_view.card_right_clicked.connect(_on_card_right_clicked)
+
+	# ---- 牌堆查看器（点顶栏「牌库 N」/「弃牌 N」打开）
+	_pile = load("res://src/ui/pile_view.gd").new()
+	add_child(_pile)
+	_pile.visible = false
+	_pile.card_picked.connect(_on_pile_card_picked)
 
 	# ---- 卡牌详情浮层（右键手牌 / 右键棋盘单位打开；最后加 = 盖在最上层）
 	_detail = load("res://src/ui/card_detail.gd").new()
@@ -319,6 +340,7 @@ func _refresh() -> void:
 		U("battle_player_hq"), int(sheet.get("player_hq_hp", 0)),
 		U("battle_enemy_hq"), int(sheet.get("enemy_hq_hp", 0))]
 	_deck_label.text = "%s %d" % [U("battle_deck_left"), int(sheet.get("deck_left", 0))]
+	_discard_label.text = "%s %d" % [U("battle_discard_left"), (sheet.get("discard_cards", []) as Array).size()]
 
 	var sel: int = int(hand_ctl.get("selected"))
 	_hand_view.call("refresh", sheet, sel, hand_ctl.get("mulligan_picked"))
@@ -483,6 +505,32 @@ func _on_card_clicked(index: int) -> void:
 	hand_ctl.call("clear_selection")
 	play_ctl.call("cancel")
 	_refresh()
+
+
+## 点「牌库 N」→ 看牌库里还剩哪些牌（按费用排序，方便判断还能抽到什么）。
+func _on_deck_pressed() -> void:
+	if battle == null:
+		return
+	var sheet := battle.snapshot()
+	var cards: Array = (sheet.get("deck_cards", []) as Array).duplicate()
+	cards.sort_custom(func(a: Card, b: Card) -> bool:
+		if a.cost != b.cost:
+			return a.cost < b.cost
+		return str(a.display_name) < str(b.display_name))
+	_pile.call("show_pile", "pile_deck", cards, int(sheet.get("deck_left", 0)))
+
+
+## 点「弃牌 N」→ 看已经打掉/被弃掉的牌。
+func _on_discard_pressed() -> void:
+	if battle == null:
+		return
+	var sheet := battle.snapshot()
+	_pile.call("show_pile", "pile_discard", sheet.get("discard_cards", []))
+
+
+## 点牌堆里的某张卡 → 打开它的详情（牌堆里的卡也能看效果，和手牌一致）。
+func _on_pile_card_picked(card_id: String) -> void:
+	_detail.call("show_card", card_id)
 
 
 ## 右键场上单位 → 打开详情浮层（与手牌右键同一个 CardDetail）。

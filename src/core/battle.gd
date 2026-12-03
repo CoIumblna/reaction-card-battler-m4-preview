@@ -605,6 +605,11 @@ func snapshot() -> Dictionary:
 		"enemy_hq_abilities": ehq.abilities.duplicate() if ehq != null else [],
 		"active_used": {"player": active_used.get("player", []).duplicate(), "enemy": active_used.get("enemy", []).duplicate()},
 		"draw_blocked": draw_blocked.duplicate(),
+		# 牌库 / 弃牌堆的内容（给界面「看牌堆」用）。
+		# 只复制数组壳子，元素仍是同一批 Card 对象 —— 只读，不会改动对局状态。
+		"deck_cards": deck.duplicate(),
+		"discard_cards": discard.duplicate(),
+		"enemy_discard_cards": enemy_discard.duplicate(),
 	}
 
 

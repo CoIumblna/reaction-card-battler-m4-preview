@@ -33,6 +33,7 @@ var _cost: PanelContainer
 var _cost_label: Label
 var _marks: Label
 var _kw: Label            # 词条带（名字带下面一行小字）
+var _kw_bg: ColorRect
 var _hp_bar: ColorRect
 var _hp_bg: ColorRect
 
@@ -110,7 +111,16 @@ func _init() -> void:
 	add_child(_name)
 
 	# ---- 词条带：名字带下面一行，斜体小字（KARDS 单位牌左下也是这个位置）
-	_kw = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	# 词条带同样压在卡图上，先铺一条深底
+	_kw_bg = ColorRect.new()
+	_kw_bg.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_kw_bg.offset_top = NAME_H
+	_kw_bg.offset_bottom = NAME_H + 16
+	_kw_bg.color = Color(0.04, 0.05, 0.07, 0.62)
+	_kw_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_kw_bg)
+
+	_kw = UiTheme.label("", UiTheme.FONT_SM, UiTheme.WARN)
 	_kw.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_kw.offset_left = 3
 	_kw.offset_right = -3
@@ -224,6 +234,7 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 		kws.append(CardLib.keyword_name(str(k)))
 	_kw.text = "、".join(kws)
 	_kw.visible = not kws.is_empty()
+	_kw_bg.visible = _kw.visible
 
 	# 悬停显示完整规则（词条说明 + 技能说明），打仗时不用翻手册
 	var tips: Array[String] = []
