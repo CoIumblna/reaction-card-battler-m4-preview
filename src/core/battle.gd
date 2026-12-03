@@ -405,6 +405,9 @@ func _ai_deploy_best(owner: String) -> void:
 ## _ai() 的第 4 段：把手里能用的指令卡打出去。
 ## 老版本这里直接跳过 order 卡，导致 AI 永远不造成指令伤害，balance_sim 大量 RUNNING。
 func _ai_play_orders(owner: String) -> void:
+	# 【顺序】先开技能再打牌。技能不消耗行动、只花能量，先开能吃到 buff/召唤物，
+	# 也让「技能」在对局里真的出现（原来放在末尾，遇到「没牌可打」提前 return 就永远开不出来）。
+	_ai_use_skills(owner)
 	if _energy_of(owner) <= 0:
 		return
 	# 一轮最多打 2 张，免得一张低费牌把整回合能量烧光还看不见节奏
@@ -415,6 +418,41 @@ func _ai_play_orders(owner: String) -> void:
 		var tgt := _ai_order_target(owner, piece)
 		if not _play_order_for(owner, piece, tgt):
 			return
+
+
+## AI 用主动技能：按「打得死 > 加血/护盾 > 其它」挑一个就开，一回合最多开一个。
+func _ai_use_skills(owner: String) -> void:
+	var foe := _opposite(owner)
+	for u in units_on_board(owner):
+		if u.is_hq or u.hp <= 0:
+			continue
+		for sk in active_skills_of(u):
+			if not bool(sk.get("ready", false)):
+				continue
+			var eid := str(sk.get("id", ""))
+			var e := effect_engine.get_effect(eid)
+			if e.is_empty():
+				continue
+			var tgt2: Unit = null
+			if bool(sk.get("needs_target", false)):
+				if str(e.get("scope", "")) == "enemy_unit":
+					tgt2 = _ai_order_target(owner, _skill_as_card(e, eid))
+				else:
+					tgt2 = _ai_order_target(owner, _skill_as_card(e, eid))
+				if tgt2 == null:
+					continue
+			if use_unit_active(u, eid, tgt2):
+				return
+
+
+## 把一条特效包装成「假的 Card」只为了让 _ai_order_target 复用挑目标的逻辑。
+func _skill_as_card(e: Dictionary, eid: String) -> Card:
+	var c := Card.new()
+	c.id = eid
+	c.kind = str(e.get("kind", ""))
+	c.power = int(e.get("value", 0))
+	c.target = "enemy" if str(e.get("scope", "")) == "enemy_unit" else "self"
+	return c
 
 
 ## 挑一张「现在打了不亏」的指令卡：按 kind 的优先级排队。
