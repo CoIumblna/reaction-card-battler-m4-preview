@@ -43,6 +43,7 @@ var _hq_btn: Button
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
+var _detail: Control
 
 var _ai_accum: float = 0.0
 var _dirty: bool = true
@@ -64,7 +65,7 @@ func _ready() -> void:
 	fx.call("set_enabled", bool(sg.get("fx_enabled")))
 
 	_build()
-	_new_battle(1)
+	_new_battle(int(GameState.seed_value))
 	_refresh()
 
 
@@ -74,8 +75,15 @@ func _new_battle(seed_value: int = 1) -> void:
 	var table := ReactionTable.new()
 	table.load_from_file("res://data/tables/reactions.json")
 
-	var deck := DataLoader.load_deck(PLAYER_DECK_PATH)
-	var phq := DataLoader.load_deck_hq(PLAYER_DECK_PATH)
+	# 玩家牌组：主菜单选的（GameState.selected_deck），没选就用默认那套。
+	var player_deck_path := str(GameState.selected_deck)
+	if player_deck_path == "" or not FileAccess.file_exists(player_deck_path):
+		player_deck_path = PLAYER_DECK_PATH
+	var deck := DataLoader.load_deck(player_deck_path)
+	if deck.is_empty():
+		player_deck_path = PLAYER_DECK_PATH
+		deck = DataLoader.load_deck(player_deck_path)
+	var phq := DataLoader.load_deck_hq(player_deck_path)
 
 	# 【对手要真的不一样】主菜单选的关卡记在 GameState 里，这里按它取 enemies.json 的条目：
 	# 每个对手自带一套牌组（deck 字段）和一张总部（hq 字段）。
@@ -88,6 +96,12 @@ func _new_battle(seed_value: int = 1) -> void:
 	var ehq: Dictionary = DataLoader.load_hq(str(level.get("hq", "hq_default")))
 	if ehq.is_empty():
 		ehq = DataLoader.load_deck_hq(enemy_deck_path)
+	# enemies.json 的 hp 是这个**关卡**的总部血量（难度），优先于总部卡自带的 defense：
+	# 同一个「征召站」在简单关和挑战关里该有不同的血，否则菜单上写的防御和实战对不上。
+	var lvl_hp := int(level.get("hp", 0))
+	if lvl_hp > 0:
+		ehq = ehq.duplicate()
+		ehq["defense"] = lvl_hp
 
 	var me := Unit.from_dict({
 		"id": "player", "name": UiText.t("battle_player_name"), "hp": 60, "attack": 0,
@@ -277,6 +291,12 @@ func _build() -> void:
 	_hand_view.size = Vector2(1280, 320)
 	add_child(_hand_view)
 	_hand_view.card_clicked.connect(_on_card_clicked)
+	_hand_view.card_right_clicked.connect(_on_card_right_clicked)
+
+	# ---- 卡牌详情浮层（右键手牌 / 右键棋盘单位打开；最后加 = 盖在最上层）
+	_detail = load("res://src/ui/card_detail.gd").new()
+	add_child(_detail)
+	_detail.visible = false
 
 
 func U(key: String) -> String:
@@ -412,6 +432,19 @@ func _legal_attacks_map(sheet: Dictionary) -> Dictionary:
 
 
 # ================================================================ 输入
+
+## 右键卡牌 = 看详情（不消耗任何行动）。
+func _on_card_right_clicked(index: int) -> void:
+	if battle == null:
+		return
+	var hand: Array = battle.hand
+	if index < 0 or index >= hand.size():
+		return
+	var card: Card = hand[index]
+	if card == null:
+		return
+	_detail.call("show_card", str(card.id))
+
 
 func _on_card_clicked(index: int) -> void:
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
@@ -551,7 +584,7 @@ func _pick_enemy_target() -> Unit:
 
 
 func _on_restart() -> void:
-	_new_battle(int(Time.get_unix_time_from_system()) % 100000)
+	_new_battle(int(Time.get_unix_time_from_system() * 1000.0) % 1000000007)
 	_refresh()
 
 

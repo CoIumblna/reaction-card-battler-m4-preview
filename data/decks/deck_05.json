@@ -1,0 +1,28 @@
+{
+  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
+  "name": "疾风扩散",
+  "hq": "hq_command",
+  "cards": [
+    { "id": "g045", "count": 2 },
+    { "id": "g047", "count": 2 },
+    { "id": "g042", "count": 2 },
+    { "id": "g043", "count": 2 },
+    { "id": "g048", "count": 2 },
+    { "id": "g049", "count": 2 },
+    { "id": "wind", "count": 2 },
+    { "id": "dog", "count": 2 },
+    { "id": "g023", "count": 2 },
+    { "id": "g027", "count": 2 },
+    { "id": "g033", "count": 2 },
+    { "id": "g114", "count": 2 },
+    { "id": "fire_bolt", "count": 2 },
+    { "id": "g098", "count": 2 },
+    { "id": "g099", "count": 2 },
+    { "id": "g117", "count": 2 },
+    { "id": "thunder_strike", "count": 2 },
+    { "id": "water_blade", "count": 2 },
+    { "id": "g084", "count": 1 },
+    { "id": "g085", "count": 1 },
+    { "id": "g089", "count": 1 }
+  ]
+}

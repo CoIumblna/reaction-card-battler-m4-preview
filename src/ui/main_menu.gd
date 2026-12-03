@@ -1,17 +1,39 @@
 extends RefCounted
-## 主菜单的数据层：关卡列表来自数据表，按钮可用性来自存档状态。
+## 主菜单的数据层：牌组列表 / 关卡列表都来自数据表，按钮可用性来自存档状态。
 ##
 ## 规格：docs/implementation-tasks.md §37.10
 ##
-## 【硬约束：本文件不许出现任何卡牌名 / 敌人名】
+## 【硬约束：本文件不许出现任何卡牌名 / 敌人名 / 牌组名】
 ## ui_menu_test 会把 data/tables 里的中文名逐个当成子串在本文件里搜，命中即判红。
-## 所以关卡名字一律从 DataLoader 读，绝不写死；这也是「加一张敌人卡不用改 UI」的前提。
+## 所以名字一律从 DataLoader 读，绝不写死；这也是「加一套牌组不用改 UI」的前提。
 
 const ENEMIES_PATH := "res://data/tables/enemies.json"
+const DECKS_DIR := "res://data/decks/"
 const SAVE_SLOT := 1
 
 
-## 关卡列表：[{id, display_name, hp, attack, ...}]，条数与 enemies.json 一致。
+## 可选的玩家牌组：[{path, name, hq, hq_name, size}]。
+## 只列「能被 load_deck 正常读出来」的 —— 坏牌组不应该出现在菜单里。
+func deck_entries() -> Array:
+	var out: Array = []
+	for path in _list_deck_paths():
+		var cards := DataLoader.load_deck(path)
+		if cards.is_empty():
+			continue            # 张数不对 / 未知 id：静默跳过，菜单不该因此崩
+		var data := DataLoader.load_json(path)
+		var hq_id := DataLoader.load_deck_hq_id(path)
+		var hq := DataLoader.load_hq(hq_id)
+		out.append({
+			"path": path,
+			"name": str(data.get("name", path.get_file())),
+			"hq": hq_id,
+			"hq_name": str(hq.get("name", hq_id)),
+			"size": cards.size(),
+		})
+	return out
+
+
+## 关卡列表：[{id, display_name, hp, attack, element, deck, hq, ...}]，条数与 enemies.json 一致。
 func level_entries() -> Array:
 	var out: Array = []
 	for u in DataLoader.load_enemies(ENEMIES_PATH):
@@ -37,3 +59,24 @@ func button_states() -> Dictionary:
 
 func has_continue() -> bool:
 	return SaveSystem.has_save(SAVE_SLOT)
+
+
+# ---------------------------------------------------------------- 内部
+
+## 扫 data/decks/ 下的 *.json，排除掉敌方关卡用的那几套。
+## 敌方牌组用 enemy_ 前缀命名（见 data/tables/enemies.json 的 deck 字段），
+## 这样「加一套玩家牌组 = 丢一个 json 进去」，不用改这个文件。
+func _list_deck_paths() -> Array:
+	var out: Array = []
+	var dir := DirAccess.open(DECKS_DIR)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var fn := dir.get_next()
+	while fn != "":
+		if not dir.current_is_dir() and fn.ends_with(".json") and not fn.begins_with("enemy_"):
+			out.append(DECKS_DIR + fn)
+		fn = dir.get_next()
+	dir.list_dir_end()
+	out.sort()      # 目录顺序不保证稳定，排序后菜单里每次顺序一致
+	return out

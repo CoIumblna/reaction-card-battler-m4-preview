@@ -1,0 +1,32 @@
+{
+  "_note": "敌方关卡牌组（1 总部 + 39 张）。",
+  "name": "岩傀儡的壁垒",
+  "hq": "hq_fortress",
+  "cards": [
+    { "id": "artillery", "count": 2 },
+    { "id": "g059", "count": 2 },
+    { "id": "g066", "count": 2 },
+    { "id": "g015", "count": 2 },
+    { "id": "g021", "count": 2 },
+    { "id": "g028", "count": 2 },
+    { "id": "g029", "count": 2 },
+    { "id": "g034", "count": 2 },
+    { "id": "g042", "count": 2 },
+    { "id": "g055", "count": 2 },
+    { "id": "g056", "count": 2 },
+    { "id": "g116", "count": 2 },
+    { "id": "g096", "count": 2 },
+    { "id": "g127", "count": 2 },
+    { "id": "g084", "count": 1 },
+    { "id": "g085", "count": 1 },
+    { "id": "g089", "count": 1 },
+    { "id": "g097", "count": 1 },
+    { "id": "g103", "count": 1 },
+    { "id": "g104", "count": 1 },
+    { "id": "g111", "count": 1 },
+    { "id": "g112", "count": 1 },
+    { "id": "g113", "count": 1 },
+    { "id": "g114", "count": 1 },
+    { "id": "g115", "count": 1 }
+  ]
+}

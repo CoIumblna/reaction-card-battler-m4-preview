@@ -56,7 +56,8 @@ const UNIT_CLASSES: Array[String] = ["", "infantry", "tank", "artillery", "fight
 const KEYWORDS: Array[String] = ["blitz", "guard"]
 
 ## 指令卡的种类。与 tools/validate_data.gd 的 KNOWN_CARD_KINDS 保持一致。
-const CARD_KINDS: Array[String] = ["damage", "shield", "heal"]
+## 【改这里时必须同步 validate_data.gd 与 battle.gd 的 play_card 分支】
+const CARD_KINDS: Array[String] = ["damage", "shield", "heal", "draw", "buff", "energy"]
 
 ## 指令卡可以指向谁。damage 打敌方、shield/heal 加自己。
 const TARGETS: Array[String] = ["enemy", "self"]
@@ -112,7 +113,7 @@ const EFFECT_SCOPES: Array[String] = [
 ]
 const EFFECT_KINDS: Array[String] = [
 	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
-	"draw", "add_card", "no_counter", "forbid_move",
+	"draw", "add_card", "no_counter", "forbid_move", "shield",
 ]
 
 const EFFECT_TRIGGER_NAMES := {
@@ -174,6 +175,9 @@ const CARD_KIND_NAMES := {
 	"damage": "伤害",
 	"shield": "护盾",
 	"heal": "治疗",
+	"draw": "抽牌",
+	"buff": "强化",
+	"energy": "充能",
 }
 
 const TARGET_NAMES := {

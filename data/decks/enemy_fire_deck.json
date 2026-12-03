@@ -1,0 +1,27 @@
+{
+  "_note": "敌方关卡牌组（1 总部 + 39 张）。",
+  "name": "火史莱姆的烈焰",
+  "hq": "hq_levy",
+  "cards": [
+    { "id": "footman", "count": 2 },
+    { "id": "water", "count": 2 },
+    { "id": "archer", "count": 2 },
+    { "id": "artillery", "count": 2 },
+    { "id": "g017", "count": 2 },
+    { "id": "g020", "count": 2 },
+    { "id": "g045", "count": 2 },
+    { "id": "g047", "count": 2 },
+    { "id": "g059", "count": 2 },
+    { "id": "g066", "count": 2 },
+    { "id": "g078", "count": 2 },
+    { "id": "g084", "count": 2 },
+    { "id": "g085", "count": 2 },
+    { "id": "g089", "count": 2 },
+    { "id": "g097", "count": 2 },
+    { "id": "g103", "count": 2 },
+    { "id": "g104", "count": 2 },
+    { "id": "g111", "count": 2 },
+    { "id": "g112", "count": 2 },
+    { "id": "g113", "count": 1 }
+  ]
+}

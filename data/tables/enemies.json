@@ -1,8 +1,42 @@
 ﻿{
-  "_note": "敌人数据。immunities：免疫的元素 id 列表（免疫该元素伤害、不触发反应）。",
-  "enemies": [
-    { "id": "slime", "name": "史莱姆", "hp": 24, "attack": 4, "immunities": [] },
-    { "id": "fire_slime", "name": "火史莱姆", "hp": 20, "attack": 4, "immunities": ["fire"] },
-    { "id": "golem", "name": "岩傀儡", "hp": 40, "attack": 6, "immunities": ["geo"] }
-  ]
+ "_note": "敌人 / 关卡表。hp = 敌方总部防御力，attack = 敌方总部攻击力（总部也能攻击）。deck = 该关卡使用哪套牌组，hq = 该关卡的总部卡 id。",
+ "enemies": [
+  {
+   "id": "slime",
+   "name": "史莱姆",
+   "hp": 24,
+   "attack": 4,
+   "immunities": [],
+   "deck": "res://data/decks/enemy_deck.json",
+   "hq": "hq_default",
+   "desc": "最基础的对手。均衡的杂牌军，适合第一次交手。",
+   "level": "新手"
+  },
+  {
+   "id": "fire_slime",
+   "name": "火史莱姆",
+   "hp": 22,
+   "attack": 5,
+   "immunities": [
+    "fire"
+   ],
+   "deck": "res://data/decks/enemy_fire_deck.json",
+   "hq": "hq_levy",
+   "desc": "免疫火元素，带烈焰快攻牌组。别用火球砸它。",
+   "level": "进阶"
+  },
+  {
+   "id": "golem",
+   "name": "岩傀儡",
+   "hp": 34,
+   "attack": 6,
+   "immunities": [
+    "geo"
+   ],
+   "deck": "res://data/decks/enemy_geo_deck.json",
+   "hq": "hq_fortress",
+   "desc": "免疫岩元素，铁壁牌组。它不好打，但它也不快。",
+   "level": "挑战"
+  }
+ ]
 }

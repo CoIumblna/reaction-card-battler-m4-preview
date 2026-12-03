@@ -1,0 +1,25 @@
+{
+  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
+  "name": "万象中速",
+  "hq": "hq_default",
+  "cards": [
+    { "id": "archer", "count": 2 },
+    { "id": "artillery", "count": 2 },
+    { "id": "g017", "count": 2 },
+    { "id": "g020", "count": 2 },
+    { "id": "g045", "count": 2 },
+    { "id": "g047", "count": 2 },
+    { "id": "g059", "count": 2 },
+    { "id": "g066", "count": 2 },
+    { "id": "g078", "count": 2 },
+    { "id": "g129", "count": 2 },
+    { "id": "g131", "count": 2 },
+    { "id": "g084", "count": 3 },
+    { "id": "g085", "count": 3 },
+    { "id": "g089", "count": 3 },
+    { "id": "g097", "count": 2 },
+    { "id": "g103", "count": 2 },
+    { "id": "g104", "count": 2 },
+    { "id": "g111", "count": 2 }
+  ]
+}

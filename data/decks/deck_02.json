@@ -1,0 +1,25 @@
+{
+  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
+  "name": "深水控制",
+  "hq": "hq_bunker",
+  "cards": [
+    { "id": "g017", "count": 2 },
+    { "id": "g020", "count": 2 },
+    { "id": "g011", "count": 2 },
+    { "id": "g015", "count": 2 },
+    { "id": "g018", "count": 2 },
+    { "id": "g021", "count": 2 },
+    { "id": "g022", "count": 2 },
+    { "id": "g028", "count": 2 },
+    { "id": "g029", "count": 2 },
+    { "id": "g071", "count": 2 },
+    { "id": "g012", "count": 2 },
+    { "id": "g084", "count": 3 },
+    { "id": "g085", "count": 3 },
+    { "id": "g089", "count": 3 },
+    { "id": "g097", "count": 2 },
+    { "id": "g112", "count": 2 },
+    { "id": "g113", "count": 2 },
+    { "id": "g083", "count": 2 }
+  ]
+}

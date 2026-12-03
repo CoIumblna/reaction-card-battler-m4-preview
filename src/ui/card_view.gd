@@ -47,6 +47,8 @@ var _meta: Label
 var _keywords: Label
 var _atk_value: Label
 var _def_value: Label
+var _atk_title: Label
+var _def_title: Label
 var _foot: Label
 
 var _flat: StyleBoxFlat       # 本实例私有的卡面样式（不碰主题共享资源）
@@ -152,11 +154,13 @@ func _build() -> void:
 	var stats := HBoxContainer.new()
 	box.add_child(stats)
 
-	_atk_value = _stat_block(stats, "攻", HORIZONTAL_ALIGNMENT_LEFT)
+	_atk_title = UiTheme.label("攻", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_atk_value = _stat_block(stats, _atk_title, HORIZONTAL_ALIGNMENT_LEFT)
 	var mid := Control.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.add_child(mid)
-	_def_value = _stat_block(stats, "御", HORIZONTAL_ALIGNMENT_RIGHT)
+	_def_title = UiTheme.label("御", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_def_value = _stat_block(stats, _def_title, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# ---- 页脚 id × 张数
 	_foot = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
@@ -165,13 +169,12 @@ func _build() -> void:
 	box.add_child(_foot)
 
 
-## 底部一个数值块：小标签 + 大数字
-func _stat_block(parent: Control, title: String, align: int) -> Label:
+## 底部一个数值块：小标签 + 大数字（标签由调用方造好传进来，方便指令卡改文案）
+func _stat_block(parent: Control, t: Label, align: int) -> Label:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	parent.add_child(v)
 
-	var t := UiTheme.label(title, UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	t.horizontal_alignment = align
 	v.add_child(t)
 
@@ -236,8 +239,18 @@ func set_card(card: Dictionary) -> void:
 	_keywords.text = "、".join(kws) if not kws.is_empty() else " "
 	_keywords.add_theme_color_override("font_color", UiTheme.WARN)
 
-	_atk_value.text = str(int(card.get("attack", 0)))
-	_def_value.text = str(int(card.get("defense", 0)))
+	# 单位卡：左攻右御。指令卡没有攻防，改成「效果 / 目标」——
+	# 以前指令卡底部一律显示「攻 0 御 0」，一排指令卡全是 0，等于没信息。
+	if str(card.get("type", "unit")) == "order":
+		_atk_title.text = "效果"
+		_def_title.text = "指向"
+		_atk_value.text = str(int(card.get("power", 0)))
+		_def_value.text = "敌" if str(card.get("target", "")) == "enemy" else "己"
+	else:
+		_atk_title.text = "攻"
+		_def_title.text = "御"
+		_atk_value.text = str(int(card.get("attack", 0)))
+		_def_value.text = str(int(card.get("defense", 0)))
 
 	_foot.text = "%s  ×%d" % [str(card.get("id", "")), int(card.get("count", 1))]
 
@@ -254,6 +267,11 @@ static func art_path_of(card: Dictionary) -> String:
 
 
 func _class_text(card: Dictionary) -> String:
+	# 指令卡没有兵科，显示指令种类（伤害/护盾/治疗/抽牌/强化/充能）。
+	# 以前这里一律显示「兵科：未标注」，一排指令卡全是「未标注」，看不出区别。
+	if str(card.get("type", "unit")) == "order":
+		var k := str(card.get("kind", ""))
+		return "指令：" + str(CardLib.CARD_KIND_NAMES.get(k, k if k != "" else "未标注"))
 	var cls := str(card.get("unit_class", ""))
 	var cn := str(CardLib.UNIT_CLASS_NAMES.get(cls, cls if cls != "" else "未标注"))
 	return "兵科：" + cn

@@ -122,9 +122,12 @@ static func load_deck(path:String) -> Array[Card]:
 		if count <= 0:
 			push_error("卡牌数不合法 id:%s"%id)
 			return out
-		if cnt.get(id,"") == "":
+		# 用 has() 判存在，别写 cnt.get(id,"") == "" —— 值本身就是 int 时
+		# int == String 会抛「Invalid operands」，同 id 出现两次的牌组直接崩。
+		if not cnt.has(id):
 			cnt[id] = count
-		else: cnt[id] += count
+		else:
+			cnt[id] += count
 		sum += count
 		# 每张卡各自的上限：cards.json 里写 "limit": N 就按 N 算，不写按默认 4。
 		# 缺省值一定是 4 而不是「不限」—— 数据漏写字段不应该变成无限制。

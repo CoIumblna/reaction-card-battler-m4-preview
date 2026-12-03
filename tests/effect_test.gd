@@ -193,7 +193,8 @@ func _test_data_contract() -> void:
 		return
 
 	var all: Array = CardLib.effect_catalog()
-	_check_eq(all.size(), 15, "[1] effects.json 能读出 15 条特效")
+	# 条数不写死：卡池扩容会往 effects.json 里加特效，写死 15 会每周红一次。
+	_check(all.size() >= 15, "[1] effects.json 能读出 %d 条特效（>= 15）" % all.size())
 
 	var bad := 0
 	for e in all:
@@ -208,7 +209,7 @@ func _test_data_contract() -> void:
 			bad += 1
 		elif not CardLib.EFFECT_KINDS.has(str(e.get("kind", ""))):
 			bad += 1
-	_check_eq(bad, 0, "[1] 15 条全部 id/name/trigger/scope/kind 合法")
+	_check_eq(bad, 0, "[1] 全部 %d 条 id/name/trigger/scope/kind 合法" % all.size())
 
 	var fp: Dictionary = engine.get_effect("front_pressure")
 	_check_eq(str(fp.get("kind", "")), "deny_draw", "[1] get_effect 能按 id 取到定义（front_pressure → deny_draw）")

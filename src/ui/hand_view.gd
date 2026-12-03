@@ -8,6 +8,7 @@ extends Control
 ## 如果这里自己再算一遍，两份公式迟早漂移，界面显示的和你以为的就对不上了。
 
 signal card_clicked(index: int)
+signal card_right_clicked(index: int)
 
 const CARD_H := 300.0
 ## CardView 里 VBox 的实际内容高度会略超 300（名字条 + 卡图 + 元素 + 关键词 + 分隔 + 攻御 + 页脚），
@@ -55,7 +56,8 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 			"id": card.id, "name": card.display_name, "type": card.type,
 			"cost": card.cost, "element": card.element, "attack": card.attack,
 			"defense": card.defense, "keywords": card.keywords,
-			"unit_class": card.unit_class, "count": 1,
+			"unit_class": card.unit_class, "kind": card.kind, "power": card.power,
+			"target": card.target, "count": 1,
 		})
 		var x: float = float(xs[i]) if i < xs.size() else 0.0
 		# 宽度按 controller 给的卡宽缩放；高度再兜一次底，保证不超出可见区
@@ -85,7 +87,12 @@ func _on_card_input(event: InputEvent, index: int) -> void:
 	if not (event is InputEventMouseButton):
 		return
 	var mb := event as InputEventMouseButton
-	if not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+	if not mb.pressed:
+		return
+	if mb.button_index == MOUSE_BUTTON_RIGHT:
+		card_right_clicked.emit(index)
+		return
+	if mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 	card_clicked.emit(index)
 

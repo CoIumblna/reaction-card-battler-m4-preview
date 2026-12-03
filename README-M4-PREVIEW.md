@@ -65,8 +65,8 @@
 
 ![设置](docs/screenshots/03_settings.png)
 
-> 卡图是占位——`assets/cards/` 里只有 README，`CardView` 找不到图就画「卡图占位 + 文件名」。
-> 这是原项目本来就没有的素材，不是漏做。想补图就把 `footman.png` 之类丢进 `assets/cards/`。
+> **卡面已补齐**：`assets/cards/` 里 155 张 PNG 全齐（七圣召唤原卡图，420×720 压到 300×514、256 色，共 14 MB）。
+> 来源见每张卡的 `src` / `url` 字段。卡牌详情浮层（右键手牌）里有「查看原卡」按钮直接开 wiki 页面。
 
 ---
 
@@ -95,7 +95,7 @@ tools/play_smoke.gd    14 项检查全过           （真挂场景 + 模拟点�
 | `src/core/` | 作者实现 | **在其基础上新增** `effect_engine.gd`、`save_system.gd`；`battle.gd` 加 `snapshot()` / `legal_*()` / `ai_step()` / `use_hq_active()` 等只读与单步接口 |
 | `src/ui/` | 只有 `card_view.gd`、`ui_theme.gd` | 新增 12 个文件（控制器、视图、三个 Screen） |
 | `scenes/` | 空 | 3 个场景 |
-| `data/tables/` | cards / enemies / elements / keywords / reactions / statuses | 新增 `effects.json`（15 条）、`hqs.json`（5 张）、`ui_text.json`（界面文案） |
+| `data/tables/` | cards / enemies / elements / keywords / reactions / statuses | 新增 `effects.json`（31 条）、`hqs.json`（5 张）、`ui_text.json`（界面文案）；cards 由 20 种扩到 **155 种** |
 | `tests/pending/` | 15 份红基线 | 其中 13 份做完后移入 `tests/` |
 | `tools/` | 制作器 + 校验链 | 新增 `screenshot.gd`、`play_smoke.gd`；`ui_check.ps1` 修了 3 个假绿 bug |
 
@@ -115,7 +115,6 @@ tools/play_smoke.gd    14 项检查全过           （真挂场景 + 模拟点�
 
 ## 已知的粗糙之处（预览版范围之外）
 
-- 卡图全是占位图（原项目没有素材）
 - 没有音效（设置里的「音量」目前只写进 `user://settings.cfg`，没有接 AudioServer）
 - 没有动画补间，只有高亮与被选中的位移
 - 敌方 AI 还是 M3 那套贪心打法，没有分流派
@@ -157,3 +156,99 @@ tools/play_smoke.gd    14 项检查全过           （真挂场景 + 模拟点�
 （2U 火能连吃两发蒸发是预期行为）。实现在 `Battle.coexist_settled` + `_apply_aura()` 里，
 换回合清零。`aura_v3_test` 由 59 项增到 **64 项**（新增 5 条：同回合第二发不再追加、共存状态还在、
 换回合可再结算、消耗型第一发/第二发各 +2）。文档见 `docs/element-reactions.md` §5.1。
+
+---
+
+## 2026-12-04 追加：卡池扩充到 155 张 + 单位技能 + 多套牌组 + KARDS 式战场显示
+
+这一轮按「最终效果预览」的目标把内容量补上来了。
+
+### 1. 卡池：20 种 → 155 种（102 单位 + 53 指令）
+
+素材来自**七圣召唤**（Genshin TCG）的官方卡牌 wiki（`https://wiki.biligame.com/ys/卡牌一览`），
+用 MediaWiki API 抓到 1207 个卡牌页的 wikitext，解析出 659 条有数值的卡，再挑出适合本作的 135 张做二次设计：
+
+| 七圣召唤牌类 | 本项目里变成 | 数量 |
+|---|---|---|
+| 角色牌（HP 6~12） | 单位卡（`hp/2` 向上取整 = 防御力，元素爆发充能 = 攻击力） | 83 |
+| 事件牌 | 指令卡（伤害/护盾/治疗/抽牌/强化/充能六种） | 45 |
+| 支援牌 | 单位卡（低攻高防的「驻地」型单位） | 7 |
+| 装备牌 | 强化指令卡 | 12 |
+| 项目原有 20 张 | 保留 id，数值重平衡 | 20 |
+
+每张卡带三个溯源字段：`
+src`（七圣召唤·角色牌/事件牌/…）、`url`（wiki 卡牌页）、`desc`（中文效果摘要）。
+卡面图 155 张全部从 wiki 抓下来，压到 300×514 / 256 色，共 14 MB。
+
+### 2. 单位技能：`effects.json` 15 条 → 31 条，全部接上运行时
+
+新增 16 条 KARDS 风格常态特效，并给 `battle.gd` 补了五个派发点：
+
+| trigger | 什么时候触发 | 已接上的特效 |
+|---|---|---|
+| `on_deploy` | 单位进场 | `deploy_strike`(2 伤) / `deploy_strike_big`(4 伤) / `deploy_barrier`(3 盾) / `insight`(抽 1) / `deploy_buff_aura`(相邻攻+1) / `deploy_heal_all`(全体治 2) / `deploy_deny`(对手下回合少抽 1) |
+| `on_enter_front` | 移进前线 | `front_pressure`(对手断抽) / `afrika_korps`(打 HQ 3) |
+| `on_attack` | 出手时 | `shock_first`(不反击) / `on_attack_aura`(全体攻+1) |
+| `on_damaged` | 挨打后 | `vengeance` / `revenge_atk`（攻+1） |
+| `on_destroyed` | 阵亡时 | `last_stand`(全体抽 1) / `death_draw`(抽 1) |
+| `on_enemy_order` | 对手打指令 | `counter_intel` / `order_damage` |
+| `turn_start` | 回合开始 | `mobilize` / `field_repair` / `hq_fortify` / `regen_small` / `turn_draw` / `turn_regen_aura` |
+| `passive` | 常驻 | `engineer_battalion` / `greyhound` / `heavy_armor_1` / `entrench` / `bulwark` / `fury` |
+
+### 3. 多套牌组：6 套玩家牌组 + 3 套敌方关卡牌组
+
+主菜单左边选牌组（每套带自己的总部），右边选对手（每个对手带自己的牌组 + 总部 + 血量）：
+
+| 牌组 | 总部 | 思路 |
+|---|---|---|
+| 烈焰快攻 | 征召站（主动：征召步兵） | 火/雷低费铺场 |
+| 深水控制 | 混凝土掩体（常驻：减伤 2） | 水/冰高防，护盾与治疗 |
+| 雷霆节奏 | 前线指挥所（主动：炮击 4） | 雷元素 + 冲锋单位 |
+| 磐岩铁壁 | 山地要塞（常驻：每回合回 1） | 岩元素 + 高防 |
+| 疾风扩散 | 前线指挥所 | 风元素 + 扩散穿透 |
+| 万象中速 | 联合指挥部 | 2–5 费的均衡构筑 |
+
+敌方的三关：史莱姆（24 防/均衡）、火史莱姆（22 防/免疫火/快攻）、岩傀儡（34 防/免疫岩/铁壁）。
+**关卡的血量现在真的生效**——`enemies.json` 的 `hp` 是这一关的总部防御，优先于总部卡自带的 `defense`。
+
+### 4. 战场单位显示：按 KARDS 的信息布局重做
+
+原来棋盘上的单位只有「名字 + 攻/血」一行小字。现在每个格子是一张**小卡**：
+
+- 中间铺卡面图（能一眼认出是谁）
+- 顶部深色名字带
+- **左上角行动花费圆牌**：黄色 = 这回合还能动，灰白 = 已经动过了（KARDS 的做法，比写「已移动」两个字省地方）
+- **左下角攻击力（红框）/ 右下角血量（绿框）**，底部还有一条血量比例条
+- 底部一行只放真正有信息量的状态：护盾数、元素附着、总部技能
+
+### 5. 卡牌详情 + 原卡链接
+
+**右键手牌里的任意一张卡**（棋盘上的单位也行）弹出详情浮层：卡图大图、费用、攻防/效果值、
+中文描述、来源（七圣召唤·角色牌…），底部「查看原卡」直接打开 wiki 页面（135 张卡有链接，20 张自创卡没有）。
+指令卡的底部数值区也从「攻 0 / 御 0」改成了「效果 N / 指向 敌·己」。
+
+### 6. 平衡与随机
+
+- **数值模型**（参考 KARDS 的「花费 ≈ 属性价值」）：单位 `cost ≈ (defense×1.0 + attack×1.5) / 2.6`；
+  指令卡 1 费 ≈ 3 点收益（伤害/治疗/护盾同价），元素反应溢价单独算。
+  所以原来「1 费打 5」的火球/水刃/雷击统一改成 **1 费打 3**，「2 费打 10」的重击改成 **2 费打 6**。
+- **随机数是真的随机**：主菜单每次「开始战斗」用 `Time.get_unix_time_from_system()*1000 % 1000000007` 做种子，
+  `_on_restart` 同理；测试里要复现就显式设 `GameState.seed_value`。
+- 实测 `balance_sim --games 100`：**玩家胜率 49.0%、平均 9.3 回合、超时 0%**（目标带 45–60% / 8–20 / <1%）。
+
+### 7. 这一轮的验证
+
+```
+run_tests.bat        33 file(s) ALL GREEN
+tools/preflight.ps1  [详细自检] PASS（15 项通过、0 条提醒）
+tools/ui_check.ps1   [UI CHECK PASS]
+tools/play_smoke.gd  14 项全过
+tools/validate_data  0 错 0 警（卡片 155 种 / 特效 31 条全实装 / 9 份牌组各 39 张 + 总部）
+```
+
+顺带修掉的真 bug：
+
+- `data_loader.gd` 的 `if cnt.get(id,"") == ""` 在值已是数字时会抛 `Invalid operands 'int' and 'String'`，
+  牌组里同一张卡出现两次就整份读不出来（已改成 `has()` 判存在）
+- `hand_view` 里指令卡全部显示「兵科：未标注」（指令卡没有兵科，现在显示指令种类）
+- `tools/unit_maker.gd` 的自检把 `golem.hp == 40` 之类的数值写死了，卡池重平衡后必红（改成从数据表现读）

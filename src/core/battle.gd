@@ -632,6 +632,7 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 	else:nu.block_actions()
 	board.place(nu,_line_of(owner),board.first_empty_unit_slot(_line_of(owner)))
 	_hand_of(owner).erase(card)
+	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
 	return true
 
 
@@ -647,6 +648,10 @@ func play_card(card: Card, target: Unit) -> bool:
 		if on_board:
 			if card.target == "enemy" and target.owner != "enemy":return false
 			if card.target == "self" and target.owner != "player":return false
+		# 敌方打出「指令卡」时触发 on_enemy_order 特效（反情报类）。
+		# 注意：本函数目前只服务玩家方（§43.A.1），敌方 AI 走的还是 _ai()，
+		# 所以下面这条派发写在真正打出的那一刻，两边将来都能复用。
+		_dispatch_enemy_order_hooks()
 		match card.kind:
 			"damage":
 				var hit := compute_damage(card.power,card.element,target)
@@ -655,7 +660,10 @@ func play_card(card: Card, target: Unit) -> bool:
 				if not hit.get("immune",false):
 					# 结晶/超载等反应的附加效果在**主伤害之后**结算，日志顺序才读得顺
 					_apply_aura(target,card.element,card.aura_amount,_hq_of("player"))
+				if disc > 0:
+					_dispatch_effects(target, EffectEngine.TRIGGER_ON_DAMAGED, {"target": target})
 				if target.hp <= 0 && not target.is_hq:
+					_dispatch_effects(target, EffectEngine.TRIGGER_ON_DESTROYED)
 					_log("%s退场"%target.display_name)
 					board.remove(target)
 			"shield":
@@ -664,6 +672,15 @@ func play_card(card: Card, target: Unit) -> bool:
 			"heal":
 				target.heal(card.power)
 				_log("%s对%s治疗%d点生命" % [card.display_name,target.display_name,card.power])
+			"draw":
+				_draw_into("player", card.power)
+				_log("%s：抽 %d 张牌" % [card.display_name, card.power])
+			"buff":
+				target.attack += card.power
+				_log("%s：%s攻击 +%d" % [card.display_name, target.display_name, card.power])
+			"energy":
+				_gain("player", card.power)
+				_log("%s：本回合能量 +%d" % [card.display_name, card.power])
 			_:
 				_log("未知卡牌类型:%s"%card.kind)
 		energy -= card.cost
@@ -678,6 +695,13 @@ func play_card(card: Card, target: Unit) -> bool:
 ## 伤害计算：**具体算法在 src/core/damage.gd，这里只做转接**
 ## 为什么这样拆：M2 加棋盘后，"单位 A 打单位 B"也要用同一套伤害公式，
 ## 如果把算法写死在 battle.gd 里，M2 就得复制一遍。
+## 我方打出一张指令卡时，扫描敌方（以及任何挂着 on_enemy_order 的单位）触发特效。
+## 「谁的视野里我打了指令」= 敌方单位的 on_enemy_order 全部触发。
+func _dispatch_enemy_order_hooks() -> void:
+	for u in units_on_board("enemy"):
+		_dispatch_effects(u, EffectEngine.TRIGGER_ON_ENEMY_ORDER)
+
+
 func compute_damage(base_power: int, element: String, target: Unit) -> Dictionary:
 	var d := Damage.compute(base_power,element,target,reaction_table)
 	if not d.get("immune",false):
@@ -842,6 +866,114 @@ func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:
 
 ## 派发「移动进前线」触发式特效。
 ## 注意只有**移动**算，从手牌部部署到支援线不算（豹式坦克的改动就是为这个）。
+## 统一的特效派发入口（§45 的 trigger 全走这里）。
+##
+## 为什么做成一个通用函数而不是每个 trigger 抄一遍：
+## 触发时机只决定「谁在什么时候触发」，效果种类（kind）的结算逻辑是一样的。
+## 抄六份的结果一定是六份之间有细微不一致（比如某份忘了记日志）。
+## extra 用来传「这次触发作用到谁」——目前只有 on_attack 需要（fury 打本次目标）。
+func _dispatch_effects(src: Unit, trigger: String, extra: Dictionary = {}) -> void:
+	if src == null or src.hp <= 0:
+		return
+	for e in effect_engine.effects_with_trigger(src, trigger):
+		if not effect_engine.can_fire_once(src, e):
+			continue
+		var fired := _apply_effect_on_targets(src, e, extra)
+		if fired:
+			effect_engine.mark_fired_once(src, e)
+
+
+## 把一条特效作用到它 scope 指向的目标上。返回是否真的结算了（写日志也算）。
+func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary) -> bool:
+	var kind := str(e.get("kind", ""))
+	var value := int(e.get("value", 0))
+	var scope := str(e.get("scope", ""))
+	var foe := _opposite(src.owner)
+	var who := "我方" if src.owner == "player" else "敌方"
+	match kind:
+		"draw":
+			_draw_into(src.owner, value)
+			_log("%s的「%s」生效：%s抽 %d 张牌" % [src.display_name, str(e.get("name", "")), who, value])
+			return true
+		"deny_draw":
+			draw_blocked[foe] = int(draw_blocked.get(foe, 0)) + value
+			_log("%s的「%s」生效：%s下回合不抽牌" % [src.display_name, str(e.get("name", "")), "敌方" if foe == "enemy" else "我方"])
+			return true
+		"add_card":
+			var cid := str(e.get("card_id", ""))
+			var proto := _card_by_id(cid)
+			if proto == null:
+				return false
+			_hand_of(src.owner).append(proto)
+			_log("%s的「%s」生效：%s获得 1 张卡" % [src.display_name, str(e.get("name", "")), who])
+			return true
+		"reduce_damage", "no_counter", "forbid_move":
+			return false   # 常驻类，由 stat_of / damage_reduction / no_counter 查询，不在这里结算
+	var targets := _effect_targets(src, scope, extra)
+	if targets.is_empty():
+		return false
+	for t in targets:
+		if t == null or t.hp <= 0:
+			continue
+		match kind:
+			"damage":
+				var dealt: int = t.take_damage(value)
+				_log("%s的「%s」对%s造成 %d 点伤害" % [src.display_name, str(e.get("name", "")), t.display_name, dealt])
+			"heal":
+				t.heal(value)
+				_log("%s的「%s」为%s恢复 %d 点生命" % [src.display_name, str(e.get("name", "")), t.display_name, value])
+			"shield":
+				t.shield += value
+				_log("%s的「%s」为%s添加 %d 点护盾" % [src.display_name, str(e.get("name", "")), t.display_name, value])
+			"stat_mod":
+				if str(e.get("stat", "")) == "attack":
+					t.attack += value
+				var vd := int(e.get("value_defense", 0))
+				if vd > 0:
+					t.max_hp += vd
+					t.hp += vd
+				_log("%s的「%s」强化了%s" % [src.display_name, str(e.get("name", "")), t.display_name])
+			_:
+				pass
+		# 被特效打死的单位要清场，否则棋盘上会留一个 hp<=0 的幽灵格
+		if t.hp <= 0 and not t.is_hq:
+			_dispatch_effects(t, EffectEngine.TRIGGER_ON_DESTROYED)
+			board.remove(t)
+			_log("%s退场" % t.display_name)
+	return true
+
+
+## 按 scope 解析出这次特效要作用到哪些单位（都相对于 src.owner）。
+func _effect_targets(src: Unit, scope: String, extra: Dictionary) -> Array:
+	var out: Array = []
+	var own := src.owner
+	match scope:
+		"self":
+			out.append(src)
+		"adjacent_friendly":
+			var pos: Array = board.position_of(src)
+			if not pos.is_empty():
+				for u in board.units_in(str(pos[0])):
+					if u == null or u == src or u.owner != own:
+						continue
+					var p2: Array = board.position_of(u)
+					if not p2.is_empty() and absi(int(p2[1]) - int(pos[1])) == 1:
+						out.append(u)
+		"all_friendly":
+			out = units_on_board(own)
+		"all_enemy":
+			out = units_on_board(_opposite(own))
+		"enemy_unit":
+			var et = extra.get("target")
+			if et is Unit and et.owner == _opposite(own):
+				out.append(et)
+		"enemy_hq":
+			out.append(_opposite_hq(own))
+		"friendly_hq":
+			out.append(_hq_of(own))
+	return out
+
+
 func _dispatch_on_enter_front(unit: Unit) -> void:
 	if unit == null or unit.hp <= 0:
 		return
@@ -880,6 +1012,9 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	if attacker.is_bomber() and board.has_fighter(tar[0]) and not target.is_fighter(): return false
 	_spend(attacker.owner,attacker.operation_cost)
 	attacker.has_attacked = true
+	# on_attack：只派发「号令」这类全局增益；fury 改成 passive（见 effects.json），
+	# 所以这里不会出现「攻击时对自己造成伤害」这种荒唐结算。
+	_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_ATTACK, {"target": target})
 	var dam:Dictionary = compute_damage(stat_of(attacker,"attack"),attacker.element,target)
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
 	# 被 AI 评分 / 预览 / 指令卡共用；塞进去会让指令卡也吃 Heavy Armor（§45.4.2 约定 3）。
@@ -892,6 +1027,8 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		_log("%s攻击%s,造成%d%s元素伤害"%[attacker.display_name,target.display_name,disc,Element.display_name(attacker.element)])
 		_apply_aura(target,attacker.element,1.0,attacker)
 	else : _log("%s攻击%s,伤害被免疫"%[attacker.display_name,target.display_name])
+	if disc > 0:
+		_dispatch_effects(target, EffectEngine.TRIGGER_ON_DAMAGED, {"target": attacker})
 	if target.is_hq:
 		return true
 	if not no_counter(attacker,target):
@@ -901,10 +1038,14 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			_log("%s攻击%s,造成%d%s元素伤害"%[target.display_name,attacker.display_name,rdisc,Element.display_name(target.element)])
 			_apply_aura(attacker,target.element,1.0,target)
 		else : _log("%s攻击%s,伤害被免疫"%[target.display_name,attacker.display_name])
+		if rdisc > 0:
+			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DAMAGED, {"target": target})
 		if attacker.hp <= 0:
+			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DESTROYED)
 			board.remove(attacker)
 			_log("%s退场"%attacker.display_name)
 	if target.hp <= 0:
+		_dispatch_effects(target, EffectEngine.TRIGGER_ON_DESTROYED)
 		board.remove(target)
 		_log("%s退场"%target.display_name)
 	return true

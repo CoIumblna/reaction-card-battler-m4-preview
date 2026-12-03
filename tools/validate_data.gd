@@ -13,7 +13,7 @@ var errors: Array[String] = []
 var warnings: Array[String] = []
 
 const KNOWN_EFFECT_KINDS := ["damage", "status", "aura", "shield", "heal", "dot", "disable", "stat_mod"]
-const KNOWN_CARD_KINDS := ["damage", "shield", "heal"]
+const KNOWN_CARD_KINDS := ["damage", "shield", "heal", "draw", "buff", "energy"]
 const KNOWN_KEYWORDS := ["blitz", "guard"]   # M3 首批；以后加关键词同步这里
 # 与 docs/adr/004-m3-keywords.md 决定 3 保持一致（5 类兵科；"" = 未标注，M3.4 补）
 const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bomber"]
@@ -35,7 +35,7 @@ const EFFECT_SCOPES := [
 ]
 const EFFECT_KINDS := [
 	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
-	"draw", "add_card", "no_counter", "forbid_move",
+	"draw", "add_card", "no_counter", "forbid_move", "shield",
 ]
 
 
@@ -340,7 +340,7 @@ func _check_effects(entries: Array) -> void:
 					_error(where, "stat_mod 必须写 stat = attack 或 defense")
 				if not _is_number(e.get("value")):
 					_error(where, "stat_mod 必须写数字 value")
-			"reduce_damage", "deny_draw", "damage", "heal", "draw":
+			"reduce_damage", "deny_draw", "damage", "heal", "draw", "shield":
 				if not _is_number(e.get("value")):
 					_error(where, "%s 必须写数字 value" % kind)
 			"add_card":

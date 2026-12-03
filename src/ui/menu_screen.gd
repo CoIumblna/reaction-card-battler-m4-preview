@@ -1,11 +1,17 @@
 extends Control
-## 主菜单界面。关卡列表来自 MainMenu（数据层），按钮状态同样来自它。
+## 主菜单界面：左侧选牌组，右侧选对手，底部开始战斗。
 ##
 ## 规格：docs/implementation-tasks.md §37.10
-## 本文件里不许出现卡名 / 敌人名 —— 一律从数据表读（ui_menu_test 会扫）。
+## 本文件里不许出现卡名 / 敌人名 / 牌组名 —— 一律从数据表读（ui_menu_test 会扫）。
 
 var _menu = null
 var _settings = null
+var _deck_index: int = 0
+var _level_index: int = 0
+var _deck_buttons: Array = []
+var _level_buttons: Array = []
+var _deck_hint: Label
+var _start_btn: Button
 
 
 func _ready() -> void:
@@ -24,71 +30,39 @@ func _build() -> void:
 	add_child(bg)
 
 	var title := UiTheme.label(UiText.t("game_title"), UiTheme.FONT_XXL, UiTheme.TEXT)
-	title.position = Vector2(80, 70)
+	title.position = Vector2(80, 46)
 	add_child(title)
 
 	var sub := UiTheme.label(UiText.t("menu_subtitle"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	sub.position = Vector2(80, 118)
+	sub.position = Vector2(82, 92)
 	add_child(sub)
 
-	# ---- 左：关卡列表
-	var list_panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PANEL
-	sb.set_corner_radius_all(10)
-	sb.set_border_width_all(1)
-	sb.border_color = UiTheme.LINE
-	sb.set_content_margin_all(16)
-	list_panel.add_theme_stylebox_override("panel", sb)
-	list_panel.position = Vector2(80, 170)
-	list_panel.size = Vector2(560, 400)
-	add_child(list_panel)
+	# ---- 左：牌组
+	var decks: Array = _menu.call("deck_entries")
+	_deck_hint = _make_deck_panel(Vector2(70, 140), Vector2(560, 470), decks)
 
-	var lv := VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 10)
-	list_panel.add_child(lv)
-
-	var lv_title := UiTheme.label(UiText.t("menu_levels"), UiTheme.FONT_LG, UiTheme.ACCENT)
-	lv.add_child(lv_title)
-
-	var entries: Array = _menu.call("level_entries")
-	for i in range(entries.size()):
-		var e: Dictionary = entries[i]
-		var b := Button.new()
-		b.text = "  %s     HP %d     ATK %d" % [
-			str(e.get("display_name", "")), int(e.get("hp", 0)), int(e.get("attack", 0))]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 52)
-		var idx: int = i
-		b.pressed.connect(func() -> void: _start(idx))
-		lv.add_child(b)
+	# ---- 中：对手
+	_make_level_panel(Vector2(660, 140), Vector2(400, 470))
 
 	# ---- 右：按钮
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
-	col.position = Vector2(700, 190)
-	col.size = Vector2(320, 380)
+	col.add_theme_constant_override("separation", 12)
+	col.position = Vector2(1090, 150)
+	col.size = Vector2(150, 420)
 	add_child(col)
 
 	var states: Dictionary = _menu.call("button_states")
 
-	var ng := Button.new()
-	ng.text = UiText.t("menu_new_game")
-	ng.custom_minimum_size = Vector2(320, 56)
-	ng.disabled = not bool(states.get("new_game", true))
-	ng.pressed.connect(func() -> void: _start(0))
-	col.add_child(ng)
-
 	var cont := Button.new()
 	cont.text = UiText.t("menu_continue")
-	cont.custom_minimum_size = Vector2(320, 56)
+	cont.custom_minimum_size = Vector2(150, 48)
 	cont.disabled = not bool(states.get("continue", false))
 	cont.pressed.connect(_on_continue)
 	col.add_child(cont)
 
 	var sg := Button.new()
 	sg.text = UiText.t("menu_settings")
-	sg.custom_minimum_size = Vector2(320, 56)
+	sg.custom_minimum_size = Vector2(150, 48)
 	sg.disabled = not bool(states.get("settings", true))
 	sg.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://scenes/settings.tscn"))
@@ -96,20 +70,138 @@ func _build() -> void:
 
 	var q := Button.new()
 	q.text = UiText.t("menu_quit")
-	q.custom_minimum_size = Vector2(320, 56)
+	q.custom_minimum_size = Vector2(150, 48)
 	q.disabled = not bool(states.get("quit", true))
 	q.pressed.connect(func() -> void: get_tree().quit())
 	col.add_child(q)
 
 
-func _start(level_index: int) -> void:
-	# 关卡选择目前只影响敌人名（战斗内统一用训练假人数据），先把选择传进场景
+## 牌组面板：一套牌组一行（名字 + 总部 + 张数）
+func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiTheme.PANEL
+	sb.set_corner_radius_all(10)
+	sb.set_border_width_all(1)
+	sb.border_color = UiTheme.LINE
+	sb.set_content_margin_all(14)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.position = pos
+	panel.size = sz
+	add_child(panel)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	panel.add_child(col)
+
+	var t := UiTheme.label(UiText.t("menu_decks"), UiTheme.FONT_LG, UiTheme.ACCENT)
+	col.add_child(t)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+
+	if decks.is_empty():
+		var none := UiTheme.label(UiText.t("battle_detail_none"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+		list.add_child(none)
+		return none
+
+	for i in range(decks.size()):
+		var d: Dictionary = decks[i]
+		var b := Button.new()
+		b.text = "  %s      %s：%s      %d %s" % [
+			str(d.get("name", "")), UiText.t("battle_hq_name"),
+			str(d.get("hq_name", "")), int(d.get("size", 0)), UiText.t("battle_card_count")]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 46)
+		b.toggle_mode = true
+		var idx: int = i
+		b.pressed.connect(func() -> void: _pick_deck(idx))
+		list.add_child(b)
+		_deck_buttons.append(b)
+
+	var hint := UiTheme.label(UiText.t("menu_deck_hint"), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	col.add_child(hint)
+	return hint
+
+
+## 对手面板：一个对手一行（名字 + 总部防御 + 攻击），右下角「开始战斗」
+func _make_level_panel(pos: Vector2, sz: Vector2) -> void:
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiTheme.PANEL
+	sb.set_corner_radius_all(10)
+	sb.set_border_width_all(1)
+	sb.border_color = UiTheme.LINE
+	sb.set_content_margin_all(14)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.position = pos
+	panel.size = sz
+	add_child(panel)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	panel.add_child(col)
+
+	var t := UiTheme.label(UiText.t("menu_levels"), UiTheme.FONT_LG, UiTheme.ACCENT)
+	col.add_child(t)
+
 	var entries: Array = _menu.call("level_entries")
-	if level_index >= 0 and level_index < entries.size():
-		GameState.selected_level = int(level_index)
+	for i in range(entries.size()):
+		var e: Dictionary = entries[i]
+		var b := Button.new()
+		b.text = "  %s    %s %d   %s %d" % [
+			str(e.get("display_name", "")),
+			UiText.t("menu_level_hp"), int(e.get("hp", 0)),
+			UiText.t("menu_level_atk"), int(e.get("attack", 0))]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 46)
+		b.toggle_mode = true
+		var idx: int = i
+		b.pressed.connect(func() -> void: _pick_level(idx))
+		col.add_child(b)
+		_level_buttons.append(b)
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+
+	_start_btn = Button.new()
+	_start_btn.text = UiText.t("menu_start")
+	_start_btn.custom_minimum_size = Vector2(0, 56)
+	_start_btn.pressed.connect(func() -> void: _start())
+	col.add_child(_start_btn)
+
+
+func _pick_deck(i: int) -> void:
+	_deck_index = i
+	for k in range(_deck_buttons.size()):
+		(_deck_buttons[k] as Button).button_pressed = (k == i)
+
+
+func _pick_level(i: int) -> void:
+	_level_index = i
+	for k in range(_level_buttons.size()):
+		(_level_buttons[k] as Button).button_pressed = (k == i)
+
+
+func _start() -> void:
+	var decks: Array = _menu.call("deck_entries")
+	var entries: Array = _menu.call("level_entries")
+	if _deck_index >= 0 and _deck_index < decks.size():
+		GameState.selected_deck = str((decks[_deck_index] as Dictionary).get("path", ""))
+	if _level_index >= 0 and _level_index < entries.size():
+		GameState.selected_level = int(_level_index)
+	# 【真随机】每局用系统时间做种子。测试里要复现的话走 GameState.seed_value 的显式覆盖。
+	GameState.seed_value = int(Time.get_unix_time_from_system() * 1000.0) % 1000000007
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 
 func _on_continue() -> void:
-	# 存档恢复的是局面快照；M4 先按「重开一局」处理，读取进度走同一入口。
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")

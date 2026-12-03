@@ -1,0 +1,27 @@
+{
+  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
+  "name": "磐岩铁壁",
+  "hq": "hq_fortress",
+  "cards": [
+    { "id": "artillery", "count": 2 },
+    { "id": "g059", "count": 2 },
+    { "id": "g066", "count": 2 },
+    { "id": "g015", "count": 2 },
+    { "id": "g021", "count": 2 },
+    { "id": "g028", "count": 2 },
+    { "id": "g029", "count": 2 },
+    { "id": "g034", "count": 2 },
+    { "id": "g042", "count": 2 },
+    { "id": "g055", "count": 2 },
+    { "id": "g056", "count": 2 },
+    { "id": "g089", "count": 3 },
+    { "id": "g097", "count": 2 },
+    { "id": "g116", "count": 2 },
+    { "id": "g090", "count": 2 },
+    { "id": "g092", "count": 2 },
+    { "id": "g093", "count": 2 },
+    { "id": "g094", "count": 2 },
+    { "id": "g084", "count": 1 },
+    { "id": "g085", "count": 1 }
+  ]
+}

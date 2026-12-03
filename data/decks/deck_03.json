@@ -1,0 +1,28 @@
+{
+  "_note": "1 张总部 + 39 张普通卡。hq 见 data/tables/hqs.json。",
+  "name": "雷霆节奏",
+  "hq": "hq_command",
+  "cards": [
+    { "id": "water", "count": 2 },
+    { "id": "artillery", "count": 2 },
+    { "id": "g078", "count": 2 },
+    { "id": "fighter", "count": 2 },
+    { "id": "g031", "count": 2 },
+    { "id": "g034", "count": 2 },
+    { "id": "g037", "count": 2 },
+    { "id": "g072", "count": 2 },
+    { "id": "dog", "count": 2 },
+    { "id": "g033", "count": 2 },
+    { "id": "g035", "count": 2 },
+    { "id": "g103", "count": 2 },
+    { "id": "g104", "count": 2 },
+    { "id": "g111", "count": 2 },
+    { "id": "g112", "count": 2 },
+    { "id": "g113", "count": 2 },
+    { "id": "g114", "count": 2 },
+    { "id": "g115", "count": 2 },
+    { "id": "g084", "count": 1 },
+    { "id": "g085", "count": 1 },
+    { "id": "g089", "count": 1 }
+  ]
+}
