@@ -145,6 +145,13 @@ func _hq_dead(line: String) -> bool:
 func is_over() -> bool:
 	return _hq_dead("enemy_support") or _hq_dead("player_support")
 
+
+## 只读访问器：UI 判断「现在是不是换牌阶段」用。
+## 不能让 src/ui 裸读 `battle.opening_phase` —— preflight [9] 把 Battle 的内部字段
+## 列为 UI 禁读（分层铁律：UI 只通过 core 的公开接口取状态）。
+func is_opening() -> bool:
+	return opening_phase
+
 func outcome() -> String:
 	if _hq_dead("enemy_support"):
 		return "WIN"
@@ -161,11 +168,19 @@ func start_battle() -> void:
 	#_log("START enemies:%s" % _enemy_names())
 	if first_move == "":
 		first_move = "enemy" if rng.randi_range(0,1) else "player"
+	# 【必须先洗牌再发牌】原实现直接按牌组文件顺序发牌 —— 牌组文件是「同名卡排在一起」的，
+	# 于是每局起手都是同一批 footman/archer，玩家看到的就是「牌根本没洗过」。
+	# 洗牌放在 first_move 定下来之后、发牌之前：同 seed 仍然可复现（rng 是同一台）。
+	shuffle(deck)
+	shuffle(enemy_deck)
 	var phq := _hq_of("player")
 	var ehq := _hq_of("enemy")
 	_log("=== 对局开始：%s vs %s ===" % [
-		phq.display_name if phq != null else "玩家",
-		ehq.display_name if ehq != null else "敌方"])
+		player.display_name if player != null else "玩家",
+		_enemy_names() if not enemies.is_empty() else "敌方"])
+	_log("我方总部 %s（%d 防） / 敌方总部 %s（%d 防）" % [
+		phq.display_name if phq != null else "-", phq.max_hp if phq != null else 0,
+		ehq.display_name if ehq != null else "-", ehq.max_hp if ehq != null else 0])
 	_log("%s先手" % ("我方" if first_move == "player" else "敌方"))
 	_draw_into(first_move,FIRST_HAND)
 	_draw_into(_opposite(first_move),SECOND_HAND)
@@ -623,9 +638,10 @@ func play_card(card: Card, target: Unit) -> bool:
 			"damage":
 				var hit := compute_damage(card.power,card.element,target)
 				var disc:int = target.take_damage(hit["damage"])
-				if not hit.get("immune",false):
-					_apply_aura(target,card.element,card.aura_amount)
 				_log("%s对%s造成%d伤害" % [card.display_name,target.display_name,disc])
+				if not hit.get("immune",false):
+					# 结晶/超载等反应的附加效果在**主伤害之后**结算，日志顺序才读得顺
+					_apply_aura(target,card.element,card.aura_amount,_hq_of("player"))
 				if target.hp <= 0 && not target.is_hq:
 					_log("%s退场"%target.display_name)
 					board.remove(target)
@@ -680,9 +696,11 @@ func stat_of(unit:Unit, stat:String) -> int:
 ##   1. NONE 不处理；2. 免疫该元素不处理；3. 按槽创建顺序找第一个能反应的槽；
 ##   4. 有反应 → 结算 status 效果 + 旧槽扣 consume（≤0 移除）+ 残留量入新槽；
 ##   5. 无反应 → 同元素叠加 / 否则新槽；6. 风、岩只参与反应、自身不附着。
-## 反应里的 damage / shield / heal 三种效果目前**故意不实现**（历史遗留的死数据，
-## 补上会改变平衡基线，留给单独一块做）。
-func _apply_aura(target: Unit, element: String, amount: float) -> void:
+## 反应里的 4 种效果全部在这里结算（§8 已知缺口第 1 条已补）：
+##   status → 挂 Buff；damage → 打给**被击中的目标**；
+##   shield / heal → 给**施加元素的一方**（source，结晶盾是给攻击者/施法者的）。
+## source 缺省 null 时盾与治疗回落到 target（既有测试直接调本函数，不传 source）。
+func _apply_aura(target: Unit, element: String, amount: float, source: Unit = null) -> void:
 	if target == null or element == Element.NONE:
 		return
 	if target.is_immune(element):
@@ -692,10 +710,27 @@ func _apply_aura(target: Unit, element: String, amount: float) -> void:
 	if idx >= 0:
 		var other := str(target.auras[idx].get("element", Element.NONE))
 		var act := reaction_table.get_reaction(element, other)
+		var owner_of_effect: Unit = target if source == null else source
 		for e in act.get("effects", []):
 			match str(e.get("kind", "")):
 				"status":
 					target.add_buff(Buff.make(str(e.get("id", "")), int(e.get("duration", 0))))
+				"damage":
+					# 剧变反应的额外伤害：直接打在被击中的目标身上（不受护甲/减伤影响，规格如此）
+					var extra := int(round(float(e.get("value", 0.0))))
+					if extra > 0:
+						var real: int = target.take_damage(extra)
+						_log("%s反应追加%d点伤害" % [str(act.get("name", "?")), real])
+				"shield":
+					var amt := int(round(float(e.get("value", 0.0))))
+					if amt > 0:
+						owner_of_effect.shield += amt
+						_log("%s反应给%s%+d护盾" % [str(act.get("name", "?")), owner_of_effect.display_name, amt])
+				"heal":
+					var hv := int(round(float(e.get("value", 0.0))))
+					if hv > 0:
+						owner_of_effect.heal(hv)
+						_log("%s反应为%s回复%d点生命" % [str(act.get("name", "?")), owner_of_effect.display_name, hv])
 				_:
 					pass
 		var consume := float(act.get("consume", 0.0))
@@ -787,8 +822,8 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			dam["damage"] = max(0, int(dam["damage"]) - red)
 	var disc:int = target.take_damage(dam["damage"])
 	if not dam["immune"]:
-		_apply_aura(target,attacker.element,1.0)
 		_log("%s攻击%s,造成%d%s元素伤害"%[attacker.display_name,target.display_name,disc,Element.display_name(attacker.element)])
+		_apply_aura(target,attacker.element,1.0,attacker)
 	else : _log("%s攻击%s,伤害被免疫"%[attacker.display_name,target.display_name])
 	if target.is_hq:
 		return true
@@ -796,8 +831,8 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		var hurt:Dictionary = compute_damage(stat_of(target,"attack"),target.element,attacker)
 		var rdisc:int = attacker.take_damage(hurt["damage"])
 		if not hurt["immune"]:
-			_apply_aura(attacker,target.element,1.0)
 			_log("%s攻击%s,造成%d%s元素伤害"%[target.display_name,attacker.display_name,rdisc,Element.display_name(target.element)])
+			_apply_aura(attacker,target.element,1.0,target)
 		else : _log("%s攻击%s,伤害被免疫"%[target.display_name,attacker.display_name])
 		if attacker.hp <= 0:
 			board.remove(attacker)

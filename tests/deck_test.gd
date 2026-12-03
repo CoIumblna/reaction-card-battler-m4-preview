@@ -77,6 +77,10 @@ func _new_battle() -> Battle:
 	var enemy := Unit.from_dict({ "id": "enemy", "name": "训练假人", "hp": 9999 })
 	var enemies: Array[Unit] = [enemy]
 	b.setup(player, enemies, _unit_only_cards(), table, 20261123)
+	# 本文件只测「弃牌堆 / 疲劳」这套牌库机制，不测 AI。敌方 AI 若有 Blitz 单位
+	# （如水之幻形）会在敌方回合直接打我方 HQ，把疲劳用例的 HP 读数污染成 16 而不止 17。
+	# 所以关掉敌方 AI：`_enemy_turn()` 里抽牌发生在 AI 判定之前，疲劳路径不受影响。
+	b.ai_sides["enemy"] = false
 	_start(b)
 	return b
 

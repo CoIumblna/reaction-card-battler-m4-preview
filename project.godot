@@ -12,15 +12,14 @@ config_version=5
 
 config/name="reaction-card-battler"
 config/description="元素反应回合制卡牌战斗（练工程，不是练美术）"
-config/features=PackedStringArray("4.7", "GL Compatibility")
 run/main_scene="res://scenes/main_menu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=800
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 
 [rendering]
 

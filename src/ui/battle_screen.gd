@@ -12,6 +12,10 @@ extends Control
 ## 这里只做：拿到点击 → 问 controller → 拿到 {"action": ...} → 拿着参数调 core。
 
 const TXT := "res://data/tables/ui_text.json"
+const PLAYER_DECK_PATH := "res://data/decks/player_deck.json"
+## 关卡配置里没写 deck / hq 时的回落（老数据兼容）。
+const FALLBACK_ENEMY_DECK_PATH := "res://data/decks/enemy_deck.json"
+const ENEMIES_PATH := "res://data/tables/enemies.json"
 
 ## AI 每步之间的间隔（秒）。太小看不清，太大像卡住。
 const AI_STEP_INTERVAL := 0.16
@@ -70,18 +74,33 @@ func _new_battle(seed_value: int = 1) -> void:
 	var table := ReactionTable.new()
 	table.load_from_file("res://data/tables/reactions.json")
 
-	var deck := DataLoader.load_deck("res://data/decks/player_deck.json")
-	var enemy_deck := DataLoader.load_deck("res://data/decks/enemy_deck.json")
-	var phq := DataLoader.load_deck_hq("res://data/decks/player_deck.json")
-	var ehq := DataLoader.load_deck_hq("res://data/decks/enemy_deck.json")
+	var deck := DataLoader.load_deck(PLAYER_DECK_PATH)
+	var phq := DataLoader.load_deck_hq(PLAYER_DECK_PATH)
+
+	# 【对手要真的不一样】主菜单选的关卡记在 GameState 里，这里按它取 enemies.json 的条目：
+	# 每个对手自带一套牌组（deck 字段）和一张总部（hq 字段）。
+	# 原来这里完全不读 GameState、敌人名写死，三个对手开局一模一样。
+	var level: Dictionary = _level_entry(int(GameState.selected_level))
+	var enemy_deck_path: String = str(level.get("deck", ""))
+	if enemy_deck_path == "" or not FileAccess.file_exists(enemy_deck_path):
+		enemy_deck_path = FALLBACK_ENEMY_DECK_PATH
+	var enemy_deck := DataLoader.load_deck(enemy_deck_path)
+	var ehq: Dictionary = DataLoader.load_hq(str(level.get("hq", "hq_default")))
+	if ehq.is_empty():
+		ehq = DataLoader.load_deck_hq(enemy_deck_path)
 
 	var me := Unit.from_dict({
 		"id": "player", "name": UiText.t("battle_player_name"), "hp": 60, "attack": 0,
 		"owner": "player",
 	})
+	# 敌方的「玩家位」是一具不会被打死的化身：真正的血是总部。
+	# 名字 / 元素 / 免疫从 enemies.json 取，所以三个对手看得出区别。
 	var foe := Unit.from_dict({
-		"id": "enemy", "name": UiText.t("battle_enemy_name"), "hp": 9999, "attack": 0,
-		"owner": "enemy",
+		"id": str(level.get("id", "enemy")),
+		"name": str(level.get("display_name", UiText.t("battle_enemy_name"))),
+		"hp": 9999, "attack": 0, "owner": "enemy",
+		"element": str(level.get("element", "none")),
+		"immunities": level.get("immunities", []),
 	})
 
 	battle = Battle.new()
@@ -89,11 +108,14 @@ func _new_battle(seed_value: int = 1) -> void:
 	battle.setup(me, foes, deck, table, seed_value, phq, ehq, enemy_deck)
 	battle.ai_sides = {"player": false, "enemy": true}
 	# --demo：双方都交给 AI，用来截「打了几回合」的展示图（正常游玩不加这个参数）。
-	if OS.get_cmdline_user_args().has("--demo"):
+	if _demo:
 		battle.ai_sides = {"player": true, "enemy": true}
 	battle.start_battle()
-	# 先手随机的：敌方先手时由 begin_first_turn 走完敌方回合再交给自己
-	battle.begin_first_turn()
+	# 【换牌阶段】start_battle() 之后停在 opening_phase，等玩家点「确认换牌」。
+	# 原来这里紧跟一句 begin_first_turn()，而它第一行就是 opening_phase = false，
+	# 于是换牌按钮永远不显示 —— 用户报的「没有换牌阶段」就是这个。
+	if _demo:
+		_confirm_mulligan()
 
 	play_ctl.call("cancel")
 	board_ctl.call("cancel")
@@ -101,6 +123,43 @@ func _new_battle(seed_value: int = 1) -> void:
 	hand_ctl.call("clear_mulligan")
 	_last_log_len = -1
 	_dirty = true
+
+
+## 取关卡条目（下标越界就回落第一条；enemies.json 为空就返回空字典）。
+## 直接读原始 JSON 而不是 DataLoader.load_enemies()：后者返回 Unit，
+## 而 deck / hq 是「关卡配置」不是单位属性，不该塞进 Unit。
+func _level_entry(index: int) -> Dictionary:
+	var data := DataLoader.load_json(ENEMIES_PATH)
+	var list: Array = data.get("enemies", [])
+	if list.is_empty():
+		return {}
+	var i: int = index
+	if i < 0 or i >= list.size():
+		i = 0
+	if typeof(list[i]) != TYPE_DICTIONARY:
+		return {}
+	var e: Dictionary = list[i]
+	return {
+		"id": str(e.get("id", "")),
+		"display_name": str(e.get("name", "")),
+		"hp": int(e.get("hp", 0)),
+		"attack": int(e.get("attack", 0)),
+		"element": str(e.get("element", "none")),
+		"immunities": e.get("immunities", []),
+		"deck": str(e.get("deck", "")),
+		"hq": str(e.get("hq", "")),
+	}
+
+
+## 结束开局面进入第 1 回合（先手是敌方时由 core 内部跑完敌方回合）。
+func _confirm_mulligan() -> void:
+	if battle == null:
+		return
+	if battle.is_opening():
+		battle.begin_first_turn()
+	hand_ctl.call("clear_mulligan")
+	_last_log_len = -1
+	_refresh()
 
 
 # ================================================================ 静态界面
@@ -445,6 +504,10 @@ func _on_blank_clicked() -> void:
 func _on_end_turn() -> void:
 	if battle == null or battle.is_over():
 		return
+	# 换牌阶段里「结束回合」= 不换直接开打，不能真的交回合（turn 还是 0）。
+	if battle.is_opening():
+		_confirm_mulligan()
+		return
 	turn_ctl.call("request_end_turn", battle)
 	board_ctl.call("cancel")
 	play_ctl.call("cancel")
@@ -455,13 +518,12 @@ func _on_end_turn() -> void:
 
 func _on_mulligan() -> void:
 	var sheet := battle.snapshot()
+	if not bool(hand_ctl.call("is_mulligan_visible", sheet)):
+		return
 	var payload: Array = hand_ctl.call("mulligan_payload", sheet)
 	if not payload.is_empty():
 		battle.mulligan("player", payload)
-	hand_ctl.call("clear_mulligan")
-	# 换完牌就结束开局面（opening_phase 由 core 在 begin_first_turn 后仍为 true，
-	# 这里只把本地勾选清掉；真正的开局在 start_battle 时已经定好）
-	_refresh()
+	_confirm_mulligan()
 
 
 func _on_hq_skill() -> void:
