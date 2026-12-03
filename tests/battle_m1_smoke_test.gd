@@ -349,7 +349,7 @@ func _test_delegation() -> void:
 
 	enemy.add_or_refresh_aura(Element.WATER, 1.0, 2)
 	var reacted := b.compute_damage(10, Element.FIRE, enemy)
-	_check_eq(int(reacted["damage"]), 15, "火打水附着 = 10 × 1.5")
+	_check_eq(int(reacted["damage"]), 10, "火打水附着：v4 无倍率，主伤害仍是 10")
 	_check_eq(str(reacted["reaction"]), "蒸发", "反应名")
 
 	# 纯算法本身的更多用例在 tests/damage_test.gd

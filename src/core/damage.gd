@@ -26,16 +26,21 @@ static func find_reaction_slot(element: String, target: Unit, table: ReactionTab
 
 ## 返回字典：
 ## {
-##   "damage": int,       最终伤害（**一律向下取整**）
+##   "damage": int,       最终伤害（**主伤害，不含反应附加**）
 ##   "reaction": String,  反应名（无反应为 ""）
-##   "multiplier": float, 倍率（无反应/非增幅为 1.0）
+##   "multiplier": float, **恒为 1.0** —— v4（七圣召唤表）没有倍率概念，字段保留只为兼容旧调用方
 ##   "consume": float,    本次消耗的附着量（无反应为 0.0）
 ##   "effects": Array,    反应附带的效果列表（damage/status/aura/shield/heal）
 ##   "immune": bool       是否被免疫
 ##   "reaction_slot": int 参与反应的是第几槽附着（没有反应为 -1）
 ## }
+##
+## v4 关键变更（2026-12-03，用户拍板改用七圣召唤反应表）：
+##   **主伤害永远等于 base_power**。反应不再乘倍率，而是改成 effects 里的固定追加值
+##   （蒸发/融化/超载 各 +2，超导/扩散 各 +1 打支援线，结晶 +1 护盾）。
+##   这是纯函数，附加效果由 Battle._apply_aura() 结算，这里只负责把 effects 拷出去。
 static func compute(base_power: int, element: String, target: Unit, table: ReactionTable) -> Dictionary:
-	var damage:int = 0
+	var damage:int = base_power
 	var immune:bool = false
 	var reaction:String = ""
 	var multiplier:float = 1.0
@@ -44,15 +49,13 @@ static func compute(base_power: int, element: String, target: Unit, table: React
 	var reaction_slot:int = find_reaction_slot(element, target, table)
 	if target.is_immune(element):
 		immune = true
+		damage = 0
 		reaction_slot = -1
 	elif reaction_slot < 0:
 		damage = base_power
 	else:
 		var other := str(target.auras[reaction_slot].get("element", Element.NONE))
 		var act = table.get_reaction(element, other)
-		if not act.get("multiplier_by_attacker",{}).is_empty():
-			multiplier = float(act["multiplier_by_attacker"].get(element,1.0))
-		damage = int(floor(multiplier * base_power))
 		reaction = act.get("name","")
 		consume = float(act.get("consume",0.0))
 		for i in act.get("effects",[]):

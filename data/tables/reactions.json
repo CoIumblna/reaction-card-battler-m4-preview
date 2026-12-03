@@ -1,26 +1,28 @@
 {
-	"schema_version": 3.0,
-	"_note": "3.0 之前的原神反应。倍率只有 1.5 / 2.0 两档，计算一律向下取整。键 = 两个元素排序后拼接（与攻击方向无关）；方向性用 multiplier_by_attacker 表达。风/岩不主动附着，因此反应没有触发方向性。effects 是效果列表，代码按 kind 分发。v3 变更：感电/冻结改为共存型（consume 0，只挂状态，不再产生 composite 元素 id），见 docs/element-reactions-v3.md。",
+	"schema_version": 4.0,
+	"_note": "4.0 = 七圣召唤（Genshin TCG）反应表。核心变化：**取消一切倍率**，蒸发/融化也改成固定 +2 且与附着顺序无关；结晶改为 +1 护盾；超导/感电/扩散改为对「被击中目标所在支援线的其它单位」各 1 点穿透伤害。键 = 两个元素排序后拼接（与攻击方向无关）。本地保留的设计（七圣召唤没有对应概念）：①consume（元素量消耗）沿用 v3 多槽规则；②感电/冻结仍是共存型（consume 0，两槽都留、只挂状态）；③type 只用于分类与元素盾系数表，代码按 effects 的 kind 分发。effects.scope：缺省 = 打在被击中的目标身上；\"standby\" = 打目标所在支援线的其它单位（不含目标自己、不含总部），穿透、不吃护盾、不触发元素。",
 	"reactions": {
 		"fire+water": {
 			"name": "蒸发",
 			"type": "amplify",
-			"multiplier_by_attacker": {
-				"fire": 1.5,
-				"water": 2.0
-			},
 			"consume": 1.0,
-			"effects": []
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 2.0
+				}
+			]
 		},
 		"fire+ice": {
 			"name": "融化",
 			"type": "amplify",
-			"multiplier_by_attacker": {
-				"fire": 2.0,
-				"ice": 1.5
-			},
 			"consume": 1.0,
-			"effects": []
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 2.0
+				}
+			]
 		},
 		"fire+lightning": {
 			"name": "超载",
@@ -38,6 +40,11 @@
 			"type": "transformative",
 			"consume": 0.0,
 			"effects": [
+				{
+					"kind": "damage",
+					"value": 1.0,
+					"scope": "standby"
+				},
 				{
 					"kind": "status",
 					"id": "shock",
@@ -64,12 +71,8 @@
 			"effects": [
 				{
 					"kind": "damage",
-					"value": 1.0
-				},
-				{
-					"kind": "status",
-					"id": "defense_down",
-					"duration": 2.0
+					"value": 1.0,
+					"scope": "standby"
 				}
 			]
 		},
@@ -80,7 +83,8 @@
 			"effects": [
 				{
 					"kind": "damage",
-					"value": 1.0
+					"value": 1.0,
+					"scope": "standby"
 				}
 			]
 		},
@@ -91,7 +95,8 @@
 			"effects": [
 				{
 					"kind": "damage",
-					"value": 1.0
+					"value": 1.0,
+					"scope": "standby"
 				}
 			]
 		},
@@ -102,7 +107,8 @@
 			"effects": [
 				{
 					"kind": "damage",
-					"value": 1.0
+					"value": 1.0,
+					"scope": "standby"
 				}
 			]
 		},
@@ -113,7 +119,8 @@
 			"effects": [
 				{
 					"kind": "damage",
-					"value": 1.0
+					"value": 1.0,
+					"scope": "standby"
 				}
 			]
 		},
@@ -124,7 +131,7 @@
 			"effects": [
 				{
 					"kind": "shield",
-					"value": 2.0
+					"value": 1.0
 				}
 			]
 		},
@@ -135,7 +142,7 @@
 			"effects": [
 				{
 					"kind": "shield",
-					"value": 2.0
+					"value": 1.0
 				}
 			]
 		},
@@ -146,7 +153,7 @@
 			"effects": [
 				{
 					"kind": "shield",
-					"value": 2.0
+					"value": 1.0
 				}
 			]
 		},
@@ -157,7 +164,7 @@
 			"effects": [
 				{
 					"kind": "shield",
-					"value": 2.0
+					"value": 1.0
 				}
 			]
 		}

@@ -716,11 +716,16 @@ func _apply_aura(target: Unit, element: String, amount: float, source: Unit = nu
 				"status":
 					target.add_buff(Buff.make(str(e.get("id", "")), int(e.get("duration", 0))))
 				"damage":
-					# 剧变反应的额外伤害：直接打在被击中的目标身上（不受护甲/减伤影响，规格如此）
+					# 剧变反应的额外伤害（v4：全部是固定值，没有倍率）。
+					# scope 缺省 → 打在被击中的目标身上；"standby" → 打目标所在支援线的**其它**单位
+					# （七圣召唤的「对备战角色各 1 点」在我们这里就是同线其它单位；不含目标自己、不含总部）。
 					var extra := int(round(float(e.get("value", 0.0))))
 					if extra > 0:
-						var real: int = target.take_damage(extra)
-						_log("%s反应追加%d点伤害" % [str(act.get("name", "?")), real])
+						if str(e.get("scope", "")) == "standby":
+							_damage_standby(target, extra, str(act.get("name", "?")))
+						else:
+							var real: int = target.take_damage(extra)
+							_log("%s反应追加%d点伤害" % [str(act.get("name", "?")), real])
 				"shield":
 					var amt := int(round(float(e.get("value", 0.0))))
 					if amt > 0:
@@ -745,6 +750,38 @@ func _apply_aura(target: Unit, element: String, amount: float, source: Unit = nu
 	if element == Element.WIND or element == Element.GEO:
 		return
 	target.add_or_refresh_aura(element, residual, Element.aura_duration(element, residual))
+
+
+## 支援线穿透伤害（v4 七圣召唤表）：打「被击中目标所在支援线」的其它单位。
+## 七圣召唤里叫「对备战角色各 1 点」，我们的战场是三条线 —— 前线单位被打时，
+## 同线其它单位就是它的「备战角色」。不含目标自己、不含总部（总部不吃这种扩散伤害）。
+## 穿透 = 不吃 Unit.shield、不吃 Heavy Armor 减伤；也不挂元素、不触发连锁反应。
+func _damage_standby(hit_unit: Unit, amount: int, reaction_name: String) -> void:
+	var pos := board.position_of(hit_unit)
+	if pos.is_empty():
+		# 不在棋盘上（M1 木桩路径）→ 没有备战区可言，只打目标自己
+		hit_unit.take_damage(amount)
+		_log("%s反应追加%d点伤害" % [reaction_name, amount])
+		return
+	var total := 0
+	var names: Array[String] = []
+	for u in board.units_in(str(pos[0])):
+		if u == null or u == hit_unit or u.is_hq:
+			continue
+		if u.owner != hit_unit.owner:
+			continue
+		u.hp = max(0, u.hp - amount)
+		total += amount
+		names.append(u.display_name)
+	if total > 0:
+		_log("%s波及%s，各%d点穿透伤害" % [reaction_name, "、".join(names), amount])
+	else:
+		_log("%s反应未波及其它单位" % reaction_name)
+	# 被打死的侍从要清场（和 attack_unit 的处理保持一致）
+	for u in board.units_in(str(pos[0])):
+		if u != null and not u.is_hq and u.hp <= 0 and u != hit_unit:
+			board.remove(u)
+			_log("%s退场" % u.display_name)
 
 
 func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:

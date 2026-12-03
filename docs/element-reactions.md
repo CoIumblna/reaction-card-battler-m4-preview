@@ -1,4 +1,10 @@
-# 元素反应 · 设计规格（v3）
+# 元素反应 · 设计规格（v4 = 七圣召唤反应表）
+
+> **v4（2026-12-03，用户拍板）**：反应表整体改用**七圣召唤（Genshin TCG）**那套 —— **取消一切倍率**，
+> 蒸发/融化也改成固定 **+2** 且与附着顺序无关；超载 +2；超导/感电/扩散对**同线其它单位**各 1 点穿透；
+> 结晶 **+1** 护盾（原 +2）。主伤害永远等于基础值。
+> 保留的本地设计：多槽附着（v3）、`consume` 元素量消耗、感电/冻结共存型（consume 0）。
+> 数据：`data/tables/reactions.json`（`schema_version` 4.0）；实现：`Damage.compute()` + `Battle._apply_aura()` + `Battle._damage_standby()`。
 
 > **v3 = 多槽附着 + 持续时间**（2026-11-27，M3.6 落地）。决策依据：`docs/adr/005-element-auras-v3.md`；
 > 施工清单：`docs/element-reactions-v3.md`；落地记录：`docs/implementation-tasks.md` §41。
@@ -10,7 +16,7 @@
 
 ## 0. 四条已定原则
 
-1. **倍率只有 1.5 / 2.0 两档**，计算结果**一律向下取整**（floor）。不做偶数基数约束。
+1. **没有任何倍率**（v4 起）。反应一律以 effects 里的固定追加值结算：蒸发/融化/超载 各 +2，超导/扩散 各 +1（打支援线），结晶 +1 护盾。主伤害永远等于基础值。
 2. **附着有量（U）也有时间（回合）**：普通附着 1U / 2 回合，强附着 2U / 3 回合，单槽上限 2U，最多 3 槽。
 3. **反应 = 一串带类型的效果**（`effects` 数组），代码按效果类型分发，不按反应名写死 → 以后加新反应只改 JSON。
 4. **共存型反应默认不消耗元素**（`consume = 0`）。感电/冻结是这套设计的第一个用例：雷打水、冰打水之后，
@@ -62,7 +68,7 @@ const MAX_AMOUNT := 2.0    # 单槽元素量上限
 1. 遍历目标 `auras`，**按创建顺序**（数组下标从小到大）；
 2. 跳过 `none` 和**与攻击元素相同**的槽；
 3. 第一个 `reaction_table.has_reaction(攻击元素, 槽元素)` 为真的槽就是命中的槽（`Damage.find_reaction_slot()` 返回它的下标，没有则 `-1`）；
-4. 用该槽元素与攻击元素查表，拿倍率 / `consume` / `effects`；
+4. 用该槽元素与攻击元素查表，拿 `consume` / `effects`（v4 起没有倍率）；
 5. **旧槽扣 `consume`**：`剩余 = 槽量 − consume`，`<= 0` 就把这个槽整个移除，否则写回剩余量；
 6. **攻击方残留** `= 本次附着量 − consume`：`> 0` 且攻击元素不是 wind/geo → 入槽（走 §2 的新槽/叠加规则）；`<= 0` → 不附着。
 
@@ -95,7 +101,7 @@ const MAX_AMOUNT := 2.0    # 单槽元素量上限
 |---|---|---|
 | 本质 | 属性（有/没有） | 资源（还剩多少 U） |
 | 判定位置 | `Damage.compute()` 最前面短路 | 反应算完之后、`take_damage` 之前 |
-| 反应能不能发生 | **不能**（连槽都不找） | **能**（反应照算、倍率照吃） |
+| 反应能不能发生 | **不能**（连槽都不找） | **能**（反应照算、附加效果照吃） |
 | 破了以后 | 不存在「破」 | 掉血，进入真空期，3 回合后重生 |
 | 同元素打上去 | 伤害 0 | 伤害 0 **且盾量一分不减** |
 
@@ -106,27 +112,33 @@ const MAX_AMOUNT := 2.0    # 单槽元素量上限
 `Unit.is_immune()` **不包含盾**（它是静态免疫的意思）。查盾用 `Unit.has_innate_shield(element)`。
 水法师（`hydro_mage`，12U 水盾）是样本：火两发蒸发破盾、雷打只有微弱削减、水打完全无效。
 
-### 4.3 结晶盾 / 技能盾（都还没实装）
+### 4.3 结晶盾 / 技能盾
 
-`Unit.shield: int` 是另一条「额外血条」：**不分元素、挡全部直接伤害、不重生**。结晶反应的 `shield` 效果与
-`kind: "shield"` 指令卡目前都还是死数据，排期见 `docs/implementation-tasks.md` §42.2。
+`Unit.shield: int` 是另一条「额外血条」：**不分元素、挡全部直接伤害、不重生**。
+结晶反应的 `shield` 效果（v4 起 +1）**已于 2026-12-03 接通**，护盾给**施法方**（攻击者/出牌者）。
+`kind: "shield"` 的指令卡（`guard`，+6）本来就通。排期与细节见 `docs/implementation-tasks.md` §42.2。
 
 **吸收顺序**：元素盾 → `Unit.shield` → HP。
 
 ## 5. 反应清单（14 条，v3）
 
-| 组合（排序键） | 名称 | 类型 | 倍率/效果 | 消耗 |
+| 组合（排序键） | 名称 | 类型 | 效果（v4 = 七圣召唤表） | 消耗 |
 |---|---|---|---|---|
-| `fire+water` | 蒸发 | 增幅 | 火打水 1.5 ／ 水打火 2.0 | 1U |
-| `fire+ice` | 融化 | 增幅 | 火打冰 2.0 ／ 冰打火 1.5 | 1U |
-| `fire+lightning` | 超载 | 剧变 | 额外伤害 2 | 1U |
-| `lightning+water` | 感电 | 共存型 | 状态 `shock` 2 回合（**两槽都保留**） | **0** |
+| `fire+water` | 蒸发 | 增幅 | 追加 **+2** 伤害（与附着顺序无关） | 1U |
+| `fire+ice` | 融化 | 增幅 | 追加 **+2** 伤害（与附着顺序无关） | 1U |
+| `fire+lightning` | 超载 | 剧变 | 追加 **+2** 伤害 | 1U |
+| `lightning+water` | 感电 | 共存型 | 对**同线其它单位**各 1 点穿透 + 状态 `shock` 2 回合（**两槽都保留**） | **0** |
 | `ice+water` | 冻结 | 共存型 | 状态 `immobilized` 1 回合（**两槽都保留**） | **0** |
-| `ice+lightning` | 超导 | 剧变 | 状态 `defense_down` 2 回合 + 额外伤害 1 | 1U |
-| `wind+fire/water/lightning/ice` | 扩散 | 剧变 | 额外伤害 1（风不附着） | 1U |
-| `geo+fire/water/lightning/ice` | 结晶 | 结晶 | 获得护盾 2（岩不附着） | 1U |
+| `ice+lightning` | 超导 | 剧变 | 对**同线其它单位**各 1 点穿透（v4 起没有 `defense_down`） | 1U |
+| `wind+fire/water/lightning/ice` | 扩散 | 剧变 | 对**同线其它单位**各 1 点穿透（风不附着） | 1U |
+| `geo+fire/water/lightning/ice` | 结晶 | 结晶 | 施法方获得 **+1** 护盾（岩不附着） | 1U |
 
 **风/岩不主动附着**，所以「谁打谁」不影响反应是否触发，不需要方向性字段。
+
+**「对同线其它单位」是七圣召唤「对备战角色各 1 点」在本项目的映射**：我们的战场是三线结构，
+被击中的单位所在支援线的其它单位就是它的「备战角色」。伤害是**穿透**的 —— 不吃 `Unit.shield`、
+不吃 Heavy Armor 减伤；也不挂元素、不触发连锁反应。目标自己**不**吃这份伤害（它只吃主伤害）。
+实现见 `Battle._damage_standby()`，数据侧用 `effects[].scope = "standby"` 标记。
 
 ## 6. 反应数据结构
 
@@ -134,9 +146,10 @@ const MAX_AMOUNT := 2.0    # 单槽元素量上限
 {
   "name": "蒸发",
   "type": "amplify",
-  "multiplier_by_attacker": { "fire": 1.5, "water": 2.0 },
   "consume": 1.0,
-  "effects": []
+  "effects": [
+    { "kind": "damage", "value": 2.0 }
+  ]
 }
 ```
 
@@ -156,9 +169,9 @@ const MAX_AMOUNT := 2.0    # 单槽元素量上限
 | kind | 字段 | 含义 | 当前是否实现 |
 |---|---|---|---|
 | `status` | `id`、`duration` | 施加状态（见 `statuses.json`） | ✅ `_apply_aura()` 里结算 |
-| `damage` | `value` | 额外固定伤害 | ⚠️ **数据里有、代码未接**（见 §8） |
-| `shield` | `value` | 获得护盾 | ⚠️ **数据里有、代码未接**（见 §8） |
-| `heal` | `value` | 回复生命 | ⚠️ **数据里有、代码未接**（见 §8） |
+| `damage` | `value`、`scope`（可选） | 额外固定伤害。`scope` 缺省 = 打被击中的目标；`"standby"` = 打目标所在支援线的其它单位（穿透） | ✅ 2026-12-03 已接 |
+| `shield` | `value` | **施法方**获得护盾 | ✅ 2026-12-03 已接 |
+| `heal` | `value` | **施法方**回复生命 | ✅ 2026-12-03 已接 |
 | `aura` | `element`、`amount` | 改变附着 | ❌ v3 起**不再使用**（复合元素删了）；`validate_data` 仍认这个 kind，但元素必须在 `elements.json` 里 |
 
 **类型（type）只是为了分类和文档**：代码按 `effects` 分发，未知 type 退化为"无效果"，不会崩。
@@ -177,10 +190,9 @@ dot 每回合都可能跳，让它触发反应会引入"链式反应"和大量�
 
 ## 8. 已知缺口（诚实记录，别当成已实现）
 
-1. **`damage` / `shield` / `heal` 三种反应效果没有代码在结算**。`Damage.compute()` 会把它们拷进返回值的
-   `effects` 里，但 `Battle._apply_aura()` 只处理 `status`。也就是说超载的"额外伤害 2"、结晶的"护盾 2"
-   目前是**死数据**。补上会改变 `balance_sim` 的基线，所以单独排期（M3.8 平衡调参时一起做，
-   见 `docs/implementation-tasks.md` §40.4：当前 balance 的胜负 100% 由先手决定，卡池和效果都不影响结果）。
+1. ~~**`damage` / `shield` / `heal` 三种反应效果没有代码在结算**~~ —— **2026-12-03 已补**。
+   `Battle._apply_aura()` 现在四种 kind 全部结算（`status` / `damage` / `shield` / `heal`），
+   `scope = "standby"` 的穿透伤害走 `Battle._damage_standby()`。
 2. **`decay_rate`（附着量随时间衰减）没做**，只有 duration（回合数）会减少。
 3. **附着量不随 duration 减少而减少** —— 只要没到期，1U 还是 1U。
 4. **没有草系（`dendro`）**：`docs/element-reactions-v3.md` §1.1 的示例里写过它，但当前数据与代码都没有，

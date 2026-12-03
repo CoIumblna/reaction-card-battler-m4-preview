@@ -44,7 +44,7 @@ static func all() -> Array[String]:
 
 
 ## 反应查表的键：与顺序无关，例如 火+水 => "fire+water"
-## 方向性不在这里解决，而是交给 reactions.json 的 multiplier_by_attacker
+## v4（七圣召唤表）起反应没有方向性也没有倍率：这里只负责配对键，效果全在 reactions.json 的 effects 里
 static func pair_key(a: String, b: String) -> String:
 	if a == Element.NONE or b == Element.NONE or a=="" or b=="":
 		return ""

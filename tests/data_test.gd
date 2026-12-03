@@ -9,7 +9,7 @@ var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
-const EXPECTED_CHECKS := 46
+const EXPECTED_CHECKS := 47
 
 
 func _initialize() -> void:
@@ -154,9 +154,12 @@ func _test_reactions() -> void:
 
 	var vapor := table.get_reaction(Element.FIRE, Element.WATER)
 	_check_eq(str(vapor.get("name", "")), "蒸发", "反应名")
-	var mult: Dictionary = vapor.get("multiplier_by_attacker", {})
-	_check_eq(float(mult.get("fire", 0.0)), 1.5, "火打水 1.5")
-	_check_eq(float(mult.get("water", 0.0)), 2.0, "水打火 2.0")
+	# v4（七圣召唤表）：不再有 multiplier_by_attacker，改成固定 +2 的 effects
+	_check(not vapor.has("multiplier_by_attacker"), "v4 蒸发没有倍率字段")
+	var vfx: Array = vapor.get("effects", [])
+	_check_eq(vfx.size(), 1, "蒸发带 1 条 effects")
+	if vfx.size() == 1:
+		_check_eq(int(round(float(vfx[0].get("value", 0.0)))), 2, "蒸发固定 +2 伤害")
 
 	var overload := table.get_reaction(Element.FIRE, Element.LIGHTNING)
 	_check_eq(str(overload.get("name", "")), "超载", "超载名")

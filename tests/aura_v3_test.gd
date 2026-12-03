@@ -137,20 +137,20 @@ func _test_duration() -> void:
 
 
 func _test_reaction_consume() -> void:
-	print("[5] 反应消耗：蒸发倍率 / 槽剩余 / 残留入槽")
-	# 火打水：1.5 倍（纯 Damage.compute，不改状态）
+	print("[5] 反应消耗：主伤害不变 / 槽剩余 / 残留入槽")
+	# v4（七圣召唤表）：火打水不再有 1.5 倍，主伤害 = 基础值，反应只追加固定 +2
 	var tgt := _unit()
 	tgt.add_or_refresh_aura(Element.WATER, 1.0, 2)
 	var r := Damage.compute(10, Element.FIRE, tgt, table)
-	_check_eq(int(r["damage"]), 15, "火打水 = 10 × 1.5 向下取整")
+	_check_eq(int(r["damage"]), 10, "火打水主伤害 = 10（v4 无倍率）")
 	_check_eq(str(r["reaction"]), "蒸发", "反应名是蒸发")
 	_check_eq(int(r["reaction_slot"]), 0, "反应命中第 0 槽")
 
-	# 水打火：2.0 倍
+	# 水打火：顺序无关，主伤害仍是基础值
 	var tgt2 := _unit()
 	tgt2.add_or_refresh_aura(Element.FIRE, 1.0, 2)
 	var r2 := Damage.compute(10, Element.WATER, tgt2, table)
-	_check_eq(int(r2["damage"]), 20, "水打火 = 10 × 2.0")
+	_check_eq(int(r2["damage"]), 10, "水打火主伤害也是 10（v4 无方向性）")
 
 	# 2U 火打 1U 水：水槽被扣光移除、火残留 1U 入槽
 	var b := _battle()
@@ -198,7 +198,7 @@ func _test_coexist_reactions() -> void:
 	_check(_has_buff(foe2, "immobilized"), "冻结挂上 immobilized 状态")
 	_check_eq(foe2.get_aura("frozen").size(), 0, "没有 frozen 这种复合元素槽")
 
-	# 超导：状态 + 额外伤害（伤害由 Damage.compute 的 effects 带给调用方）
+	# 超导：v4 七圣召唤表只有「对备战单位 1 点」，没有 defense_down
 	var tgt := _unit()
 	tgt.add_or_refresh_aura(Element.ICE, 1.0, 2)
 	var r := Damage.compute(10, Element.LIGHTNING, tgt, table)
@@ -211,7 +211,7 @@ func _test_coexist_reactions() -> void:
 		if str(e.get("kind", "")) == "status" and str(e.get("id", "")) == "defense_down":
 			has_debuff = true
 	_check(has_damage, "超导带额外伤害效果")
-	_check(has_debuff, "超导带 defense_down 状态")
+	_check(not has_debuff, "v4 超导不再带 defense_down（七圣召唤表）")
 
 
 func _test_priority() -> void:

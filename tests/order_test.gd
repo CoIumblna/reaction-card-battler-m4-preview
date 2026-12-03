@@ -195,7 +195,7 @@ func _test_reaction_status() -> void:
 	_check(_find_buff(foe, "shock") != null, "感电反应把 shock 挂到目标身上（C8 接线）")
 	_check(not foe.get_aura(Element.WATER).is_empty(), "感电不消耗水槽（v3 共存型）")
 
-	# 火打水：增幅 1.5 → int(floor(6 * 1.5)) = 9
+	# 火打水：v4 无倍率 —— 主伤害 6，蒸发再追加 2，合计 8
 	var b2 := _new_battle()
 	b2.energy = 5
 	var foe2 := _unit("foe2", 10, 2, "enemy")
@@ -204,7 +204,7 @@ func _test_reaction_status() -> void:
 	var fire := _order("fire_bolt", 1, "damage", 6, Element.FIRE)
 	b2.hand.append(fire)
 	b2.play_card(fire, foe2)
-	_check_eq(foe2.hp, 1, "火打水蒸发 1.5 倍并向下取整（10 - 9 = 1）")
+	_check_eq(foe2.hp, 2, "火打水蒸发：6 主伤害 + 2 附加 = 8（10 - 8 = 2）")
 	_check(foe2.get_aura(Element.WATER).is_empty(), "蒸发消耗附着（1U 被 consume 清空）")
 
 	# 2U 强附着：炎爆 aura_amount=2
