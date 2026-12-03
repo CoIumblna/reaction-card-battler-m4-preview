@@ -29,6 +29,19 @@ func _build() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
+	# KARDS 风底纹（同战斗场景，主菜单用更暗的一版）
+	var menu_bg_path := "res://assets/ui/bg_menu.png"
+	if ResourceLoader.exists(menu_bg_path):
+		var mres := load(menu_bg_path)
+		if mres is Texture2D:
+			var mt := TextureRect.new()
+			mt.texture = mres
+			mt.set_anchors_preset(Control.PRESET_FULL_RECT)
+			mt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			mt.stretch_mode = TextureRect.STRETCH_SCALE
+			mt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(mt)
+
 	var title := UiTheme.label(UiText.t("game_title"), UiTheme.FONT_XXL, UiTheme.TEXT)
 	title.position = Vector2(80, 46)
 	add_child(title)

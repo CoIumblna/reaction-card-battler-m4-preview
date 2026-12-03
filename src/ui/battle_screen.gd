@@ -191,6 +191,20 @@ func _build() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
+	# KARDS 风的桌面底纹（旧地图 + 等高线 + 暗角），生成脚本见 tools/gen_ui_bg.py。
+	# 没有这张图也能跑（退回上面的纯色底），所以用 ResourceLoader.exists 探一下。
+	var bg_path := "res://assets/ui/bg_battle.png"
+	if ResourceLoader.exists(bg_path):
+		var res := load(bg_path)
+		if res is Texture2D:
+			var tex_bg := TextureRect.new()
+			tex_bg.texture = res
+			tex_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+			tex_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tex_bg.stretch_mode = TextureRect.STRETCH_SCALE
+			tex_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(tex_bg)
+
 	# ---- 顶栏
 	_top = PanelContainer.new()
 	var top_sb := StyleBoxFlat.new()

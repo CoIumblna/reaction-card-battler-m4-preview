@@ -18,26 +18,30 @@ extends RefCounted
 
 # ---------------------------------------------------------------- 配色
 
-const BG := Color(0.086, 0.098, 0.125)          # 窗口底色
-const PANEL := Color(0.137, 0.157, 0.196)       # 面板底色
-const PANEL_HI := Color(0.180, 0.204, 0.251)    # 面板高亮（悬停/选中）
-const LINE := Color(0.263, 0.298, 0.361)        # 分隔线
-const TEXT := Color(0.898, 0.918, 0.957)        # 主文字
-const TEXT_DIM := Color(0.596, 0.639, 0.718)    # 次要文字
-const ACCENT := Color(0.353, 0.651, 1.0)        # 主强调色
-const OK := Color(0.451, 0.851, 0.549)          # 通过 / 成功
-const WARN := Color(1.0, 0.722, 0.251)          # 警告
-const ERR := Color(1.0, 0.420, 0.400)           # 错误
+# 【配色：KARDS 那套「旧地图 + 黄铜 + 暖白」】
+# 原来是冷灰蓝的现代 Dark UI，和 KARDS 的材质感差得远。
+# 现在整体偏暖：底是地图纸的深棕，面板是压暗的皮革，强调色换成黄铜，
+# 文字用做旧白（纯白在暖底上会发灰、刺眼）。
+const BG := Color(0.098, 0.094, 0.086)          # 窗口底色（深棕）
+const PANEL := Color(0.157, 0.145, 0.129)       # 面板底色（皮革）
+const PANEL_HI := Color(0.212, 0.196, 0.173)    # 面板高亮（悬停/选中）
+const LINE := Color(0.329, 0.302, 0.255)        # 分隔线（暗铜）
+const TEXT := Color(0.910, 0.878, 0.808)        # 主文字（做旧白）
+const TEXT_DIM := Color(0.616, 0.580, 0.514)    # 次要文字
+const ACCENT := Color(0.784, 0.635, 0.290)      # 主强调色（黄铜）
+const OK := Color(0.494, 0.671, 0.361)          # 通过 / 成功（军绿）
+const WARN := Color(0.851, 0.627, 0.235)        # 警告（琥珀）
+const ERR := Color(0.706, 0.282, 0.235)         # 错误（暗红）
 
 ## 卡牌元素配色：只有 6 个基础元素可选
 const ELEMENT_COLORS := {
-	"none": Color(0.482, 0.518, 0.588),      # 灰
-	"fire": Color(0.925, 0.361, 0.278),      # 红
-	"water": Color(0.286, 0.596, 0.925),     # 蓝
-	"lightning": Color(0.639, 0.400, 0.925), # 紫（2026-11-26 由黄改紫，与火的橙红拉开）
-	"ice": Color(0.451, 0.831, 0.898),       # 青
-	"wind": Color(0.435, 0.831, 0.573),      # 绿
-	"geo": Color(0.788, 0.627, 0.400),       # 土黄
+	"none": Color(0.478, 0.459, 0.416),      # 灰（暖灰，不是冷灰）
+	"fire": Color(0.827, 0.333, 0.243),      # 红
+	"water": Color(0.290, 0.518, 0.741),     # 蓝
+	"lightning": Color(0.588, 0.392, 0.780), # 紫
+	"ice": Color(0.404, 0.702, 0.749),       # 青
+	"wind": Color(0.427, 0.686, 0.478),      # 绿
+	"geo": Color(0.741, 0.596, 0.365),       # 土黄
 }
 
 # ---------------------------------------------------------------- 字号
@@ -99,15 +103,16 @@ static func make_theme() -> Theme:
 	t.default_font_size = FONT_MD
 
 	# 面板
-	t.set_stylebox("panel", "PanelContainer", _sb(PANEL, 8, 1, LINE))
+	t.set_stylebox("panel", "PanelContainer", _sb(PANEL, 4, 1, LINE))
 	t.set_stylebox("panel", "Panel", _sb(PANEL, 8, 1, LINE))
 
 	# 按钮
-	t.set_stylebox("normal", "Button", _sb(PANEL_HI, 6, 1, LINE))
-	t.set_stylebox("hover", "Button", _sb(_mix(PANEL_HI, ACCENT, 0.28), 6, 1, ACCENT))
-	t.set_stylebox("pressed", "Button", _sb(_mix(PANEL_HI, ACCENT, 0.5), 6, 1, ACCENT))
-	t.set_stylebox("disabled", "Button", _sb(_mix(PANEL, BG, 0.5), 6, 1, LINE))
-	t.set_stylebox("focus", "Button", _sb(Color(0, 0, 0, 0), 6, 1, ACCENT))
+	# 圆角 3 + 双色描边：KARDS 的按钮是压出来的金属板，不是圆药丸
+	t.set_stylebox("normal", "Button", _sb(PANEL_HI, 3, 1, LINE))
+	t.set_stylebox("hover", "Button", _sb(_mix(PANEL_HI, ACCENT, 0.24), 3, 1, ACCENT))
+	t.set_stylebox("pressed", "Button", _sb(_mix(PANEL_HI, ACCENT, 0.44), 3, 2, ACCENT))
+	t.set_stylebox("disabled", "Button", _sb(_mix(PANEL, BG, 0.5), 3, 1, LINE))
+	t.set_stylebox("focus", "Button", _sb(Color(0, 0, 0, 0), 3, 1, ACCENT))
 	t.set_color("font_color", "Button", TEXT)
 	t.set_color("font_hover_color", "Button", Color.WHITE)
 	t.set_color("font_disabled_color", "Button", TEXT_DIM)
