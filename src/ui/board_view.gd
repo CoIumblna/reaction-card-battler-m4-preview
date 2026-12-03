@@ -13,6 +13,8 @@ extends Control
 signal cell_clicked(line: String, index: int)
 signal unit_clicked(unit: Unit)
 signal unit_right_clicked(unit: Unit)
+signal unit_hovered(unit: Unit)
+signal unit_unhovered()
 signal blank_clicked()
 
 const TILE_GAP := 6.0
@@ -105,6 +107,9 @@ func _build() -> void:
 		tile.visible = false
 		panel.add_child(tile)
 		_tiles[key] = tile
+		# 悬停看大图：挂在格子上（tile 自己是 MOUSE_FILTER_IGNORE，收不到事件）
+		panel.mouse_entered.connect(_on_cell_hover.bind(key))
+		panel.mouse_exited.connect(_on_cell_unhover)
 
 	custom_minimum_size = _layout.grid_rect().size + Vector2(LANE_LABEL_W, 0.0)
 	size = custom_minimum_size
@@ -178,6 +183,18 @@ func _position_in_sheet(lines: Dictionary, u: Unit) -> Array:
 			if arr[i] == u:
 				return [line, i]
 	return []
+
+
+func _on_cell_hover(key: String) -> void:
+	if not _tiles.has(key):
+		return
+	var t = _tiles[key]
+	if t != null and t.visible and t.unit != null:
+		unit_hovered.emit(t.unit)
+
+
+func _on_cell_unhover() -> void:
+	unit_unhovered.emit()
 
 
 func _on_cell_input(event: InputEvent, line: String, index: int) -> void:

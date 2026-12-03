@@ -39,6 +39,10 @@ var _hq_label: Label
 var _deck_label: Button      # 「牌库 N」做成了按钮，点开能看牌库里还剩什么
 var _discard_label: Button   # 「弃牌 N」同理
 var _pile: Control           # 牌堆查看器浮层
+var _hover: Control          # 悬停放大卡（KARDS 的鼠标悬停看大图）
+var _skill_bar: HBoxContainer  # 选中单位时浮出的技能条
+var _pending_skill: Unit = null  # 已点技能、正在等目标
+var _pending_effect: String = ""
 var _end_btn: Button
 var _mulligan_btn: Button
 var _hq_btn: Button
@@ -261,6 +265,8 @@ func _build() -> void:
 	_board_view.cell_clicked.connect(_on_cell_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
 	_board_view.unit_right_clicked.connect(_on_unit_right_clicked)
+	_board_view.unit_hovered.connect(_on_unit_hovered)
+	_board_view.unit_unhovered.connect(_on_card_unhovered)
 	_board_view.blank_clicked.connect(_on_blank_clicked)
 
 	# ---- 战报
@@ -308,12 +314,26 @@ func _build() -> void:
 	add_child(_hand_view)
 	_hand_view.card_clicked.connect(_on_card_clicked)
 	_hand_view.card_right_clicked.connect(_on_card_right_clicked)
+	_hand_view.card_hovered.connect(_on_card_hovered)
+	_hand_view.card_unhovered.connect(_on_card_unhovered)
+
+	# ---- 技能条（选中带主动技能的己方单位时出现）
+	_skill_bar = HBoxContainer.new()
+	_skill_bar.add_theme_constant_override("separation", 6)
+	_skill_bar.position = Vector2(12, 442)
+	_skill_bar.size = Vector2(860, 26)
+	add_child(_skill_bar)
 
 	# ---- 牌堆查看器（点顶栏「牌库 N」/「弃牌 N」打开）
 	_pile = load("res://src/ui/pile_view.gd").new()
 	add_child(_pile)
 	_pile.visible = false
 	_pile.card_picked.connect(_on_pile_card_picked)
+
+	# ---- 悬停放大卡（鼠标停在哪张牌上就浮出来，不抢左键语义）
+	_hover = load("res://src/ui/hover_card.gd").new()
+	add_child(_hover)
+	_hover.visible = false
 
 	# ---- 卡牌详情浮层（右键手牌 / 右键棋盘单位打开；最后加 = 盖在最上层）
 	_detail = load("res://src/ui/card_detail.gd").new()
@@ -369,6 +389,21 @@ func _refresh() -> void:
 		_hint.text = U("battle_hint_idle")
 
 	_update_result(sheet)
+	_refresh_skill_bar()
+
+	# 悬停卡如果还开着，跟着这一帧的数据重画一次（单位掉血、手牌变化要能立刻看到）
+	if _hover != null and _hover.visible:
+		var hs := battle.snapshot()
+		var hu = _hover.get("_hover_unit")
+		if hu != null:
+			_hover.call("show_unit", hu)
+		else:
+			var hi: int = int(_hover.get("_hover_index"))
+			var hh: Array = (hs.get("hand", []) as Array)
+			if hi >= 0 and hi < hh.size():
+				_hover.call("show_card", hh[hi])
+			else:
+				_hover.call("hide_card")
 
 
 func _update_result(sheet: Dictionary) -> void:
@@ -507,6 +542,90 @@ func _on_card_clicked(index: int) -> void:
 	_refresh()
 
 
+## 选中己方单位且有主动技能时，把技能按钮摆出来。
+## 「技能不是一次行动」——用完还能移动/攻击，所以这里不做任何禁用联动，只按 ready 置灰。
+func _refresh_skill_bar() -> void:
+	if _skill_bar == null:
+		return
+	for c in _skill_bar.get_children():
+		if is_instance_valid(c):
+			c.queue_free()
+	if battle == null or _pending_skill != null:
+		return
+	var unit: Unit = board_ctl.get("selected")
+	if unit == null or unit.owner != "player" or unit.is_hq:
+		return
+	var skills: Array = battle.active_skills_of(unit)
+	if skills.is_empty():
+		return
+	for sk in skills:
+		var e: Dictionary = sk
+		var b := Button.new()
+		b.text = "%s (%d)" % [str(e.get("name", "")), int(e.get("cost", 0))]
+		b.disabled = not bool(e.get("ready", false))
+		b.tooltip_text = UiText.t("skill_hint")
+		var eid := str(e.get("id", ""))
+		var needs := bool(e.get("needs_target", false))
+		b.pressed.connect(func() -> void: _on_skill_pressed(unit, eid, needs))
+		_skill_bar.add_child(b)
+
+
+## 点技能按钮：要目标的进入等待目标状态，不要目标的立刻施放。
+func _on_skill_pressed(unit: Unit, effect_id: String, needs_target: bool) -> void:
+	if battle == null or unit == null:
+		return
+	if needs_target:
+		_pending_skill = unit
+		_pending_effect = effect_id
+		_hint.text = UiText.t("skill_pick_target")
+		return
+	battle.use_unit_active(unit, effect_id, null)
+	_refresh()
+
+
+## 技能等待目标时，点敌方单位就是选目标。
+func _try_cast_pending_skill(u: Unit) -> bool:
+	if _pending_skill == null:
+		return false
+	if u == null or u.owner != "enemy" or u.is_hq:
+		return false
+	var ok := battle.use_unit_active(_pending_skill, _pending_effect, u)
+	_pending_skill = null
+	_pending_effect = ""
+	_refresh()
+	return ok
+
+
+## 悬停手牌 → 右侧浮出放大卡（KARDS 的看大图）。
+## 左键已经用于「选中出牌」，所以放大只能靠悬停/右键，不能抢左键。
+func _on_card_hovered(index: int) -> void:
+	if battle == null:
+		return
+	var sheet := battle.snapshot()
+	var hand: Array = sheet.get("hand", [])
+	if index < 0 or index >= hand.size():
+		return
+	_hover.set("_hover_unit", null)
+	_hover.set("_hover_index", index)
+	_hover.call("show_card", hand[index])
+	_hover.call("place_at_right", get_viewport_rect().size, 92.0)
+
+
+## 悬停场上单位 → 同样浮出放大卡（单位用 id 去数据表查说明）。
+func _on_unit_hovered(u: Unit) -> void:
+	if u == null or u.is_hq:
+		return
+	_hover.set("_hover_unit", u)
+	_hover.set("_hover_index", -1)
+	_hover.call("show_unit", u)
+	_hover.call("place_at_right", get_viewport_rect().size, 92.0)
+
+
+func _on_card_unhovered() -> void:
+	if _hover != null:
+		_hover.call("hide_card")
+
+
 ## 点「牌库 N」→ 看牌库里还剩哪些牌（按费用排序，方便判断还能抽到什么）。
 func _on_deck_pressed() -> void:
 	if battle == null:
@@ -543,6 +662,10 @@ func _on_unit_right_clicked(u: Unit) -> void:
 func _on_unit_clicked(u: Unit) -> void:
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
+	# 技能在等目标 → 这次点击就是选目标
+	if _try_cast_pending_skill(u):
+		return
+
 	var sheet := _sheet_with_targets(battle.snapshot())
 	# 有指令卡在选中态 → 把这次点击当成「选目标」
 	if str(play_ctl.call("state")) == "card_selected":
@@ -584,6 +707,11 @@ func _on_cell_clicked(line: String, index: int) -> void:
 
 
 func _on_blank_clicked() -> void:
+	if _pending_skill != null:
+		_pending_skill = null
+		_pending_effect = ""
+		_refresh()
+		return
 	board_ctl.call("cancel")
 	play_ctl.call("cancel")
 	hand_ctl.call("clear_selection")

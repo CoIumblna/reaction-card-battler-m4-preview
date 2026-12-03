@@ -735,6 +735,76 @@ func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> boo
 	return true
 
 
+## 单位主动技能（手牌上的单位牌部署后就能用）。
+## 与总部技能的差别只有两点：施法者是单位本身；伤害类技能可以指向任意敌方单位。
+func use_unit_active(unit: Unit, effect_id: String, target: Unit = null) -> bool:
+	if is_over() or unit == null or unit.hp <= 0 or unit.is_hq:
+		return false
+	if not unit.has_ability(effect_id):
+		return false
+	var e := effect_engine.get_effect(effect_id)
+	if e.is_empty() or str(e.get("trigger", "")) != EffectEngine.TRIGGER_ACTIVE:
+		return false
+	var key := "%d:%s" % [unit.get_instance_id(), effect_id]
+	var used: Array = active_used.get(unit.owner, [])
+	if used.has(key):
+		return false
+	var cost := int(e.get("cost", 0))
+	if _energy_of(unit.owner) < cost:
+		return false
+	# 目标需求按 scope 判（enemy_unit / friendly_unit / ally_unit 都要指人）
+	var scope := str(e.get("scope", ""))
+	var extra := {}
+	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
+		if target == null or target.hp <= 0:
+			return false
+		if board.position_of(target).is_empty():
+			return false
+		if scope == "enemy_unit" and target.owner == unit.owner:
+			return false
+		if scope != "enemy_unit" and target.owner != unit.owner:
+			return false
+		extra["target"] = target
+	_spend(unit.owner, cost)
+	var who := "我方" if unit.owner == "player" else "敌方"
+	_log("%s%s发动「%s」" % [who, unit.display_name, str(e.get("name", effect_id))])
+	_apply_effect_on_targets(unit, e, extra, unit.display_name)
+	active_used[unit.owner].append(key)
+	return true
+
+
+## 这个单位这一回合能用哪些主动技能。给界面画技能按钮用（纯读）。
+## 每条：{id, name, cost, ready, needs_target, reason}
+func active_skills_of(unit: Unit) -> Array:
+	var out: Array = []
+	if unit == null or unit.hp <= 0:
+		return out
+	var used: Array = active_used.get(unit.owner, [])
+	for e in effect_engine.actives_of(unit):
+		var eid := str(e.get("id", ""))
+		if eid == "":
+			continue
+		var key := "%d:%s" % [unit.get_instance_id(), eid]
+		var cost := int(e.get("cost", 0))
+		var ready := true
+		var reason := ""
+		if used.has(key):
+			ready = false
+			reason = "used"
+		elif _energy_of(unit.owner) < cost:
+			ready = false
+			reason = "energy"
+		out.append({
+			"id": eid,
+			"name": str(e.get("name", eid)),
+			"cost": cost,
+			"ready": ready,
+			"reason": reason,
+			"needs_target": str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"],
+		})
+	return out
+
+
 ## 按 id 从卡表造一张卡（add_card 类特效用）。找不到返回 null。
 var _card_cache: Dictionary = {}
 

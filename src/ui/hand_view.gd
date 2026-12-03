@@ -9,6 +9,8 @@ extends Control
 
 signal card_clicked(index: int)
 signal card_right_clicked(index: int)
+signal card_hovered(index: int)
+signal card_unhovered()
 
 const CARD_H := 300.0
 ## CardView 里 VBox 的实际内容高度会略超 300（名字条 + 卡图 + 元素 + 关键词 + 分隔 + 攻御 + 页脚），
@@ -47,6 +49,8 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 			add_child(v)
 			var idx: int = i
 			v.gui_input.connect(_on_card_input.bind(idx))
+			v.mouse_entered.connect(_on_card_hover.bind(idx))
+			v.mouse_exited.connect(_on_card_unhover)
 			_cards.append(v)
 
 	var l: Dictionary = _ctl.call("layout", sheet)
@@ -87,6 +91,15 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 
 	# 容器高度按最长的那张算，父节点据此留位
 	custom_minimum_size = Vector2(1280, CARD_H)
+
+
+## 悬停：把「看大图」交给 battle_screen（它手上有完整的 Card 数据，这里只有 CardView）。
+func _on_card_hover(index: int) -> void:
+	card_hovered.emit(index)
+
+
+func _on_card_unhover() -> void:
+	card_unhovered.emit()
 
 
 func _on_card_input(event: InputEvent, index: int) -> void:
