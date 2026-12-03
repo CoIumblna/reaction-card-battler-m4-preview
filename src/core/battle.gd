@@ -61,6 +61,16 @@ var active_used: Dictionary = {"player": [], "enemy": []}
 var effect_engine: EffectEngine = EffectEngine.new()
 ## 当前轮到哪一方行动。_begin_turn() 置 "player"，_enemy_turn() 置 "enemy"。
 var turn_owner: String = "player"
+## 本回合已经结算过 effects 的**共存型**反应（consume == 0，目前是感电 / 冻结）。
+## 键 = 目标的 instance_id，值 = 已结算过的反应名数组。
+##
+## 为什么需要它：v4（七圣召唤表）给感电加了 `{kind:"damage", value:1, scope:"standby"}`，
+## 而感电是 consume 0 的共存型 —— 水槽不消耗，于是「1 水 + N 雷」每一发雷都能重刷一次
+## 感电穿透伤害，一回合能把对面同线备战区清空。七圣召唤本身不会出现这个问题，
+## 因为它每次攻击必定消耗附着（一发一反应）；我们保留了 v3 的共存设计，
+## 就必须自己补一条等效约束：**共存型反应对同一目标每回合只结算一次 effects**。
+## 消耗型反应（蒸发/融化/超载/超导/扩散/结晶，consume > 0）靠吃掉附着自我限制，不适用本条。
+var coexist_settled: Dictionary = {}
 
 ## ai_step() 的分步状态（见下方 ai_step 注释）
 var _ai_side: String = ""
@@ -104,6 +114,7 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	# M4 新增状态一并复位（否则同一 Battle 对象复用时会带着上一局的断抽计数）
 	draw_blocked = {"player": 0, "enemy": 0}
 	active_used = {"player": [], "enemy": []}
+	coexist_settled.clear()
 	turn_owner = "player"
 	_reset_ai_step()
 
@@ -210,6 +221,7 @@ func _begin_turn() -> void:
 				u.reset_actions()
 	_settle_status("player")
 	active_used["player"] = []
+	coexist_settled.clear()
 	max_energy = min(max_energy+1,KREDIT_CAP)
 	turn += 1
 	energy = max_energy
@@ -278,6 +290,7 @@ func _enemy_turn(run_ai: bool = true) -> void:
 				u.reset_actions()
 	_settle_status("enemy")
 	active_used["enemy"] = []
+	coexist_settled.clear()
 	enemy_turns_taken += 1
 	enemy_max_energy = min(enemy_max_energy + 1, KREDIT_CAP)
 	enemy_energy = enemy_max_energy
@@ -700,6 +713,8 @@ func stat_of(unit:Unit, stat:String) -> int:
 ##   status → 挂 Buff；damage → 打给**被击中的目标**；
 ##   shield / heal → 给**施加元素的一方**（source，结晶盾是给攻击者/施法者的）。
 ## source 缺省 null 时盾与治疗回落到 target（既有测试直接调本函数，不传 source）。
+## **共存型反应（consume == 0）每回合每目标只结算一次 effects**，见 coexist_settled 的注释；
+## 但被拦下的重复反应仍然照常扣 consume（0，等于没扣），所以共存状态不受影响。
 func _apply_aura(target: Unit, element: String, amount: float, source: Unit = null) -> void:
 	if target == null or element == Element.NONE:
 		return
@@ -711,34 +726,49 @@ func _apply_aura(target: Unit, element: String, amount: float, source: Unit = nu
 		var other := str(target.auras[idx].get("element", Element.NONE))
 		var act := reaction_table.get_reaction(element, other)
 		var owner_of_effect: Unit = target if source == null else source
-		for e in act.get("effects", []):
-			match str(e.get("kind", "")):
-				"status":
-					target.add_buff(Buff.make(str(e.get("id", "")), int(e.get("duration", 0))))
-				"damage":
-					# 剧变反应的额外伤害（v4：全部是固定值，没有倍率）。
-					# scope 缺省 → 打在被击中的目标身上；"standby" → 打目标所在支援线的**其它**单位
-					# （七圣召唤的「对备战角色各 1 点」在我们这里就是同线其它单位；不含目标自己、不含总部）。
-					var extra := int(round(float(e.get("value", 0.0))))
-					if extra > 0:
-						if str(e.get("scope", "")) == "standby":
-							_damage_standby(target, extra, str(act.get("name", "?")))
-						else:
-							var real: int = target.take_damage(extra)
-							_log("%s反应追加%d点伤害" % [str(act.get("name", "?")), real])
-				"shield":
-					var amt := int(round(float(e.get("value", 0.0))))
-					if amt > 0:
-						owner_of_effect.shield += amt
-						_log("%s反应给%s%+d护盾" % [str(act.get("name", "?")), owner_of_effect.display_name, amt])
-				"heal":
-					var hv := int(round(float(e.get("value", 0.0))))
-					if hv > 0:
-						owner_of_effect.heal(hv)
-						_log("%s反应为%s回复%d点生命" % [str(act.get("name", "?")), owner_of_effect.display_name, hv])
-				_:
-					pass
 		var consume := float(act.get("consume", 0.0))
+		var reaction_name := str(act.get("name", "?"))
+		# 共存型（consume == 0）每回合每目标只结算一次 effects —— 见 coexist_settled 的注释。
+		# 消耗型（consume > 0）靠吃掉附着自我限制，不受此限。
+		var body := true
+		if consume <= 0.0:
+			var key := target.get_instance_id()
+			var done: Array = coexist_settled.get(key, [])
+			if done.has(reaction_name):
+				body = false
+				_log("%s已在本回合结算过，不再重复生效" % reaction_name)
+			else:
+				done = done.duplicate()
+				done.append(reaction_name)
+				coexist_settled[key] = done
+		if body:
+			for e in act.get("effects", []):
+				match str(e.get("kind", "")):
+					"status":
+						target.add_buff(Buff.make(str(e.get("id", "")), int(e.get("duration", 0))))
+					"damage":
+						# 剧变反应的额外伤害（v4：全部是固定值，没有倍率）。
+						# scope 缺省 → 打在被击中的目标身上；"standby" → 打目标所在支援线的**其它**单位
+						# （七圣召唤的「对备战角色各 1 点」在我们这里就是同线其它单位；不含目标自己、不含总部）。
+						var extra := int(round(float(e.get("value", 0.0))))
+						if extra > 0:
+							if str(e.get("scope", "")) == "standby":
+								_damage_standby(target, extra, reaction_name)
+							else:
+								var real: int = target.take_damage(extra)
+								_log("%s反应追加%d点伤害" % [reaction_name, real])
+					"shield":
+						var amt := int(round(float(e.get("value", 0.0))))
+						if amt > 0:
+							owner_of_effect.shield += amt
+							_log("%s反应给%s%+d护盾" % [reaction_name, owner_of_effect.display_name, amt])
+					"heal":
+						var hv := int(round(float(e.get("value", 0.0))))
+						if hv > 0:
+							owner_of_effect.heal(hv)
+							_log("%s反应为%s回复%d点生命" % [reaction_name, owner_of_effect.display_name, hv])
+					_:
+						pass
 		var left := float(target.auras[idx].get("amount", 0.0)) - consume
 		if left <= 0.0:
 			target.auras.remove_at(idx)

@@ -16,7 +16,7 @@ var failures: int = 0
 var checks: int = 0
 var table: ReactionTable
 
-const EXPECTED_CHECKS := 59
+const EXPECTED_CHECKS := 64
 
 
 func _initialize() -> void:
@@ -189,6 +189,27 @@ func _test_coexist_reactions() -> void:
 	_check_eq(float(foe.get_aura(Element.LIGHTNING).get("amount", 0.0)), 1.0, "雷进了新槽")
 	_check(_has_buff(foe, "shock"), "感电挂上 shock 状态")
 	_check_eq(foe.get_aura("electro_charged").size(), 0, "没有 electro_charged 这种复合元素槽")
+	# 共存型（consume == 0）每回合每目标只结算一次 effects —— 否则「1 水 + N 雷」
+	# 能让每一发雷都重刷一次感电穿透伤害，一回合清空对面同线备战区。
+	var hp_after_first := foe.hp
+	b._apply_aura(foe, Element.LIGHTNING, 1.0)
+	_check_eq(foe.hp, hp_after_first, "同回合第二发感电不再追加伤害（共存型每回合只结算一次）")
+	_check_eq(foe.auras.size(), 2, "被拦下的重复感电仍是共存（两槽都在）")
+	b.ai_sides["enemy"] = false
+	b.end_turn()
+	b._apply_aura(foe, Element.LIGHTNING, 1.0)
+	_check_eq(foe.hp, hp_after_first - 1, "换到下一回合后感电可以再结算一次")
+
+	# 消耗型（consume > 0）不受「每回合一次」限制，靠吃掉附着自我限制
+	var b3 := _battle()
+	var foe3: Unit = b3.enemies[0]
+	foe3.add_or_refresh_aura(Element.FIRE, 1.0, 2)
+	foe3.add_or_refresh_aura(Element.FIRE, 1.0, 2)
+	var hp3 := foe3.hp
+	b3._apply_aura(foe3, Element.WATER, 1.0)
+	_check_eq(foe3.hp, hp3 - 2, "2U 火第一发蒸发追加 2 点")
+	b3._apply_aura(foe3, Element.WATER, 1.0)
+	_check_eq(foe3.hp, hp3 - 4, "2U 火第二发蒸发照样追加 2 点（消耗型不受限）")
 
 	var b2 := _battle()
 	var foe2: Unit = b2.enemies[0]
