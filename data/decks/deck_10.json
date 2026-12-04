@@ -1,0 +1,143 @@
+{
+ "_note": "冰雷双系，超导对同线其它单位各 1 点，专治对面铺场。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
+ "name": "超导共鸣",
+ "hq": "hq_fortress",
+ "cards": [
+  {
+   "id": "bomber",
+   "count": 1
+  },
+  {
+   "id": "dog",
+   "count": 2
+  },
+  {
+   "id": "fighter",
+   "count": 2
+  },
+  {
+   "id": "g002",
+   "count": 1
+  },
+  {
+   "id": "g003",
+   "count": 1
+  },
+  {
+   "id": "g005",
+   "count": 1
+  },
+  {
+   "id": "g006",
+   "count": 1
+  },
+  {
+   "id": "g011",
+   "count": 1
+  },
+  {
+   "id": "g014",
+   "count": 1
+  },
+  {
+   "id": "g016",
+   "count": 1
+  },
+  {
+   "id": "g017",
+   "count": 1
+  },
+  {
+   "id": "g018",
+   "count": 1
+  },
+  {
+   "id": "g021",
+   "count": 1
+  },
+  {
+   "id": "g023",
+   "count": 1
+  },
+  {
+   "id": "g024",
+   "count": 1
+  },
+  {
+   "id": "g025",
+   "count": 1
+  },
+  {
+   "id": "g026",
+   "count": 1
+  },
+  {
+   "id": "g029",
+   "count": 1
+  },
+  {
+   "id": "g037",
+   "count": 1
+  },
+  {
+   "id": "g039",
+   "count": 1
+  },
+  {
+   "id": "g041",
+   "count": 1
+  },
+  {
+   "id": "g045",
+   "count": 1
+  },
+  {
+   "id": "g050",
+   "count": 1
+  },
+  {
+   "id": "g053",
+   "count": 1
+  },
+  {
+   "id": "g054",
+   "count": 1
+  },
+  {
+   "id": "g057",
+   "count": 1
+  },
+  {
+   "id": "g065",
+   "count": 1
+  },
+  {
+   "id": "g067",
+   "count": 1
+  },
+  {
+   "id": "g069",
+   "count": 1
+  },
+  {
+   "id": "g073",
+   "count": 1
+  },
+  {
+   "id": "g081",
+   "count": 1
+  },
+  {
+   "id": "g082",
+   "count": 1
+  },
+  {
+   "id": "s008",
+   "count": 3
+  },
+  {
+   "id": "tank",
+   "count": 2
+  }
+ ]
+}

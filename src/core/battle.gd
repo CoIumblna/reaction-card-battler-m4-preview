@@ -897,8 +897,24 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 			_log("%s的情报：对手牌库已空" % nu.display_name)
 		else:
 			_log("%s的情报：对手牌库顶是 %s" % [nu.display_name, "、".join(peek)])
-	board.place(nu,_line_of(owner),board.first_empty_unit_slot(_line_of(owner)))
+	var slot := board.first_empty_unit_slot(_line_of(owner))
+	board.place(nu,_line_of(owner),slot)
 	_hand_of(owner).erase(card)
+	# 动员：进场时相邻友军攻击力 +1（KARDS Mobilize）
+	if nu.is_mobilize_kw():
+		var line := _line_of(owner)
+		var buffed := 0
+		for i in range(Board.SLOT_COUNT):
+			if i == slot:
+				continue
+			if absi(i - slot) != 1:
+				continue
+			var nb := board.unit_at(line, i)
+			if nb != null and nb.owner == owner and not nb.is_hq:
+				nb.attack += 1
+				buffed += 1
+		if buffed > 0:
+			_log("%s的动员：%d 个相邻友军攻击力 +1" % [nu.display_name, buffed])
 	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
 	return true
 
@@ -1261,7 +1277,41 @@ func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:
 	# 移动进前线 → 派发 on_enter_front（§45.4.2）
 	if to_line == "front":
 		_dispatch_on_enter_front(unit)
+	# 警戒：敌方单位移动到它的射程内就挨一发（KARDS Overwatch）
+	_dispatch_overwatch(unit)
 	return true
+
+
+## 警戒：某个单位刚移动完，检查「对面那些有警戒的」能不能打到它。
+## 射程判定复用 _line_span_to（相邻线，或空军），另外要求有警戒的一方还有能量付出
+## 警戒的代价 —— KARDS 里警戒是免费的反击，所以这里不扣能量、不计行动。
+func _dispatch_overwatch(mover: Unit) -> void:
+	if mover == null or mover.hp <= 0:
+		return
+	var pos := board.position_of(mover)
+	if pos.is_empty():
+		return
+	for u in units_on_board(_opposite(mover.owner)):
+		if u.is_hq or u.hp <= 0 or not u.is_overwatch():
+			continue
+		if not u.can_attack():
+			continue                      # 自己已经动过/被打残，就不能再警戒
+		var upos := board.position_of(u)
+		if upos.is_empty():
+			continue
+		# 射程：同线（它就在旁边）或相邻线都算；空军无条件。
+		# 不能直接用 _line_span_to —— 那个只认「相邻线」，同线返回 false，
+		# 而警戒最常见的场景恰恰是「对手也推进到前线、和我同一条线」。
+		var d := absi(Board.LINES.find(str(upos[0])) - Board.LINES.find(str(pos[0])))
+		if d > 1 and not u.is_air():
+			continue
+		var hit := compute_damage(2, str(u.element), mover)
+		var dealt := mover.take_damage(int(hit["damage"]))
+		_log("%s的警戒：对%s造成%d点伤害" % [u.display_name, mover.display_name, dealt])
+		if mover.hp <= 0:
+			_dispatch_effects(mover, EffectEngine.TRIGGER_ON_DESTROYED, {})
+			board.remove(mover)
+			return
 
 
 ## 派发「移动进前线」触发式特效。

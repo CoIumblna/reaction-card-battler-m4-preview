@@ -4,7 +4,15 @@
  "hq": "hq_fortress",
  "cards": [
   {
+   "id": "archer",
+   "count": 1
+  },
+  {
    "id": "artillery",
+   "count": 3
+  },
+  {
+   "id": "footman",
    "count": 3
   },
   {
@@ -13,7 +21,7 @@
   },
   {
    "id": "g015",
-   "count": 2
+   "count": 1
   },
   {
    "id": "g022",
@@ -21,7 +29,7 @@
   },
   {
    "id": "g030",
-   "count": 2
+   "count": 1
   },
   {
    "id": "g032",
@@ -37,7 +45,7 @@
   },
   {
    "id": "g049",
-   "count": 2
+   "count": 1
   },
   {
    "id": "g051",
@@ -45,7 +53,7 @@
   },
   {
    "id": "g052",
-   "count": 2
+   "count": 1
   },
   {
    "id": "g056",

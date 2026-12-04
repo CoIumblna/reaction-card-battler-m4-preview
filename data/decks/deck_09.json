@@ -1,0 +1,135 @@
+{
+ "_note": "雷水双系，反复触发感电（伤口 + 持续伤害），用数量磨死对手。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
+ "name": "感电共鸣",
+ "hq": "hq_levy",
+ "cards": [
+  {
+   "id": "archer",
+   "count": 1
+  },
+  {
+   "id": "dog",
+   "count": 2
+  },
+  {
+   "id": "fighter",
+   "count": 2
+  },
+  {
+   "id": "g003",
+   "count": 1
+  },
+  {
+   "id": "g004",
+   "count": 1
+  },
+  {
+   "id": "g006",
+   "count": 1
+  },
+  {
+   "id": "g011",
+   "count": 1
+  },
+  {
+   "id": "g013",
+   "count": 1
+  },
+  {
+   "id": "g020",
+   "count": 1
+  },
+  {
+   "id": "g021",
+   "count": 1
+  },
+  {
+   "id": "g024",
+   "count": 1
+  },
+  {
+   "id": "g031",
+   "count": 1
+  },
+  {
+   "id": "g039",
+   "count": 1
+  },
+  {
+   "id": "g040",
+   "count": 1
+  },
+  {
+   "id": "g041",
+   "count": 1
+  },
+  {
+   "id": "g044",
+   "count": 1
+  },
+  {
+   "id": "g045",
+   "count": 1
+  },
+  {
+   "id": "g050",
+   "count": 1
+  },
+  {
+   "id": "g053",
+   "count": 1
+  },
+  {
+   "id": "g054",
+   "count": 1
+  },
+  {
+   "id": "g055",
+   "count": 1
+  },
+  {
+   "id": "g059",
+   "count": 1
+  },
+  {
+   "id": "g066",
+   "count": 1
+  },
+  {
+   "id": "g068",
+   "count": 1
+  },
+  {
+   "id": "g073",
+   "count": 1
+  },
+  {
+   "id": "g074",
+   "count": 2
+  },
+  {
+   "id": "g076",
+   "count": 1
+  },
+  {
+   "id": "g082",
+   "count": 1
+  },
+  {
+   "id": "g083",
+   "count": 1
+  },
+  {
+   "id": "g085",
+   "count": 1
+  },
+  {
+   "id": "s008",
+   "count": 3
+  },
+  {
+   "id": "water_blade",
+   "count": 3
+  }
+ ]
+}

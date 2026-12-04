@@ -19,6 +19,7 @@ DECKS = os.path.join(ROOT, 'data', 'decks')
 SIZE = 39
 
 # (文件名, 牌组名, 总部, 主元素, 说明, 额外偏好兵科)
+# 第二列的元素可以是一个字符串（单元素主题）或一个列表（双元素共鸣套牌）。
 THEMES = [
     ('deck_01.json', '烈焰快攻', 'hq_levy', 'fire', '低费单位铺场 + 直伤收尾，抢在对手成型前打穿总部。', ['infantry']),
     ('deck_02.json', '深水控制', 'hq_bunker', 'water', '高防单位守线，靠治疗与护盾拖到后期。', ['tank']),
@@ -26,6 +27,15 @@ THEMES = [
     ('deck_04.json', '磐岩铁壁', 'hq_fortress', 'geo', '重甲与护卫堆叠，前线几乎打不动。', ['tank']),
     ('deck_05.json', '疾风扩散', 'hq_command', 'wind', '机动单位轮转，靠扩散与警戒蹭伤害。', ['infantry']),
     ('deck_06.json', '万象中速', 'hq_default', 'none', '什么都有，按费用曲线平铺的万金油。', []),
+    # ---- 以下为补全：冰系单主题 + 三套围绕元素反应的「共鸣」套牌 ----
+    ('deck_07.json', '冰霜控制', 'hq_bunker', 'ice',
+     '冰系守线，靠冻结与超导把对手的进攻节奏拆掉。', ['tank']),
+    ('deck_08.json', '蒸发共鸣', 'hq_command', ['fire', 'water'],
+     '火水双系，先用火附着再用高伤水牌打蒸发（+2 且无视附着顺序）。', ['infantry']),
+    ('deck_09.json', '感电共鸣', 'hq_levy', ['lightning', 'water'],
+     '雷水双系，反复触发感电（伤口 + 持续伤害），用数量磨死对手。', ['artillery']),
+    ('deck_10.json', '超导共鸣', 'hq_fortress', ['ice', 'lightning'],
+     '冰雷双系，超导对同线其它单位各 1 点，专治对面铺场。', ['tank']),
 ]
 
 ENEMY_THEMES = [
@@ -41,15 +51,22 @@ def load_cards():
 
 
 def pick_pool(cards, element, prefer_classes):
-    """按主题给卡打分，分高的优先。"""
+    """按主题给卡打分，分高的优先。
+
+    element 可以是字符串，也可以是元素列表（双元素共鸣套牌）：
+    列表里每个元素都给同样的加分，这样两种元素都能被挑进来，
+    天然形成「先附着 A、再用 B 打反应」的牌组结构。
+    """
+    wanted = [element] if isinstance(element, str) else list(element)
     scored = []
     for c in cards:
         s = 0.0
         el = c.get('element', 'none')
-        if element == 'none':
+        if 'none' in wanted:
             s += 1.0
-        elif el == element:
-            s += 3.0
+        elif el in wanted:
+            # 双元素套牌：第一个元素略高一点，保证主元素占比更大
+            s += 3.0 if el == wanted[0] else 2.7
         elif el == 'none':
             s += 1.2
         else:

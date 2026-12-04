@@ -116,7 +116,7 @@ func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
 	col.add_child(scroll)
 
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 4)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 
@@ -132,7 +132,9 @@ func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
 			str(d.get("name", "")), UiText.t("battle_hq_name"),
 			str(d.get("hq_name", "")), int(d.get("size", 0)), UiText.t("battle_card_count")]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 46)
+		# 38 高 + 4 间距 = 42/行：470 高的面板扣掉标题与提示能放 9~10 行，
+		# 10 套牌组刚好一屏看得完，不用滚。
+		b.custom_minimum_size = Vector2(0, 38)
 		b.toggle_mode = true
 		var idx: int = i
 		b.pressed.connect(func() -> void: _pick_deck(idx))
@@ -174,7 +176,9 @@ func _make_level_panel(pos: Vector2, sz: Vector2) -> void:
 			UiText.t("menu_level_hp"), int(e.get("hp", 0)),
 			UiText.t("menu_level_atk"), int(e.get("attack", 0))]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 46)
+		# 38 高 + 4 间距 = 42/行：470 高的面板扣掉标题与提示能放 9~10 行，
+		# 10 套牌组刚好一屏看得完，不用滚。
+		b.custom_minimum_size = Vector2(0, 38)
 		b.toggle_mode = true
 		var idx: int = i
 		b.pressed.connect(func() -> void: _pick_level(idx))
