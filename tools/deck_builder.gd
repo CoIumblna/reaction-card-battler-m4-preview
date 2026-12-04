@@ -339,8 +339,11 @@ func _refresh_pool() -> void:
 		elif have > 0:
 			tag = "  ×%d" % have
 		_pool_ids.append(id)
-		_pool_list.add_item("%d费 %s（%s）%s" % [
-			int(c.get("cost", 0)), nm, id, tag])
+		# 稀有度前缀（KARDS 的 4/3/2/1 张规则就靠它体现）
+		var rk := str(c.get("rarity", ""))
+		var rk_tag := "" if rk == "" else (CardLib.rarity_name(rk) + " ")
+		_pool_list.add_item("%s%d费 %s（%s）%s" % [
+			rk_tag, int(c.get("cost", 0)), nm, id, tag])
 
 
 func _refresh_deck_rows() -> void:
@@ -482,7 +485,8 @@ func _change_count(id: String, delta: int) -> void:
 		if n <= 0:
 			lines.erase(line)
 		elif n > limit:
-			_set_status("%s 最多 %d 张（cards.json 的 limit）" % [str(card.get("name", id)), limit],
+			_set_status("%s 最多 %d 张（%s）" % [str(card.get("name", id)), limit,
+				CardLib.rarity_name(str(card.get("rarity", "")))],
 				UiTheme.WARN)
 			return
 		else:

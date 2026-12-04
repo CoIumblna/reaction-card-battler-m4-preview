@@ -170,6 +170,17 @@ const UNIT_CLASS_NAMES := {
 	"bomber": "轰炸机",
 }
 
+## 稀有度：KARDS 规则 —— 同名卡能带几张由它决定。
+## 字符串必须与 cards.json 的 rarity 字段、UiText 的 rarity_* 一致。
+const RARITY_ORDER := ["standard", "limited", "special", "elite"]
+const RARITY_LIMITS := {"standard": 4, "limited": 3, "special": 2, "elite": 1}
+const RARITY_NAMES := {
+	"standard": "标准",
+	"limited": "限定",
+	"special": "特殊",
+	"elite": "精英",
+}
+
 const KEYWORD_NAMES := {
 	"blitz": "闪击",
 	"guard": "护卫",
@@ -259,6 +270,12 @@ static func keyword_catalog() -> Array:
 
 ## 词条 id → 显示名。表里没有就回落到内置 KEYWORD_NAMES，再没有就返回 id 本身。
 ## （CardView 将来该调这个，而不是直接读 KEYWORD_NAMES —— 但 src/ui 归学员写，见 README 的待办。）
+## 稀有度 id → 中文名（KARDS 的 4/3/2/1 张规则就挂在稀有度上）。
+## 制作器与牌组构筑器都用这个，别各写一份。
+static func rarity_name(id: String) -> String:
+	return str(RARITY_NAMES.get(id, id if id != "" else ""))
+
+
 static func keyword_name(id: String) -> String:
 	# heavy_armor:1 / heavy_armor:2 这种带档位的词条：查基名，再把档位接在后面。
 	# 规则：不带档位的词条原样返回名字；带档位的显示成「重甲 1」。
@@ -363,6 +380,18 @@ static func _validate_common(card: Dictionary, taken_ids: Array) -> Array[String
 		errs.append("limit 必须 >= 1（实际 %d）" % limit)
 	elif count > limit:
 		errs.append("count(%d) 不能超过这张卡的 limit(%d)" % [count, limit])
+
+	# 稀有度决定同名上限（KARDS：标准 4 / 限定 3 / 特殊 2 / 精英 1）。
+	# 两条都要满足：limit 与 rarity 一致，否则改数据的人分不清谁说了算。
+	var rarity := str(card.get("rarity", ""))
+	if rarity != "":
+		if not RARITY_NAMES.has(rarity):
+			errs.append("未知稀有度：" + rarity + "（允许：" + "、".join(RARITY_ORDER) + "）")
+		else:
+			var want: int = RARITY_LIMITS.get(rarity, 4)
+			if limit != want:
+				errs.append("稀有度 %s 对应的 limit 必须是 %d（实际 %d）"
+					% [RARITY_NAMES[rarity], want, limit])
 
 	return errs
 

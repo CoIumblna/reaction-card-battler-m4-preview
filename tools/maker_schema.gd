@@ -60,6 +60,7 @@ const SRC_EFFECT_TRIGGERS := "effect_triggers"
 const SRC_EFFECT_SCOPES := "effect_scopes"
 const SRC_EFFECT_KINDS := "effect_kinds"
 const SRC_CARD_IDS := "card_ids"               # cards.json 里所有卡（含 unit / order）
+const SRC_RARITIES := "rarities"               # 稀有度（决定同名卡上限 4/3/2/1）
 
 
 # ================================================================ 文档表
@@ -117,7 +118,8 @@ static func documents() -> Array:
 				{"key": "unit_class", "label": "兵科 unit_class", "widget": W_CHOICE, "options": SRC_UNIT_CLASSES, "default": "infantry"},
 				{"key": "keywords", "label": "词条 keywords", "widget": W_MULTI, "options": SRC_KEYWORDS, "default": []},
 				{"key": "abilities", "label": "常态特效 / 触发特效 abilities", "widget": W_MULTI, "options": SRC_EFFECTS, "default": [], "hint": "来自 effect 页。跟 keywords 不同：这里的效果可以带数值（重甲1、进前线打3、回合开始回血…）"},
-				{"key": "limit", "label": "上限 limit（每套牌最多几张）", "widget": W_INT, "min": 1, "max": 39, "default": 4, "omit_if_default": true},
+				{"key": "rarity", "label": "稀有度 rarity（决定同名上限：标准4/限定3/特殊2/精英1）", "widget": W_CHOICE, "options": SRC_RARITIES, "default": "standard"},
+				{"key": "limit", "label": "上限 limit（每套牌最多几张，须与稀有度一致）", "widget": W_INT, "min": 1, "max": 39, "default": 4, "omit_if_default": true},
 				{"key": "count", "label": "牌组张数 count（≤ limit）", "widget": W_INT, "min": 1, "max": 39, "default": 4},
 			],
 		},
@@ -143,7 +145,8 @@ static func documents() -> Array:
 				{"key": "power", "label": "效果值 power", "widget": W_INT, "min": 0, "max": 99, "default": 5},
 				{"key": "aura_amount", "label": "附着量 aura_amount（留空 = 不写）", "widget": W_FLOAT, "min": 0.0, "max": 5.0, "optional": true, "hint": "1U 普通附着 / 2U 强附着；不是每种指令都要"},
 				{"key": "target", "label": "目标 target", "widget": W_CHOICE, "options": SRC_TARGETS, "default": "enemy"},
-				{"key": "limit", "label": "上限 limit（每套牌最多几张）", "widget": W_INT, "min": 1, "max": 39, "default": 4, "omit_if_default": true},
+				{"key": "rarity", "label": "稀有度 rarity（决定同名上限：标准4/限定3/特殊2/精英1）", "widget": W_CHOICE, "options": SRC_RARITIES, "default": "standard"},
+				{"key": "limit", "label": "上限 limit（每套牌最多几张，须与稀有度一致）", "widget": W_INT, "min": 1, "max": 39, "default": 4, "omit_if_default": true},
 				{"key": "count", "label": "牌组张数 count（≤ limit）", "widget": W_INT, "min": 1, "max": 39, "default": 4},
 			],
 		},

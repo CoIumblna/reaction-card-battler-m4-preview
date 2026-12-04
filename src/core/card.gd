@@ -37,6 +37,9 @@ var desc: String = ""
 # 同一套牌组里这张卡最多能带几张。缺省 4（= 老规则 MAX_SAME_CARD）；
 # 想限制某张（例如 key 卡只许 1 张）就在 cards.json 里给它写 "limit": 1。
 var limit: int = DEFAULT_LIMIT
+## 稀有度（KARDS 规则）：standard 4 张 / limited 3 张 / special 2 张 / elite 1 张。
+## 卡表里写的是英文 id，界面用 UiText 的 rarity_* 渲染成中文。
+var rarity: String = "standard"
 
 
 static func from_dict(d: Dictionary) -> Card:
@@ -55,6 +58,7 @@ static func from_dict(d: Dictionary) -> Card:
 	c.defense = int(d.get("defense", 0))
 	c.aura_amount = float(d.get("aura_amount", 1.0))
 	c.limit = int(d.get("limit", DEFAULT_LIMIT))
+	c.rarity = str(d.get("rarity", "standard"))
 	c.effect = str(d.get("effect", ""))
 	c.desc = str(d.get("desc", ""))
 	var default_target := "enemy" if c.kind == "damage" else "self"

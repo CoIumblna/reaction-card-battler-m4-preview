@@ -786,6 +786,11 @@ func _resolve_options(src) -> Dictionary:
 			for h in CardLib.hq_catalog():
 				values.append(str(h.get("id", "")))
 				labels.append(str(h.get("name", h.get("id", ""))))
+		MakerSchema.SRC_RARITIES:
+			# 稀有度选项来自 CardLib.RARITY_ORDER —— 顺序即稀有度高低
+			for r in CardLib.RARITY_ORDER:
+				values.append(str(r))
+				labels.append(str(CardLib.RARITY_NAMES.get(str(r), str(r))))
 		MakerSchema.SRC_EFFECT_TRIGGERS:
 			for t in CardLib.EFFECT_TRIGGERS:
 				values.append(str(t))
