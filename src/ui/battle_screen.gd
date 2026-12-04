@@ -50,6 +50,8 @@ var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
 var _detail: Control
+var _fx_layer: Control       # 演出层（动画都在这层播，不吃鼠标）
+var _reaction_names: Dictionary = {}   # 反应名（从 data/tables/reactions.json 读，界面不写死）
 
 var _ai_accum: float = 0.0
 var _dirty: bool = true
@@ -70,6 +72,7 @@ func _ready() -> void:
 	sg.call("load")
 	fx.call("set_enabled", bool(sg.get("fx_enabled")))
 
+	_load_reaction_names()
 	_build()
 	_new_battle(int(GameState.seed_value))
 	_refresh()
@@ -338,6 +341,12 @@ func _build() -> void:
 	_skill_bar.size = Vector2(860, 26)
 	add_child(_skill_bar)
 
+	# ---- 演出层：盖在棋盘与手牌之上、浮层之下。整层 MOUSE_FILTER_IGNORE，不抢点击。
+	_fx_layer = load("res://src/ui/fx_layer.gd").new()
+	_fx_layer.call("set_enabled", bool(fx.call("is_enabled")))
+	add_child(_fx_layer)
+	_fx_layer.visible = true
+
 	# ---- 牌堆查看器（点顶栏「牌库 N」/「弃牌 N」打开）
 	_pile = load("res://src/ui/pile_view.gd").new()
 	add_child(_pile)
@@ -353,6 +362,48 @@ func _build() -> void:
 	_detail = load("res://src/ui/card_detail.gd").new()
 	add_child(_detail)
 	_detail.visible = false
+
+
+var _last_turn_owner: String = ""
+var _banner_shown_turn: int = -1
+
+
+## 回合归属变了就滑一个横幅出来（KARDS 里是「你的回合 / 对手回合」那种大提示）。
+func _check_turn_banner(sheet: Dictionary) -> void:
+	var owner := str(sheet.get("turn_owner", ""))
+	var turn_no := int(sheet.get("turn", 0))
+	if owner == "" or bool(sheet.get("is_over", false)):
+		return
+	if owner == _last_turn_owner and turn_no == _banner_shown_turn:
+		return
+	_last_turn_owner = owner
+	_banner_shown_turn = turn_no
+	if _fx_layer == null:
+		return
+	# 第一帧（开局）不播，避免一进战斗就糊一条横幅
+	if turn_no <= 1 and not bool(sheet.get("opening_phase", false)):
+		return
+	if owner == "player":
+		_fx_layer.call("banner", UiText.t("fx_turn_player"), UiTheme.OK)
+	else:
+		_fx_layer.call("banner", UiText.t("fx_turn_enemy"), UiTheme.ERR)
+
+
+## 反应名表：{反应名字符串: 反应名字符串}，只为了在日志里认出「蒸发/超载」这些词。
+## 从数据表读，界面里不出现任何反应名 —— 加/改反应不用动界面。
+func _load_reaction_names() -> void:
+	_reaction_names.clear()
+	var d: Dictionary = DataLoader.load_json("res://data/tables/reactions.json")
+	var rs = d.get("reactions", {})
+	if typeof(rs) != TYPE_DICTIONARY:
+		return
+	for key in rs.keys():
+		var one = rs[key]
+		if typeof(one) != TYPE_DICTIONARY:
+			continue
+		var nm := str(one.get("name", ""))
+		if nm != "":
+			_reaction_names[nm] = nm
 
 
 func U(key: String) -> String:
@@ -404,6 +455,7 @@ func _refresh() -> void:
 
 	_update_result(sheet)
 	_refresh_skill_bar()
+	_check_turn_banner(sheet)
 
 	# 悬停卡如果还开着，跟着这一帧的数据重画一次（单位掉血、手牌变化要能立刻看到）
 	if _hover != null and _hover.visible:
@@ -593,7 +645,10 @@ func _on_skill_pressed(unit: Unit, effect_id: String, needs_target: bool) -> voi
 		_pending_effect = effect_id
 		_hint.text = UiText.t("skill_pick_target")
 		return
+	var before := battle.snapshot()
 	battle.use_unit_active(unit, effect_id, null)
+	_animate(before, battle.snapshot())
+	_skill_flash(unit)
 	_refresh()
 
 
@@ -603,11 +658,26 @@ func _try_cast_pending_skill(u: Unit) -> bool:
 		return false
 	if u == null or u.owner != "enemy" or u.is_hq:
 		return false
-	var ok := battle.use_unit_active(_pending_skill, _pending_effect, u)
+	var caster := _pending_skill
+	var before := battle.snapshot()
+	var ok := battle.use_unit_active(caster, _pending_effect, u)
 	_pending_skill = null
 	_pending_effect = ""
+	if ok:
+		_animate(before, battle.snapshot(), u)
+		_skill_flash(caster)
 	_refresh()
 	return ok
+
+
+## 技能施放的一道向上光柱。
+func _skill_flash(unit: Unit) -> void:
+	if unit == null or _fx_layer == null:
+		return
+	var sheet := battle.snapshot()
+	var p: Vector2 = _board_view.call("unit_center", unit, (sheet.get("lines", {}) as Dictionary))
+	if p != Vector2.ZERO:
+		_fx_layer.call("skill", _to_fx(p), UiTheme.element_color(str(unit.element)))
 
 
 ## 悬停手牌 → 右侧浮出放大卡（KARDS 的看大图）。
@@ -762,14 +832,20 @@ func _on_hq_skill() -> void:
 	var ids: Array = sheet.get("player_hq_abilities", [])
 	if ids.is_empty():
 		return
+	var before := battle.snapshot()
 	var eff: Dictionary = battle.effect_engine.get_effect(str(ids[0]))
+	var target: Unit = null
 	if str(eff.get("kind", "")) == "damage":
-		# 炮击类：挑敌方最靠前的单位
-		var target := _pick_enemy_target()
-		if target != null:
-			battle.use_hq_active("player", str(ids[0]), target)
+		target = _pick_enemy_target()
+		if target == null:
+			return
+		battle.use_hq_active("player", str(ids[0]), target)
 	else:
 		battle.use_hq_active("player", str(ids[0]), null)
+	_animate(before, battle.snapshot(), target)
+	var hq_pos: Vector2 = _board_view.call("cell_center", "player_support", 0)
+	if hq_pos != Vector2.ZERO:
+		_fx_layer.call("skill", _to_fx(hq_pos), UiTheme.ACCENT)
 	_refresh()
 
 
@@ -787,26 +863,129 @@ func _on_restart() -> void:
 
 
 # ================================================================ 动作落地
+#
+# 所有动作都是这个顺序：**先拍 before → 让 core 改数据 → 拍 after → 拿两份对账出动画**。
+# 动画永远在数据落地之后，所以被打断/关掉也不会留下半截状态。
 
 func _play(card: Card, target: Unit) -> void:
 	if card == null:
 		return
+	var before := battle.snapshot()
 	if card.type == "unit":
 		battle.play_card(card, battle.player)
-		return
-	battle.play_card(card, target)
+	else:
+		battle.play_card(card, target)
+	_animate(before, battle.snapshot(), target)
 
 
 func _move(u: Unit, line: String, index: int) -> void:
 	if u == null:
 		return
+	var before := battle.snapshot()
+	var from: Vector2 = _board_view.call("unit_center", u, (before.get("lines", {}) as Dictionary))
 	battle.move_unit(u, line, index)
+	var after := battle.snapshot()
+	_animate(before, after, u)
+	var to: Vector2 = _board_view.call("unit_center", u, (after.get("lines", {}) as Dictionary))
+	if from != Vector2.ZERO and to != Vector2.ZERO:
+		_fx_layer.call("move_trail", _to_fx(from), _to_fx(to))
 
 
 func _attack(a: Unit, t: Unit) -> void:
 	if a == null or t == null:
 		return
+	var before := battle.snapshot()
+	var from: Vector2 = _board_view.call("unit_center", a, (before.get("lines", {}) as Dictionary))
+	var to: Vector2 = _board_view.call("unit_center", t, (before.get("lines", {}) as Dictionary))
 	battle.attack_unit(a, t)
+	_animate(before, battle.snapshot(), t)
+	if from != Vector2.ZERO and to != Vector2.ZERO:
+		_fx_layer.call("attack", _to_fx(from), _to_fx(to),
+			UiTheme.element_color(str(t.element)))
+
+
+## 棋盘坐标（全局）→ 演出层坐标。
+func _to_fx(p: Vector2) -> Vector2:
+	if _fx_layer == null:
+		return p
+	return p - _fx_layer.global_position
+
+
+## 两份快照对账，把「血量掉了多少 / 谁死了 / 谁新上场 / 触发了什么反应」变成动画。
+## 全部按 sheet 里的数据算，不读任何 core 内部状态。
+func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void:
+	if _fx_layer == null or not bool(fx.call("is_enabled")):
+		return
+	var bl: Dictionary = before.get("lines", {})
+	var al: Dictionary = after.get("lines", {})
+
+	# ---- 同一格：掉血 / 护盾
+	for line in al.keys():
+		var aarr: Array = al[line]
+		var barr: Array = bl.get(line, [])
+		for i in range(aarr.size()):
+			var au = aarr[i]
+			if au == null:
+				continue
+			var bu = barr[i] if i < barr.size() else null
+			var pos: Vector2 = _to_fx(_board_view.call("cell_center", str(line), i))
+			if bu != null and bu == au:
+				var dhp: int = int(bu.hp) - int(au.hp)
+				if dhp > 0:
+					_fx_layer.call("damage", pos, dhp)
+				var dsh: int = int(au.shield) - int(bu.shield)
+				if dsh > 0:
+					_fx_layer.call("shield", pos, dsh)
+			elif bu == null and au != null and not au.is_hq:
+				# 新上场的单位：从手牌区飞过来
+				_fx_layer.call("card_fly", Vector2(640, 700), pos,
+					UiTheme.element_color(str(au.element)))
+
+	# ---- 旧位置有、新位置没有 → 阵亡
+	for line in bl.keys():
+		var barr2: Array = bl[line]
+		for i in range(barr2.size()):
+			var bu2 = barr2[i]
+			if bu2 == null or bu2.is_hq:
+				continue
+			if not _unit_still_on_board(al, bu2):
+				var p2: Vector2 = _to_fx(_board_view.call("cell_center", str(line), i))
+				_fx_layer.call("death", p2)
+
+	# ---- 反应：日志增量里找 reaction 名字（名字来自数据表，不写死）
+	var new_lines: Array = []
+	var all_lines: Array = after.get("log_lines", [])
+	var old_n: int = (before.get("log_lines", []) as Array).size()
+	for i in range(old_n, all_lines.size()):
+		new_lines.append(str(all_lines[i]))
+	if new_lines.is_empty():
+		return
+	var react_name := _reaction_name_in(new_lines)
+	if react_name != "":
+		var p3: Vector2 = Vector2(640, 400)
+		if focus != null:
+			var fp: Vector2 = _board_view.call("unit_center", focus, al)
+			if fp != Vector2.ZERO:
+				p3 = _to_fx(fp)
+		_fx_layer.call("reaction", p3, react_name, Color(1.0, 0.80, 0.36))
+
+
+## 这一批新日志里有没有出现某个反应名？（名字表从 data 读，不写死在界面里）
+func _reaction_name_in(lines: Array) -> String:
+	for key in _reaction_names.keys():
+		for l in lines:
+			if str(l).contains(str(key)):
+				return str(_reaction_names[key])
+	return ""
+
+
+func _unit_still_on_board(lines: Dictionary, u: Unit) -> bool:
+	for line in lines.keys():
+		var arr: Array = lines[line]
+		for x in arr:
+			if x == u:
+				return true
+	return false
 
 
 ## sheet + legal_targets（手牌卡 → 可打目标）。
@@ -838,14 +1017,18 @@ func _process(delta: float) -> void:
 		_ai_accum += delta
 		if _ai_accum >= AI_STEP_INTERVAL:
 			_ai_accum = 0.0
+			var b0 := battle.snapshot()
 			battle.ai_step()
+			_animate(b0, battle.snapshot())
 			_refresh()
 		return
 	if st == "ai_busy":
 		_ai_accum += delta
 		if _ai_accum >= AI_STEP_INTERVAL:
 			_ai_accum = 0.0
+			var b1 := battle.snapshot()
 			turn_ctl.call("next_action", battle)
+			_animate(b1, battle.snapshot())
 			_refresh()
 			return
 	# 玩家回合且没结束：只在「有新日志」时重画（避免每帧重建手牌）

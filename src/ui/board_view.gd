@@ -243,3 +243,20 @@ func _process(delta: float) -> void:
 			done.append(key)
 	for key in done:
 		_flash.erase(key)
+
+
+## 某格中心的**全局**坐标（给演出层定位用）。
+func cell_center(line: String, index: int) -> Vector2:
+	var r: Rect2 = _layout.cell_rect(line, index)
+	return global_position + Vector2(LANE_LABEL_W, 0.0) + r.position + r.size * 0.5
+
+
+## 某个单位在棋盘上的全局中心；找不到返回 Vector2.ZERO。
+## 单位一定在 sheet["lines"] 里，所以这里直接从 sheet 找位置，不碰 core。
+func unit_center(unit: Unit, lines: Dictionary) -> Vector2:
+	if unit == null:
+		return Vector2.ZERO
+	var pos: Array = _position_in_sheet(lines, unit)
+	if pos.size() != 2:
+		return Vector2.ZERO
+	return cell_center(str(pos[0]), int(pos[1]))

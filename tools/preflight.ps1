@@ -298,6 +298,25 @@ if (-not (Test-Path $kwCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8c. 演出层
+$sectionTitle = "[8c] 演出层（动画只是事后演出，关掉后数据一模一样）"
+$fxSmoke = Join-Path $ProjectRoot "tools\fx_smoke.gd"
+if (-not (Test-Path $fxSmoke)) {
+    Say-Info "还没有 tools/fx_smoke.gd，跳过"
+} else {
+    $xout = & $Godot --headless --path $ProjectRoot --script res://tools/fx_smoke.gd 2>&1 | Out-String
+    if ($xout.Contains("PASS") -and (-not $xout.Contains("[FAIL]")) -and (-not $xout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($xout, "共 (\d+) 项检查")
+        $cnt = if ($m.Success) { $m.Groups[1].Value } else { "?" }
+        Say-Ok ("演出层 {0} 项全通过（动画关闭时数据不变、不留节点）" -f $cnt)
+    } else {
+        Say-Fail "tools/fx_smoke.gd 没过 —— 动画可能在数据落地之前就开始播了"
+        Show-Section
+        Write-Host $xout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/fx_smoke.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 9. 分层边界
 $sectionTitle = "[9] 分层边界（core 无界面代码 / UI 不裸读 Battle 字段）"
 $boundaryBad = @()

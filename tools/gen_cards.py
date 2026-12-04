@@ -460,7 +460,6 @@ def build_units(gcg):
             'desc': (str(sk['desc']) + (('  ' + active_desc) if active_desc else '')),
             'src': '七圣召唤·角色牌（原生命 %d / 技能：%s）' % (hp, sk['name']),
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + name),
-            'limit': 2 if cost >= 6 else 3,
         })
     if skipped:
         print('  [warn] 七圣数据里找不到的角色（已跳过）：%s' % '、'.join(skipped))
@@ -509,7 +508,7 @@ def build_orders():
             'power': spec.get('value', 0), 'count': 2,
             'desc': spec['desc'], 'src': '七圣召唤·事件牌',
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + spec['name']),
-            'limit': 4, 'effect': eid,
+            'effect': eid,
         })
     return out
 
@@ -556,7 +555,6 @@ def build_supports(gcg):
             'count': 2, 'desc': (note + a_text),
             'src': '七圣召唤·支援牌转译',
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + name),
-            'limit': 3,
         })
     return out
 
@@ -638,7 +636,7 @@ BASE_LIMITS = {
 def build_base():
     out = []
     for (cid, name, ctype, cost, element, stats, desc, kws, ab) in BASE_CARDS:
-        limit = BASE_LIMITS.get(cid, 4)
+        limit = RARITY_LIMIT[BASE_RARITY.get(cid, 'standard')]
         # 基础卡的技能也专属化（用户要求「每个单位不能重复」）
         ab = [clone_for(cid, a, owner_name=name) for a in ab] if ctype == 'unit' else list(ab)
         if ctype == 'unit':
@@ -666,7 +664,6 @@ def _order(cid, name, cost, element, kind, target, power, desc, src, gcg_name):
         'element': element, 'kind': kind, 'target': target, 'power': power,
         'count': 2, 'desc': desc, 'src': src,
         'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + gcg_name),
-        'limit': 4,
     }
 
 
@@ -675,6 +672,53 @@ def dump_json(path, obj, bom=False):
     enc = 'utf-8-sig' if bom else 'utf-8'
     with io.open(path, 'w', encoding=enc, newline='\n') as f:
         f.write(txt)
+
+
+# ============================================================ 稀有度
+# KARDS 的「同名卡能带几张」由稀有度决定，用户要求照搬：
+#   Standard 标准 4 张 / Limited 限定 3 张 / Special 特殊 2 张 / Elite 精英 1 张
+RARITY_LIMIT = {'standard': 4, 'limited': 3, 'special': 2, 'elite': 1}
+RARITY_NAME = {'standard': '标准', 'limited': '限定', 'special': '特殊', 'elite': '精英'}
+RARITY_ORDER = ['standard', 'limited', 'special', 'elite']
+# 基础卡按语义固定稀有度（不要让分位算法把它们挪走）
+BASE_RARITY = {
+    'fire_tree': 'elite', 'ret': 'elite',
+    'bomber': 'special', 'dog': 'special',
+    'fighter': 'limited',
+}
+
+
+def strength_of(c):
+    """相对强度分：费用为主，技能与词条为辅。指令卡只看费用。"""
+    s = float(c.get('cost', 1))
+    if c.get('type') == 'unit':
+        s += 0.55 * len(c.get('abilities', []))
+        s += 0.30 * len(c.get('keywords', []))
+        s += 0.15 * int(c.get('attack', 0))
+    return s
+
+
+def assign_rarity(cards):
+    """按强度分位段给每张卡定稀有度，并回写 limit / count。"""
+    ranked = sorted(cards, key=strength_of, reverse=True)
+    n = len(ranked)
+    n_elite = max(4, int(round(n * 0.09)))
+    n_special = max(6, int(round(n * 0.17)))
+    n_limited = max(8, int(round(n * 0.25)))
+    for i, c in enumerate(ranked):
+        if i < n_elite:
+            r = 'elite'
+        elif i < n_elite + n_special:
+            r = 'special'
+        elif i < n_elite + n_special + n_limited:
+            r = 'limited'
+        else:
+            r = 'standard'
+        c['rarity'] = BASE_RARITY.get(c['id'], r)
+        c['limit'] = RARITY_LIMIT[c['rarity']]
+        # 预置张数不能超过上限（gen_decks 会按 limit 再收一遍）
+        c['count'] = min(int(c.get('count', 1)), c['limit'])
+    return cards
 
 
 def main():
@@ -691,6 +735,9 @@ def main():
     orders = build_orders()
     orders.extend([c for c in base if c['type'] == 'order'])
     cards = units + orders
+
+    # 稀有度决定同名卡上限（KARDS 规则 4/3/2/1 张）
+    assign_rarity(cards)
 
     # 统一填单位的 desc
     eff = {e['id']: e for e in EFFECTS}
@@ -736,6 +783,10 @@ def main():
     for c in cards:
         costs[c['cost']] = costs.get(c['cost'], 0) + 1
     print('费用分布:', dict(sorted(costs.items())))
+    rd = {}
+    for c in cards:
+        rd[c['rarity']] = rd.get(c['rarity'], 0) + 1
+    print('稀有度分布:', {k: rd[k] for k in RARITY_ORDER if k in rd})
 
 
 if __name__ == '__main__':
