@@ -236,13 +236,20 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 	_kw.visible = not kws.is_empty()
 	_kw_bg.visible = _kw.visible
 
-	# 悬停显示完整规则（词条说明 + 技能说明），打仗时不用翻手册
+	# 悬停显示完整规则（词条说明 + 每个技能的说明），打仗时不用翻手册
 	var tips: Array[String] = []
 	for k in u.keywords:
 		var kd := CardLib.keyword_desc(str(k).split(":")[0])
 		if kd != "":
 			tips.append(kd)
-	if not u.abilities.is_empty():
+	for a in u.abilities:
+		var e := CardLib.effect_by_id(str(a))
+		if e.is_empty():
+			continue
+		var nm := str(e.get("name", a))
+		var ds := str(e.get("desc", ""))
+		tips.append(nm if ds == "" else (nm + "：" + ds))
+	if tips.is_empty() and not u.abilities.is_empty():
 		tips.append(UiText.tf("tile_abilities", [u.abilities.size()]))
 	tooltip_text = "\n".join(tips)
 
