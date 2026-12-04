@@ -1,30 +1,26 @@
 class_name CardView
 extends PanelContainer
-## 一张卡牌的外观（可复用组件）。
+## 一张卡牌的外观（可复用组件）—— 按 KARDS 的卡面结构重画。
 ##
-## 为什么放在 src/ui/ 而不是 tools/：
-##   单位制作工具只是它的第一个使用者。M4 的手牌区、战场单位格、
-##   卡组编辑器……都要画「一张卡长什么样」。
-##   如果画法写在单位制作工具里，M4 就会复制第二份，然后两份长得不一样。
+## KARDS 的卡长这样（这里抄的是**信息布局**，不抄素材）：
+##   - 整张卡的上半部分被原画铺满（画框到边，不留白边）
+##   - 左上角一个显眼的**部署花费**大数字
+##   - 右上角一个小的**行动花费**数字（KARDS 单位牌就是两个数字）
+##   - 原画下沿压一条深色名字带
+##   - 名字带下面是**词条图标**（小图形，不是文字）
+##   - 再下面是效果说明（KARDS 语言风格，一两行）
+##   - 底部左攻 / 右御（KARDS 就是攻在左下、防在右下）
 ##
-## 版式参考 KARDS 的**结构**（不是抄素材）：
-##   顶部 名字条 / 左上 费用徽标压住卡图角 / 中部 卡图区 /
-##   卡图下 元素·兵科 / 关键词带 / 底部左攻右御 / 页脚 id×张数
+## 为什么这样排：手牌区一排 9 张时每张只有 96~200px 宽，
+## 文字多了必然挤成一团。所以「能一眼看懂的」放卡面（费用/攻防/词条图标），
+## 「要细看的」放悬停浮层和点击详情（battle_screen 负责）。
 ##
 ## 卡图怎么来（约定优于配置）：
 ##   默认按 id 找 res://assets/cards/<id>.png；
 ##   卡字典里写了 "image" 字段则优先用它（相对 res:// 的完整路径）。
-##   找不到图就显示占位框并把期望路径写出来 —— 这样作者一眼知道该往哪放。
-##   注意：手放进 assets/ 的 png 需要引擎导入过（跑一次 --import，
-##   或用编辑器打开项目），否则 ResourceLoader.exists() 会是 false。
+##   找不到图就显示占位框并把期望路径写出来 —— 作者一眼知道该往哪放。
 ##
 ## 它只做「显示」，不认识 Battle / Board / DataLoader，也不改任何数据。
-## 输入统一是 Dictionary（cards.json 里的一张卡的形状），
-## 所以既能显示「还没保存的草稿」，也能显示「文件里已有的卡」。
-##
-## 用法：
-##   var v := CardView.new()
-##   v.set_card({ "id": "tank", "name": "坦克", ... })
 
 const CARD_W := 200
 const CARD_H := 300
@@ -32,8 +28,16 @@ const CARD_H := 300
 ## 卡图目录（相对 res://）
 const ART_DIR := "res://assets/cards/"
 
-## 费用徽标直径
-const BADGE := 34
+## 部署花费徽标直径（左上角大字）
+const BADGE := 38
+## 行动花费徽标直径（右上角小字）
+const OP_BADGE := 24
+## 原画区高度（200 宽的卡，176 高正好把 368x300 的画带铺满而不切脸）
+const ART_H := 140.0
+## 名字带高度
+const NAME_H := 24.0
+## 词条图标边长
+const KW_ICON := 18.0
 
 var _card: Dictionary = {}
 
@@ -42,11 +46,14 @@ var _art_ph: Control          # 占位框（没图时显示）
 var _art_hint: Label
 var _badge: PanelContainer
 var _badge_label: Label
+var _op_badge: PanelContainer
+var _op_label: Label
 var _name: Label
 var _meta: Label
 var _keywords: Label
-var _rule: Label           # 规则文字带（desc 的第一句）
-var _rule_bg: PanelContainer  # 规则文字的深色底
+var _kw_icons: HBoxContainer
+var _rule: Label           # 效果说明（KARDS 语言风格，最多两行）
+var _rule_bg: PanelContainer  # 说明文字的深色底
 var _atk_value: Label
 var _def_value: Label
 var _atk_title: Label
@@ -54,12 +61,20 @@ var _def_title: Label
 var _foot: Label
 
 var _flat: StyleBoxFlat       # 本实例私有的卡面样式（不碰主题共享资源）
+## 所有内容挂在一个铺满的 Control 上。
+## 【必须这样】PanelContainer 会把直接子节点强行拉伸铺满自身，
+## 于是「卡图区 176 高、下面再排文字」这种绝对布局会被压平成一整块，
+## 表现就是卡图糊满整张卡、名字跑到最底下、效果文字压在脸上。
+var _root: Control
 
 
 func _init() -> void:
 	custom_minimum_size = Vector2(CARD_W, CARD_H)
 	# 只显示，不吃鼠标事件：放进列表/网格里不会挡住点击
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 卡面内容严格裁在 200x300 里：手牌扇形倾斜时边缘也会互相压，
+	# 不裁的话页脚/规则文字会漏到隔壁卡上。
+	clip_contents = true
 	_build()
 
 
@@ -68,35 +83,33 @@ func _init() -> void:
 func _build() -> void:
 	# 关键：每个 CardView 自己一份 StyleBoxFlat。
 	# 之前用 get_theme_stylebox("panel") 拿主题的共享对象再原地改颜色，
-	# 单个预览看不出问题，但 M4 一手牌同时显示时，后一张会把前面全改掉。
+	# 单个预览看不出问题，但一手牌同时显示时，后一张会把前面全改掉。
 	_flat = StyleBoxFlat.new()
 	_flat.bg_color = UiTheme.PANEL
-	_flat.set_corner_radius_all(10)
+	_flat.set_corner_radius_all(8)
 	_flat.set_border_width_all(2)
 	_flat.border_color = UiTheme.LINE
-	_flat.content_margin_left = 8
-	_flat.content_margin_right = 8
-	_flat.content_margin_top = 8
-	_flat.content_margin_bottom = 8
+	_flat.content_margin_left = 0
+	_flat.content_margin_right = 0
+	_flat.content_margin_top = 0
+	_flat.content_margin_bottom = 0
 	add_theme_stylebox_override("panel", _flat)
 
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 5)
-	add_child(box)
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
 
-	# ---- 名字条（顶部整条）
-	_name = UiTheme.label("新单位", UiTheme.FONT_LG, UiTheme.TEXT)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	_name.custom_minimum_size = Vector2(0, 24)
-	box.add_child(_name)
-
-	# ---- 卡图区（费用徽标压住左上角）
+	# ---- 原画区（贴边铺满卡的上半部分）
 	var frame := Control.new()
-	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.custom_minimum_size = Vector2(0, 150)
+	frame.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	frame.offset_left = 1
+	frame.offset_right = -1
+	frame.offset_top = 1
+	frame.offset_bottom = ART_H
 	frame.clip_contents = true
-	box.add_child(frame)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(frame)
 
 	_art = TextureRect.new()
 	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -117,17 +130,16 @@ func _build() -> void:
 	ph_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_ph.add_child(ph_bg)
 
-	_art_hint = UiTheme.label("卡图占位", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_art_hint = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_art_hint.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_art_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_art_hint.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_art_ph.add_child(_art_hint)
 
-	# 费用徽标：压住卡图左上角（KARDS 那个大数字）
+	# ---- 部署花费徽标（压住原画左上角，KARDS 那个大数字）
 	_badge = PanelContainer.new()
-	_badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_badge.position = Vector2(0, 0)
+	_badge.position = Vector2(4, 4)
 	_badge.custom_minimum_size = Vector2(BADGE, BADGE)
 	_badge.size = Vector2(BADGE, BADGE)
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,69 +150,138 @@ func _build() -> void:
 	_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_badge.add_child(_badge_label)
 
-	# ---- 元素 · 兵科
-	_meta = UiTheme.label("元素：无", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_meta)
+	# ---- 行动花费徽标（右上角小数字）
+	_op_badge = PanelContainer.new()
+	_op_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_op_badge.offset_right = -4
+	_op_badge.offset_left = -4 - OP_BADGE
+	_op_badge.offset_top = 4
+	_op_badge.offset_bottom = 4 + OP_BADGE
+	_op_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(_op_badge)
 
-	# ---- 关键词带
+	_op_label = UiTheme.label("1", UiTheme.FONT_SM, Color.WHITE)
+	_op_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_op_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_op_badge.add_child(_op_label)
+
+	# ---- 名字带（压在原画下沿，KARDS 也是把名字压在画上）
+	var name_bg := ColorRect.new()
+	name_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	name_bg.offset_top = -NAME_H
+	name_bg.color = Color(0.03, 0.035, 0.045, 0.78)
+	name_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(name_bg)
+
+	_name = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
+	_name.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_name.offset_top = -NAME_H
+	_name.offset_left = 6
+	_name.offset_right = -6
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(_name)
+
+	# ---- 下半部分（原画下面的一块深色面板）
+	var body := VBoxContainer.new()
+	body.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	body.offset_left = 7
+	body.offset_right = -7
+	body.offset_top = ART_H + 3
+	body.offset_bottom = -4
+	body.add_theme_constant_override("separation", 3)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(body)
+
+	# 元素 · 兵科（一行小字）
+	_meta = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_child(_meta)
+
+	# 词条图标行（KARDS 的侧面小图形；这里横向排一行）
+	_kw_icons = HBoxContainer.new()
+	_kw_icons.alignment = BoxContainer.ALIGNMENT_CENTER
+	_kw_icons.add_theme_constant_override("separation", 3)
+	_kw_icons.custom_minimum_size = Vector2(0, KW_ICON)
+	_kw_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(_kw_icons)
+
+	# 词条纯文字行（没有图标的老词条才用得上；有图标时隐藏）
 	_keywords = UiTheme.label("", UiTheme.FONT_SM, UiTheme.WARN)
 	_keywords.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_keywords.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	box.add_child(_keywords)
+	body.add_child(_keywords)
 
-	# ---- 规则文字带（KARDS 卡面那行说明）
-	# 文字直接压在卡图上会看不清，所以套一层半透明深色底（KARDS 卡面的效果框也是深底）。
+	# 效果说明（KARDS 语言风格，最多两行；完整版在详情浮层）
 	_rule_bg = PanelContainer.new()
 	var rsb := StyleBoxFlat.new()
-	rsb.bg_color = Color(0.04, 0.05, 0.07, 0.72)
+	rsb.bg_color = Color(0.04, 0.05, 0.07, 0.55)
 	rsb.set_corner_radius_all(4)
 	rsb.set_content_margin_all(3)
 	_rule_bg.add_theme_stylebox_override("panel", rsb)
-	_rule_bg.custom_minimum_size = Vector2(0, 30)
-	box.add_child(_rule_bg)
+	_rule_bg.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_rule_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(_rule_bg)
 
 	_rule = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
 	_rule.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_rule.max_lines_visible = 2
+	_rule.custom_minimum_size = Vector2(0, 0)
 	_rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rule.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_rule_bg.add_child(_rule)
 
-	var sep := HSeparator.new()
-	box.add_child(sep)
-
-	# ---- 底部：左攻 右御
+	# ---- 底部：左攻 右御（KARDS 就是攻在左下、防在右下）
+	# 【横排不竖排】标签压在数字上方会多吃 18px，200x300 的卡本来就紧。
+	# 横排「攻 5 …… 御 4」只要一行，省下来的高度留给效果说明。
 	var stats := HBoxContainer.new()
-	box.add_child(stats)
+	stats.custom_minimum_size = Vector2(0, 30)
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(stats)
 
-	_atk_title = UiTheme.label("攻", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_atk_title = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_atk_value = _stat_block(stats, _atk_title, HORIZONTAL_ALIGNMENT_LEFT)
 	var mid := Control.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.add_child(mid)
-	_def_title = UiTheme.label("御", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_def_title = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_def_value = _stat_block(stats, _def_title, HORIZONTAL_ALIGNMENT_RIGHT)
 
-	# ---- 页脚 id × 张数
+	# ---- 页脚 id × 张数（做数据核对时有用，正常游玩基本不看）
 	_foot = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_foot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	box.add_child(_foot)
+	_foot.custom_minimum_size = Vector2(0, 14)
+	_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 【不上卡面】id × 张数 是数据核对用的，正常游玩没人看，
+	# 但它会吃掉 14px + 一行间距，卡面就正好塞不进 300 高。
+	# 需要看的时候走详情浮层（那里有完整的 id 与出处）。
 
 
-## 底部一个数值块：小标签 + 大数字（标签由调用方造好传进来，方便指令卡改文案）
+## 底部一个数值块：小标签 + 大数字，横着排（省高度）。
 func _stat_block(parent: Control, t: Label, align: int) -> Label:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	parent.add_child(v)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 4)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(h)
 
 	t.horizontal_alignment = align
-	v.add_child(t)
+	t.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(t)
 
-	var n := UiTheme.label("0", UiTheme.FONT_XXL, UiTheme.TEXT)
-	n.horizontal_alignment = align
-	v.add_child(n)
+	var n := UiTheme.label("0", UiTheme.FONT_XL, UiTheme.TEXT)
+	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if align == HORIZONTAL_ALIGNMENT_RIGHT:
+		# 右对齐那一侧（御）数字在前、标签在后，视觉上两个数字都往里靠
+		h.move_child(t, 1)
+		h.add_child(n)
+		h.move_child(n, 0)
+	else:
+		h.add_child(n)
 	return n
 
 
@@ -213,15 +294,15 @@ func set_card(card: Dictionary) -> void:
 	var tint := UiTheme.element_color(element)
 
 	# 卡面底色随元素走：一眼能分出火/水/雷
-	_flat.bg_color = UiTheme.PANEL.lerp(tint, 0.16)
+	_flat.bg_color = UiTheme.PANEL.lerp(tint, 0.10)
 	_flat.border_color = tint
 
-	# 费用徽标：元素色实心 + 白字
+	# 部署花费徽标：元素色实心 + 白字（KARDS 左上那个大数字）
 	var badge_sb := StyleBoxFlat.new()
-	badge_sb.bg_color = tint
+	badge_sb.bg_color = tint.darkened(0.12)
 	badge_sb.set_corner_radius_all(int(BADGE / 2))
 	badge_sb.set_border_width_all(2)
-	badge_sb.border_color = UiTheme.TEXT.lerp(tint, 0.3)
+	badge_sb.border_color = Color(1, 1, 1, 0.55)
 	badge_sb.content_margin_left = 0
 	badge_sb.content_margin_right = 0
 	badge_sb.content_margin_top = 0
@@ -229,12 +310,29 @@ func set_card(card: Dictionary) -> void:
 	_badge.add_theme_stylebox_override("panel", badge_sb)
 	_badge_label.text = str(int(card.get("cost", 1)))
 
+	# 行动花费：只对单位卡有意义（指令卡没有「动」的概念，整块隐藏）
+	var is_unit := str(card.get("type", "unit")) == "unit"
+	_op_badge.visible = is_unit
+	if is_unit:
+		var op := int(card.get("operation_cost", 1))
+		_op_label.text = str(op)
+		var osb := StyleBoxFlat.new()
+		osb.bg_color = Color(0.10, 0.10, 0.12, 0.88)
+		osb.set_corner_radius_all(int(OP_BADGE / 2))
+		osb.set_border_width_all(1)
+		osb.border_color = Color(1.0, 0.82, 0.18, 0.95)
+		osb.content_margin_left = 0
+		osb.content_margin_right = 0
+		osb.content_margin_top = 0
+		osb.content_margin_bottom = 0
+		_op_badge.add_theme_stylebox_override("panel", osb)
+		_op_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+
 	var nm := str(card.get("name", ""))
-	_name.text = nm if nm != "" else "（未命名）"
-	_name.add_theme_color_override("font_color", UiTheme.TEXT)
+	_name.text = nm if nm != "" else UiText.t("card_unnamed")
 
 	var etext := Element.display_name(element)
-	_meta.text = ("元素：%s   " % etext if element != "none" else "元素：无   ") + _class_text(card)
+	_meta.text = ("元素：%s  " % etext if element != "none" else "元素：无  ") + _class_text(card)
 	_meta.add_theme_color_override("font_color", tint if element != "none" else UiTheme.TEXT_DIM)
 
 	# 卡图
@@ -248,20 +346,24 @@ func set_card(card: Dictionary) -> void:
 	_art_ph.visible = tex == null
 	_art.visible = tex != null
 	if tex == null:
-		# 只显示文件名，别把 res://assets/cards/ 这种前缀挤进来（会折成三行）
-		_art_hint.text = "卡图占位\n" + art_path.get_file()
+		_art_hint.text = art_path.get_file()
 		_art_hint.tooltip_text = art_path
 
-	# 关键词：走 CardLib.keyword_name，这样 heavy_armor:1 会显示成「重甲 1」
-	# 而不是把 JSON 里的 id 原样甩到卡面上（用户报过这个）。
+	# 词条：先试图标（KARDS 那种小图形），一个都认不出来时回落成文字。
 	var kws: Array[String] = []
+	var icon_cnt := 0
 	for kw in card.get("keywords", []):
-		kws.append(CardLib.keyword_name(str(kw)))
+		var kid := str(kw)
+		var ic := IconLib.keyword_icon(kid)
+		if ic != null:
+			icon_cnt += 1
+		kws.append(CardLib.keyword_name(kid))
+	_fill_kw_icons(card.get("keywords", []))
 	_keywords.text = "、".join(kws) if not kws.is_empty() else " "
-	_keywords.add_theme_color_override("font_color", UiTheme.WARN)
+	_keywords.visible = icon_cnt == 0 and not kws.is_empty()
+	_kw_icons.visible = icon_cnt > 0
 
-	# 规则文字带：KARDS 的卡面有一行说明文字，玩家不用点开也能知道这张卡干嘛。
-	# 这里只放 desc 的第一句（长的会被省略号截断），完整版在详情浮层里。
+	# 效果说明（KARDS 的卡面都有一行规则文字）
 	var rule := str(card.get("desc", "")).strip_edges()
 	if rule == "":
 		var ab_ids: Array = card.get("abilities", [])
@@ -273,9 +375,8 @@ func set_card(card: Dictionary) -> void:
 	if _rule_bg != null:
 		_rule_bg.visible = rule != ""
 
-	# 单位卡：左攻右御。指令卡没有攻防，改成「效果 / 目标」——
-	# 以前指令卡底部一律显示「攻 0 御 0」，一排指令卡全是 0，等于没信息。
-	if str(card.get("type", "unit")) == "order":
+	# 单位卡：左攻右御。指令卡没有攻防，改成「效果 / 指向」。
+	if not is_unit:
 		_atk_title.text = "效果"
 		_def_title.text = "指向"
 		_atk_value.text = str(int(card.get("power", 0)))
@@ -286,7 +387,33 @@ func set_card(card: Dictionary) -> void:
 		_atk_value.text = str(int(card.get("attack", 0)))
 		_def_value.text = str(int(card.get("defense", 0)))
 
-	_foot.text = "%s  ×%d" % [str(card.get("id", "")), int(card.get("count", 1))]
+	if _foot != null:
+		_foot.text = "%s  ×%d" % [str(card.get("id", "")), int(card.get("count", 1))]
+
+
+## 词条图标行：按 key 建/复用 TextureRect，并把说明挂到 tooltip
+func _fill_kw_icons(kw_ids: Array) -> void:
+	# 先清空（词条数量不多，直接重建比维护池子简单）
+	for c in _kw_icons.get_children():
+		c.queue_free()
+	var tips: Array[String] = []
+	for kw in kw_ids:
+		var kid := str(kw)
+		var tex := IconLib.keyword_icon(kid)
+		if tex == null:
+			continue
+		var t := TextureRect.new()
+		t.texture = tex
+		t.custom_minimum_size = Vector2(KW_ICON, KW_ICON)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.modulate = Color(1.0, 0.88, 0.45, 1.0)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_kw_icons.add_child(t)
+		var nm := CardLib.keyword_name(kid)
+		var ds := CardLib.keyword_desc(kid.split(":")[0])
+		tips.append(nm if ds == "" else (nm + "：" + ds))
+	tooltip_text = "\n".join(tips)
 
 
 ## 这张卡该去哪找图：卡里写了 "image" 就用它，否则按 id 约定
@@ -302,15 +429,14 @@ static func art_path_of(card: Dictionary) -> String:
 
 func _class_text(card: Dictionary) -> String:
 	# 指令卡没有兵科，显示指令种类（伤害/护盾/治疗/抽牌/强化/充能）。
-	# 以前这里一律显示「兵科：未标注」，一排指令卡全是「未标注」，看不出区别。
 	if str(card.get("type", "unit")) == "order":
 		var k := str(card.get("kind", ""))
-		return "指令：" + str(CardLib.CARD_KIND_NAMES.get(k, k if k != "" else "未标注"))
+		return str(CardLib.CARD_KIND_NAMES.get(k, k if k != "" else UiText.t("card_unnamed")))
 	var cls := str(card.get("unit_class", ""))
-	var cn := str(CardLib.UNIT_CLASS_NAMES.get(cls, cls if cls != "" else "未标注"))
-	return "兵科：" + cn
+	var cn := str(CardLib.UNIT_CLASS_NAMES.get(cls, cls if cls != "" else UiText.t("card_unnamed")))
+	return cn
 
 
-## 自检/测试用：底部两个数字的文本（原来叫 _stats，改版后拆成两个控件）
+## 自检/测试用：底部两个数字的文本
 func stats_text() -> String:
 	return "攻 %s   御 %s" % [_atk_value.text, _def_value.text]

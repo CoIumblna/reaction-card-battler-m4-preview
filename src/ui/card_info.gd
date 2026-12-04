@@ -62,6 +62,8 @@ func _normalize(raw: Dictionary) -> Dictionary:
 		"keywords": raw.get("keywords", []),
 		"abilities": raw.get("abilities", []),
 		"stats_text": line2,
+		"rarity": str(raw.get("rarity", "")),
+		"limit": int(raw.get("limit", 4)),
 		"desc": str(raw.get("desc", "")),
 		"src": str(raw.get("src", "")),
 		"url": str(raw.get("url", "")),

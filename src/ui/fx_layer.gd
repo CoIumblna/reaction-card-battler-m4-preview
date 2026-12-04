@@ -32,8 +32,9 @@ var _enabled: bool = true
 func _ready() -> void:
 	# 整层不吃鼠标：它盖在棋盘上，绝不能挡住点击
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 尺寸交给 anchors：这里显式写 size 会被引擎判成
+	# 「Nodes with non-equal opposite anchors will have their size overridden」。
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	size = Vector2(1280, 800)
 
 
 func set_enabled(on: bool) -> void:
@@ -155,8 +156,14 @@ func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 18,
 	p.initial_velocity_min = speed * 0.35
 	p.initial_velocity_max = speed
 	p.gravity = Vector2(0, 220)
-	p.scale_amount_min = scale_px * 0.5
-	p.scale_amount_max = scale_px * 1.4
+	# smoke_particle 是 64x64 的软团，直接按 1.0 铺会糊满整个格子（150px），
+	# 显得像卡面破了。按纹理尺寸折算出「占格子的比例」再乘调用方给的倍率。
+	var tex_px: float = 16.0
+	if p.texture != null:
+		tex_px = float(maxi(1, p.texture.get_width()))
+	var fit: float = 46.0 / tex_px
+	p.scale_amount_min = scale_px * fit * 0.55
+	p.scale_amount_max = scale_px * fit * 1.15
 	p.color = color
 	p.modulate = Color(1, 1, 1, 1)
 	add_child(p)

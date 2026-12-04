@@ -1,6 +1,6 @@
 {
  "_note": "界面文案表。src/ui/*.gd 里不许出现中文字面量（tools/ui_check.ps1 [3] 会扫），所有要显示的中文都从这里读。加文案 = 改本文件，不用改代码。",
- "schema_version": 6,
+ "schema_version": 7,
  "texts": {
   "battle_ai_thinking": "对手行动中……",
   "battle_back": "返回主菜单",
@@ -78,6 +78,15 @@
   "tile_abilities": "技能 ×%d",
   "tile_hq_skill": "技能",
   "tile_shield": "盾%d",
-  "tile_stats_debug": "攻 %s 防 %s 费 %s"
+  "tile_stats_debug": "攻 %s 防 %s 费 %s 图 %s",
+  "tile_open": "查看",
+  "hand_hint": "点击出牌，右键看详情",
+  "card_unnamed": "未标注",
+  "card_element_none": "元素：无",
+  "card_rarity": "%s · 同名最多 %d 张",
+  "rarity_standard": "标准",
+  "rarity_limited": "限定",
+  "rarity_special": "特殊",
+  "rarity_elite": "精英"
  }
 }

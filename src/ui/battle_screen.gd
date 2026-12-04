@@ -383,6 +383,9 @@ func _check_turn_banner(sheet: Dictionary) -> void:
 	# 第一帧（开局）不播，避免一进战斗就糊一条横幅
 	if turn_no <= 1 and not bool(sheet.get("opening_phase", false)):
 		return
+	# demo 模式下双方都自动打，横幅会一张接一张糊满屏幕
+	if _demo:
+		return
 	if owner == "player":
 		_fx_layer.call("banner", UiText.t("fx_turn_player"), UiTheme.OK)
 	else:
@@ -692,7 +695,7 @@ func _on_card_hovered(index: int) -> void:
 	_hover.set("_hover_unit", null)
 	_hover.set("_hover_index", index)
 	_hover.call("show_card", hand[index])
-	_hover.call("place_at_right", get_viewport_rect().size, 92.0)
+	_hover.call("place_near", get_local_mouse_position(), size)
 
 
 ## 悬停场上单位 → 同样浮出放大卡（单位用 id 去数据表查说明）。
@@ -702,7 +705,7 @@ func _on_unit_hovered(u: Unit) -> void:
 	_hover.set("_hover_unit", u)
 	_hover.set("_hover_index", -1)
 	_hover.call("show_unit", u)
-	_hover.call("place_at_right", get_viewport_rect().size, 92.0)
+	_hover.call("place_near", get_local_mouse_position(), size)
 
 
 func _on_card_unhovered() -> void:

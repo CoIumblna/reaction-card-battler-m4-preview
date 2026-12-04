@@ -26,6 +26,7 @@ var _name: Label
 var _cost: Label
 var _stats: Label
 var _desc: Label
+var _rarity: Label         # 稀有度 + 同名上限
 var _rules: Label          # 词条 + 技能名（中文）
 var _src: Label
 var _link_btn: Button
@@ -101,6 +102,10 @@ func _build() -> void:
 	_cost = UiTheme.label("", UiTheme.FONT_MD, UiTheme.ACCENT)
 	col.add_child(_cost)
 
+	# 稀有度 + 同名卡上限（KARDS 的 4/3/2/1 张规则，玩家得知道这张能带几张）
+	_rarity = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	col.add_child(_rarity)
+
 	_stats = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT)
 	col.add_child(_stats)
 
@@ -148,6 +153,13 @@ func show_card(card_id: String) -> void:
 	_cost.text = "%s %d" % [UiText.t("card_cost"), int(d.get("cost", 0))]
 	_stats.text = str(d.get("stats_text", ""))
 	_desc.text = str(d.get("desc", ""))
+	var rk := str(d.get("rarity", ""))
+	if rk != "":
+		_rarity.text = UiText.tf("card_rarity", [
+			UiText.t("rarity_" + rk), int(d.get("limit", 4))])
+		_rarity.visible = true
+	else:
+		_rarity.visible = false
 	var src := str(d.get("src", ""))
 	_src.text = ("%s：%s" % [UiText.t("battle_detail_source"), src]) if src != "" else ""
 
