@@ -342,7 +342,12 @@ def make_skill_effect(card_id, sk):
 ## 【专属化】把一条共用特效克隆成「某张卡专属」的条目。
 ## 用户要求「技能每个单位不能重复」：即便是同一种机制（比如都得过 2 点伤害），
 ## id 与 owner 也必须各自独立，卡面上写出来的技能名也应该是这张卡自己的。
-def clone_for(card_id, base_id, suffix=""):
+def clone_for(card_id, base_id, suffix="", owner_name=""):
+    """把一条共用特效克隆成「这张卡专属」。
+
+    用户要求「每个单位不能重复」，所以克隆出来的技能名也要带上归属，
+    否则两张卡都叫「精确射击」，卡面上一眼看不出来是谁的技能。
+    """
     base = next((e for e in EFFECTS if e['id'] == base_id), None)
     if base is None:
         return base_id
@@ -352,6 +357,8 @@ def clone_for(card_id, base_id, suffix=""):
     e['unique'] = True
     e['owner'] = card_id
     e['src'] = '本项目'
+    if owner_name:
+        e['name'] = '%s·%s' % (str(base['name']), owner_name)
     EFFECTS.append(e)
     return eid
 
@@ -411,8 +418,13 @@ def build_units(gcg):
             spec = burst_active_spec(burst.get('text', ''), element)
             if spec is not None:
                 eid = 'sk_%s_a' % cid
+                # 七圣里有角色的战技与爆发同名（如雷泽的「雷牙」），卡面上会显示
+                # 「雷牙、雷牙」看不出区别，所以重名时给主动技加「·爆发」后缀
+                bname = str(burst['name'])
+                if bname == str(sk.get('name', '')):
+                    bname = bname + '·爆发'
                 e = {
-                    'id': eid, 'name': burst['name'], 'desc': spec['desc'],
+                    'id': eid, 'name': bname, 'desc': spec['desc'],
                     'trigger': 'active', 'scope': spec['scope'], 'kind': spec['kind'],
                     'value': spec['value'], 'cost': 2, 'once_per_turn': True,
                     'implemented': True, 'unique': True, 'owner': cid,
@@ -519,7 +531,8 @@ def build_supports(gcg):
             'id': cid, 'name': name, 'type': 'unit', 'cost': cost,
             'element': element, 'attack': atk, 'defense': dfn,
             'operation_cost': op_of(cost), 'unit_class': 'infantry',
-            'keywords': kws, 'abilities': [clone_for('s%03d' % idx, act)], 'count': 2, 'desc': note,
+            'keywords': kws, 'abilities': [clone_for('s%03d' % idx, act, owner_name=name)],
+            'count': 2, 'desc': note,
             'src': '七圣召唤·支援牌转译',
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + name),
             'limit': 3,
@@ -606,7 +619,7 @@ def build_base():
     for (cid, name, ctype, cost, element, stats, desc, kws, ab) in BASE_CARDS:
         limit = BASE_LIMITS.get(cid, 4)
         # 基础卡的技能也专属化（用户要求「每个单位不能重复」）
-        ab = [clone_for(cid, a) for a in ab] if ctype == 'unit' else list(ab)
+        ab = [clone_for(cid, a, owner_name=name) for a in ab] if ctype == 'unit' else list(ab)
         if ctype == 'unit':
             out.append({
                 'id': cid, 'name': name, 'type': 'unit', 'cost': cost,

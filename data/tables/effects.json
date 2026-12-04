@@ -957,7 +957,7 @@
   },
   {
    "id": "sk_g005_a",
-   "name": "黎明",
+   "name": "黎明·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -986,7 +986,7 @@
   },
   {
    "id": "sk_g006_a",
-   "name": "雷牙",
+   "name": "雷牙·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1014,7 +1014,7 @@
   },
   {
    "id": "sk_g007_a",
-   "name": "风神之诗",
+   "name": "风神之诗·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -1048,7 +1048,7 @@
   },
   {
    "id": "sk_g008_a",
-   "name": "蒲公英之风",
+   "name": "蒲公英之风·爆发",
    "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -1077,7 +1077,7 @@
   },
   {
    "id": "sk_g009_a",
-   "name": "美妙旅程",
+   "name": "美妙旅程·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1105,7 +1105,7 @@
   },
   {
    "id": "sk_g010_a",
-   "name": "大扫除",
+   "name": "大扫除·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1133,7 +1133,7 @@
   },
   {
    "id": "sk_g011_a",
-   "name": "至夜幻现",
+   "name": "至夜幻现·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1196,7 +1196,7 @@
   },
   {
    "id": "sk_g013_a",
-   "name": "星命定轨",
+   "name": "星命定轨·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1315,7 +1315,7 @@
   },
   {
    "id": "sk_g017_a",
-   "name": "凝浪之光剑",
+   "name": "凝浪之光剑·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -1412,7 +1412,7 @@
   },
   {
    "id": "sk_g020_a",
-   "name": "裁雨留虹",
+   "name": "裁雨留虹·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1440,7 +1440,7 @@
   },
   {
    "id": "sk_g021_a",
-   "name": "斫雷",
+   "name": "斫雷·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1468,7 +1468,7 @@
   },
   {
    "id": "sk_g022_a",
-   "name": "天权崩玉",
+   "name": "天权崩玉·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1496,7 +1496,7 @@
   },
   {
    "id": "sk_g023_a",
-   "name": "云开星落",
+   "name": "云开星落·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1524,7 +1524,7 @@
   },
   {
    "id": "sk_g024_a",
-   "name": "天街巡游",
+   "name": "天街巡游·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1580,7 +1580,7 @@
   },
   {
    "id": "sk_g026_a",
-   "name": "降众天华",
+   "name": "降众天华·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -1615,7 +1615,7 @@
   },
   {
    "id": "sk_g027_a",
-   "name": "安神秘法",
+   "name": "安神秘法·爆发",
    "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -1707,7 +1707,7 @@
   },
   {
    "id": "sk_g030_a",
-   "name": "破嶂见旌仪",
+   "name": "破嶂见旌仪·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1735,7 +1735,7 @@
   },
   {
    "id": "sk_g031_a",
-   "name": "渊图玲珑骰",
+   "name": "渊图玲珑骰·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1763,7 +1763,7 @@
   },
   {
    "id": "sk_g032_a",
-   "name": "玉颗珊珊月中落",
+   "name": "玉颗珊珊月中落·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1791,7 +1791,7 @@
   },
   {
    "id": "sk_g033_a",
-   "name": "愈气全形论",
+   "name": "愈气全形论·爆发",
    "desc": "主动（2 点）：给 1 个友军 3 点护盾。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -1941,7 +1941,7 @@
   },
   {
    "id": "sk_g038_a",
-   "name": "琉金云间草",
+   "name": "琉金云间草·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1969,7 +1969,7 @@
   },
   {
    "id": "sk_g039_a",
-   "name": "奥义·梦想真说",
+   "name": "奥义·梦想真说·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -1997,7 +1997,7 @@
   },
   {
    "id": "sk_g040_a",
-   "name": "海人化羽",
+   "name": "海人化羽·爆发",
    "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -2025,7 +2025,7 @@
   },
   {
    "id": "sk_g041_a",
-   "name": "大密法·天狐显真",
+   "name": "大密法·天狐显真·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2117,7 +2117,7 @@
   },
   {
    "id": "sk_g044_a",
-   "name": "神里流·水囿",
+   "name": "神里流·水囿·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -2180,7 +2180,7 @@
   },
   {
    "id": "sk_g046_a",
-   "name": "聚风蹴",
+   "name": "聚风蹴·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2338,7 +2338,7 @@
   },
   {
    "id": "sk_g051_a",
-   "name": "造生缠藤箭",
+   "name": "造生缠藤箭·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2372,7 +2372,7 @@
   },
   {
    "id": "sk_g052_a",
-   "name": "猫猫秘宝",
+   "name": "猫猫秘宝·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -2441,7 +2441,7 @@
   },
   {
    "id": "sk_g054_a",
-   "name": "圣仪·煟煌随狼行",
+   "name": "圣仪·煟煌随狼行·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2560,7 +2560,7 @@
   },
   {
    "id": "sk_g058_a",
-   "name": "抟风秘道",
+   "name": "抟风秘道·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -2622,7 +2622,7 @@
   },
   {
    "id": "sk_g060_a",
-   "name": "炎啸狮子咬",
+   "name": "炎啸狮子咬·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2651,7 +2651,7 @@
   },
   {
    "id": "sk_g061_a",
-   "name": "殊境·显象缚结",
+   "name": "殊境·显象缚结·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2679,7 +2679,7 @@
   },
   {
    "id": "sk_g062_a",
-   "name": "狂言·式乐五番",
+   "name": "狂言·式乐五番·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2713,7 +2713,7 @@
   },
   {
    "id": "sk_g063_a",
-   "name": "大魔术·灵迹巡游",
+   "name": "大魔术·灵迹巡游·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -2809,7 +2809,7 @@
   },
   {
    "id": "sk_g066_a",
-   "name": "潮水啊，我已归来",
+   "name": "潮水啊，我已归来·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2838,7 +2838,7 @@
   },
   {
    "id": "sk_g067_a",
-   "name": "黑金狼噬",
+   "name": "黑金狼噬·爆发",
    "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -2866,7 +2866,7 @@
   },
   {
    "id": "sk_g068_a",
-   "name": "万众狂欢",
+   "name": "万众狂欢·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -2923,7 +2923,7 @@
   },
   {
    "id": "sk_g070_a",
-   "name": "如霰澄天的鸣礼",
+   "name": "如霰澄天的鸣礼·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -2957,7 +2957,7 @@
   },
   {
    "id": "sk_g071_a",
-   "name": "圆阵掷弹爆轰术",
+   "name": "圆阵掷弹爆轰术·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3019,7 +3019,7 @@
   },
   {
    "id": "sk_g073_a",
-   "name": "残光将终",
+   "name": "残光将终·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3115,7 +3115,7 @@
   },
   {
    "id": "sk_g076_a",
-   "name": "爆瀑飞弹",
+   "name": "爆瀑飞弹·爆发",
    "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -3149,7 +3149,7 @@
   },
   {
    "id": "sk_g077_a",
-   "name": "向伟大圣龙致意",
+   "name": "向伟大圣龙致意·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3233,7 +3233,7 @@
   },
   {
    "id": "sk_g080_a",
-   "name": "燔天之时",
+   "name": "燔天之时·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3261,7 +3261,7 @@
   },
   {
    "id": "sk_g081_a",
-   "name": "诸曜饬令",
+   "name": "诸曜饬令·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3323,7 +3323,7 @@
   },
   {
    "id": "sk_g083_a",
-   "name": "极恶技·尽灭闪",
+   "name": "极恶技·尽灭闪·爆发",
    "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3351,7 +3351,7 @@
   },
   {
    "id": "sk_g084_a",
-   "name": "厄月将升",
+   "name": "厄月将升·爆发",
    "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -3394,7 +3394,7 @@
   },
   {
    "id": "sk_fire_mage",
-   "name": "精确射击",
+   "name": "精确射击·火法师",
    "desc": "主动（1 点）：对 1 个敌方单位造成 2 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3409,7 +3409,7 @@
   },
   {
    "id": "sk_bomber",
-   "name": "炮火准备",
+   "name": "炮火准备·轰炸机",
    "desc": "部署：对所有敌方单位造成 1 点伤害。",
    "trigger": "on_deploy",
    "scope": "all_enemy",
@@ -3422,7 +3422,7 @@
   },
   {
    "id": "sk_fire_tree",
-   "name": "炮火准备",
+   "name": "炮火准备·爆炎树",
    "desc": "部署：对所有敌方单位造成 1 点伤害。",
    "trigger": "on_deploy",
    "scope": "all_enemy",
@@ -3435,7 +3435,7 @@
   },
   {
    "id": "sk_s001",
-   "name": "战术推演",
+   "name": "战术推演·冒险家协会",
    "desc": "主动（2 点）：抽 1 张牌。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -3450,7 +3450,7 @@
   },
   {
    "id": "sk_s002",
-   "name": "驱逐",
+   "name": "驱逐·凯瑟琳",
    "desc": "主动（2 点）：将 1 个敌方单位退回支援阵线。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3465,7 +3465,7 @@
   },
   {
    "id": "sk_s003",
-   "name": "战术推演",
+   "name": "战术推演·璃月港口",
    "desc": "主动（2 点）：抽 1 张牌。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -3480,7 +3480,7 @@
   },
   {
    "id": "sk_s004",
-   "name": "紧急治疗",
+   "name": "紧急治疗·西风大教堂",
    "desc": "主动（1 点）：恢复 1 个友军单位 3 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -3495,7 +3495,7 @@
   },
   {
    "id": "sk_s005",
-   "name": "紧急治疗",
+   "name": "紧急治疗·望舒客栈",
    "desc": "主动（1 点）：恢复 1 个友军单位 3 点生命。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -3510,7 +3510,7 @@
   },
   {
    "id": "sk_s006",
-   "name": "战术推演",
+   "name": "战术推演·骑士团图书馆",
    "desc": "主动（2 点）：抽 1 张牌。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -3525,7 +3525,7 @@
   },
   {
    "id": "sk_s007",
-   "name": "精确射击",
+   "name": "精确射击·群玉阁",
    "desc": "主动（1 点）：对 1 个敌方单位造成 2 点伤害。每回合一次。",
    "trigger": "active",
    "scope": "enemy_unit",
@@ -3540,7 +3540,7 @@
   },
   {
    "id": "sk_s008",
-   "name": "紧急征用",
+   "name": "紧急征用·鸣神大社",
    "desc": "主动（0 点）：获得 2 点指挥点。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -3555,7 +3555,7 @@
   },
   {
    "id": "sk_s009",
-   "name": "护盾发生器",
+   "name": "护盾发生器·化城郭",
    "desc": "主动（1 点）：给 1 个友军单位 3 点护盾。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -3570,7 +3570,7 @@
   },
   {
    "id": "sk_s010",
-   "name": "紧急征用",
+   "name": "紧急征用·参量质变仪",
    "desc": "主动（0 点）：获得 2 点指挥点。每回合一次。",
    "trigger": "active",
    "scope": "self",
@@ -3585,7 +3585,7 @@
   },
   {
    "id": "sk_s011",
-   "name": "战前动员",
+   "name": "战前动员·卯师傅",
    "desc": "主动（2 点）：1 个友军单位攻击力 +2。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
@@ -3601,7 +3601,7 @@
   },
   {
    "id": "sk_s012",
-   "name": "护盾发生器",
+   "name": "护盾发生器·千柱之殿",
    "desc": "主动（1 点）：给 1 个友军单位 3 点护盾。每回合一次。",
    "trigger": "active",
    "scope": "friendly_unit",
