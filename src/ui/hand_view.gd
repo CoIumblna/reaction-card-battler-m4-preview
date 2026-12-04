@@ -112,7 +112,7 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 		var fan_lift: float = absf(t) * FAN_LIFT * 0.35
 
 		# 底下留 8px：扇形绕底边旋转，贴死窗口下沿会让卡底边框被切掉。
-		var base_y: float = maxf(0.0, size.y - drawn_h - 8.0) + fan_lift
+		var base_y: float = maxf(0.0, size.y - drawn_h - 14.0) + fan_lift
 		_base_scale.append(scale)
 		_base_y.append(base_y)
 		_base_deg.append(deg)

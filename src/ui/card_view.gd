@@ -33,7 +33,7 @@ const BADGE := 38
 ## 行动花费徽标直径（右上角小字）
 const OP_BADGE := 24
 ## 原画区高度（200 宽的卡，176 高正好把 368x300 的画带铺满而不切脸）
-const ART_H := 140.0
+const ART_H := 126.0
 ## 名字带高度
 const NAME_H := 24.0
 ## 词条图标边长
@@ -187,17 +187,22 @@ func _build() -> void:
 	# ---- 下半部分（原画下面的一块深色面板）
 	var body := VBoxContainer.new()
 	body.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	body.offset_left = 7
-	body.offset_right = -7
+	# 右边多留一点：右下角「御 4」的「御」会被卡框裁掉半个字。
+	body.offset_left = 8
+	body.offset_right = -10
 	body.offset_top = ART_H + 3
 	body.offset_bottom = -4
-	body.add_theme_constant_override("separation", 3)
+	body.add_theme_constant_override("separation", 2)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(body)
 
 	# 元素 · 兵科（一行小字）
 	_meta = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# 显式给高度：VBox 在空间不够时会把这个 label 压扁，
+	# 表现就是「元素：雷 步兵」下半截被裁掉（截图里踩过）。
+	_meta.custom_minimum_size = Vector2(0, 18)
+	_meta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	body.add_child(_meta)
 
 	# 词条图标行（KARDS 的侧面小图形；这里横向排一行）
@@ -205,6 +210,7 @@ func _build() -> void:
 	_kw_icons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_kw_icons.add_theme_constant_override("separation", 3)
 	_kw_icons.custom_minimum_size = Vector2(0, KW_ICON)
+	_kw_icons.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_kw_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_kw_icons)
 
@@ -222,12 +228,18 @@ func _build() -> void:
 	rsb.set_content_margin_all(3)
 	_rule_bg.add_theme_stylebox_override("panel", rsb)
 	_rule_bg.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# 说明文字长了会溢出到下面「攻/御」那一行（截图里就压在一起了）。
+	# VBox 只保证 panel 的高度，文字本身不会自动截断，所以这里显式裁掉。
+	_rule_bg.clip_contents = true
 	_rule_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_rule_bg)
 
 	_rule = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
 	_rule.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	_rule.max_lines_visible = 2
+	# 卡面只有 300 高，说明必须硬截断成 3 行 + 省略号；
+	# 完整规则在悬停/右键的详情浮层里，卡面上只需要「知道个大概」。
+	_rule.max_lines_visible = 3
+	_rule.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_rule.custom_minimum_size = Vector2(0, 0)
 	_rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rule.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -237,7 +249,7 @@ func _build() -> void:
 	# 【横排不竖排】标签压在数字上方会多吃 18px，200x300 的卡本来就紧。
 	# 横排「攻 5 …… 御 4」只要一行，省下来的高度留给效果说明。
 	var stats := HBoxContainer.new()
-	stats.custom_minimum_size = Vector2(0, 30)
+	stats.custom_minimum_size = Vector2(0, 28)
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(stats)
 
@@ -268,7 +280,8 @@ func _stat_block(parent: Control, t: Label, align: int) -> Label:
 	parent.add_child(h)
 
 	t.horizontal_alignment = align
-	t.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	# 两个都居中对齐：一个沉底一个居中会让「御」比数字高出一截。
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(t)
 
@@ -276,12 +289,11 @@ func _stat_block(parent: Control, t: Label, align: int) -> Label:
 	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if align == HORIZONTAL_ALIGNMENT_RIGHT:
-		# 右对齐那一侧（御）数字在前、标签在后，视觉上两个数字都往里靠
-		h.move_child(t, 1)
-		h.add_child(n)
-		h.move_child(n, 0)
+		# 右对齐那一侧整体靠右：标签在前、数字在后，读起来仍是「御 4」
+		h.alignment = BoxContainer.ALIGNMENT_END
 	else:
-		h.add_child(n)
+		h.alignment = BoxContainer.ALIGNMENT_BEGIN
+	h.add_child(n)
 	return n
 
 

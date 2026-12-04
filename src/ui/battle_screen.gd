@@ -364,6 +364,9 @@ func _build() -> void:
 	_detail.visible = false
 
 
+## 被「钉住」的悬停卡：点了手牌之后，放大卡不再跟着鼠标走，
+## 一直显示这张牌的效果，直到出牌/取消（KARDS 也是点一下就把牌效摊开）。
+var _pinned_card: Card = null
 var _last_turn_owner: String = ""
 var _banner_shown_turn: int = -1
 
@@ -460,8 +463,12 @@ func _refresh() -> void:
 	_refresh_skill_bar()
 	_check_turn_banner(sheet)
 
+	# 钉住的牌效优先：刷新时用最新的快照重画（手牌可能已经变了）
+	if _hover != null and _pinned_card != null:
+		_hover.call("show_card", _pinned_card)
+		_hover.call("place_at_right", size, 92.0)
 	# 悬停卡如果还开着，跟着这一帧的数据重画一次（单位掉血、手牌变化要能立刻看到）
-	if _hover != null and _hover.visible:
+	if _hover != null and _hover.visible and _pinned_card == null:
 		var hs := battle.snapshot()
 		var hu = _hover.get("_hover_unit")
 		if hu != null:
@@ -592,11 +599,14 @@ func _on_card_clicked(index: int) -> void:
 		# 再点同一张 = 取消
 		hand_ctl.call("clear_selection")
 		play_ctl.call("cancel")
+		_pin_card(null)
 		_refresh()
 		return
 
 	hand_ctl.call("click_card", index)
 	board_ctl.call("cancel")
+	# 点一下就把这张牌的效果摊开看（放大卡钉在右侧，不再跟鼠标）
+	_pin_card(card)
 	var with_targets := _sheet_with_targets(sheet)
 	play_ctl.call("click_card", with_targets, card)
 	if str(play_ctl.call("state")) == "card_selected":
@@ -685,6 +695,22 @@ func _skill_flash(unit: Unit) -> void:
 
 ## 悬停手牌 → 右侧浮出放大卡（KARDS 的看大图）。
 ## 左键已经用于「选中出牌」，所以放大只能靠悬停/右键，不能抢左键。
+## 钉住 / 解除钉住一张牌（null = 解除）。钉住时放大卡固定在右侧。
+func _pin_card(card: Card) -> void:
+	_pinned_card = card
+	if _hover == null:
+		return
+	if card == null:
+		_hover.set("_hover_unit", null)
+		_hover.set("_hover_index", -1)
+		_hover.call("hide_card")
+		return
+	_hover.set("_hover_unit", null)
+	_hover.set("_hover_index", -1)
+	_hover.call("show_card", card)
+	_hover.call("place_at_right", size, 92.0)
+
+
 func _on_card_hovered(index: int) -> void:
 	if battle == null:
 		return
@@ -692,6 +718,8 @@ func _on_card_hovered(index: int) -> void:
 	var hand: Array = sheet.get("hand", [])
 	if index < 0 or index >= hand.size():
 		return
+	if _pinned_card != null:
+		return     # 已经钉住一张了，别让鼠标一扫就把牌效换掉
 	_hover.set("_hover_unit", null)
 	_hover.set("_hover_index", index)
 	_hover.call("show_card", hand[index])
@@ -709,8 +737,11 @@ func _on_unit_hovered(u: Unit) -> void:
 
 
 func _on_card_unhovered() -> void:
-	if _hover != null:
-		_hover.call("hide_card")
+	if _hover == null:
+		return
+	if _pinned_card != null:
+		return     # 钉住中，鼠标移开也继续显示牌效
+	_hover.call("hide_card")
 
 
 ## 点「牌库 N」→ 看牌库里还剩哪些牌（按费用排序，方便判断还能抽到什么）。
@@ -873,6 +904,7 @@ func _on_restart() -> void:
 func _play(card: Card, target: Unit) -> void:
 	if card == null:
 		return
+	_pin_card(null)   # 牌已经出去了，牌效预览随之收起
 	var before := battle.snapshot()
 	if card.type == "unit":
 		battle.play_card(card, battle.player)
