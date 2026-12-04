@@ -1633,19 +1633,22 @@ func _run_selftest() -> void:
 	_st(_widgets.has("id"), "表单里造出了 id 控件（字段表驱动）")
 	_st(_widget_text("id") == "footman", "选 footman → 表单载入（实际 %s）" % _widget_text("id"))
 	var footman_def := int(CardLib.find_card(CardLib.read(CardLib.CARDS_PATH)["cards"], "footman").get("defense", 0))
+	# 卡池是生成出来的，攻/防随时可能被平衡脚本改掉，所以自检必须从当前值出发，不能写死
+	var footman_atk := int(CardLib.find_card(CardLib.read(CardLib.CARDS_PATH)["cards"], "footman").get("attack", 0))
+	var atk_probe := footman_atk + 6
 	_st(_widget_val("defense") == footman_def, "载入的 defense = %d（实际 %d）" % [footman_def, _widget_val("defense")])
 	_st(_preview_card.visible, "单位卡用真·卡面预览（CardView）")
 
 	# ---- 2. 改字段 → 预览跟着变 → 校验通过
-	_set_widget_val("attack", 7)
+	_set_widget_val("attack", atk_probe)
 	_on_field_changed()
-	_st(_preview_card.stats_text().contains("攻 7"), "改 attack 7 → 卡面预览同步（%s）" % _preview_card.stats_text())
+	_st(_preview_card.stats_text().contains("攻 %d" % atk_probe), "改 attack %d → 卡面预览同步（%s）" % [atk_probe, _preview_card.stats_text()])
 	_st(not _save_btn.disabled, "合法值 → 保存按钮可用")
 
 	# ---- 3. 保存 → 文件真的变了
 	_on_save_pressed()
 	var c1 := CardLib.find_card(CardLib.read(CardLib.CARDS_PATH)["cards"], "footman")
-	_st(int(c1.get("attack", 0)) == 7, "保存后文件里 footman.attack = 7（实际 %d）" % int(c1.get("attack", 0)))
+	_st(int(c1.get("attack", 0)) == atk_probe, "保存后文件里 footman.attack = %d（实际 %d）" % [atk_probe, int(c1.get("attack", 0))])
 	_st(int(c1.get("defense", 0)) == footman_def, "没动的字段没丢：defense 仍 %d" % footman_def)
 	_st(_count_type("unit") == units0, "单位卡条数没变（%d）" % units0)
 
@@ -1900,7 +1903,8 @@ func _run_selftest() -> void:
 	var werr5 := CardLib.write_text(CardLib.HQS_PATH, bak_hqs)
 	_st(werr5 == "", "还原 hqs.json（%s）" % werr5)
 	var c4 := CardLib.find_card(CardLib.read(CardLib.CARDS_PATH)["cards"], "footman")
-	_st(int(c4.get("attack", 0)) == 1, "还原后 footman.attack 回到 1（实际 %d）" % int(c4.get("attack", 0)))
+	_st(int(c4.get("attack", 0)) == footman_atk, "还原后 footman.attack 回到 %d（实际 %d）" % [
+		footman_atk, int(c4.get("attack", 0))])
 	var k4 := CardLib.find_entry(CardLib.read_table(CardLib.KEYWORDS_PATH, "keywords")["entries"], "blitz")
 	_st(str(k4.get("desc", "")) != "自检改过的说明", "还原后 blitz.desc 回到原文")
 

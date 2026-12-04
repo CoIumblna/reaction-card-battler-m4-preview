@@ -279,6 +279,25 @@ if (-not (Test-Path $fontCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8b. 词条机制
+$sectionTitle = "[8b] 词条机制（17 种词条逐个验证真的有效果）"
+$kwCheck = Join-Path $ProjectRoot "tools\keyword_check.gd"
+if (-not (Test-Path $kwCheck)) {
+    Say-Info "还没有 tools/keyword_check.gd，跳过"
+} else {
+    $kout = & $Godot --headless --path $ProjectRoot --script res://tools/keyword_check.gd 2>&1 | Out-String
+    if ($kout.Contains("PASS") -and (-not $kout.Contains("[FAIL]")) -and (-not $kout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($kout, "共 (\d+) 项检查")
+        $cnt = if ($m.Success) { $m.Groups[1].Value } else { "?" }
+        Say-Ok ("词条机制 {0} 项全通过（卡面写了就必须真的生效）" -f $cnt)
+    } else {
+        Say-Fail "tools/keyword_check.gd 没过 —— 有词条卡面写了效果但代码里没实现"
+        Show-Section
+        Write-Host $kout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/keyword_check.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 9. 分层边界
 $sectionTitle = "[9] 分层边界（core 无界面代码 / UI 不裸读 Battle 字段）"
 $boundaryBad = @()

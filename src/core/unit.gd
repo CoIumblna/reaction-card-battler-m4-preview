@@ -17,7 +17,14 @@ var hp: int = 30
 var shield: int = 0
 var attack: int = 0
 var has_moved: bool = false
-var has_attacked: bool = 0
+## 【为什么不把 has_attacked 改成 int】
+## 狂怒（fury）要攻击两次，本来想直接把 has_attacked 改成计数 —— 但 bool 变量
+## `int(x)+1` 赋回去会被强制转回 true，于是永远是 1，fury 的第二次判定永远不成立；
+## 而把它改成 int 又会打断一堆写成 `== false` 的既有断言。
+## 所以拆成两个字段：has_attacked 保持 bool（对外语义「这回合动过手了」），
+## attack_count 专门给狂怒数次数。
+var has_attacked: bool = false
+var attack_count: int = 0
 var is_hq: bool =false
 var operation_cost: int = 1
 var owner: String = ""
@@ -317,11 +324,13 @@ func heavy_armor_level() -> int:
 
 func reset_actions() -> void:
 	has_attacked = false
+	attack_count = 0
 	has_moved = false
 
 
 func block_actions() -> void:
 	has_attacked = true
+	attack_count = 1
 	has_moved = true
 
 
@@ -337,9 +346,9 @@ func can_move() -> bool:
 func can_attack() -> bool:
 	# 狂怒每回合能攻击两次；其余一律一次
 	if is_fury_kw():
-		if int(has_attacked) >= 2:
+		if attack_count >= 2:
 			return false
-	elif int(has_attacked) != 0:
+	elif has_attacked:
 		return false
 	if has_moved and not is_tank():
 		return false

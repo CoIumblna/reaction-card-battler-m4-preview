@@ -1549,7 +1549,8 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	if target.is_covert() and not attacker.ignores_target(): return false
 	_spend(attacker.owner,attacker.operation_cost)
 	# 狂怒可以攻击两次，所以这里累加而不是置 true；其余单位第二次也进不来（can_attack 挡住）
-	attacker.has_attacked = int(attacker.has_attacked) + 1
+	attacker.has_attacked = true
+	attacker.attack_count += 1
 	# 老兵：首次出手后攻防各 +1（KARDS Veteran）
 	if attacker.is_veteran() and not attacker.has_fired("kw_veteran"):
 		attacker.fired_effects.append("kw_veteran")
