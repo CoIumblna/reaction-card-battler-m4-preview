@@ -404,6 +404,7 @@ def build_units(gcg):
             continue
         idx += 1
         cid = 'g%03d' % idx
+        active_desc = ''
         element = ELEMENT_MAP.get(src['attr'], 'none')
         ab = [make_skill_effect(cid, sk)]
         cost_f = 0.72 * atk + 0.41 * dfn - 0.90
@@ -418,11 +419,22 @@ def build_units(gcg):
             spec = burst_active_spec(burst.get('text', ''), element)
             if spec is not None:
                 eid = 'sk_%s_a' % cid
-                # 七圣里有角色的战技与爆发同名（如雷泽的「雷牙」），卡面上会显示
-                # 「雷牙、雷牙」看不出区别，所以重名时给主动技加「·爆发」后缀
+                # 有一批角色我给主技能起名时用了爆发的名字（雷泽「雷牙」、诺艾尔「大扫除」…），
+                # 这样两条技能会同名。撞名时优先把**常驻那条**改回它真正的元素战技名，
+                # 因为「战技 = 常驻效果 / 爆发 = 主动技能」才是七圣原本的逻辑。
                 bname = str(burst['name'])
                 if bname == str(sk.get('name', '')):
-                    bname = bname + '·爆发'
+                    eskill = src.get('元素战技') or {}
+                    ename = str(eskill.get('name', '')) if isinstance(eskill, dict) else ''
+                    renamed = False
+                    if ename != '' and ename != bname:
+                        for _e in EFFECTS:
+                            if _e.get('id') == 'sk_%s' % cid:
+                                _e['name'] = ename
+                                renamed = True
+                                break
+                    if not renamed:
+                        bname = bname + '·爆发'
                 e = {
                     'id': eid, 'name': bname, 'desc': spec['desc'],
                     'trigger': 'active', 'scope': spec['scope'], 'kind': spec['kind'],
@@ -435,13 +447,17 @@ def build_units(gcg):
                 EFFECTS.append(e)
                 ab.append(eid)
                 cost_f += ACTIVE_PREMIUM
+                active_desc = '%s：%s' % (bname, str(e['desc']))
         cost = max(1, min(9, int(round(cost_f))))
         hp = int(src['hp']) if str(src['hp']).isdigit() else 10
         cards.append({
             'id': cid, 'name': name, 'type': 'unit', 'cost': cost,
             'element': element, 'attack': atk, 'defense': dfn,
             'operation_cost': op_of(cost), 'unit_class': cls,
-            'keywords': kws, 'abilities': ab, 'count': 1, 'desc': sk['desc'],
+            'keywords': kws, 'abilities': ab, 'count': 1,
+            # KARDS 风格的卡面说明：常驻/触发技能 + 主动技能都写进去，
+            # 玩家只看卡面就能知道这张卡能干什么（不用逐个点技能）
+            'desc': (str(sk['desc']) + (('  ' + active_desc) if active_desc else '')),
             'src': '七圣召唤·角色牌（原生命 %d / 技能：%s）' % (hp, sk['name']),
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + name),
             'limit': 2 if cost >= 6 else 3,
@@ -527,12 +543,17 @@ def build_supports(gcg):
         for k in kws:
             cost_f += KW_PREMIUM.get(k.split(':')[0], 0.3)
         cost = max(1, min(7, int(round(cost_f))))
+        a_eid = clone_for('s%03d' % idx, act, owner_name=name)
+        a_def = next((e for e in EFFECTS if e.get('id') == a_eid), {})
+        a_text = ''
+        if a_def:
+            a_text = '  %s：%s' % (str(a_def.get('name', '')), str(a_def.get('desc', '')))
         out.append({
             'id': cid, 'name': name, 'type': 'unit', 'cost': cost,
             'element': element, 'attack': atk, 'defense': dfn,
             'operation_cost': op_of(cost), 'unit_class': 'infantry',
-            'keywords': kws, 'abilities': [clone_for('s%03d' % idx, act, owner_name=name)],
-            'count': 2, 'desc': note,
+            'keywords': kws, 'abilities': [a_eid],
+            'count': 2, 'desc': (note + a_text),
             'src': '七圣召唤·支援牌转译',
             'url': 'https://wiki.biligame.com/ys/' + _q('卡牌：' + name),
             'limit': 3,
