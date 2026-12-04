@@ -3713,7 +3713,7 @@
   {
    "id": "ord_o009",
    "name": "下落斩",
-   "desc": "对敌方总部造成 3 点伤害。",
+   "desc": "对敌方总部造成 4 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_hq",
    "kind": "damage",
@@ -3725,7 +3725,7 @@
   {
    "id": "ord_o010",
    "name": "旧日鏖战",
-   "desc": "对敌方总部造成 5 点伤害。",
+   "desc": "对敌方总部造成 6 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_hq",
    "kind": "damage",
@@ -3914,7 +3914,7 @@
    "implemented": true,
    "order": true,
    "src": "七圣召唤·事件牌转译",
-   "value": 1
+   "value": 2
   },
   {
    "id": "ord_o026",
@@ -4309,7 +4309,7 @@
    "implemented": true,
    "order": true,
    "src": "七圣召唤·事件牌转译",
-   "value": 1,
+   "value": 2,
    "stat": "attack",
    "extra": "shield2"
   },
