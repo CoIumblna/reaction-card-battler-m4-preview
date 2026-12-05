@@ -923,10 +923,13 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 
 
 func play_card(card: Card, target: Unit) -> bool:
-	if card == null or target == null or card.cost > energy:
+	if card == null or card.cost > energy:
 		return false
+	# 单位卡不需要目标（部署只需要一个空格位置），指令卡才要。
 	if card.type == "unit":
-		return _deploy_unit(card,"player")
+		return _deploy_unit(card, "player")
+	if target == null:
+		return false
 	elif card.type == "order":
 		var on_board = board.position_of(target) != []
 		var legacy = enemies.has(target) or target == player
@@ -1332,10 +1335,50 @@ func _dispatch_effects(src: Unit, trigger: String, extra: Dictionary = {}) -> vo
 
 
 ## 把一条特效作用到它 scope 指向的目标上。返回是否真的结算了（写日志也算）。
+## 单体特效没指定目标时挑一个「最合理」的目标，保证效果真的会发生。
+## 为什么需要：部署/攻击触发的特效是自动结算的，没有人点目标；
+## 若直接返回空集合，效果就静默消失了（重云部署打不出伤害）。
+func _auto_target(src: Unit, scope: String) -> Unit:
+	var want_enemy := scope == "enemy_unit"
+	var pool := units_on_board(_opposite(src.owner) if want_enemy else src.owner)
+	var best: Unit = null
+	for u in pool:
+		if u == null or u.hp <= 0 or u.is_hq:
+			continue
+		if best == null:
+			best = u
+			continue
+		if want_enemy:
+			# 敌方：优先能打死的，其次血最少的
+			if u.hp < best.hp:
+				best = u
+		else:
+			# 友方：优先伤得最重的
+			if (u.max_hp - u.hp) > (best.max_hp - best.hp):
+				best = u
+	if best == null:
+		# 敌方没有单位时允许砸总部（直伤类部署效果的唯一出口）
+		if want_enemy:
+			return _opposite_hq(src.owner)
+	return best
+
+
+## 单体 scope 但 extra 里没有目标 → 补一个自动目标。会原地修改 extra。
+func _fill_target(src: Unit, scope: String, extra: Dictionary) -> void:
+	if not (scope in ["enemy_unit", "friendly_unit", "ally_unit"]):
+		return
+	if extra.get("target") is Unit:
+		return
+	var t := _auto_target(src, scope)
+	if t != null:
+		extra["target"] = t
+
+
 func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
 	# 一条特效 = 主效果 + 若干「追加效果」(e["also"])。
 	# 七圣的很多技能是两段的（造成伤害并治疗自己 / 全体治疗并召唤），
 	# 与其为每种组合新增 kind，不如让特效自己带一串追加项。
+	_fill_target(src, str(e.get("scope", "")), extra)
 	var ok := _apply_one_effect(src, e, extra, caption)
 	var also: Array = e.get("also", [])
 	for sub in also:
@@ -1346,7 +1389,9 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, capti
 			se["scope"] = str(e.get("scope", ""))
 		if not se.has("id"):
 			se["id"] = str(e.get("id", ""))
-		_apply_one_effect(src, se, extra.duplicate(), caption)
+		var sub_extra: Dictionary = extra.duplicate()
+		_fill_target(src, str(se.get("scope", "")), sub_extra)
+		_apply_one_effect(src, se, sub_extra, caption)
 	return ok
 
 
@@ -1522,14 +1567,12 @@ func _effect_targets(src: Unit, scope: String, extra: Dictionary) -> Array:
 			var et = extra.get("target")
 			if et is Unit and et.owner == _opposite(own):
 				out.append(et)
-			elif et == null:
-				out.append_array(units_on_board(_opposite(own)))
+			# 没有明确目标时**绝不**回落成全体 —— 那会把「打 1 个」变成「打所有」。
+			# 调用方（_apply_effect_on_targets）会先补一个自动目标再进来。
 		"friendly_unit", "ally_unit":
 			var ft = extra.get("target")
 			if ft is Unit and ft.owner == own:
 				out.append(ft)
-			elif ft == null:
-				out.append_array(units_on_board(own))
 		"enemy_hq":
 			out.append(_opposite_hq(own))
 		"friendly_hq":

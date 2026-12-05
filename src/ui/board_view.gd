@@ -193,7 +193,9 @@ func _render_line(line: String, sheet_lines: Dictionary) -> void:
 	var lane: Control = _lanes[line]
 
 	var count := units.size()
-	var rects: Array = _layout.centered_rects(line, count)
+	# 支援线是「HQ + 单位」整排居中，所以单位从第 1 张开始；前线只有单位。
+	var rects: Array = _layout.row_rects(line, count)
+	var off: int = 1 if _layout.is_support(line) else 0
 	# 单位牌按需扩容（一条线最多扩容到该线容量）
 	while pool.size() < count:
 		pool.append(_make_tile(lane))
@@ -205,7 +207,8 @@ func _render_line(line: String, sheet_lines: Dictionary) -> void:
 			t.visible = false
 			continue
 		var u: Unit = units[i]
-		var r: Rect2 = rects[i]
+		var ri: int = i + off
+		var r: Rect2 = rects[ri] if ri < rects.size() else Rect2()
 		t.visible = true
 		# 只取 x：lane 自己已经摆在那条线的 y 上了，rect.y 里的行偏移不能再加一次，
 		# 否则第 3 条线（我方支援）的单位会被推到棋盘下沿之外、被手牌盖住 = 「放上场看不见」。
@@ -227,7 +230,7 @@ func _render_line(line: String, sheet_lines: Dictionary) -> void:
 		if pool.size() <= count:
 			pool.append(_make_tile(lane))
 		var ht: Control = pool[count]
-		var hr: Rect2 = _layout.hq_rect(line)
+		var hr: Rect2 = _layout.hq_rect(line, count)
 		ht.visible = true
 		ht.position = Vector2(hr.position.x, 0.0)
 		ht.size = hr.size
@@ -473,7 +476,8 @@ func hq_center(line: String) -> Vector2:
 	var lane: Control = _lanes.get(line, null)
 	if lane == null:
 		return Vector2.ZERO
-	var r: Rect2 = _layout.hq_rect(line)
+	var arr: Array = _order.get(line, [])
+	var r: Rect2 = _layout.hq_rect(line, arr.size())
 	return lane.global_position + r.position + r.size * 0.5
 
 

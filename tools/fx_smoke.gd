@@ -159,7 +159,12 @@ func _play_one_unit() -> bool:
 		for i in range(hand.size()):
 			var c = hand[i]
 			if c != null and str(c.type) == "unit":
-				_scene.call("_on_card_clicked", i)
+				# 单击只预览，出牌必须走拖拽（和真实玩家操作一致）
+				var bv = _scene.get("_board_view")
+				var to: Vector2 = bv.call("cell_center", "player_support", 0)
+				_scene.call("_on_card_drag_started", i, Vector2(640, 700), MOUSE_BUTTON_LEFT)
+				_scene.call("_on_drag_moved", to, MOUSE_BUTTON_LEFT)
+				_scene.call("_on_card_drag_released", i, to, MOUSE_BUTTON_LEFT)
 				_scene.call("_refresh")
 				return true
 		# 手里没有单位卡：交回合抽牌再试

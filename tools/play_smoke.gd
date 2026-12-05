@@ -84,7 +84,8 @@ func _process(_delta: float) -> bool:
 				return false
 			var hand_before: int = b.hand.size()
 			var board_before := _count_my_units()
-			_scene.call("_on_card_clicked", idx)
+			# 左键单击手牌 = 只看效果（不自动出牌），所以这里必须走真实的拖拽路径。
+			_drag_play(b, idx)
 			var hand_after: int = b.hand.size()
 			var board_after := _count_my_units()
 			_ok(hand_after == hand_before - 1, "[2] 点单位卡后手牌 -1（%d → %d）" % [hand_before, hand_after])
@@ -150,6 +151,15 @@ func _process(_delta: float) -> bool:
 				quit(1)
 			return true
 	return false
+
+
+## 模拟「左键按住手牌 → 拖到我方支援线 → 松手」这一整条真实输入路径。
+func _drag_play(b, idx: int) -> void:
+	var bv = _scene.get("_board_view")
+	var to: Vector2 = bv.call("cell_center", "player_support", 0)
+	_scene.call("_on_card_drag_started", idx, Vector2(640, 700), MOUSE_BUTTON_LEFT)
+	_scene.call("_on_drag_moved", to, MOUSE_BUTTON_LEFT)
+	_scene.call("_on_card_drag_released", idx, to, MOUSE_BUTTON_LEFT)
 
 
 func _first_unit_card_index(b) -> int:

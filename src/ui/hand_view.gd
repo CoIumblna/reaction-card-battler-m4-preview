@@ -29,6 +29,9 @@ const CARD_H := 300.0
 const CARD_FULL_H := 316.0
 
 ## 扇形：最边上一张的最大倾角（度），以及每张相对中心的最大抬升量
+## 手牌绘制宽度上限（参考图 1280 宽屏下约 140px）
+const HAND_CARD_W := 146.0
+
 const FAN_MAX_DEG := 7.0
 const FAN_LIFT := 16.0
 ## 悬停那一张的抬升量（KARDS 是明显抬起来，盖住邻居）
@@ -43,6 +46,8 @@ var _picked: Array = []
 var _hover := -1
 ## 按下待判定：按下时不动手，等松手时再决定是「点」还是「拖」
 const DRAG_THRESHOLD := 10.0
+## 拖动时临时放大的倍数（KARDS 拖牌会略微放大）
+const DRAG_SCALE := 1.18
 var _press_index: int = -1
 var _press_pos: Vector2 = Vector2.ZERO
 var _drag_index: int = -1
@@ -110,20 +115,26 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 			"operation_cost": card.operation_cost,
 		})
 		var x: float = float(xs[i]) if i < xs.size() else 0.0
-		# 宽度按 controller 给的卡宽缩放；高度按「这张卡的真实内容高度」再兜一次底。
-		var content_h: float = maxf(CARD_FULL_H, v.get_combined_minimum_size().y)
-		var scale: float = w / float(CardView.CARD_W)
-		var avail_h: float = maxf(1.0, size.y - 8.0)
-		scale = minf(scale, avail_h / content_h)
-		var drawn_h: float = content_h * scale
+		# 【KARDS 手牌尺寸】参考图里手牌宽约占屏幕 11%（1280 上约 140px），
+		# 而且**整张卡要完整可见**（之前按 controller 的 200px 铺开，卡底攻防被
+		# 窗口下沿切掉了）。所以这里把绘制宽度夹到 HAND_CARD_W，再按高兜底。
+		var draw_w: float = minf(w, HAND_CARD_W)
+		var scale: float = draw_w / float(CardView.CARD_W)
+		var avail_h: float = maxf(1.0, size.y - 10.0)
+		scale = minf(scale, avail_h / float(CardView.CARD_H))
 
 		# 扇形角与抬升
 		var t: float = 0.0 if n <= 1 else (float(i) - mid) / mid   # -1..1
 		var deg: float = t * FAN_MAX_DEG
 		var fan_lift: float = absf(t) * FAN_LIFT * 0.35
 
-		# 底下留 8px：扇形绕底边旋转，贴死窗口下沿会让卡底边框被切掉。
-		var base_y: float = maxf(0.0, size.y - drawn_h - 14.0) + fan_lift
+		# 底下留 6px：扇形绕底边旋转，贴死窗口下沿会让卡底边框被切掉。
+		var base_y: float = maxf(0.0, size.y - CardView.CARD_H * scale - 6.0) + fan_lift
+		# 【缩放锚点补偿】Godot 的 scale 绕 pivot_offset（底边中心）缩放，
+		# 于是 position.y 并不等于可见顶边：可见顶边 = position.y + 300*(1-scale)。
+		# 不补偿卡会被往下推约 86px，底部攻/防被窗口切掉 —— 用户报的「手牌被裁」。
+		# 补偿后的值直接存进 _base_y，_apply_hover_only() 才不会把它覆盖掉。
+		base_y = base_y - CardView.CARD_H * (1.0 - scale)
 		_base_scale.append(scale)
 		_base_y.append(base_y)
 		_base_deg.append(deg)
@@ -132,7 +143,10 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 		v.custom_minimum_size = Vector2(CardView.CARD_W, CardView.CARD_H)
 		# 绕底边中心旋转：像卡片立在一个支点上往前倒/后仰
 		v.pivot_offset = Vector2(CardView.CARD_W * 0.5, CardView.CARD_H)
-		v.position = Vector2(x + (w - CardView.CARD_W * scale) * 0.5, base_y)
+		# 在 controller 给的「槽位」里水平居中（槽宽仍是 w，卡画得比槽窄一点）
+		# 水平同理：绕底边中心缩放，横向可见左边缘 = position.x + 100*(1-scale)
+		var vis_x: float = x + (w - CardView.CARD_W * scale) * 0.5
+		v.position = Vector2(vis_x - CardView.CARD_W * 0.5 * (1.0 - scale), base_y)
 		# 换牌勾选的牌压暗并加一圈警示色
 		var is_picked: bool = _picked.has(i)
 		v.modulate = Color(1, 0.75, 0.75) if is_picked else Color.WHITE
@@ -141,8 +155,11 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 	# 基准算完再统一叠加「选中 / 悬停」的抬升，避免两处公式各写一遍
 	_apply_hover_only()
 
-	# 容器高度按最长的那张算，父节点据此留位
-	custom_minimum_size = Vector2(1280, CARD_H)
+	# 【不要再用 CARD_H 兜底下界】卡是按 HAND_CARD_W 缩着画的（约 0.73 倍），
+	# 如果这里还写 300，custom_minimum_size 会把父节点给的 224 高顶回去，
+	# 手牌区于是从 576 一路长到 876 —— 超出 800 的窗口下沿，
+	# 卡底的攻/防数字就被切掉了（用户截图反馈的那一处）。
+	custom_minimum_size = Vector2(1280, 48)
 
 
 ## 悬停：先把「哪一张被抬起」记下来，再通知 battle_screen 弹大图。
@@ -223,8 +240,10 @@ func _process(_delta: float) -> void:
 		if _drag_index < 0 and (_press_pos - gp).length() > DRAG_THRESHOLD:
 			_drag_index = _press_index
 			card_drag_started.emit(_press_index, gp, MOUSE_BUTTON_LEFT)
+			_lift_for_drag(_drag_index)
 		if _drag_index >= 0:
 			_drag_pos = gp
+			_follow_mouse(_drag_index, gp)
 			card_drag_moved.emit(gp, MOUSE_BUTTON_LEFT)
 		return
 	# 松手
@@ -233,9 +252,55 @@ func _process(_delta: float) -> void:
 	_press_index = -1
 	_drag_index = -1
 	if was_drag >= 0:
+		_release_from_drag(idx)
 		card_drag_released.emit(idx, gp, MOUSE_BUTTON_LEFT)
 	else:
 		card_clicked.emit(idx)
+
+
+## 开始拖：把这张卡从手牌里「拎起来」—— 放大、摆正、压在最上层。
+## 用户要求：「拖动出牌时，卡牌完整离开原位，跟随鼠标」。
+func _lift_for_drag(index: int) -> void:
+	if index < 0 or index >= _cards.size():
+		return
+	var v: CardView = _cards[index]
+	if not is_instance_valid(v):
+		return
+	v.z_index = 60
+	v.rotation_degrees = 0.0
+	if v.has_meta("tween") and is_instance_valid(v.get_meta("tween")):
+		(v.get_meta("tween") as Tween).kill()
+	v.scale = Vector2.ONE * (DRAG_SCALE * (float(_base_scale[index]) if index < _base_scale.size() else 1.0))
+
+
+## 拖动中：卡的中心跟着鼠标走（坐标换算到本容器的局部空间）。
+func _follow_mouse(index: int, global_pos: Vector2) -> void:
+	if index < 0 or index >= _cards.size():
+		return
+	var v: CardView = _cards[index]
+	if not is_instance_valid(v):
+		return
+	var local: Vector2 = global_pos - global_position
+	var sc: float = v.scale.x
+	# 可见中心 = position + pivot*(1-scale) + (CARD_W,CARD_H)/2*scale
+	v.position = Vector2(
+		local.x - CardView.CARD_W * 0.5 * sc - CardView.CARD_W * 0.5 * (1.0 - sc),
+		local.y - CardView.CARD_H * 0.5 * sc - CardView.CARD_H * (1.0 - sc))
+
+
+## 松手（无论成不成功）：把卡放回手牌里的样子，几何由下一次 refresh 重算。
+func _release_from_drag(index: int) -> void:
+	if index < 0 or index >= _cards.size():
+		return
+	var v: CardView = _cards[index]
+	if not is_instance_valid(v):
+		return
+	v.z_index = 0
+	v.rotation_degrees = 0.0
+	if index < _base_scale.size():
+		v.scale = Vector2.ONE * float(_base_scale[index])
+	if index < _base_y.size():
+		v.position = Vector2(v.position.x, float(_base_y[index]))
 
 
 ## 当前正在拖的手牌下标（-1 = 没在拖）

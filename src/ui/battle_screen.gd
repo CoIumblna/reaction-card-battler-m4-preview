@@ -41,9 +41,35 @@ var _discard_label: Button   # 「弃牌 N」同理
 var _pile: Control           # 牌堆查看器浮层
 var _hover: Control          # 悬停放大卡（KARDS 的鼠标悬停看大图）
 var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
+
+# ---- 指令卡展示（双方都展示，用户要求「双方指令触发的时候都要像 kards 一样在侧面展示卡牌及效果」）
+var _cast_panel: Control
+var _cast_card: Control
+var _cast_title: Label
+var _cast_text: Label
+var _cast_timer: float = 0.0
+var _last_p_discard: int = -1
+var _last_e_discard: int = -1
+
+# ---- 版面（按 KARDS 参考图重新排的；改这里就能整体挪）
+# 顶栏 54 → 棋盘 62..596 → 手牌 596..800。
+# 棋盘宽 = 线名条 56 + 5 张竖牌 112*5 + 缝隙 12*4 = 664，居中在左侧 900px 的桌面区。
+## 棋盘（含左侧 56px 线名条）总宽 = 56 + 5*112 + 4*12 = 720 → 水平居中
+const BOARD_X := 280.0
+const BOARD_Y := 58.0
+## 战报收成右侧一列窄浮窗（KARDS 的行动记录也在右侧），不挤占棋盘
+const LOG_X := 1012.0
+const LOG_W := 252.0
+## 手牌：KARDS 的手牌贴底、略微出屏，所以给到 224 高
+const HAND_Y := 548.0
+const HAND_H := 252.0
+## 指令卡展示窗（KARDS 打出指令时会在画面左侧把那张卡竖起来给人看）
+const CAST_X := 22.0
+const CAST_Y := 132.0
+const CAST_W := 150.0
+const CAST_SECONDS := 1.8
 var _end_btn: Button
 var _mulligan_btn: Button
-var _hq_btn: Button
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
@@ -210,7 +236,7 @@ func _build() -> void:
 	_top = PanelContainer.new()
 	_top.add_theme_stylebox_override("panel", UiTheme.metal_box())
 	_top.position = Vector2(0, 0)
-	_top.size = Vector2(1280, 64)
+	_top.size = Vector2(1280, 54)
 	add_child(_top)
 
 	var wrap := MarginContainer.new()
@@ -249,11 +275,6 @@ func _build() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 
-	_hq_btn = Button.new()
-	_hq_btn.text = U("battle_hq_skill")
-	_hq_btn.pressed.connect(_on_hq_skill)
-	row.add_child(_hq_btn)
-
 	_mulligan_btn = Button.new()
 	_mulligan_btn.text = U("battle_mulligan_confirm")
 	_mulligan_btn.pressed.connect(_on_mulligan)
@@ -272,7 +293,7 @@ func _build() -> void:
 
 	# ---- 棋盘
 	_board_view = load("res://src/ui/board_view.gd").new()
-	_board_view.position = Vector2(12, 84)
+	_board_view.position = Vector2(BOARD_X, BOARD_Y)
 	add_child(_board_view)
 	_board_view.lane_clicked.connect(_on_lane_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
@@ -284,11 +305,39 @@ func _build() -> void:
 	_board_view.drag_moved.connect(_on_drag_moved)
 	_board_view.drag_released.connect(_on_drag_released)
 
+	# ---- 指令卡展示窗：画面左侧竖一张卡 + 效果文字（KARDS 打指令时的样子）
+	_cast_panel = Control.new()
+	_cast_panel.position = Vector2(CAST_X, CAST_Y)
+	_cast_panel.size = Vector2(CAST_W, 262)
+	_cast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast_panel.visible = false
+	add_child(_cast_panel)
+
+	_cast_title = UiTheme.label("", UiTheme.FONT_MD, UiTheme.ACCENT)
+	_cast_title.position = Vector2(0, 0)
+	_cast_title.size = Vector2(CAST_W, 22)
+	_cast_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cast_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast_panel.add_child(_cast_title)
+
+	_cast_card = CardView.new()
+	_cast_card.position = Vector2(0, 26)
+	_cast_card.scale = Vector2.ONE * (CAST_W / float(CardView.CARD_W))
+	_cast_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast_panel.add_child(_cast_card)
+
+	_cast_text = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
+	_cast_text.position = Vector2(0, 26.0 + CAST_W / float(CardView.CARD_W) * float(CardView.CARD_H) + 6.0)
+	_cast_text.size = Vector2(CAST_W, 48)
+	_cast_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_cast_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast_panel.add_child(_cast_text)
+
 	# ---- 战报
 	_log_panel = PanelContainer.new()
 	_log_panel.add_theme_stylebox_override("panel", UiTheme.paper_box(Color(1, 1, 1, 1), 6))
-	_log_panel.position = Vector2(884, 84)
-	_log_panel.size = Vector2(372, 340)
+	_log_panel.position = Vector2(LOG_X, 58.0)
+	_log_panel.size = Vector2(LOG_W, 268)
 	add_child(_log_panel)
 
 	var log_col := VBoxContainer.new()
@@ -312,14 +361,14 @@ func _build() -> void:
 	_hint = UiTheme.label("", UiTheme.FONT_MD, UiTheme.WARN)
 	# 提示行贴在战报面板下面：棋盘到 438 就结束了，中间这行不再占手牌的位置，
 # 手牌区因此能拿到 356px（CardView 实测最小高 352，少一点都不够）。
-	_hint.position = Vector2(884, 428)
-	_hint.size = Vector2(372, 20)
+	_hint.position = Vector2(LOG_X, 340.0)
+	_hint.size = Vector2(LOG_W, 22)
 	add_child(_hint)
 
 	# ---- 手牌
 	_hand_view = load("res://src/ui/hand_view.gd").new()
-	_hand_view.position = Vector2(0, 444)
-	_hand_view.size = Vector2(1280, 356)
+	_hand_view.position = Vector2(0, HAND_Y)
+	_hand_view.size = Vector2(1280, HAND_H)
 	add_child(_hand_view)
 	_hand_view.card_clicked.connect(_on_card_clicked)
 	_hand_view.card_right_clicked.connect(_on_card_right_clicked)
@@ -445,6 +494,8 @@ func _refresh() -> void:
 	_board_view.call("set_skill_ready", skill_units)
 	_board_view.call("refresh", sheet, moves, attacks, selected_unit)
 
+	_check_cast(sheet)
+
 	var log_text: String = str(sheet.get("log", ""))
 	var lines: PackedStringArray = log_text.split("\n")
 	var tail: Array = []
@@ -456,7 +507,6 @@ func _refresh() -> void:
 	var ai_busy: bool = str(turn_ctl.call("state")) == "ai_busy"
 	_end_btn.disabled = ai_busy or bool(sheet.get("is_over", false))
 	_mulligan_btn.visible = bool(hand_ctl.call("is_mulligan_visible", sheet))
-	_hq_btn.visible = not (sheet.get("player_hq_abilities", []) as Array).is_empty()
 
 	if ai_busy:
 		_hint.text = U("battle_ai_thinking")
@@ -598,31 +648,15 @@ func _on_card_clicked(index: int) -> void:
 		_refresh()
 		return
 
+	# 【操作约定】左键单击手牌 = **只看效果**，绝不自动出牌。
+	# 出牌唯一方式是左键按住拖到目标上（用户：「卡在手中的时候，应当是左键按住拖动部署（唯一方式）」）。
 	var card: Card = hand[index]
-	var sel: int = int(hand_ctl.get("selected"))
-	if sel == index:
-		# 再点同一张 = 取消
-		hand_ctl.call("clear_selection")
-		play_ctl.call("cancel")
+	if _pinned_card == card:
 		_pin_card(null)
-		_refresh()
-		return
-
-	hand_ctl.call("click_card", index)
-	board_ctl.call("cancel")
-	# 点一下就把这张牌的效果摊开看（放大卡钉在右侧，不再跟鼠标）
-	_pin_card(card)
-	var with_targets := _sheet_with_targets(sheet)
-	play_ctl.call("click_card", with_targets, card)
-	if str(play_ctl.call("state")) == "card_selected":
-		# 需要指定目标：等玩家点单位
-		_refresh()
-		return
-
-	# legal_targets 为空：单位卡 / 无需目标的指令卡，直接落地
-	_play(card, null)
-	hand_ctl.call("clear_selection")
-	play_ctl.call("cancel")
+		hand_ctl.call("clear_selection")
+	else:
+		hand_ctl.call("click_card", index)
+		_pin_card(card)
 	_refresh()
 
 
@@ -635,6 +669,33 @@ func _skill_of(unit: Unit) -> Dictionary:
 	if skills.is_empty():
 		return {}
 	return skills[0]
+
+
+## 总部的主动技能（形状和单位技能一致，好让拖拽状态机复用）。
+## 为什么单独写：总部不在 board 的「单位」遍历里，core 有独立入口 use_hq_active()。
+func _hq_skill_of(hq: Unit) -> Dictionary:
+	if battle == null or hq == null:
+		return {}
+	var sheet := battle.snapshot()
+	var ids: Array = sheet.get("player_hq_abilities", [])
+	if hq.owner != "player":
+		return {}
+	for eid in ids:
+		var e := battle.effect_engine.get_effect(str(eid))
+		if e.is_empty() or str(e.get("trigger", "")) != "active":
+			continue
+		var used: Array = sheet.get("active_used", {}).get("player", [])
+		var ready: bool = not used.has(str(eid)) and int(sheet.get("energy", 0)) >= int(e.get("cost", 0))
+		return {
+			"id": str(eid),
+			"name": str(e.get("name", eid)),
+			"cost": int(e.get("cost", 0)),
+			"ready": ready,
+			"scope": str(e.get("scope", "")),
+			"needs_target": str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"],
+			"desc": str(e.get("desc", "")),
+		}
+	return {}
 
 
 
@@ -724,10 +785,75 @@ func _on_pile_card_picked(card_id: String) -> void:
 ## 右键场上单位 → 打开详情浮层（与手牌右键同一个 CardDetail）。
 
 
+## 右键点按单位（没拖动）= 释放「不需要目标」的技能。
+## 用户约定：无目标技能右键点按释放，有目标技能右键拖到目标上释放。
 func _on_unit_right_clicked(u: Unit) -> void:
-	if u == null or u.is_hq:
+	if u == null or u.owner != "player":
 		return
-	_detail.call("show_card", str(u.id))
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	var sk := _hq_skill_of(u) if u.is_hq else _skill_of(u)
+	if sk.is_empty():
+		if not u.is_hq:
+			_detail.call("show_card", str(u.id))
+		return
+	var scope := str(sk.get("scope", ""))
+	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
+		_hint.text = UiText.t("skill_need_drag")
+		return
+	if not bool(sk.get("ready", false)):
+		_hint.text = UiText.tf("skill_not_ready", [str(sk.get("name", "")), int(sk.get("cost", 0))])
+		return
+	if u.is_hq:
+		_cast_hq_skill(str(sk.get("id", "")), null)
+	else:
+		var before := _fx_state()
+		if battle.use_unit_active(u, str(sk.get("id", "")), null):
+			_animate(before, _fx_state(), u)
+			_skill_flash(u)
+		_refresh()
+
+
+## 有人打出指令卡 → 在左侧竖起来展示（双方都算）。
+## 判据用弃牌堆增量：指令卡打完一定进弃牌堆，而这条路径对玩家/AI 完全一致，
+## 不用在 core 里埋任何回调，也不破坏分层。
+func _check_cast(sheet: Dictionary) -> void:
+	var pc: Array = sheet.get("discard_cards", [])
+	var ec: Array = sheet.get("enemy_discard_cards", [])
+	if _last_p_discard < 0:
+		_last_p_discard = pc.size()
+	if _last_e_discard < 0:
+		_last_e_discard = ec.size()
+	var shown: Card = null
+	if pc.size() > _last_p_discard:
+		shown = pc[pc.size() - 1]
+	if ec.size() > _last_e_discard:
+		shown = ec[ec.size() - 1]
+	_last_p_discard = pc.size()
+	_last_e_discard = ec.size()
+	if shown == null or _cast_panel == null:
+		return
+	if str(shown.type) != "order":
+		return
+	_show_cast(shown)
+
+
+## 把一张指令卡竖到左侧展示 CAST_SECONDS 秒。
+func _show_cast(card: Card) -> void:
+	if _cast_panel == null or card == null:
+		return
+	_cast_card.call("set_card", {
+		"id": card.id, "name": card.display_name, "type": card.type,
+		"cost": card.cost, "element": card.element, "attack": card.attack,
+		"defense": card.defense, "keywords": card.keywords,
+		"unit_class": card.unit_class, "kind": card.kind, "power": card.power,
+		"target": card.target, "count": 1, "desc": card.desc,
+		"abilities": card.abilities, "operation_cost": card.operation_cost,
+	})
+	_cast_title.text = str(card.display_name)
+	_cast_text.text = str(card.desc)
+	_cast_panel.visible = true
+	_cast_timer = CAST_SECONDS
 
 
 func _pin_card(card: Card) -> void:
@@ -814,12 +940,15 @@ func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> voi
 func _on_drag_started(unit: Unit, global_pos: Vector2, button: int) -> void:
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
-	if unit == null or unit.is_hq or unit.owner != "player":
+	if unit == null or unit.owner != "player":
 		return
 	_drag_unit = unit
 	_drag_card = null
 	if button == MOUSE_BUTTON_RIGHT:
-		var sk := _skill_of(unit)
+		# 总部没有「单位技能」，它有自己的主动技能（hqs.json 的 abilities）。
+		# 用户要求删掉顶栏的总部技能按钮 —— 改成和单位技能同一套手势：
+		# 无目标 = 右键点按；有目标 = 右键拖到目标上。
+		var sk := _skill_of(unit) if not unit.is_hq else _hq_skill_of(unit)
 		if sk.is_empty():
 			_hint.text = UiText.t("skill_none")
 			return
@@ -874,7 +1003,7 @@ func _drag_valid(global_pos: Vector2) -> bool:
 		return line == "front" and _can_move_to_front(_drag_unit)
 
 	if _drag_kind == "skill":
-		var sk := _skill_of(_drag_unit)
+		var sk := _hq_skill_of(_drag_unit) if _drag_unit.is_hq else _skill_of(_drag_unit)
 		if sk.is_empty() or not bool(sk.get("ready", false)):
 			return false
 		var e2 := battle.effect_engine.get_effect(str(sk.get("id", "")))
@@ -968,10 +1097,13 @@ func _on_drag_released(global_pos: Vector2, _button: int) -> void:
 	else:
 		match kind:
 			"skill":
-				var before := _fx_state()
-				if battle.use_unit_active(u, eid, tu):
-					_animate(before, _fx_state(), tu)
-					_skill_flash(u)
+				if u.is_hq:
+					_cast_hq_skill(eid, tu)
+				else:
+					var before := _fx_state()
+					if battle.use_unit_active(u, eid, tu):
+						_animate(before, _fx_state(), tu)
+						_skill_flash(u)
 			"unit":
 				if tu != null and tu.owner == "enemy":
 					_attack(u, tu)
@@ -999,7 +1131,7 @@ func _drag_valid_for(kind: String, u: Unit, eid: String, global_pos: Vector2) ->
 		var e := battle.effect_engine.get_effect(eid)
 		var sc := str(e.get("scope", ""))
 		if not (sc in ["enemy_unit", "friendly_unit", "ally_unit"]):
-			var sk := _skill_of(u)
+			var sk := _hq_skill_of(u) if u.is_hq else _skill_of(u)
 			return not sk.is_empty() and bool(sk.get("ready", false))
 		return _scope_ok(sc, tu, u.owner)
 	return false
@@ -1037,25 +1169,15 @@ func _on_mulligan() -> void:
 	_confirm_mulligan()
 
 
-func _on_hq_skill() -> void:
-	var sheet := battle.snapshot()
-	var ids: Array = sheet.get("player_hq_abilities", [])
-	if ids.is_empty():
-		return
+## 右键点按总部 = 放总部技能（不需要目标的那些）。
+func _cast_hq_skill(effect_id: String, target: Unit = null) -> void:
 	var before := _fx_state()
-	var eff: Dictionary = battle.effect_engine.get_effect(str(ids[0]))
-	var target: Unit = null
-	if str(eff.get("kind", "")) == "damage":
-		target = _pick_enemy_target()
-		if target == null:
-			return
-		battle.use_hq_active("player", str(ids[0]), target)
-	else:
-		battle.use_hq_active("player", str(ids[0]), null)
-	_animate(before, _fx_state(), target)
-	var hq_pos: Vector2 = _board_view.call("cell_center", "player_support", 0)
-	if hq_pos != Vector2.ZERO:
-		_fx_layer.call("skill", _to_fx(hq_pos), UiTheme.ACCENT)
+	var ok := battle.use_hq_active("player", effect_id, target)
+	if ok:
+		_animate(before, _fx_state(), target)
+		var hq_pos: Vector2 = _board_view.call("hq_center", "player_support")
+		if hq_pos != Vector2.ZERO:
+			_fx_layer.call("skill", _to_fx(hq_pos), UiTheme.ACCENT)
 	_refresh()
 
 
@@ -1251,6 +1373,11 @@ func _sheet_with_legal(sheet: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if battle == null:
 		return
+	# 指令展示窗倒计时（与 AI 推进无关，任何状态下都要走）
+	if _cast_timer > 0.0:
+		_cast_timer -= delta
+		if _cast_timer <= 0.0 and _cast_panel != null:
+			_cast_panel.visible = false
 	var st := str(turn_ctl.call("state"))
 	# --demo：玩家侧也归 AI，自动一路打下去（仅供截图/演示，不参与正常游玩）
 	if _demo and st == "player_turn" and not battle.is_over():

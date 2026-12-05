@@ -215,6 +215,26 @@ def _wrap(d, text, f, max_w):
     return out
 
 
+EFFECT_NAMES = {}
+
+
+def _load_effect_names():
+    """读 effects.json 的 id -> 中文技能名，卡面只显示名字。"""
+    path = os.path.join(ROOT, 'data', 'tables', 'effects.json')
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+        for e in data.get('effects', []):
+            eid = str(e.get('id', ''))
+            nm = str(e.get('name', ''))
+            if eid and nm:
+                EFFECT_NAMES[eid] = nm
+    except Exception:
+        pass
+
+
 def _kw_names(kws):
     out = []
     for k in kws:
@@ -260,6 +280,16 @@ def _paste_fit(base, ic, box, inset=0.06):
     nw, nh = max(1, int(ic.width * r)), max(1, int(ic.height * r))
     ic = ic.resize((nw, nh), Image.LANCZOS)
     base.alpha_composite(ic, (x0 + (bw - nw) // 2, y0 + (bh - nh) // 2))
+
+
+def _skill_names(card):
+    """卡上 abilities 的技能中文名（只取名字，不带效果说明）。"""
+    out = []
+    for aid in card.get('abilities', []):
+        nm = EFFECT_NAMES.get(str(aid))
+        if nm and nm not in out:
+            out.append(nm)
+    return out
 
 
 def compose(card, art):
@@ -326,42 +356,56 @@ def compose(card, art):
     if mk:
         draw_center(d, scale_box(mk), '!', 26, (232, 224, 206), (0, 0, 0), 2)
 
-    # ---- 说明文字：先关键词（粗、居中），再规则（细、左对齐）
+    # ---- 说明文字：**只写主要内容**（词条 + 技能名），完整规则去详情里看
+    # 用户：「卡牌上的简介只写主要内容（词条，技能简述），点击查看的详细介绍」
+    # 字号也放大两档 —— 之前 12px 在 400px 宽的卡上根本看不清。
     tb = scale_box(wins['text'])
     tx0, ty0, tx1, ty1 = tb
     maxw = tx1 - tx0
     cury = ty0
-    f_title = font(15)
-    f_body = font(12)
+    f_title = font(17)
+    f_body = font(15)
 
     if not nb and nm:
-        nlines = _wrap(d, nm, font(20), maxw)
+        nlines = _wrap(d, nm, font(22), maxw)
         for ln in nlines:
-            if cury + 26 > ty1:
+            if cury + 28 > ty1:
                 break
-            tw = d.textlength(ln, font=font(20))
-            d.text((tx0 + (maxw - tw) / 2.0, cury), ln, font=font(20), fill=INK)
-            cury += 26
+            tw = d.textlength(ln, font=font(22))
+            d.text((tx0 + (maxw - tw) / 2.0, cury), ln, font=font(22), fill=INK)
+            cury += 28
         cury += 4
 
     kws = _kw_names(card.get('keywords', []))
     if kws:
         line = '  '.join(kws)
         for ln in _wrap(d, line, f_title, maxw):
-            if cury + 20 > ty1:
+            if cury + 23 > ty1:
                 break
             tw = d.textlength(ln, font=f_title)
             d.text((tx0 + (maxw - tw) / 2.0, cury), ln, font=f_title, fill=INK_SOFT)
-            cury += 20
+            cury += 23
         cury += 2
 
-    desc = str(card.get('desc', '')).strip()
-    if desc:
-        for ln in _wrap(d, desc, f_body, maxw):
-            if cury + 17 > ty1:
+    # 技能：只列名字（不带整段说明）。没有技能就退回第一句效果。
+    names = _skill_names(card)
+    if names:
+        for ln in _wrap(d, '技能：' + '、'.join(names), f_body, maxw):
+            if cury + 21 > ty1:
                 break
             d.text((tx0, cury), ln, font=f_body, fill=INK)
-            cury += 17
+            cury += 21
+    else:
+        desc = str(card.get('desc', '')).strip()
+        for sep in ('。', '；'):
+            if sep in desc:
+                desc = desc.split(sep)[0] + sep
+                break
+        for ln in _wrap(d, desc, f_body, maxw):
+            if cury + 21 > ty1:
+                break
+            d.text((tx0, cury), ln, font=f_body, fill=INK)
+            cury += 21
 
     # ---- 稀有度：右下角（KARDS 的角标位置）
     rb = _rarity_icon(str(card.get('rarity', 'standard')))
@@ -374,6 +418,7 @@ def compose(card, art):
 
 
 def main():
+    _load_effect_names()
     all_flag = '--all' in sys.argv
     with open(CARDS, encoding='utf-8') as f:
         cards = json.load(f).get('cards', [])

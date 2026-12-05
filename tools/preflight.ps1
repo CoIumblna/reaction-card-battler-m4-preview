@@ -378,6 +378,44 @@ if (-not (Test-Path $tileCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8h. 单体特效不误伤
+$sectionTitle = "[8h] 单体特效只打一个目标（重云部署打全体的回归）"
+$tgCheck = Join-Path $ProjectRoot "tools\target_check.gd"
+if (-not (Test-Path $tgCheck)) {
+    Say-Info "还没有 tools/target_check.gd，跳过"
+} else {
+    $tgout = & $Godot --headless --path $ProjectRoot --script res://tools/target_check.gd 2>&1 | Out-String
+    if ($tgout.Contains("PASS") -and (-not $tgout.Contains("[FAIL]")) -and (-not $tgout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($tgout, "共 (\d+) 项检查")
+        $cnt = if ($m.Success) { $m.Groups[1].Value } else { "?" }
+        Say-Ok ("单体特效 {0} 项全通过（部署/压制只作用 1 个目标）" -f $cnt)
+    } else {
+        Say-Fail "tools/target_check.gd 没过 —— 单体 scope 又退化成全体了"
+        Show-Section
+        Write-Host $tgout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/target_check.gd"
+    }
+}
+
+# ---------------------------------------------------------------- 8i. 指令展示窗
+$sectionTitle = "[8i] 指令展示窗（双方打出指令时左侧竖卡展示）"
+$csCheck = Join-Path $ProjectRoot "tools\cast_check.gd"
+if (-not (Test-Path $csCheck)) {
+    Say-Info "还没有 tools/cast_check.gd，跳过"
+} else {
+    $csout = & $Godot --headless --path $ProjectRoot --script res://tools/cast_check.gd 2>&1 | Out-String
+    if ($csout.Contains("PASS") -and (-not $csout.Contains("[FAIL]")) -and (-not $csout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($csout, "共 (\d+) 项检查")
+        $cnt = if ($m.Success) { $m.Groups[1].Value } else { "?" }
+        Say-Ok ("指令展示窗 {0} 项全通过（双方都会展示）" -f $cnt)
+    } else {
+        Say-Fail "tools/cast_check.gd 没过 —— 指令卡打出时没有在左侧展示"
+        Show-Section
+        Write-Host $csout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/cast_check.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 8c. 演出层
 $sectionTitle = "[8c] 演出层（动画只是事后演出，关掉后数据一模一样）"
 $fxSmoke = Join-Path $ProjectRoot "tools\fx_smoke.gd"
