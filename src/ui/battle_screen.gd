@@ -206,12 +206,9 @@ func _build() -> void:
 			tex_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(tex_bg)
 
-	# ---- 顶栏
+	# ---- 顶栏：KARDS 的顶栏是一条金属板
 	_top = PanelContainer.new()
-	var top_sb := StyleBoxFlat.new()
-	top_sb.bg_color = UiTheme.PANEL
-	top_sb.set_corner_radius_all(0)
-	_top.add_theme_stylebox_override("panel", top_sb)
+	_top.add_theme_stylebox_override("panel", UiTheme.metal_box())
 	_top.position = Vector2(0, 0)
 	_top.size = Vector2(1280, 64)
 	add_child(_top)
@@ -289,13 +286,7 @@ func _build() -> void:
 
 	# ---- 战报
 	_log_panel = PanelContainer.new()
-	var lp_sb := StyleBoxFlat.new()
-	lp_sb.bg_color = UiTheme.PANEL
-	lp_sb.set_corner_radius_all(8)
-	lp_sb.set_border_width_all(1)
-	lp_sb.border_color = UiTheme.LINE
-	lp_sb.set_content_margin_all(10)
-	_log_panel.add_theme_stylebox_override("panel", lp_sb)
+	_log_panel.add_theme_stylebox_override("panel", UiTheme.paper_box(Color(1, 1, 1, 1), 6))
 	_log_panel.position = Vector2(884, 84)
 	_log_panel.size = Vector2(372, 340)
 	add_child(_log_panel)
@@ -312,7 +303,7 @@ func _build() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	log_col.add_child(scroll)
 
-	_log_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_log_label = UiTheme.label("", UiTheme.FONT_SM, Color(0.86, 0.82, 0.74, 1.0))
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_log_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_log_label)

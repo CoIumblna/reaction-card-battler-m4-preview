@@ -36,6 +36,12 @@ signal drag_released(global_pos: Vector2, button: int)
 const LANE_LABEL_W := 62.0
 ## 拖拽判定阈值：小于这个距离算「点」，大于算「拖」。
 const DRAG_THRESHOLD := 8.0
+## 阵线底带贴图：直接用 KARDS 的桌布木纹（tools/gen_card_art.py 的同源素材裁出来的）。
+## 前线用提亮版（KARDS 的前线是被照亮的一条），其它线用压暗版。
+const BAND_TEX := {
+	"front": "res://assets/ui/lane_front.png",
+	"line": "res://assets/ui/lane_line.png",
+}
 
 var _layout = null
 var _lanes: Dictionary = {}       # line -> Control（整条线的命中区）
@@ -107,18 +113,38 @@ func _build() -> void:
 	size = custom_minimum_size
 
 
-func _band_style(line: String, hot: bool = false) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
+func _band_style(line: String, hot: bool = false) -> StyleBox:
+	# KARDS 的桌面就是一块木纹桌布，阵线不是「画出来的框」，
+	# 而是桌面本身被一块更亮的布压住。所以这里直接用桌布贴图当底，
+	# 前线用提亮版、其它线用压暗版，靠 modulate 拉开层次，不再描边。
+	var key := "front" if line == "front" else "line"
+	var path := str(BAND_TEX.get(key, ""))
+	if ResourceLoader.exists(path):
+		var res := load(path)
+		if res is Texture2D:
+			var sb := StyleBoxTexture.new()
+			sb.texture = res
+			# 木纹本身很花，压一层同色 modulate 让它退到背景里
+			if line == "front":
+				sb.modulate_color = Color(1.30, 1.16, 0.86, 0.30 if not hot else 0.72)
+			else:
+				sb.modulate_color = Color(0.72, 0.70, 0.66, 0.26 if not hot else 0.50)
+			sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+			sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+			return sb
+
+	# 没有贴图时的兜底：原来的纯色半透明带
+	var fb := StyleBoxFlat.new()
 	if line == "front":
-		sb.bg_color = Color(1.0, 0.78, 0.30, 0.065 if not hot else 0.16)
+		fb.bg_color = Color(1.0, 0.78, 0.30, 0.065 if not hot else 0.16)
 	else:
-		sb.bg_color = Color(UiTheme.PANEL.r, UiTheme.PANEL.g, UiTheme.PANEL.b, 0.42 if not hot else 0.60)
-	sb.set_corner_radius_all(5)
-	sb.set_border_width_all(1 if not hot else 2)
-	sb.border_color = Color(1.0, 0.78, 0.30, 0.16) if line == "front" else UiTheme.LINE * Color(1, 1, 1, 0.7)
+		fb.bg_color = Color(UiTheme.PANEL.r, UiTheme.PANEL.g, UiTheme.PANEL.b, 0.42 if not hot else 0.60)
+	fb.set_corner_radius_all(5)
+	fb.set_border_width_all(1 if not hot else 2)
+	fb.border_color = Color(1.0, 0.78, 0.30, 0.16) if line == "front" else UiTheme.LINE * Color(1, 1, 1, 0.7)
 	if hot:
-		sb.border_color = Color(0.96, 0.30, 0.24, 0.95)
-	return sb
+		fb.border_color = Color(0.96, 0.30, 0.24, 0.95)
+	return fb
 
 
 ## 哪些单位的主动技能这回合还能放。battle_screen 每帧算好灌进来，

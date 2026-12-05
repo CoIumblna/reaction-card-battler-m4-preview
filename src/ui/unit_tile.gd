@@ -54,11 +54,16 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 
+	# KARDS 的战场单位是「压在桌上的铁片」：硬边框 + 外投影，
+	# 否则亮色原画直接糊在木纹上，看不出这是张牌。
 	_flat = StyleBoxFlat.new()
-	_flat.set_corner_radius_all(6)
+	_flat.set_corner_radius_all(3)
 	_flat.set_border_width_all(2)
 	_flat.bg_color = UiTheme.PANEL
-	_flat.border_color = UiTheme.LINE
+	_flat.border_color = Color(0.09, 0.08, 0.07, 1.0)
+	_flat.shadow_color = Color(0, 0, 0, 0.62)
+	_flat.shadow_size = 7
+	_flat.shadow_offset = Vector2(0, 3)
 	add_theme_stylebox_override("panel", _flat)
 
 	# ---- 卡面图铺满整块（KARDS 战场单位就是一张原画）

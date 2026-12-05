@@ -95,6 +95,82 @@ static func element_color(element: String) -> Color:
 	return ELEMENT_COLORS.get(element, ELEMENT_COLORS["none"])
 
 
+# ---------------------------------------------------------------- 材质贴图
+
+## KARDS 的界面不是纯色块，是「纸 + 金属 + 皮革」的材质。
+## 这几张图都是从真 KARDS 素材里裁出来的（tools/gen_card_art.py 的同源下载）：
+##   panel_paper  卡面米色说明区的一块净纸 —— 面板底
+##   strip_metal  金属板 —— 顶栏 / 分隔
+##   btn_paper    压暗的纸 —— 按钮底
+## 缺图时全部自动退回纯色，所以删掉 assets/ui 也能跑。
+const TEX_PAPER := "res://assets/ui/panel_paper.png"
+const TEX_METAL := "res://assets/ui/strip_metal.png"
+const TEX_BTN := "res://assets/ui/btn_paper.png"
+
+static var _tex_cache: Dictionary = {}
+
+static func _tex(path: String) -> Texture2D:
+	if _tex_cache.has(path):
+		return _tex_cache[path]
+	var out: Texture2D = null
+	if ResourceLoader.exists(path):
+		var res := load(path)
+		if res is Texture2D:
+			out = res
+	_tex_cache[path] = out
+	return out
+
+
+## 造一个「贴图 + 着色」的 StyleBox。缺图返回 null（调用方回落纯色）。
+static func _tex_sb(path: String, tint: Color, radius: int = 4,
+		border: int = 1, border_color: Color = LINE) -> StyleBox:
+	var tex := _tex(path)
+	if tex == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.modulate_color = tint
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	# StyleBoxTexture 没有圆角，靠一层细描边贴合 KARDS 的硬边纸感
+	if border > 0:
+		var outer := StyleBoxFlat.new()
+		outer.bg_color = Color(0, 0, 0, 0)
+		outer.set_corner_radius_all(radius)
+		outer.set_border_width_all(border)
+		outer.border_color = border_color
+		outer.content_margin_left = 10
+		outer.content_margin_right = 10
+		outer.content_margin_top = 6
+		outer.content_margin_bottom = 6
+		sb.set_meta("_outline", outer)
+	return sb
+
+
+## 面板底（纸）。拿不到贴图就退回纯色皮革。
+static func paper_box(tint: Color = Color(1, 1, 1, 1), radius: int = 4) -> StyleBox:
+	# 默认压暗成「旧纸垫在暗处」——KARDS 的面板都是深色底配浅字，
+	# 直接用原色纸（接近米白）会让浅色正文看不清。
+	var sb := _tex_sb(TEX_PAPER, Color(0.33, 0.295, 0.255, 0.95) * tint, radius, 1, LINE)
+	if sb != null:
+		return sb
+	return _sb(PANEL, radius, 1, LINE)
+
+
+## 金属条（顶栏）。
+static func metal_box(tint: Color = Color(1, 1, 1, 1)) -> StyleBox:
+	var sb := _tex_sb(TEX_METAL, Color(0.55, 0.52, 0.47, 0.92) * tint, 0, 0)
+	if sb != null:
+		return sb
+	var fb := StyleBoxFlat.new()
+	fb.bg_color = PANEL
+	return fb
+
+
 # ---------------------------------------------------------------- 主题
 
 static func make_theme() -> Theme:
@@ -102,13 +178,17 @@ static func make_theme() -> Theme:
 	t.default_font = make_font()
 	t.default_font_size = FONT_MD
 
-	# 面板
-	t.set_stylebox("panel", "PanelContainer", _sb(PANEL, 4, 1, LINE))
-	t.set_stylebox("panel", "Panel", _sb(PANEL, 8, 1, LINE))
+	# 面板：优先用纸材质，缺图退回皮革色
+	var panel_sb := paper_box()
+	t.set_stylebox("panel", "PanelContainer", panel_sb)
+	var p2 := paper_box(Color(0.92, 0.90, 0.86, 1.0), 6)
+	t.set_stylebox("panel", "Panel", p2)
 
-	# 按钮
-	# 圆角 3 + 双色描边：KARDS 的按钮是压出来的金属板，不是圆药丸
-	t.set_stylebox("normal", "Button", _sb(PANEL_HI, 3, 1, LINE))
+	# 按钮：压暗的纸 + 金属描边
+	var btn_n := _tex_sb(TEX_BTN, Color(0.62, 0.57, 0.50, 0.92), 3, 1, LINE)
+	if btn_n == null:
+		btn_n = _sb(PANEL_HI, 3, 1, LINE)
+	t.set_stylebox("normal", "Button", btn_n)
 	t.set_stylebox("hover", "Button", _sb(_mix(PANEL_HI, ACCENT, 0.24), 3, 1, ACCENT))
 	t.set_stylebox("pressed", "Button", _sb(_mix(PANEL_HI, ACCENT, 0.44), 3, 2, ACCENT))
 	t.set_stylebox("disabled", "Button", _sb(_mix(PANEL, BG, 0.5), 3, 1, LINE))

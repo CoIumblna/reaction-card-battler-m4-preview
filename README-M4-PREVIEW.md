@@ -512,3 +512,65 @@ fx_smoke           7/7
 test_card_view     7/7
 keyword_check     24/24
 ```
+
+## 2026-12-05 第四轮：战斗桌面换成 KARDS 真素材
+
+这一轮把「自己画的底纹」全部换成了 KARDS 官方素材。素材来源是
+`https://kards-assets.kardsdecker.com/assets_index.json` ——
+官方资产索引（1481 个文件），里面有桌布、总部图、卡背、兵种标、稀有度标。
+
+### 1. 桌面 = KARDS 真桌布
+
+`tablecloths/images/default.png`（2048×2048 木桌布）居中裁 16:10，
+再叠径向暗角。原来是 PIL 画的「等高线地图」，自制的和 KARDS 差得远。
+
+`assets/ui/bg_battle.png` / `bg_menu.png`（后者更暗，给主菜单用）。
+
+### 2. 阵线不再是「框」，是压桌上的布
+
+KARDS 的阵线不是描边矩形，是桌面上更亮的一块布。
+`board_view.gd` 的 `_band_style()` 改成返回 `StyleBoxTexture`，
+用同一张木纹的提亮/压暗两版（`lane_front.png` / `lane_line.png`），
+靠 `modulate_color` 的 alpha 拉开层次。拿不到贴图时自动回落原来的纯色带。
+
+### 3. 面板与按钮 = 纸 + 金属
+
+从真卡面的米色说明区取一块净纸做 `panel_paper.png`，
+从金属板取 `strip_metal.png`，压暗的纸做 `btn_paper.png`。
+`ui_theme.gd` 新增 `paper_box()` / `metal_box()`，缺图自动回落纯色。
+
+- 顶栏：金属板
+- 战报面板：纸
+- 按钮 normal：压暗的纸
+
+### 4. 总部换成 KARDS 总部卡的美术窗
+
+原来战场上的总部是 PIL 画的「要塞剪影」，很粗糙。
+现在用 KARDS 官方总部卡（`HQ2_unknown-id_Resized/*.png`）：
+
+| 卡组总部 | KARDS 原图 |
+| --- | --- |
+| hq_default 联合指挥部 | Manila（马尼拉） |
+| hq_fortress 山地要塞 | Bunker_Germany |
+| hq_command 前线指挥所 | Fleet_Britain |
+| hq_levy 征召站 | Supply_Train_Blank |
+| hq_bunker 混凝土掩体 | Darwin_Fortress_Blank |
+
+裁切窗口用**量出来的真卡结构**（500×701 口径）：
+英文标题 y 45..100 / 徽记窗 y 100..340 / 防御盾 y 340..500 / 中文名 y 505..565。
+战场小图只取徽记窗（`y 0.143..0.487`），既不含标题也不含防御数字——
+防御由 tile 自己画在右下角，否则会和图里的「20」重复。
+
+### 5. 战场单位加铁片边框
+
+亮色原画直接糊在木纹上看不出是张牌。`unit_tile.gd` 的 panel
+改成硬角 3px + 近黑描边 + 外投影（`shadow_size=7`），像压在桌上的铁片。
+
+### 验证
+
+```
+ui_check      [UI CHECK PASS]（5 项）
+tile_check    11/11    center_check 13/13
+drag_check    10/10    fx_smoke      7/7
+test_card_view 7/7
+```
