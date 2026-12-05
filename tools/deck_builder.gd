@@ -213,7 +213,8 @@ func _build_pool() -> Control:
 	_type_pick.add_item("全部")
 	_type_pick.add_item("单位卡")
 	_type_pick.add_item("指令卡")
-	_type_pick.set_meta("values", ["", "unit", "order"])
+	_type_pick.add_item("场地牌")
+	_type_pick.set_meta("values", ["", "unit", "order", "field"])
 	_type_pick.item_selected.connect(func(_i: int): _refresh_pool())
 	box.add_child(_type_pick)
 
@@ -370,7 +371,7 @@ func _refresh_pool() -> void:
 		if typeof(c) != TYPE_DICTIONARY:
 			continue
 		var ctype := str(c.get("type", ""))
-		if ctype != "unit" and ctype != "order":
+		if ctype != "unit" and ctype != "order" and ctype != "field":
 			continue
 		if want_type != "" and ctype != want_type:
 			continue

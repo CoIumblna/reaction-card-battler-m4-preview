@@ -11213,6 +11213,523 @@
    "implemented": true,
    "value": 2,
    "src": "七圣召唤·事件牌自动转译"
+  },
+  {
+   "id": "fld_f01",
+   "name": "「悬木人」",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f02",
+   "name": "「沃陆之邦」",
+   "desc": "恢复 1 个友军 1 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f03",
+   "name": "「流泉之众」",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "召唤物",
+    "attack": 1,
+    "hp": 2
+   }
+  },
+  {
+   "id": "fld_f04",
+   "name": "「烟谜主」",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f05",
+   "name": "「花羽会」",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f06",
+   "name": "中央实验室遗址",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f07",
+   "name": "冒险家协会",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f08",
+   "name": "化城郭",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f09",
+   "name": "千柱之殿",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f10",
+   "name": "噩梦的预兆",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f11",
+   "name": "圣火竞技场",
+   "desc": "恢复 1 个友军 2 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f12",
+   "name": "墨色酒馆",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "召唤物",
+    "attack": 1,
+    "hp": 2
+   }
+  },
+  {
+   "id": "fld_f13",
+   "name": "天守阁",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f14",
+   "name": "天蛇船",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f15",
+   "name": "层岩巨渊",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f16",
+   "name": "星轨王城",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "据点",
+    "attack": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fld_f17",
+   "name": "晨曦酒庄",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "据点",
+    "attack": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fld_f18",
+   "name": "月矩力试验设计局",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f19",
+   "name": "望舒客栈",
+   "desc": "恢复 1 个友军 2 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f20",
+   "name": "桓那兰那",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f21",
+   "name": "梅洛彼得堡",
+   "desc": "恢复 1 个友军 1 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f22",
+   "name": "欧庇克莱歌剧院",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f23",
+   "name": "汐印石",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f24",
+   "name": "沉玉谷",
+   "desc": "恢复 1 个友军 10 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 10,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f25",
+   "name": "清籁岛",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f26",
+   "name": "湖中垂柳",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f27",
+   "name": "特佩利舞台",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f28",
+   "name": "珊瑚宫",
+   "desc": "恢复 1 个友军 1 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f29",
+   "name": "璃月港口",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f30",
+   "name": "群玉阁",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "据点",
+    "attack": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fld_f31",
+   "name": "自体自身之塔",
+   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "trigger": "turn_start",
+   "scope": "enemy_hq",
+   "kind": "damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f32",
+   "name": "西风大教堂",
+   "desc": "恢复 1 个友军 2 点生命。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f33",
+   "name": "赤王陵",
+   "desc": "抽 1 张牌。",
+   "trigger": "turn_start",
+   "scope": "self",
+   "kind": "draw",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f34",
+   "name": "那夏镇",
+   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "trigger": "turn_start",
+   "scope": "enemy_hq",
+   "kind": "damage",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f35",
+   "name": "银月之庭",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "据点",
+    "attack": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fld_f36",
+   "name": "镇守之森",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "据点",
+    "attack": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fld_f37",
+   "name": "霜月之坊",
+   "desc": "恢复 1 个友军 2 点生命，抽 2 张牌。",
+   "trigger": "turn_start",
+   "scope": "friendly_hq",
+   "kind": "heal",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌",
+   "also": [
+    {
+     "kind": "draw",
+     "scope": "self",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "fld_f38",
+   "name": "须弥城",
+   "desc": "召唤 1 个 1/2 的召唤物。",
+   "trigger": "on_deploy",
+   "scope": "self",
+   "kind": "summon",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌",
+   "unit": {
+    "id": "token_auto",
+    "name": "据点",
+    "attack": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fld_f39",
+   "name": "风龙废墟",
+   "desc": "。",
+   "trigger": "passive",
+   "scope": "all_friendly",
+   "kind": "reduce_damage",
+   "implemented": true,
+   "value": 1,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f40",
+   "name": "骑士团图书馆",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f41",
+   "name": "鸣神大社",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
+  },
+  {
+   "id": "fld_f42",
+   "name": "黄金屋",
+   "desc": "获得 2 点指挥点。",
+   "trigger": "turn_start",
+   "scope": "all_friendly",
+   "kind": "ramp",
+   "implemented": true,
+   "value": 2,
+   "src": "七圣召唤·场地牌"
   }
  ]
 }

@@ -378,6 +378,24 @@ if (-not (Test-Path $tileCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8i. 场地机制
+$sectionTitle = "[8i] 场地机制（每方 4 槽 / 持续回合到期清除）"
+$fdCheck = Join-Path $ProjectRoot "tools\field_check.gd"
+if (-not (Test-Path $fdCheck)) {
+    Say-Info "还没有 tools/field_check.gd，跳过"
+} else {
+    $fdout = & $Godot --headless --path $ProjectRoot --script res://tools/field_check.gd 2>&1 | Out-String
+    if ($fdout.Contains("PASS") -and (-not $fdout.Contains("[FAIL]")) -and (-not $fdout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($fdout, "CHECKS=(\d+) FAILS=(\d+)")
+        Say-Ok "场地机制 10 项全通过（4 槽上限 / duration 到期清除 / snapshot 暴露 fields）"
+    } else {
+        Say-Fail "tools/field_check.gd 没过 —— 场地槽位或到期清除不对"
+        Show-Section
+        Write-Host $fdout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/field_check.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 8h. 单体特效不误伤
 $sectionTitle = "[8h] 单体特效只打一个目标（重云部署打全体的回归）"
 $tgCheck = Join-Path $ProjectRoot "tools\target_check.gd"

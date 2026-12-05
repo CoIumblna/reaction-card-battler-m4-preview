@@ -9,7 +9,7 @@ var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
-const EXPECTED_CHECKS := 48
+const EXPECTED_CHECKS := 49
 
 
 func _initialize() -> void:
@@ -89,10 +89,14 @@ func _test_cards() -> void:
 	if first_order != null:
 		_check_eq(first_order.type, "order", "指令卡 type = order（%s）" % first_order.display_name)
 	var bad_type := 0
+	var field_cnt := 0
 	for c in cards:
-		if c.type != "order" and c.type != "unit":
+		if c.type != "order" and c.type != "unit" and c.type != "field":
 			bad_type += 1
-	_check_eq(bad_type, 0, "卡牌 type 只能是 order / unit")
+		if c.type == "field":
+			field_cnt += 1
+	_check_eq(bad_type, 0, "卡牌 type 只能是 order / unit / field")
+	_check_eq(field_cnt > 0, true, "场地牌（type=field）已入池")
 	var unit_cards := 0
 	for c in cards:
 		if c.type == "unit":
@@ -139,7 +143,7 @@ func _test_enemies() -> void:
 ## [3]
 func _test_elements() -> void:
 	print("[3] 元素工具")
-	_check_eq(Element.all().size(), 6, "基础元素数量")
+	_check_eq(Element.all().size(), 7, "基础元素数量")
 	_check_eq(Element.display_name(Element.FIRE), "火", "fire 显示名")
 	_check_eq(Element.display_name(Element.ICE), "冰", "ice 显示名")
 	_check_eq(Element.display_name(Element.WIND), "风", "wind 显示名")
@@ -159,7 +163,7 @@ func _test_reactions() -> void:
 	print("[4] 反应表")
 	var table := ReactionTable.new()
 	_check(table.load_from_file("res://data/tables/reactions.json"), "加载成功")
-	_check_eq(table.reaction_count(), 14, "反应条数（3.0 前）")
+	_check_eq(table.reaction_count(), 19, "反应条数（4.1 加草后）")
 	_check(table.has_reaction(Element.FIRE, Element.WATER), "火+水 有反应")
 
 	var vapor := table.get_reaction(Element.FIRE, Element.WATER)

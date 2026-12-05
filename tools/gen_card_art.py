@@ -305,7 +305,8 @@ def _skill_names(card):
 
 def compose(card, art):
     t = str(card.get('type'))
-    kind = 'hq' if t == 'hq' else ('order' if t == 'order' else 'unit')
+    # 场地牌（type=field）不是单位，用指令牌卡框（没有攻/御三个数字槽）
+    kind = 'hq' if t == 'hq' else ('unit' if t == 'unit' else 'order')
     mold_file, wins = MOLDS[kind]
     mold = Image.open(os.path.join(MOLD, mold_file)).convert('RGBA').resize((W, H), Image.LANCZOS)
 

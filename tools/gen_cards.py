@@ -281,6 +281,7 @@ import sys
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import gen_characters as GC
 import gen_auto
+import gen_fields
 
 # 七圣召唤里名字带杂质的几个（页面上是残缺模板）
 NAME_ALIAS = {
@@ -930,6 +931,13 @@ def assign_nation(cards):
         print('  [info] 以下卡没有七圣对照，按兜底归国：%s' % '、'.join(miss))
 
 
+
+def nations_for_fields():
+    """gen_fields.build 需要国家表（场地牌也按真实归属）。"""
+    p = os.path.join(ROOT, 'tools', '_gcg', 'nations.json')
+    with io.open(p, encoding='utf-8') as f:
+        return json.load(f)
+
 def main():
     path = GCG if os.path.exists(GCG) else GCG_FALLBACK
     with io.open(path, encoding='utf-8') as f:
@@ -955,7 +963,12 @@ def main():
         EFFECTS.extend(effs)
         (units if c['type'] == 'unit' else orders).append(c)
 
-    cards = units + orders
+    # ---- 场地牌：支援牌·类别=场地（42 张，新机制，见 tools/gen_fields.py）----
+    fields = gen_fields.build(nations_for_fields())
+    for c in fields:
+        effs = c.pop('_effects', [])
+        EFFECTS.extend(effs)
+    cards = units + orders + fields
 
     # ---- 国家（nation）：每张卡归属七国之一 ----
     # 角色牌按原 camp、装备牌跟专武主人、其余按效果语义 —— 全部在

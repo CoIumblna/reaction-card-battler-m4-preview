@@ -32,6 +32,8 @@ var target: String = "enemy"     # enemy / self
 # 指令卡的效果 id：指向 effects.json 里的一条特效（新卡池统一走特效引擎）。
 # 老卡只写 kind/power，effect 为空时仍走 play_card 里的老分支。
 var effect: String = ""
+## 场地牌（type == "field"）专属：持续几回合，己方回合开始 tick-1，到 0 自动清除。
+var duration: int = 0
 # 卡面规则说明（KARDS 语言风格，cards.json 的 desc 字段）。界面直接显示这一行。
 var desc: String = ""
 # 同一套牌组里这张卡最多能带几张。缺省 4（= 老规则 MAX_SAME_CARD）；
@@ -64,6 +66,7 @@ static func from_dict(d: Dictionary) -> Card:
 	c.rarity = str(d.get("rarity", "standard"))
 	c.nation = str(d.get("nation", "mondstadt"))
 	c.effect = str(d.get("effect", ""))
+	c.duration = int(d.get("duration", 0))
 	c.desc = str(d.get("desc", ""))
 	var default_target := "enemy" if c.kind == "damage" else "self"
 	c.target = str(d.get("target", default_target))

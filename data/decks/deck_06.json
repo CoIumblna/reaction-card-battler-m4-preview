@@ -35,35 +35,39 @@
   },
   {
    "id": "a052",
-   "count": 3
-  },
-  {
-   "id": "ao001",
    "count": 2
   },
   {
-   "id": "ao030",
+   "id": "ao027",
    "count": 2
   },
   {
-   "id": "ao065",
+   "id": "ao125",
    "count": 2
   },
   {
-   "id": "ao124",
+   "id": "ao133",
+   "count": 2
+  },
+  {
+   "id": "ao203",
+   "count": 2
+  },
+  {
+   "id": "ao296",
+   "count": 2
+  },
+  {
+   "id": "ao349",
+   "count": 2
+  },
+  {
+   "id": "f02",
    "count": 1
   },
   {
-   "id": "ao221",
-   "count": 2
-  },
-  {
-   "id": "ao256",
-   "count": 2
-  },
-  {
-   "id": "ao327",
-   "count": 2
+   "id": "fire_bolt",
+   "count": 1
   },
   {
    "id": "fire_mage",

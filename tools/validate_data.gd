@@ -25,7 +25,7 @@ const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bo
 # 卡牌可以填的元素：只有 6 个基础元素（+ none 占位）。
 # v3 起复合元素 id（electro_charged / frozen）整个删了 —— 感电/冻结改成「两槽共存 + 挂状态」，
 # 不再有"反应产物也能当附着元素"这种东西。卡上写了非法元素就报错，别让人手填出怪卡。
-const CARD_CHOICE_ELEMENTS := ["none", "fire", "water", "lightning", "ice", "wind", "geo"]
+const CARD_CHOICE_ELEMENTS := ["none", "fire", "water", "lightning", "ice", "wind", "geo", "dendro"]
 
 ## 特效表（effects.json）的三维枚举。与 tools/card_lib.gd 的常量保持一致；
 ## 这里刻意复制一份而不是引用 CardLib —— validate_data 是**独立**的校验器，
@@ -222,8 +222,8 @@ func _check_cards(cards: Array, statuses: Dictionary, element_ids: Array[String]
 			_error(where, "id 重复")
 		seen[id] = true
 		var ctype := str(c.get("type", ""))
-		if ctype != "unit" and ctype != "order":
-			_error(where, "type 必须是 unit/order，实际 `%s`" % ctype)
+		if ctype != "unit" and ctype != "order" and ctype != "field":
+			_error(where, "type 必须是 unit/order/field，实际 `%s`" % ctype)
 		if not c.has("cost") or int(c.get("cost", -1)) < 0:
 			_error(where, "cost 缺失或为负")
 		var count := int(c.get("count", 0))
@@ -243,6 +243,12 @@ func _check_cards(cards: Array, statuses: Dictionary, element_ids: Array[String]
 		elif el != "" and not CARD_CHOICE_ELEMENTS.has(el):
 			_error(where, "卡牌不能使用元素 `%s`：只允许 %s"
 				% [el, "、".join(CARD_CHOICE_ELEMENTS)])
+		if ctype == "field":
+			var dur := int(c.get("duration", 0))
+			if dur < 1 or dur > 5:
+				_error(where, "场地 duration 应在 1~5，实际 %d" % dur)
+			if (c.get("abilities", []) as Array).is_empty():
+				_error(where, "场地必须带 abilities 特效")
 		if ctype == "unit":
 			for f in ["attack", "defense"]:
 				if not c.has(f) or int(c.get(f, -1)) < 0:

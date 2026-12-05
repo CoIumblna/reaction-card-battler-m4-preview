@@ -36,6 +36,9 @@ var _top: Control
 var _log_panel: Control
 var _log_label: Label
 var _hint: Label
+## 场地栏：显示双方已铺的场地（名字 + 剩余回合），KARDS 桌面左侧两条窄条。
+var _field_player: Label
+var _field_enemy: Label
 var _turn_label: Label
 var _energy_label: Label
 var _hq_label: Label
@@ -366,6 +369,18 @@ func _build() -> void:
 # 手牌区因此能拿到 356px（CardView 实测最小高 352，少一点都不够）。
 	_hint.position = Vector2(LOG_X, 340.0)
 	_hint.size = Vector2(LOG_W, 22)
+
+	# ---- 场地栏：贴在棋盘左边缘，各自一条（敌上我下）----
+	_field_enemy = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_field_enemy.position = Vector2(8.0, BOARD_Y + 8.0)
+	_field_enemy.size = Vector2(BOARD_X - 16.0, 110.0)
+	_field_enemy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_field_enemy)
+	_field_player = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_field_player.position = Vector2(8.0, BOARD_Y + 230.0)
+	_field_player.size = Vector2(BOARD_X - 16.0, 110.0)
+	_field_player.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_field_player)
 	add_child(_hint)
 
 	# ---- 手牌
@@ -467,12 +482,27 @@ func U(key: String) -> String:
 
 # ================================================================ 刷新
 
+## 场地栏：「名字×2」。没有场地时显示占位，让玩家知道这个机制存在。
+func _refresh_fields(sheet: Dictionary) -> void:
+	var fp: Array = sheet.get("fields", {}).get("player", [])
+	var fe: Array = sheet.get("fields", {}).get("enemy", [])
+	var parts: Array[String] = []
+	for f in fp:
+		parts.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
+	_field_player.text = UiText.t("field_player") + " " + (" ".join(parts) if not parts.is_empty() else "-")
+	var parts2: Array[String] = []
+	for f in fe:
+		parts2.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
+	_field_enemy.text = UiText.t("field_enemy") + " " + (" ".join(parts2) if not parts2.is_empty() else "-")
+
+
 func _refresh() -> void:
 	if battle == null:
 		return
 	var sheet := battle.snapshot()
 	var moves := _legal_moves_map(sheet)
 	var attacks := _legal_attacks_map(sheet)
+	_refresh_fields(sheet)
 
 	_turn_label.text = "%s %d" % [U("battle_turn"), int(sheet.get("turn", 0))]
 	_energy_label.text = "%s %d/%d" % [U("battle_energy"), int(sheet.get("energy", 0)), int(sheet.get("max_energy", 0))]

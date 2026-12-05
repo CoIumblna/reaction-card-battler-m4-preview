@@ -2,13 +2,14 @@ class_name Element
 extends RefCounted
 const NONE := "none"
 
-# 基础元素（6 个）
+# 基础元素（7 个，2026-12-05 加草）
 const FIRE := "fire"
 const WATER := "water"
 const LIGHTNING := "lightning"
 const ICE := "ice"
 const WIND := "wind"
 const GEO := "geo"
+const DENDRO := "dendro"
 
 ## 附着持续时间（回合数）：普通附着用 BASE_DURATION，强附着（> 1U）用 STRONG_DURATION。
 ## 与 data/tables/elements.json 的 duration 字段一一对应，tools/validate_data.gd 会交叉校验。
@@ -19,6 +20,7 @@ const BASE_DURATION := {
 	ICE: 2,
 	WIND: 2,
 	GEO: 2,
+	DENDRO: 2,
 }
 const STRONG_DURATION := 3
 
@@ -30,6 +32,7 @@ const ELEMENT_NAMES := {
 	"lightning": "雷",
 	"ice": "冰",
 	"geo": "岩",
+	"dendro": "草",
 	NONE: "无"
 }
 
@@ -39,7 +42,7 @@ static func display_name(element: String) -> String:
 
 ## 只返回基础元素（v3 起没有复合元素了，遍历/UI 都只认这 6 个）
 static func all() -> Array[String]:
-	var out: Array[String] = [FIRE, WATER, WIND, LIGHTNING, ICE, GEO]
+	var out: Array[String] = [FIRE, WATER, WIND, LIGHTNING, ICE, GEO, DENDRO]
 	return out
 
 

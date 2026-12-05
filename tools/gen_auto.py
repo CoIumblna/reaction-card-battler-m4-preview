@@ -255,6 +255,9 @@ def eval_auto(hand_names):
             })
             continue
 
+        # 支援牌·场地 → 新机制「场地」（每方最多 4 个，带持续时间，到期清除）
+        if kind == '支援牌' and '场地' in str(c.get('tags') or '') + str(c.get('kind','')):
+            pass
         # 事件牌 / 支援牌 / 装备牌 → 指令卡
         n_o += 1
         cid = 'ao%03d' % n_o
@@ -267,7 +270,7 @@ def eval_auto(hand_names):
 
         element = 'none'
         for cn, en in (('火', 'fire'), ('水', 'water'), ('雷', 'lightning'),
-                       ('冰', 'ice'), ('风', 'wind'), ('岩', 'geo'), ('草', 'geo')):
+                       ('冰', 'ice'), ('风', 'wind'), ('岩', 'geo'), ('草', 'dendro')):
             if ('%s元素' % cn) in text or name.startswith(cn + '与'):
                 element = en
                 break

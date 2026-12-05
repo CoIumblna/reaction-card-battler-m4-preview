@@ -1,6 +1,6 @@
 {
-	"schema_version": 4.0,
-	"_note": "4.0 = 七圣召唤（Genshin TCG）反应表。核心变化：**取消一切倍率**，蒸发/融化也改成固定 +2 且与附着顺序无关；结晶改为 +1 护盾；超导/感电/扩散改为对「被击中目标所在支援线的其它单位」各 1 点穿透伤害。键 = 两个元素排序后拼接（与攻击方向无关）。本地保留的设计（七圣召唤没有对应概念）：①consume（元素量消耗）沿用 v3 多槽规则；②感电/冻结仍是共存型（consume 0，两槽都留、只挂状态）；③type 只用于分类与元素盾系数表，代码按 effects 的 kind 分发。effects.scope：缺省 = 打在被击中的目标身上；\"standby\" = 打目标所在支援线的其它单位（不含目标自己、不含总部），穿透、不吃护盾、不触发元素。",
+	"schema_version": "4.1",
+	"_note": "4.0 = 七圣召唤（Genshin TCG）反应表。核心变化：**取消一切倍率**，蒸发/融化也改成固定 +2 且与附着顺序无关；结晶改为 +1 护盾；超导/感电/扩散改为对「被击中目标所在支援线的其它单位」各 1 点穿透伤害。键 = 两个元素排序后拼接（与攻击方向无关）。本地保留的设计（七圣召唤没有对应概念）：①consume（元素量消耗）沿用 v3 多槽规则；②感电/冻结仍是共存型（consume 0，两槽都留、只挂状态）；③type 只用于分类与元素盾系数表，代码按 effects 的 kind 分发。effects.scope：缺省 = 打在被击中的目标身上；\"standby\" = 打目标所在支援线的其它单位（不含目标自己、不含总部），穿透、不吃护盾、不触发元素。 2026-12-05：加入草元素三反应（燃烧/绽放/激化）+ 草的结晶/扩散。",
 	"reactions": {
 		"fire+water": {
 			"name": "蒸发",
@@ -165,6 +165,63 @@
 				{
 					"kind": "shield",
 					"value": 1.0
+				}
+			]
+		},
+		"fire+dendro": {
+			"name": "燃烧",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "status",
+					"id": "burn",
+					"duration": 2.0
+				}
+			]
+		},
+		"water+dendro": {
+			"name": "绽放",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 1.0
+				}
+			]
+		},
+		"lightning+dendro": {
+			"name": "激化",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 2.0
+				}
+			]
+		},
+		"dendro+geo": {
+			"name": "结晶",
+			"type": "crystallize",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "shield",
+					"value": 1.0
+				}
+			]
+		},
+		"dendro+wind": {
+			"name": "扩散",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 1.0,
+					"scope": "standby"
 				}
 			]
 		}

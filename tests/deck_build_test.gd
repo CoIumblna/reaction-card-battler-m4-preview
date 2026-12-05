@@ -198,9 +198,9 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "archer", "count": 3 },
 		{ "id": "artillery", "count": 3 },
-		{ "id": "wind_mage", "count": 3 },
+		{ "id": "wind_mage", "count": 2 },
 		{ "id": "fighter", "count": 3 },
-		{ "id": "heavy_strike", "count": 3 },
+		{ "id": "heavy_strike", "count": 4 },
 		{ "id": "mend", "count": 3 },
 		{ "id": "fire_burst", "count": 3 },
 		{ "id": "guarder", "count": 2 }])       # 0 + 16 + 12 + 9 + 2 = 39 张
@@ -248,9 +248,10 @@ func _test_invalid_decks() -> void:
 		{ "id": "water_blade", "count": 4 },
 		{ "id": "archer", "count": 3 },
 		{ "id": "artillery", "count": 3 },
-		{ "id": "wind_mage", "count": 3 },
+		{ "id": "wind_mage", "count": 2 },
 		{ "id": "fighter", "count": 3 },
 		{ "id": "heavy_strike", "count": 3 },
 		{ "id": "mend", "count": 3 },
-		{ "id": "footman", "count": 4 }])       # 1 + 16 + 12 + 6 + 4 = 39
+		{ "id": "fire_mage", "count": 1 },
+		{ "id": "footman", "count": 4 }])       # 1 + 16 + 12 + 6 + 4 = 39（wind_mage 现在稀有度 limited 上限 2）
 	_check_eq(_load_deck(ok_limit).size(), 39, "limit 之内（每张都不超）→ 正常加载 39 张")

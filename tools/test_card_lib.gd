@@ -259,13 +259,13 @@ func _test_blank() -> void:
 	_check(CardLib.validate_unit(b).is_empty(), "空白卡默认值就合法（errs=%s）" % str(CardLib.validate_unit(b)))
 
 
-## 卡牌可选元素必须只有 6 个基础元素。
+## 卡牌可选元素必须只有 7 个基础元素（2026-12-05 加草，共 8 项含 none）。
 ## v3 起复合元素 id（electro_charged / frozen）整个删了 —— 感电/冻结改成「两槽共存 + 挂状态」，
 ## 不再有"反应产物也能当附着元素"这种东西。清单里一旦混进这两个字符串，
 ## 造卡程序的下拉框就会多出两个不存在的选项，validate_data 也会放过它们。
 func _test_element_choices() -> void:
 	print("[9] 元素可选清单")
-	_check(CardLib.ELEMENTS.size() == 7, "可选元素 7 项（none + 6 基础，实际 %d）" % CardLib.ELEMENTS.size())
+	_check(CardLib.ELEMENTS.size() == 8, "可选元素 8 项（none + 7 基础，实际 %d）" % CardLib.ELEMENTS.size())
 	_check(not CardLib.ELEMENTS.has("electro_charged"), "不含 v3 已删除的 electro_charged")
 	_check(not CardLib.ELEMENTS.has("frozen"), "不含 v3 已删除的 frozen")
 	for e in ["fire", "water", "lightning", "ice", "wind", "geo"]:

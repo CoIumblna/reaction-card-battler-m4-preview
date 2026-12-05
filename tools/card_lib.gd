@@ -55,7 +55,7 @@ const NATION_BADGE_DIR := "res://assets/ui/nation/"
 ## 感电/冻结改成「两槽共存 + 挂状态」表达，见 docs/element-reactions-v3.md。
 ## 造卡程序的下拉框、CLI 的 --element 校验都用这份清单。
 const ELEMENTS: Array[String] = [
-	"none", "fire", "water", "lightning", "ice", "wind", "geo",
+	"none", "fire", "water", "lightning", "ice", "wind", "geo", "dendro",
 ]
 
 ## 与 tools/validate_data.gd 的 KNOWN_UNIT_CLASSES 保持一致；"" = 未标注
@@ -170,7 +170,7 @@ const EFFECT_KIND_NAMES := {
 const ELEMENT_KINDS: Array[String] = ["base"]
 
 ## 敌人可以有 auras（固有元素盾），槽的元素必须是六基础元素
-const AURA_ELEMENTS: Array[String] = ["fire", "water", "lightning", "ice", "wind", "geo"]
+const AURA_ELEMENTS: Array[String] = ["fire", "water", "lightning", "ice", "wind", "geo", "dendro"]
 
 const UNIT_CLASS_NAMES := {
 	"": "未标注",
@@ -342,6 +342,8 @@ static func validate_card(card: Dictionary, taken_ids: Array = []) -> Array[Stri
 			return validate_unit(card, taken_ids)
 		"order":
 			return validate_order(card, taken_ids)
+		"field":
+			return validate_field(card, taken_ids)
 		_:
 			var errs := _validate_common(card, taken_ids)
 			errs.append("type 必须是 unit 或 order（实际 %s）" % str(card.get("type", "")))
@@ -487,6 +489,28 @@ static func validate_order(card: Dictionary, taken_ids: Array = []) -> Array[Str
 		elif float(amt) < 0.0:
 			errs.append("aura_amount 不能为负（实际 %s）" % str(amt))
 
+	return errs
+
+
+## 校验一张场地牌（type == "field"）：
+## 场地 = 「铺在场上的持续效果」，必需字段 duration（>=1），abilities 指向 effects.json。
+## 每方最多 FIELD_SLOTS(4) 个，上限写在 core（battle.gd），这里校验数据侧的合理性。
+static func validate_field(card: Dictionary, taken_ids: Array = []) -> Array[String]:
+	var errs := _validate_common(card, taken_ids)
+	if str(card.get("type", "")) != "field":
+		errs.append("type 必须是 field")
+	var dur := int(card.get("duration", 0))
+	if dur < 1:
+		errs.append("场地必须带 duration（持续回合数，>=1）")
+	elif dur > 5:
+		errs.append("duration 太长（>5 回合，场地应该是短窗口）：%d" % dur)
+	var ab: Array = card.get("abilities", [])
+	if ab.is_empty():
+		errs.append("场地必须带至少一条特效（abilities）")
+	var known := known_effect_ids()
+	for eid in ab:
+		if not known.has(str(eid)):
+			errs.append("abilities 引用了不存在的特效：" + str(eid))
 	return errs
 
 

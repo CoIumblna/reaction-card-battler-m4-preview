@@ -452,7 +452,9 @@ func _deck_add_row(card_id: String, count: int) -> void:
 	var pick := OptionButton.new()
 	var ids: Array = []
 	for c in _all_cards():
-		if str(c.get("type", "")) != "unit" and str(c.get("type", "")) != "order":
+		var ct := str(c.get("type", ""))
+		# 场地牌（type=field）也是能放进牌组的卡，别漏掉。
+		if ct != "unit" and ct != "order" and ct != "field":
 			continue
 		ids.append(str(c.get("id", "")))
 		var lim := int(c.get("limit", CardLib.DEFAULT_LIMIT))

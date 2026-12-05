@@ -117,6 +117,22 @@ def main():
     how = Counter()
     counts = Counter()
 
+    # 第 0 轮：**真实归属优先**（tools/_gcg/nations_real.json，由 raw.json 的
+    # 阵营字段 / 场地地名表 / 「牌组中包含XX」的持有者 / 原生元素推出，
+    # 见 classify_real.py）。用户要求：地区/武器也有真实国家，不再语义配额。
+    real_path = os.path.join(ROOT, 'tools', '_gcg', 'nations_real.json')
+    import os as _os
+    if _os.path.exists(real_path):
+        real = json.load(io.open(real_path, encoding='utf-8'))
+        for c in cards:
+            nm = c['name']
+            if nm in real and nm not in result:
+                result[nm] = real[nm]
+                counts[real[nm]] += 1
+                how['real'] += 1
+        rest = [c for c in cards if c['name'] not in result]
+        print('真实归属：%d 张' % how['real'])
+
     # 第 1 轮：固定的先落
     rest = []
     for c in cards:

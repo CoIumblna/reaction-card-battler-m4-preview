@@ -31,6 +31,10 @@ var energy: int = 0
 var max_energy: int = 0
 var turn: int = 0
 var log_lines: Array[String] = []
+## 场地（用户 2026-12-05 拍板的新机制）：每方最多 FIELD_SLOTS 个，
+## 每条 {"id","name","abilities","turns"}；己方回合开始 turns-1，到 0 自动清除。
+const FIELD_SLOTS := 4
+var fields: Dictionary = {"player": [], "enemy": []}
 var discard : Array[Card] = []
 var fatigue_cnt: int = 0
 var mulligan_used: bool = false
@@ -88,6 +92,7 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	board.setup(p_player_hq, p_enemy_hq)
 	rng.seed = seed_value
 	opening_phase = false
+	fields = {"player": [], "enemy": []}
 	turn = 0
 	max_energy = 0
 	hand.clear()
@@ -242,6 +247,7 @@ func _begin_turn() -> void:
 ##   all_friendly    → 落在全体友军（后续扩展用）
 ## ramp 这种「对玩家而非单位生效」的效果，无论 scope 是什么都直接给指挥点。
 func _dispatch_turn_start(owner: String) -> void:
+	_dispatch_field_turn(owner)
 	for i in Board.LINES:
 		for u in board.units_in(i):
 			if u.owner != owner or u.hp <= 0:
@@ -288,6 +294,107 @@ func _dispatch_turn_start(owner: String) -> void:
 						"damage":
 							t.take_damage(val)
 
+
+## 打出一张场地牌：槽满（4）则拒绝，否则进槽并立即结算 on_deploy 类特效。
+func _play_field_card(card: Card, owner: String) -> bool:
+	if card == null or card.type != "field":
+		return false
+	var side: Array = fields.get(owner, [])
+	if side.size() >= FIELD_SLOTS:
+		_log("%s：场地已满（%d/%d），无法再铺" % [card.display_name, side.size(), FIELD_SLOTS])
+		return false
+	energy -= card.cost
+	hand.erase(card)
+	side.append({
+		"id": card.id, "name": card.display_name,
+		"abilities": card.abilities.duplicate(),
+		"turns": card.duration if card.duration > 0 else 2,
+	})
+	fields[owner] = side
+	_log("%s铺开场地（持续%d回合）" % [card.display_name, card.duration if card.duration > 0 else 2])
+	# on_deploy 类特效：打出时立即结算一次（如召唤/抽牌）。
+	for eid in card.abilities:
+		var e := effect_engine.get_effect(str(eid))
+		if str(e.get("trigger", "")) == "on_deploy":
+			_field_fire(owner, e)
+	return true
+
+## 场地的回合开始派发：先结算 turn_start 特效，再 tick 持续时间，到 0 清除。
+func _dispatch_field_turn(owner: String) -> void:
+	var side: Array = fields.get(owner, [])
+	var keep: Array = []
+	for f in side:
+		for eid in f.get("abilities", []):
+			var e := effect_engine.get_effect(str(eid))
+			if str(e.get("trigger", "")) == "turn_start":
+				_field_fire(owner, e)
+		f["turns"] = int(f.get("turns", 0)) - 1
+		if int(f["turns"]) <= 0:
+			_log("%s场地失效" % str(f.get("name", "")))
+		else:
+			keep.append(f)
+	fields[owner] = keep
+
+## 场地单条特效的结算（turn_start / on_deploy 共用）。
+func _field_fire(owner: String, e: Dictionary) -> void:
+	if e.is_empty():
+		return
+	var kind := str(e.get("kind", ""))
+	var val := int(e.get("value", 0))
+	var scope := str(e.get("scope", "self"))
+	match kind:
+		"ramp":
+			_gain(owner, val)
+		"draw":
+			_draw_into(owner, val)
+		"heal":
+			if scope == "friendly_hq":
+				var hq := _hq_of(owner)
+				if hq != null:
+					hq.heal(val)
+					_log("%s场地：总部恢复%d" % [str(e.get("name", "")), val])
+			else:
+				for t in _units_of(owner):
+					t.heal(val)
+		"damage":
+			if scope == "enemy_hq":
+				var foe := _opposite_hq(owner)
+				if foe != null:
+					foe.take_damage(val)
+					_log("%s场地：敌方总部受%d伤" % [str(e.get("name", "")), val])
+			else:
+				var pick := _first_non_hq(_opposite(owner))
+				if pick != null:
+					pick.take_damage(val)
+		"stat_mod":
+			# passive 光环走 _field_stat_bonus，不在这里一次性加。
+			pass
+		"reduce_damage":
+			pass
+		"shield":
+			for t in _units_of(owner):
+				t.shield += val
+
+## 场地上 passive 类 stat_mod 的全体光环（stat_of 末尾调用）。
+func _field_stat_bonus(owner: String, stat: String) -> int:
+	var res := 0
+	for f in fields.get(owner, []):
+		for eid in f.get("abilities", []):
+			var e := effect_engine.get_effect(str(eid))
+			if str(e.get("trigger", "")) == "passive" and str(e.get("kind", "")) == "stat_mod" \
+					and str(e.get("stat", "")) == stat:
+				res += int(e.get("value", 0))
+	return res
+
+## 场地上 passive 类 reduce_damage 的减伤（attack_unit 里与单位特效并列）。
+func _field_damage_reduction(owner: String) -> int:
+	var res := 0
+	for f in fields.get(owner, []):
+		for eid in f.get("abilities", []):
+			var e := effect_engine.get_effect(str(eid))
+			if str(e.get("trigger", "")) == "passive" and str(e.get("kind", "")) == "reduce_damage":
+				res += int(e.get("value", 0))
+	return res
 
 ## 该 owner 场上的第一个非总部单位（回合开始类「强化一个友军」用它挑目标）。
 func _first_non_hq(owner: String) -> Unit:
@@ -490,6 +597,9 @@ func _ai_order_once(owner: String) -> bool:
 	# 先技能后指令：技能不消耗行动、只花能量，先开能吃到增益。
 	if _ai_use_skills(owner):
 		return true
+	# 场地优先于指令：长线收益，越早铺越早吃（槽满或没钱就跳过）。
+	if _ai_play_field(owner):
+		return true
 	if _energy_of(owner) <= 0:
 		return false
 	# 一回合最多打 3 张指令，免得把能量全烧光却看不出节奏。
@@ -543,6 +653,21 @@ func _skill_as_card(e: Dictionary, eid: String) -> Card:
 
 
 ## 挑一张「现在打了不亏」的指令卡：按 kind 的优先级排队。
+## AI 铺场地：挑手里最便宜的能打的场地牌（槽满返回 false）。
+func _ai_play_field(owner: String) -> bool:
+	var side: Array = fields.get(owner, [])
+	if side.size() >= FIELD_SLOTS:
+		return false
+	var pick: Card = null
+	for c in _hand_of(owner):
+		if c.type == "field" and c.cost <= _energy_of(owner):
+			if pick == null or c.cost < pick.cost:
+				pick = c
+	if pick == null:
+		return false
+	return _play_field_card(pick, owner)
+
+
 func _ai_pick_order(owner: String) -> Card:
 	var best: Card = null
 	var best_score := -99.0
@@ -737,6 +862,7 @@ func snapshot() -> Dictionary:
 		"log": get_log(),
 		"log_lines": log_lines.duplicate(),
 		"turn_owner": turn_owner,
+		"fields": fields.duplicate(true),
 		"first_move": first_move,
 		"deck_left": deck.size(),
 		"enemy_deck_left": enemy_deck.size(),
@@ -1027,6 +1153,8 @@ func play_card(card: Card, target: Unit) -> bool:
 	# 单位卡不需要目标（部署只需要一个空格位置），指令卡才要。
 	if card.type == "unit":
 		return _deploy_unit(card, "player")
+	if card.type == "field":
+		return _play_field_card(card, "player")
 	if target == null:
 		return false
 	elif card.type == "order":
@@ -1189,6 +1317,9 @@ func stat_of(unit:Unit, stat:String) -> int:
 			if timing != "" and timing !="passive":
 				continue
 			res += int(round(float(e.get("value",0.0)))) * b.stacks
+	# 场地（type=field）的 passive 光环：全体友军 stat_mod。
+	if unit.owner != "":
+		res += _field_stat_bonus(unit.owner, stat)
 	# 常态特效的属性加成（§45.4.2：加在既有 buff 循环之后，defense 仍按上面的 0 起算）
 	res += effect_engine.stat_bonus(board, unit, stat)
 	# 关键词的属性加成（羁绊 / 山地 / 钳击 / 固守），与特效分开算：
@@ -1759,7 +1890,8 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
 	# 被 AI 评分 / 预览 / 指令卡共用；塞进去会让指令卡也吃 Heavy Armor（§45.4.2 约定 3）。
 	if not dam.get("immune", false):
-		var red := effect_engine.damage_reduction(target) + _keyword_damage_reduction(target)
+		var red := effect_engine.damage_reduction(target) + _keyword_damage_reduction(target) \
+			+ _field_damage_reduction(target.owner)
 		if red > 0:
 			dam["damage"] = max(0, int(dam["damage"]) - red)
 	# 伏击：被攻击的单位先来一下（KARDS Ambush），每场战斗一次

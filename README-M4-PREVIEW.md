@@ -663,3 +663,88 @@ balance_sim --games 100   54.0% 胜率 / 15.6 回合 / 超时 0%
 
 内容规模：**卡牌 194 张**（单位 110 / 指令 84）、词条 17、特效 328（专属 184）、
 10 套玩家牌组 + 3 套敌方。
+
+---
+
+## 2026-12-06：草元素 + 真实国籍 + 场地机制
+
+### 1. 草元素（dendro）正式加入元素系统
+
+- `data/tables/elements.json` 加第 7 个基础元素；`src/core/element.gd` 加 `DENDRO` 常量 / 名字 / `all()`；
+  `src/ui/ui_theme.gd` 配色用叶绿 `Color(0.62,0.78,0.25)`（和风的深绿区分开）。
+- `card_lib.AURA_ELEMENTS`、`validate_data.CARD_CHOICE_ELEMENTS`、`test_card_lib` 的元素计数同步到 8 项（none + 7）。
+- 新反应 3 条（`reactions.json` v4.1，仍是七圣式固定值、无倍率）：
+
+| 反应 | 效果 |
+|---|---|
+| 火 + 草 燃烧 | 目标挂 `burn` 2 回合（每回合开始 1 点 dot） |
+| 水 + 草 绽放 | 追加 1 点伤害 |
+| 雷 + 草 激化 | 追加 2 点伤害 |
+
+另补 草+岩结晶（+1 护盾）、草+风扩散（同线各 1 点穿透）。反应总数 14 → **19**。
+
+### 2. 国籍改成"真实归属"（不再语义配额瞎分）
+
+原来 511 张无国籍卡是按「效果文本里的高频词」+ 配额贪心分配的，会出现
+「造成伤害」这类词把两百张卡全推给纳塔的问题。现在重抓 1207 页 wikitext，按证据链推：
+
+1. **角色牌** → wiki `阵营` 字段（蒙德/璃月/稻妻/须弥/枫丹/纳塔/愚人众/挪德卡莱/魔物…），魔物按出没地手工落国；
+2. **场地牌** → 地名表（西风大教堂→蒙德、群玉阁→璃月、天守阁→稻妻…）；
+3. **装备牌 / 伙伴牌** → 效果里「牌组中包含XX，才能加入牌组」的持有者国；
+4. **其余** → 卡名/文本里的原生元素（火→纳塔、水→枫丹…），最后才用配额兜底。
+
+结果 **637 张走真实归属**，七国最终 130±1 张，分布仍然均衡。
+产出 `tools/_gcg/nations_real.json`，`classify_nation.py` 里它是「第 0 轮」，优先于任何语义规则。
+
+### 3. 新卡型：场地（type = "field"）
+
+用户拍板：支援牌既可以是普通指令，也可以做成**场地**，每方**最多 4 个**，
+每张带**持续时间**，到时间自动清除。
+
+**数据侧**：wiki「支援牌·类别=场地」共 **42 张**全量搬进来（`tools/gen_fields.py`）。
+七圣的场地是「铺开后触发一次 + 常驻计数」，这里改写成持续语义：
+
+| 原型效果 | 改写成 |
+|---|---|
+| 加攻/加防（stat_mod） | `passive / all_friendly` 全体光环 |
+| 减伤（shield） | `passive / all_friendly / reduce_damage 1` |
+| 回血（heal） | `turn_start / friendly_hq` 每回合总部回血 |
+| 加费（ramp） | `turn_start` 每回合 +1 指挥点 |
+| 抽牌（draw） | `turn_start / self` 每回合抽 1 |
+| 打总部（damage） | `turn_start / enemy_hq` 每回合轰 2 |
+| 其它 | `on_deploy` 打出时一次性 |
+
+费用按「一次性指令 × 0.6 + 持续时间微调」算，落在 1~4 费。
+
+**运行时**（`src/core/battle.gd`）：
+
+```gdscript
+const FIELD_SLOTS := 4
+var fields: Dictionary = {"player": [], "enemy": []}   # 每条 {id,name,abilities,turns}
+func _play_field_card(card, owner) -> bool             # 槽满拒绝；进槽并结算 on_deploy
+func _dispatch_field_turn(owner) -> void               # 先结算 turn_start，再 turns-1，到 0 清除
+func _field_stat_bonus(owner, stat) -> int             # passive 光环接进 stat_of
+func _field_damage_reduction(owner) -> int             # passive 减伤接进 attack_unit
+```
+
+`snapshot()` 新增 `fields` 键（纯数据副本，UI 直接读）。
+AI 也会铺场地（`_ai_play_field`，在指令相位之前挑最便宜的那张）。
+
+**UI**：战场左侧两行「我方场地 / 敌方场地」，显示 `名字·剩余回合`；
+卡面走指令卡框（`gen_card_art.compose` 把 field 归到 order 模板，因为它没有攻/防三个数字槽）。
+构筑器卡池加了「场地牌」筛选、牌组行下拉不再只认 unit/order；
+`card_lib.validate_field` 校验 duration 1~5 且必须带 abilities。
+
+### 4. 这一轮的验证
+
+```
+run_tests.bat        33 file(s) ALL GREEN
+tools/preflight.ps1  [详细自检] PASS（24 项通过、0 条提醒）   ← 新增 [8i] 场地机制
+tools/ui_check.ps1   [UI CHECK PASS]
+tools/validate_data  0 错 0 警（卡牌 732 种 / 特效 873 / 场地 42 / 14 份牌组）
+field_check 10/10    unit_maker selftest 114/114   deck_builder selftest 38/38
+balance_sim --games 100   46.0% 胜率 / 14.8 回合 / 超时 0%
+```
+
+内容规模：**卡牌 732 种**（单位 172 / 指令 518 / 场地 42）、特效 873（专属 184）、
+7 张国家总部 + 1 张兜底、10 套玩家牌组 + 3 套敌方。

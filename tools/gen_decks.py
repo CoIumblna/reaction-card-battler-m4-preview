@@ -97,6 +97,14 @@ def build(cards, main, ally, seed):
     scored.sort(key=lambda x: -x[0])
     units = [c for _, c in scored if c['type'] == 'unit']
     orders = [c for _, c in scored if c['type'] == 'order']
+    fields = [c for _, c in scored if c['type'] == 'field']
+    # 场地：每套先塞 1 张主国场地（新机制要能被玩家见到），剩下的按普通补
+    for f in fields:
+        if f.get('nation') == main or not ally:
+            add_first = f
+            break
+    else:
+        add_first = None
 
     picked = {}
     total = 0
@@ -129,6 +137,9 @@ def build(cards, main, ally, seed):
                     break
                 want = 2 if c['cost'] <= 3 else 1
                 add(c, want)
+    # 1.5) 先铺 1 张主国场地（新机制曝光位）
+    if add_first is not None:
+        add(add_first, 1)
     # 2) 主国铺单位（主力），再补指令（解场/增益）
     for c in units:
         if total >= SIZE:
@@ -145,7 +156,7 @@ def build(cards, main, ally, seed):
         want = 2 if c['cost'] <= 2 else 1
         add(c, want)
     # 3) 还差就回头补（先主国后盟国）
-    for pool in (units, orders):
+    for pool in (units, orders, fields):
         for c in pool:
             if total >= SIZE:
                 break
