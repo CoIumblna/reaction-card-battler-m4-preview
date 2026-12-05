@@ -5230,12 +5230,12 @@
   {
    "id": "ord_ao002",
    "name": "「唇啊，为我纺出歌与吟哦」",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5297,23 +5297,23 @@
   {
    "id": "ord_ao007",
    "name": "「沃陆之邦」",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
    "id": "ord_ao008",
    "name": "「沃陆之邦」的训教",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5358,12 +5358,12 @@
   {
    "id": "ord_ao012",
    "name": "「焰主之祝」",
-   "desc": "对 1 个敌方单位造成 2 点伤害，抽 2 张牌。",
+   "desc": "对 1 个敌方单位造成 3 点伤害，抽 2 张牌。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译",
    "also": [
     {
@@ -5387,12 +5387,12 @@
   {
    "id": "ord_ao014",
    "name": "「看到那小子挣钱…」",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -5432,34 +5432,34 @@
   {
    "id": "ord_ao018",
    "name": "「诸君听我颂，共举爱之杯！」",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao019",
    "name": "「邪龙」的苏醒",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
    "id": "ord_ao020",
    "name": "「魔女M的祝福」",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -5504,12 +5504,12 @@
   {
    "id": "ord_ao024",
    "name": "万世流涌大典",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5539,12 +5539,12 @@
   {
    "id": "ord_ao026",
    "name": "万千的愿望",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5659,12 +5659,12 @@
   {
    "id": "ord_ao032",
    "name": "严霜棱晶",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5720,12 +5720,12 @@
   {
    "id": "ord_ao037",
    "name": "予行恶者以惩惧",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5753,12 +5753,12 @@
   {
    "id": "ord_ao040",
    "name": "亡水溢流",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5797,12 +5797,12 @@
   {
    "id": "ord_ao044",
    "name": "交叉火力",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -5820,23 +5820,23 @@
   {
    "id": "ord_ao046",
    "name": "以有趣相关为要义",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao047",
    "name": "以极限之名",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -5887,12 +5887,12 @@
   {
    "id": "ord_ao049",
    "name": "侵雷重闪",
-   "desc": "恢复 1 个友军 2 点生命，获得 2 点指挥点。",
+   "desc": "恢复 1 个友军 3 点生命，获得 2 点指挥点。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译",
    "also": [
     {
@@ -5927,12 +5927,12 @@
   {
    "id": "ord_ao052",
    "name": "健身的成果",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -5983,12 +5983,12 @@
   {
    "id": "ord_ao057",
    "name": "元素共鸣：蔓生之草",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -6005,12 +6005,12 @@
   {
    "id": "ord_ao059",
    "name": "元素幻变：冰草祝佑",
-   "desc": "对 1 个敌方单位造成 2 点伤害，恢复 1 个友军 2 点生命。",
+   "desc": "对 1 个敌方单位造成 3 点伤害，恢复 1 个友军 2 点生命。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译",
    "also": [
     {
@@ -6073,34 +6073,34 @@
   {
    "id": "ord_ao064",
    "name": "元素幻变：蒸发祝佑",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
    "id": "ord_ao065",
    "name": "元素幻变：超导祝佑",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
    "id": "ord_ao066",
    "name": "元素幻变：超载祝佑",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -6145,78 +6145,78 @@
   {
    "id": "ord_ao070",
    "name": "光辉的季节",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao071",
    "name": "公义的酬报",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao072",
    "name": "冒险家头带",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao073",
    "name": "冒险憧憬",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao074",
    "name": "冰萤寒光",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao075",
    "name": "冰雅刺剑",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao076",
    "name": "冰风迷途的勇士",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6233,12 +6233,12 @@
   {
    "id": "ord_ao078",
    "name": "冷血之剑",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6266,12 +6266,12 @@
   {
    "id": "ord_ao081",
    "name": "割舍软弱之心",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6322,12 +6322,12 @@
   {
    "id": "ord_ao085",
    "name": "匿叶龙",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6345,23 +6345,23 @@
   {
    "id": "ord_ao087",
    "name": "千岩牢固",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao088",
    "name": "千岩长枪",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6378,12 +6378,12 @@
   {
    "id": "ord_ao089",
    "name": "升华赞歌",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6435,12 +6435,12 @@
   {
    "id": "ord_ao091",
    "name": "原木刀",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6554,12 +6554,12 @@
   {
    "id": "ord_ao098",
    "name": "咚咚嘭嘭",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -6587,12 +6587,12 @@
   {
    "id": "ord_ao101",
    "name": "噔噔！",
-   "desc": "对 1 个敌方单位造成 1 点伤害，抽 1 张牌。",
+   "desc": "对 1 个敌方单位造成 3 点伤害，抽 1 张牌。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译",
    "also": [
     {
@@ -6616,12 +6616,12 @@
   {
    "id": "ord_ao103",
    "name": "噬星魔鸦",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6644,12 +6644,12 @@
   {
    "id": "ord_ao105",
    "name": "四风原典",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6666,23 +6666,23 @@
   {
    "id": "ord_ao107",
    "name": "图莱杜拉的回忆",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao108",
    "name": "圣火竞技场",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -6746,12 +6746,12 @@
   {
    "id": "ord_ao109",
    "name": "在地为化",
-   "desc": "给 1 个友军 1 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 1,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -6780,34 +6780,34 @@
   {
    "id": "ord_ao112",
    "name": "地脉异常·危险猜谜",
-   "desc": "对所有敌方单位造成 2 点伤害。",
+   "desc": "对所有敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "all_enemy",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
    "id": "ord_ao113",
    "name": "地脉异常·嚣张气焰",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
    "id": "ord_ao114",
    "name": "地脉异常·应激反应",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -6992,12 +6992,12 @@
   {
    "id": "ord_ao128",
    "name": "天才的改造法",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -7037,12 +7037,12 @@
   {
    "id": "ord_ao132",
    "name": "天空之卷",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7123,12 +7123,12 @@
   {
    "id": "ord_ao139",
    "name": "奇瑰之汤",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -7294,12 +7294,12 @@
   {
    "id": "ord_ao151",
    "name": "将帅兜鍪",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7327,12 +7327,12 @@
   {
    "id": "ord_ao154",
    "name": "少女易逝的芳颜",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7361,12 +7361,12 @@
   {
    "id": "ord_ao157",
    "name": "崇诚之真",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7406,12 +7406,12 @@
   {
    "id": "ord_ao161",
    "name": "幸运儿银冠",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7457,12 +7457,12 @@
   {
    "id": "ord_ao165",
    "name": "异兽侵蚀",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7479,12 +7479,12 @@
   {
    "id": "ord_ao167",
    "name": "异想零落的圆舞",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7524,12 +7524,12 @@
   {
    "id": "ord_ao171",
    "name": "彩特琳德",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -7557,12 +7557,12 @@
   {
    "id": "ord_ao174",
    "name": "心识蕴藏之种",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7686,23 +7686,23 @@
   {
    "id": "ord_ao180",
    "name": "愿一切欢睦陪伴你",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao181",
    "name": "慈惠仁心",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7730,12 +7730,12 @@
   {
    "id": "ord_ao184",
    "name": "所有的仇与债皆由我偿…",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7841,12 +7841,12 @@
   {
    "id": "ord_ao194",
    "name": "支援就交给我吧",
-   "desc": "恢复全体友军 1 点生命。",
+   "desc": "恢复全体友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "all_friendly",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -7885,12 +7885,12 @@
   {
    "id": "ord_ao198",
    "name": "无光鲸噬",
-   "desc": "恢复 1 个友军 2 点生命，抽 2 张牌。",
+   "desc": "恢复 1 个友军 3 点生命，抽 2 张牌。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译",
    "also": [
     {
@@ -7987,23 +7987,23 @@
   {
    "id": "ord_ao203",
    "name": "昔时之歌",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao204",
    "name": "昔时浮想之思",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8078,12 +8078,12 @@
   {
    "id": "ord_ao210",
    "name": "暗流涌动",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8146,12 +8146,12 @@
   {
    "id": "ord_ao216",
    "name": "未竟的遐思",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8168,12 +8168,12 @@
   {
    "id": "ord_ao218",
    "name": "机关铸成之链",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -8225,12 +8225,12 @@
   {
    "id": "ord_ao222",
    "name": "机巧符术·巍然不动",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -8258,12 +8258,12 @@
   {
    "id": "ord_ao224",
    "name": "林雾间的行迹",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8280,12 +8280,12 @@
   {
    "id": "ord_ao226",
    "name": "梅洛彼得堡",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -8313,12 +8313,12 @@
   {
    "id": "ord_ao228",
    "name": "梦迹一风",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8336,12 +8336,12 @@
   {
    "id": "ord_ao230",
    "name": "森林的祝福",
-   "desc": "恢复 1 个友军 2 点生命，召唤 1 个 1/2 的召唤物。",
+   "desc": "恢复 1 个友军 3 点生命，召唤 1 个 1/2 的召唤物。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译",
    "also": [
     {
@@ -8513,12 +8513,12 @@
   {
    "id": "ord_ao243",
    "name": "沉玉茶露",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -8580,12 +8580,12 @@
   {
    "id": "ord_ao248",
    "name": "流变的绘形",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8624,12 +8624,12 @@
   {
    "id": "ord_ao252",
    "name": "浪船",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8657,23 +8657,23 @@
   {
    "id": "ord_ao255",
    "name": "海染砗磲",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao256",
    "name": "海祇之冠",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8702,12 +8702,12 @@
   {
    "id": "ord_ao259",
    "name": "深渊之灾·凝水盛放",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8763,12 +8763,12 @@
   {
    "id": "ord_ao261",
    "name": "清籁岛",
-   "desc": "对 1 个敌方单位造成 2 点伤害，恢复 1 个友军 2 点生命。",
+   "desc": "对 1 个敌方单位造成 3 点伤害，恢复 1 个友军 2 点生命。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译",
    "also": [
     {
@@ -8792,12 +8792,12 @@
   {
    "id": "ord_ao263",
    "name": "温敷战术包扎",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8820,12 +8820,12 @@
   {
    "id": "ord_ao265",
    "name": "游医的方巾",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8842,23 +8842,23 @@
   {
    "id": "ord_ao267",
    "name": "湮远",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao268",
    "name": "火花魔法",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8875,12 +8875,12 @@
   {
    "id": "ord_ao270",
    "name": "灵蛇旋嘶",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8914,12 +8914,12 @@
   {
    "id": "ord_ao272",
    "name": "炸鱼薯条",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -8936,12 +8936,12 @@
   {
    "id": "ord_ao274",
    "name": "烤蘑菇披萨",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -8958,12 +8958,12 @@
   {
    "id": "ord_ao276",
    "name": "烬火重燃",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -8980,12 +8980,12 @@
   {
    "id": "ord_ao278",
    "name": "熔火铁甲",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9081,23 +9081,23 @@
   {
    "id": "ord_ao284",
    "name": "猫爪冰摇",
-   "desc": "给 1 个友军 1 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 1,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao285",
    "name": "王下近侍",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9131,12 +9131,12 @@
   {
    "id": "ord_ao288",
    "name": "珊瑚宫",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -9231,12 +9231,12 @@
   {
    "id": "ord_ao295",
    "name": "白灵果派",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -9403,12 +9403,12 @@
   {
    "id": "ord_ao308",
    "name": "祀珑在昔，灵锦歆诚",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -9491,12 +9491,12 @@
   {
    "id": "ord_ao315",
    "name": "祭礼残章",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9558,12 +9558,12 @@
   {
    "id": "ord_ao321",
    "name": "红土之逆",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9586,12 +9586,12 @@
   {
    "id": "ord_ao323",
    "name": "纯水流华",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9705,12 +9705,12 @@
   {
    "id": "ord_ao331",
    "name": "缤纷马卡龙",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -9819,12 +9819,12 @@
   {
    "id": "ord_ao340",
    "name": "自体自身之塔",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -9841,12 +9841,12 @@
   {
    "id": "ord_ao342",
    "name": "舞袂翩兮扬玉霓",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9891,12 +9891,12 @@
   {
    "id": "ord_ao346",
    "name": "花海甘露之光",
-   "desc": "恢复 1 个友军 1 点生命，抽 1 张牌。",
+   "desc": "恢复 1 个友军 3 点生命，抽 1 张牌。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译",
    "also": [
     {
@@ -9909,12 +9909,12 @@
   {
    "id": "ord_ao347",
    "name": "苇海信标",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -9944,12 +9944,12 @@
   {
    "id": "ord_ao350",
    "name": "苦痛奉还",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10056,12 +10056,12 @@
   {
    "id": "ord_ao357",
    "name": "蒲公英的国土",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10100,12 +10100,12 @@
   {
    "id": "ord_ao361",
    "name": "虺雷之姿",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10134,12 +10134,12 @@
   {
    "id": "ord_ao363",
    "name": "衍溢的汐潮",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10236,12 +10236,12 @@
   {
    "id": "ord_ao372",
    "name": "诡谲恶浪",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10259,23 +10259,23 @@
   {
    "id": "ord_ao374",
    "name": "诸武精通",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
    "id": "ord_ao375",
    "name": "谐律异想断章",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10311,12 +10311,12 @@
   {
    "id": "ord_ao377",
    "name": "贯虹之槊",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10363,34 +10363,34 @@
   {
    "id": "ord_ao380",
    "name": "赦免宣告",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
    "id": "ord_ao381",
    "name": "起死回骸",
-   "desc": "恢复全体友军 2 点生命。",
+   "desc": "恢复全体友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "all_friendly",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
    "id": "ord_ao382",
    "name": "转盘特调",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
@@ -10477,12 +10477,12 @@
   {
    "id": "ord_ao388",
    "name": "通明庇佑",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10499,12 +10499,12 @@
   {
    "id": "ord_ao390",
    "name": "那夏镇",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译"
   },
   {
@@ -10596,12 +10596,12 @@
   {
    "id": "ord_ao398",
    "name": "金流监督",
-   "desc": "恢复 1 个友军 2 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10618,12 +10618,12 @@
   {
    "id": "ord_ao399",
    "name": "钟剑",
-   "desc": "给 1 个友军 2 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 2,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10731,12 +10731,12 @@
   {
    "id": "ord_ao404",
    "name": "长野原龙势流星群",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10816,12 +10816,12 @@
   {
    "id": "ord_ao409",
    "name": "雷萤浮闪",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10838,12 +10838,12 @@
   {
    "id": "ord_ao410",
    "name": "霜月之坊",
-   "desc": "恢复 1 个友军 2 点生命，抽 2 张牌。",
+   "desc": "恢复 1 个友军 3 点生命，抽 2 张牌。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·支援牌自动转译",
    "also": [
     {
@@ -10868,12 +10868,12 @@
   {
    "id": "ord_ao412",
    "name": "静水流涌之辉",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10958,12 +10958,12 @@
   {
    "id": "ord_ao418",
    "name": "风鹰剑",
-   "desc": "恢复 1 个友军 1 点生命。",
+   "desc": "恢复 1 个友军 3 点生命。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "heal",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -10980,12 +10980,12 @@
   {
    "id": "ord_ao420",
    "name": "飞叶迴斜",
-   "desc": "对 1 个敌方单位造成 1 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 1,
+   "value": 3,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -11133,12 +11133,12 @@
   {
    "id": "ord_ao431",
    "name": "黄金剧团的奖赏",
-   "desc": "给 1 个友军 3 点护盾。",
+   "desc": "给 1 个友军 4 点护盾。",
    "trigger": "on_deploy",
    "scope": "friendly_unit",
    "kind": "shield",
    "implemented": true,
-   "value": 3,
+   "value": 4,
    "src": "七圣召唤·装备牌自动转译"
   },
   {
@@ -11195,23 +11195,23 @@
   {
    "id": "ord_ao433",
    "name": "龙伙伴的聚餐",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {
    "id": "ord_ao434",
    "name": "龙龙饼干",
-   "desc": "对 1 个敌方单位造成 2 点伤害。",
+   "desc": "对 1 个敌方单位造成 3 点伤害。",
    "trigger": "on_deploy",
    "scope": "enemy_unit",
    "kind": "damage",
    "implemented": true,
-   "value": 2,
+   "value": 3,
    "src": "七圣召唤·事件牌自动转译"
   },
   {

@@ -263,13 +263,22 @@ def op_of(cost):
 
 
 def dmg_cost(power):
-    """非总部单体伤害指令：伤害 ≈ 1 + 0.7*power（KARDS 实测锚点 3 费 3/6 点）。"""
-    return max(1, min(8, int(round(1 + power * 0.7))))
+    """非总部单体伤害指令的费用。
+
+    锚点全部来自**手写基础卡**（它们是对齐 KARDS 定过价、也跑过平衡的）：
+      火球/水刃/雷击 = 1 费 3 伤   → 3 伤 = 1 费
+      重击 = 2 费 6 伤            → 6 伤 = 2 费
+      炎爆 = 2 费 5 伤 + 2U 附着
+    旧公式 `1 + 0.7*power` 把 1 伤算成 2 费（1.7 四舍五入），
+    导致 372 张 2 费里塞满 1~2 伤的垃圾牌 —— 「指令 1 费打 5 点过于超标」
+    的真实问题不是单卡太强，而是**费用曲线整体错位**。
+    """
+    return max(1, min(9, int(round(power / 3.0))))
 
 
 def hq_dmg_cost(power):
-    """打总部：3 费 3 点 / 10 费 8 点 → 约 2 + 1.0*power。"""
-    return max(2, min(10, int(round(2 + power * 1.0))))
+    """打总部（不能反击、无视护卫，所以比单体伤害贵一档）：4 伤 = 3 费。"""
+    return max(1, min(10, int(round(power / 1.4))))
 
 
 # ============================================================ 角色表
@@ -282,6 +291,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import gen_characters as GC
 import gen_auto
 import gen_fields
+import order_value as OV
 
 # 七圣召唤里名字带杂质的几个（页面上是残缺模板）
 NAME_ALIAS = {
@@ -659,9 +669,12 @@ def build_orders():
     for i, spec in enumerate(GO.ORDERS, start=1):
         cid = 'o%03d' % i
         eid = make_order_effect(cid, spec)
+        # 【统一定价】不再用手写表里写死的 cost —— 手写表和自动转译两套价格
+        # 会让同一个「3 伤」在不同卡上差一倍。定价只在 tools/order_value.py。
+        cost = OV.cost_of(spec['kind'], spec['scope'], spec.get('value', 0))
         out.append({
             'id': cid, 'name': spec['name'], 'type': 'order',
-            'cost': spec['cost'], 'element': spec['element'],
+            'cost': cost, 'element': spec['element'],
             'kind': spec['kind'], 'target': spec['target'],
             'power': spec.get('value', 0), 'count': 2,
             'desc': spec['desc'], 'src': '七圣召唤·事件牌',

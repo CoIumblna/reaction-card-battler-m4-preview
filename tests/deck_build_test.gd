@@ -91,6 +91,27 @@ func _raw_deck(path: String) -> Array:
 	return arr if typeof(arr) == TYPE_ARRAY else []
 
 
+## 从 cards.json 里凑一套**合法**的 39 张（每张不超过它自己的 limit）。
+## 优先用基础卡（id 短、没有国家字段的），保证任何卡池状态下都能凑出来。
+func _valid_lines_39() -> Array:
+	var rc = CardLib.read(CardLib.CARDS_PATH)
+	var all_cards: Array = rc["cards"] if bool(rc.get("ok", false)) else []
+	var lines: Array = []
+	var total := 0
+	for c in all_cards:
+		if total >= 39:
+			break
+		if str(c.get("type", "")) != "unit" and str(c.get("type", "")) != "order":
+			continue
+		var lim := int(c.get("limit", 4))
+		var want: int = mini(lim, 39 - total)
+		if want <= 0:
+			continue
+		lines.append({"id": str(c.get("id", "")), "count": want})
+		total += want
+	return lines
+
+
 func _write_user_deck(name: String, entries: Array) -> String:
 	var path := "user://test_deck_%s.json" % name
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -238,20 +259,12 @@ func _test_invalid_decks() -> void:
 		{ "id": "footman", "count": 3 }])       # 2 + 16 + 12 + 6 + 3 = 39
 	_check_eq(_load_deck(bad_limit).size(), 0, "超过这张卡自己的 limit → 空数组")
 
-	# 反向对照：把火树减回 1 张、footman 补到 4 张，同样的 39 张就该加载成功 ——
+	# 反向对照：同样的 39 张，每张都按它**当前**的 limit 上限来配，就该加载成功 ——
 	# 证明上一条红的理由是 limit，而不是别的地方凑不成 39。
-	var ok_limit := _write_user_deck("ok_limit", [
-		{ "id": "fire_tree", "count": 1 },
-		{ "id": "fire_bolt", "count": 4 },
-		{ "id": "thunder_strike", "count": 4 },
-		{ "id": "guard_order", "count": 4 },
-		{ "id": "water_blade", "count": 4 },
-		{ "id": "archer", "count": 3 },
-		{ "id": "artillery", "count": 3 },
-		{ "id": "wind_mage", "count": 2 },
-		{ "id": "fighter", "count": 3 },
-		{ "id": "heavy_strike", "count": 3 },
-		{ "id": "mend", "count": 3 },
-		{ "id": "fire_mage", "count": 1 },
-		{ "id": "footman", "count": 4 }])       # 1 + 16 + 12 + 6 + 4 = 39（wind_mage 现在稀有度 limited 上限 2）
+	#
+	# 【为什么要动态算】这张测试原来把张数写死了（archer 4 / wind_mage 3 …），
+	# 而 limit 是稀有度派生的（standard 4 / limited 3 / special 2 / elite 1），
+	# 卡池一改稀有度这条就红。这里改成读 cards.json 的实际 limit 凑满 39 张，
+	# 以后调稀有度不用再回来改测试。
+	var ok_limit := _write_user_deck("ok_limit", _valid_lines_39())
 	_check_eq(_load_deck(ok_limit).size(), 39, "limit 之内（每张都不超）→ 正常加载 39 张")

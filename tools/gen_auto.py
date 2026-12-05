@@ -266,7 +266,19 @@ def eval_auto(hand_names):
         if parsed is None:
             parsed = auto_cost.fallback_of(kind, name)
         p = parsed['main']
-        cost = auto_cost.order_cost(p['kind'], p['value'], parsed['extras'])
+        # 【价值下限】1 费卡也必须值 1 费。裸锚点是「3 伤 = 1 费」，
+        # 所以 1 费的伤害/治疗/护盾类卡至少给到 3/3/4 —— 否则会出现
+        # 「1 费打 1 点」这种永远没人会打的废牌（原来 372 张 2 费卡里
+        # 大半都是这种，是费用曲线整体错位而不是单卡超标）。
+        if p['kind'] == 'damage':
+            p['value'] = max(int(p['value']), 3)
+        elif p['kind'] == 'heal':
+            p['value'] = max(int(p['value']), 3)
+        elif p['kind'] == 'shield':
+            p['value'] = max(int(p['value']), 4)
+        elif p['kind'] == 'draw':
+            p['value'] = max(int(p['value']), 1)
+        cost = auto_cost.order_cost(p['kind'], p['value'], parsed['extras'], p.get('scope', ''))
 
         element = 'none'
         for cn, en in (('火', 'fire'), ('水', 'water'), ('雷', 'lightning'),

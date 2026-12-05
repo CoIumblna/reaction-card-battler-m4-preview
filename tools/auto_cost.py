@@ -3,31 +3,17 @@
 「自动卡的费用模型」和「兜底效果表」，两边共用。
 """
 
-# ---- 指令卡费用模型（KARDS 锚点：伤害 ≈ 1 + 0.7*power）----
-def order_cost(kind, value, extras=()):
-    v = abs(int(value or 0))
-    if kind == 'damage':
-        c = 1 + 0.7 * v
-    elif kind == 'heal':
-        c = 1 + 0.45 * v
-    elif kind == 'shield':
-        c = 1 + 0.40 * v
-    elif kind == 'draw':
-        c = 1 + 1.10 * v
-    elif kind == 'ramp':
-        c = 1 + 0.45 * v
-    elif kind == 'summon':
-        c = 2
-    elif kind == 'suppress':
-        c = 2
-    elif kind == 'mill':
-        c = 1 + 0.5 * v
-    elif kind == 'stat_mod':
-        c = 1 + 0.5 * v
-    else:
-        c = 2
-    c += 0.35 * len(list(extras))
-    return max(1, min(9, int(round(c))))
+# ---- 指令卡费用模型 ----
+# 锚点来自**手写基础卡**（它们是对齐 KARDS 定过价的）：
+#   火球/水刃/雷击 = 1 费 3 伤   → 伤害 1 费 ≈ 3 点
+#   重击 = 2 费 6 伤、炎爆 = 2 费 5 伤 + 2U 附着
+#   防御姿态 = 1 费 4 盾、疗愈 = 2 费 6 血
+# 旧公式 `1 + 0.7*v` 把「1 伤」算成 2 费（1.7 四舍五入），
+# 结果 372 张 2 费卡里有大量 1~2 伤的垃圾牌 —— 这才是「费用和价值不匹配」的根源。
+def order_cost(kind, value, extras=(), scope=''):
+    """自动转译卡的定价：统一走 tools/order_value.py（与手写表同一套锚点）。"""
+    import order_value as OV
+    return OV.cost_of(kind, scope or 'enemy_unit', value, extras)
 
 
 # ---- 兜底效果：文本与 tags 都认不出时，按「卡的类别」给一个合理且不重复的效果 ----
