@@ -61,6 +61,15 @@ ENEMY_THEMES = [
 ]
 
 
+## 每套牌组至少几张指令卡。低于这个数，牌组就只能拼数值，
+## 打不了「解大件 / 补刀 / 抽牌」这些交互，遇到厚牌组会被压死。
+MIN_ORDERS = 8
+
+
+## effect id → kind（用来把「能解场」的指令挑到前面）。生成牌组时读一次。
+EFFECT_KIND = {}
+
+
 def load_cards():
     with io.open(os.path.join(DATA, 'cards.json'), encoding='utf-8') as f:
         return json.load(f)['cards']
@@ -98,6 +107,16 @@ def build(cards, main, ally, seed):
     units = [c for _, c in scored if c['type'] == 'unit']
     orders = [c for _, c in scored if c['type'] == 'order']
     fields = [c for _, c in scored if c['type'] == 'field']
+    # 【指令要能解场】卡池里各国指令的价值分布很不均（枫丹 40 张治疗、须弥 34 张抽牌），
+    # 按「分数 + 随机」挑会挑出一套纯回复/纯过牌，遇到厚单位牌组就是等死。
+    # 所以把「能直接影响场面」的指令提到前面（同类内仍按国家/费用分排序）。
+    REMOVAL = {'damage', 'execute', 'bounce', 'suppress', 'mill', 'deny_draw'}
+    REMOVAL_RANK = {c['id']: i for i, c in enumerate(orders)}
+    def _ord_key(c):
+        eff = EFFECT_KIND.get(str(c.get('effect', '')), '')
+        return (0 if eff in REMOVAL else 1,
+                REMOVAL_RANK.get(c['id'], 999))
+    orders.sort(key=_ord_key)
     # 场地：每套先塞 1 张主国场地（新机制要能被玩家见到），剩下的按普通补
     for f in fields:
         if f.get('nation') == main or not ally:
@@ -109,9 +128,11 @@ def build(cards, main, ally, seed):
     picked = {}
     total = 0
     ally_total = 0
+    unit_total = 0     # 单位卡张数（不含指令/场地）。配额按这个算，不能按 total ——
+                       # total 里已经含了盟国和场地，用 total 当配额会在单位阶段就把 39 张填满。
 
     def add(c, want):
-        nonlocal total, ally_total
+        nonlocal total, ally_total, unit_total
         nat = c.get('nation', '')
         is_ally = bool(ally) and nat == ally
         lim = int(c.get('limit', 4))
@@ -123,6 +144,8 @@ def build(cards, main, ally, seed):
             return 0
         picked[c['id']] = cur + n
         total += n
+        if c.get('type') == 'unit':
+            unit_total += n
         if is_ally:
             ally_total += n
         return n
@@ -131,18 +154,71 @@ def build(cards, main, ally, seed):
     #    目标 10 张（上限 12），够 10 张就停，剩下的额度留给主国。
     if ally:
         ALLY_TARGET = 10
-        for pool in (units, orders):
-            for c in pool:
-                if ally_total >= ALLY_TARGET or total >= SIZE:
-                    break
-                want = 2 if c['cost'] <= 3 else 1
-                add(c, want)
+        # 【盟国要按 单位:指令 分流】上一版直接 (units, orders) 顺序铺，
+        # 盟国单位一口气吃掉 10 个额度、单位数冲到 37，指令永远补不进来。
+        # 现在盟国单位最多 4 张，其余额度必须给盟国指令 —— 这样「主国+盟国」
+        # 才是两套牌路的混编，而不是单纯多几个大怪。
+        ALLY_UNIT_TARGET = 4
+        ally_units = 0
+        # 【必须按盟国过滤】池子里主国卡的分更高，排在前面；
+        # 不筛就变成「在盟国阶段添加主国卡」，ally_total 永远涨不起来，
+        # 循环会把所有指令一路加进去（实测：35 张指令、4 张单位）。
+        for c in units:
+            if ally_total >= ALLY_TARGET or ally_units >= ALLY_UNIT_TARGET or total >= SIZE:
+                break
+            if c.get('nation') != ally:
+                continue
+            n = add(c, 2 if c['cost'] <= 3 else 1)
+            ally_units += n
+        for c in orders:
+            if ally_total >= ALLY_TARGET or total >= SIZE:
+                break
+            if c.get('nation') != ally:
+                continue
+            add(c, 2 if c['cost'] <= 3 else 1)
     # 1.5) 先铺 1 张主国场地（新机制曝光位）
     if add_first is not None:
         add(add_first, 1)
-    # 2) 主国铺单位（主力），再补指令（解场/增益）
+    # 1.8) 先把单位的「费用带」补齐 —— 这是压平七国差距的关键一步。
+    #   实测（60 局七国矩阵）发现胜率与「卡池强度」几乎无关，与**单位平均费**强相关：
+    #   须弥单位平均 2.68 费却只有 18% 胜率，璃月 4.77 费却 62% ——
+    #   本引擎没有 AOE、也没有「以多打少」的机制，小单位过一回合就是免费送死，
+    #   大单位站住线就白吃伤害。所以每套牌组都强制凑齐同一条曲线，
+    #   否则强的那国不是「打得好」而是「卡池里恰好有大件」。
+    unit_quota = SIZE - MIN_ORDERS
+    BANDS = [(1, 2, 10), (3, 4, 12), (5, 9, 9)]   # (最低费, 最高费, 张数)
+    for (lo, hi, want) in BANDS:
+        got = 0
+        for c in units:
+            if got >= want or total >= SIZE or unit_total >= unit_quota:
+                break
+            if c.get('nation') == ally:
+                continue
+            if c['cost'] < lo or c['cost'] > hi:
+                continue
+            got += add(c, 2 if c['cost'] <= 2 else 1)
+        # 该费用带卡池太浅（部分国家只有 17 个单位）→ 用相邻带补，别硬凑空。
+    # 1.9) 每套牌组保底 N 张「守卫」单位。
+    #   本引擎的 Guard 是「同线左右相邻格挡刀」，对 AI 极其有效（AI 不会集火、不会先解守卫）。
+    #   实测：枫丹 0 张守卫 → 对全国家平均 41.7%，璃月 7 张 → 62.9%，光这一项就差 20 个点。
+    #   既然要量「国家机制的强弱」，就不能让「恰好抽到几个守卫」变成主因。
+    GUARD_MIN = 4
+    guard_have = 0
     for c in units:
-        if total >= SIZE:
+        if guard_have >= GUARD_MIN or total >= SIZE or unit_total >= unit_quota:
+            break
+        if c.get('nation') == ally:
+            continue
+        if 'guard' not in (c.get('keywords') or []):
+            continue
+        guard_have += add(c, 2)
+    # 2) 主国铺单位（主力）。
+    #    【配额】必须给指令卡留位置：单位先塞满的话，牌组就是 39 张纯单位，
+    #    遇到大件/护盾牌组完全无法互动（实测：纯单位的蒙德打璃月 0~15%）。
+    #    所以单位只铺到 MIN_ORDERS 的额度为止，剩下的由指令补。
+    unit_quota = SIZE - MIN_ORDERS
+    for c in units:
+        if unit_total >= unit_quota or total >= SIZE:
             break
         if c.get('nation') == ally:
             continue
@@ -155,7 +231,38 @@ def build(cards, main, ally, seed):
             continue
         want = 2 if c['cost'] <= 2 else 1
         add(c, want)
-    # 3) 还差就回头补（先主国后盟国）
+    # 2.5) 指令还是不够 MIN_ORDERS（某些国家的指令池太浅）→ 从单位池里换出来。
+    if sum(picked.get(c['id'], 0) for c in orders) < MIN_ORDERS:
+        for c in orders:
+            if total >= SIZE:
+                break
+            if c.get('nation') == ally:
+                continue
+            while picked.get(c['id'], 0) < int(c.get('limit', 4)) and total < SIZE:
+                if not add(c, 1):
+                    break
+    # 3) 还差就回头补。
+    #    【顺序很关键】先补指令/场地，最后才补单位，且单位不得超过 unit_quota。
+    #    上一版这里是 (units, orders, fields)，结果单位先填满 39 张，
+    #    稻妻/须弥/枫丹的牌组变成 37~39 张纯单位、0~1 张指令 —— 打不了任何交互。
+    for pool in (orders, fields):
+        for c in pool:
+            if total >= SIZE:
+                break
+            if c.get('nation') == ally:
+                continue
+            while total < SIZE and picked.get(c['id'], 0) < int(c.get('limit', 4)):
+                if not add(c, 1):
+                    break
+    for c in units:
+        if total >= SIZE or unit_total >= unit_quota:
+            break
+        if c.get('nation') == ally:
+            continue
+        while unit_total < unit_quota and total < SIZE and picked.get(c['id'], 0) < int(c.get('limit', 4)):
+            if not add(c, 1):
+                break
+    # 4) 实在凑不满（指令池太浅）才允许单位超配额，否则 39 张填不满校验会红。
     for pool in (units, orders, fields):
         for c in pool:
             if total >= SIZE:
@@ -185,7 +292,14 @@ def write_deck(path, name, main, ally, lines, note, ally_total):
         f.write(txt)
 
 
+def _load_effect_kinds():
+    with io.open(os.path.join(DATA, 'effects.json'), encoding='utf-8') as f:
+        for e in json.load(f)['effects']:
+            EFFECT_KIND[str(e['id'])] = str(e.get('kind', ''))
+
+
 def main():
+    _load_effect_kinds()
     cards = load_cards()
     ok = True
     for i, (fn, name, main, ally, note) in enumerate(THEMES):

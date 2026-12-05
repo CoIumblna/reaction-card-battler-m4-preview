@@ -7,7 +7,7 @@
  "cards": [
   {
    "id": "a005",
-   "count": 1
+   "count": 2
   },
   {
    "id": "a006",
@@ -38,28 +38,20 @@
    "count": 2
   },
   {
+   "id": "ao038",
+   "count": 2
+  },
+  {
+   "id": "ao047",
+   "count": 2
+  },
+  {
    "id": "ao065",
-   "count": 2
-  },
-  {
-   "id": "ao147",
-   "count": 2
-  },
-  {
-   "id": "ao236",
    "count": 2
   },
   {
    "id": "ao261",
    "count": 2
-  },
-  {
-   "id": "ao263",
-   "count": 2
-  },
-  {
-   "id": "ao332",
-   "count": 1
   },
   {
    "id": "f06",
@@ -95,14 +87,14 @@
   },
   {
    "id": "g081",
-   "count": 1
+   "count": 2
   },
   {
    "id": "g082",
-   "count": 1
+   "count": 2
   },
   {
-   "id": "o053",
+   "id": "o064",
    "count": 2
   }
  ]

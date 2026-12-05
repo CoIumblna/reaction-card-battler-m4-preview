@@ -1,114 +1,100 @@
 {
-  "schema_version": 2,
-  "_note": "总部卡（HQ）。每套牌组必须且只能带 1 张，不进牌库、不抽上手，开局自动部署到己方支援线 0 号格。开场显示在支援线最左侧，被打掉就输。nation = 所属国，组卡时总部必须属于主国。hq_default 是 M1/M2 测试与兜底用的无特效总部。",
-  "hqs": [
-    {
-      "id": "hq_nat_mondstadt",
-      "name": "西风大教堂",
-      "type": "hq",
-      "nation": "mondstadt",
-      "element": "wind",
-      "defense": 20,
-      "abilities": [
-        "hq_mondstadt",
-        "nat_mondstadt_a",
-        "nat_mondstadt_b"
-      ],
-      "desc": "20 点防御。主动技能（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。"
-    },
-    {
-      "id": "hq_nat_liyue",
-      "name": "玉京台",
-      "type": "hq",
-      "nation": "liyue",
-      "element": "geo",
-      "defense": 24,
-      "abilities": [
-        "hq_liyue",
-        "nat_liyue_a",
-        "nat_liyue_b"
-      ],
-      "desc": "24 点防御，全总部最厚。被动：我方回合开始时获得 1 点指挥点。"
-    },
-    {
-      "id": "hq_nat_inazuma",
-      "name": "天守阁",
-      "type": "hq",
-      "nation": "inazuma",
-      "element": "lightning",
-      "defense": 18,
-      "abilities": [
-        "hq_inazuma",
-        "nat_inazuma_a",
-        "nat_inazuma_b"
-      ],
-      "desc": "18 点防御，偏进攻。主动技能（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。"
-    },
-    {
-      "id": "hq_nat_sumeru",
-      "name": "净善宫",
-      "type": "hq",
-      "nation": "sumeru",
-      "element": "geo",
-      "defense": 20,
-      "abilities": [
-        "hq_sumeru",
-        "nat_sumeru_a",
-        "nat_sumeru_b"
-      ],
-      "desc": "20 点防御。主动技能（2 点，每回合一次）：抽 1 张牌。"
-    },
-    {
-      "id": "hq_nat_fontaine",
-      "name": "沫芒宫",
-      "type": "hq",
-      "nation": "fontaine",
-      "element": "water",
-      "defense": 22,
-      "abilities": [
-        "hq_fontaine",
-        "nat_fontaine_a",
-        "nat_fontaine_b"
-      ],
-      "desc": "22 点防御。主动技能（2 点，每回合一次）：恢复全体友军 2 点生命。"
-    },
-    {
-      "id": "hq_nat_natlan",
-      "name": "圣火竞技场",
-      "type": "hq",
-      "nation": "natlan",
-      "element": "fire",
-      "defense": 20,
-      "abilities": [
-        "hq_natlan",
-        "nat_natlan_a",
-        "nat_natlan_b"
-      ],
-      "desc": "20 点防御。被动：我方回合开始时，一个友军单位攻击力 +1。"
-    },
-    {
-      "id": "hq_nat_snezhnaya",
-      "name": "冬宫",
-      "type": "hq",
-      "nation": "snezhnaya",
-      "element": "ice",
-      "defense": 24,
-      "abilities": [
-        "hq_snezhnaya",
-        "nat_snezhnaya_a",
-        "nat_snezhnaya_b"
-      ],
-      "desc": "24 点防御。主动技能（2 点，每回合一次）：压制 1 个敌方单位 1 回合。"
-    },
-    {
-      "id": "hq_default",
-      "name": "联合指挥部",
-      "type": "hq",
-      "nation": "mondstadt",
-      "element": "none",
-      "defense": 20,
-      "abilities": [],
-      "desc": "最朴素的总部：20 点防御，没有任何特效。测试与兜底用。"
-    }
-  ]
+	"schema_version": 2,
+	"_note": "总部卡（HQ）。每套牌组必须且只能带 1 张，不进牌库、不抽上手，开局自动部署到己方支援线 0 号格。开场显示在支援线最左侧，被打掉就输。nation = 所属国，组卡时总部必须属于主国。hq_default 是 M1/M2 测试与兜底用的无特效总部。",
+	"hqs": [
+		{
+			"id": "hq_nat_mondstadt",
+			"name": "西风大教堂",
+			"type": "hq",
+			"nation": "mondstadt",
+			"element": "wind",
+			"defense": 20,
+			"abilities": [
+				"hq_mondstadt"
+			],
+			"desc": "20 点防御。主动技能（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。"
+		},
+		{
+			"id": "hq_nat_liyue",
+			"name": "玉京台",
+			"type": "hq",
+			"nation": "liyue",
+			"element": "geo",
+			"defense": 24,
+			"abilities": [
+				"hq_liyue"
+			],
+			"desc": "24 点防御，全总部最厚。被动：我方回合开始时获得 1 点指挥点。"
+		},
+		{
+			"id": "hq_nat_inazuma",
+			"name": "天守阁",
+			"type": "hq",
+			"nation": "inazuma",
+			"element": "lightning",
+			"defense": 18,
+			"abilities": [
+				"hq_inazuma"
+			],
+			"desc": "18 点防御，偏进攻。主动技能（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。"
+		},
+		{
+			"id": "hq_nat_sumeru",
+			"name": "净善宫",
+			"type": "hq",
+			"nation": "sumeru",
+			"element": "geo",
+			"defense": 20,
+			"abilities": [
+				"hq_sumeru"
+			],
+			"desc": "20 点防御。主动技能（2 点，每回合一次）：抽 1 张牌。"
+		},
+		{
+			"id": "hq_nat_fontaine",
+			"name": "沫芒宫",
+			"type": "hq",
+			"nation": "fontaine",
+			"element": "water",
+			"defense": 22,
+			"abilities": [
+				"hq_fontaine"
+			],
+			"desc": "22 点防御。主动技能（2 点，每回合一次）：恢复全体友军 2 点生命。"
+		},
+		{
+			"id": "hq_nat_natlan",
+			"name": "圣火竞技场",
+			"type": "hq",
+			"nation": "natlan",
+			"element": "fire",
+			"defense": 20,
+			"abilities": [
+				"hq_natlan"
+			],
+			"desc": "20 点防御。被动：我方回合开始时，一个友军单位攻击力 +1。"
+		},
+		{
+			"id": "hq_nat_snezhnaya",
+			"name": "冬宫",
+			"type": "hq",
+			"nation": "snezhnaya",
+			"element": "ice",
+			"defense": 24,
+			"abilities": [
+				"hq_snezhnaya"
+			],
+			"desc": "24 点防御。主动技能（2 点，每回合一次）：压制 1 个敌方单位 1 回合。"
+		},
+		{
+			"id": "hq_default",
+			"name": "联合指挥部",
+			"type": "hq",
+			"nation": "mondstadt",
+			"element": "none",
+			"defense": 20,
+			"abilities": [],
+			"desc": "最朴素的总部：20 点防御，没有任何特效。测试与兜底用。"
+		}
+	]
 }

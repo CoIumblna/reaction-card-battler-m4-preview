@@ -112,6 +112,10 @@ var _ai_side: String = ""
 var _ai_phase: int = 0
 ## 本回合 AI 已经打出的指令卡张数（一次只打一张，用它限流）。
 var _ai_orders_played: int = 0
+## 国情值 payoff 的结算深度。payoff 自己也会打 charge_event（枫丹「辩护」就会），
+## 不挡就会出现「辩护 → +1 国情值 → 再触发辩护 → …」的无限递归，
+## 实测直接把枫丹打成 0% 胜率（每局都在结算里炸掉）。
+var _payoff_depth: int = 0
 var _ai_done_phases: Array[String] = []
 
 
@@ -392,6 +396,10 @@ func charge_event(owner: String, event: String, amount: int = 1) -> void:
 
 ## 达到阈值就自动结算 payoff（从低到高，一次最多结算一条，避免 3+6 同时触发时刷屏）。
 func _check_payoffs(owner: String) -> void:
+	# 只允许「一次事件最多结算一层 payoff」——
+	# 结算过程中打出来的国情值事件不会立刻再触发一轮，否则会递归。
+	if _payoff_depth > 0:
+		return
 	var nid := str(nation_id.get(owner, ""))
 	var n := nation_table.get_nation(nid)
 	if n.is_empty():
@@ -416,7 +424,9 @@ func _check_payoffs(owner: String) -> void:
 			e["also"] = also
 		var who := "我方" if owner == "player" else "敌方"
 		_log("%s国情值触发「%s」" % [who, str(p.get("name", ""))])
+		_payoff_depth += 1
 		_apply_effect_on_targets(hq, e, {}, str(p.get("name", "")))
+		_payoff_depth -= 1
 		if bool(p.get("clear", true)):
 			nation_charge[owner] = maxi(0, int(nation_charge.get(owner, 0)) - th)
 		return
@@ -517,6 +527,12 @@ func _dispatch_turn_start(owner: String) -> void:
 				var kind := str(e.get("kind", ""))
 				var val := int(e.get("value", 0))
 				var scope := str(e.get("scope", "self"))
+				# every：每 N 个「自己的回合」才生效一次（总部被动都靠它压强度）。
+				# 用 _turn_of(owner) 而不是 turn —— turn 只在玩家回合 +1，
+				# 拿它判敌方就会算错节奏。放在 kind 分派之前，ramp / stat_mod / heal 都能用。
+				var every := maxi(1, int(e.get("every", 1)))
+				if every > 1 and _turn_of(owner) % every != 0:
+					continue
 				if kind == "ramp":
 					_gain(owner, val)
 					continue
@@ -958,6 +974,12 @@ func _ai_use_skills(owner: String) -> bool:
 ## 为什么放在最前：流派技能每回合回复、不消耗行动，AI 如果拖到最后才用，
 ## 经常因为能量被指令卡花光而永远用不出来 —— 七国的卖点就白设计了。
 func _ai_use_hq_style(owner: String) -> bool:
+	# 【先试总部的「本国被动/主动」】hq_<nation> 这条是各国总部的招牌能力
+	# （蒙德 +2 攻、稻妻 4 伤、须弥 抽 1…）。它不在 nation_state 的 style_a/b 里，
+	# 如果 AI 不主动找它，就只有璃月（turn_start 自动 ramp）白吃收益，
+	# 别的国家的总部技能永远沉睡 —— 那等于给璃月送一个永久优势。
+	if _ai_use_hq_basic(owner):
+		return true
 	var st := nation_state(owner)
 	for key in ["style_a", "style_b"]:
 		var sk = st.get(key, {})
@@ -975,6 +997,30 @@ func _ai_use_hq_style(owner: String) -> bool:
 			if tgt == null:
 				continue
 		return use_hq_active(owner, eid, tgt)
+	return false
+
+
+## 总部的招牌技能（hq_<nation>）。只挑 trigger=active 的那条；passive 的不用管
+## （turn_start/passive 由 _dispatch_turn_start / stat_of 自动结算）。
+func _ai_use_hq_basic(owner: String) -> bool:
+	var hq := _hq_of(owner)
+	if hq == null or hq.hp <= 0:
+		return false
+	for eid in hq.abilities:
+		var key := str(eid)
+		if key.begins_with("nat_"):
+			continue        # 流派技能留给 _ai_use_hq_style 处理
+		var e := effect_engine.get_effect(key)
+		if e.is_empty() or str(e.get("trigger", "")) != "active":
+			continue
+		var need := str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+		var tgt: Unit = null
+		if need:
+			tgt = _ai_order_target(owner, _skill_as_card(e, key))
+			if tgt == null:
+				continue
+		if use_hq_active(owner, key, tgt):
+			return true
 	return false
 
 
@@ -1552,7 +1598,9 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 	if nu.is_blitz():nu.reset_actions()
 	else:nu.block_actions()
 	# 璃月「重嶂」是国情不是单位属性：只有璃月阵营的单位挨打才累计层数。
-	nu.bulwark_enabled = str(nation_id.get(owner, "")) == "liyue"
+	# 重嶂只给「大件」（cost >= 5）：剧情上重嶂是千岩军重甲与仙人护体，
+	# 小兵也挨打就涨层会让璃月的前期就变成打不穿（实测 deck_02 对快攻 92%）。
+	nu.bulwark_enabled = str(nation_id.get(owner, "")) == "liyue" and card.cost >= 5
 	# 锁国令：场地写着「我方全体获得烟幕」时，之后进场的单位也要在烟幕里，
 	# 否则这条卡就只保护铺场那一刻在场的单位，跟卡面写的不一致。
 	if _field_grants_smoke(owner):
@@ -1864,7 +1912,12 @@ func _doctrine_bonus(owner: String, unit_class: String, stat: String) -> int:
 	for u in units_on_board(owner):
 		if u != null and u.hp > 0 and u.unit_class == unit_class:
 			same += 1
-	if same < 2:
+	# 门槛从 2 提到 3：至冬单位 23 个步兵，>=2 等于「几乎全场 +1/+1」，
+	# 实测七国矩阵里至冬平均 74.6%（最高的一个），是这套机制给过头了。
+	if same < 3:
+		return 0
+	# 只加攻击不加防御：体系作战是「打法」，不该顺带把线焊死。
+	if stat != "attack":
 		return 0
 	return 1
 
@@ -1916,9 +1969,12 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 		for u in units_on_board(unit.owner):
 			if u != null and u.hp > 0 and (u.is_alpine() or u.is_pincer()):
 				stance += 1
-		if stance >= 5:
+		# 【门槛为什么这么低】AI 不会主动摆位，要求 4~5 个 alpine/pincer 在场
+		# 等于这套机制在 AI 手里永远不触发（实测蒙德因此只有 28% 平均）。
+		# 玩家手摆时本来就能靠站位吃更多，门槛低一点不会让玩家变无敌。
+		if stance >= 3:
 			res += 2
-		elif stance >= 3:
+		elif stance >= 1:
 			res += 1
 	elif stat == "defense":
 		# 固守：防御 +2（它同时也被禁止移动）
@@ -3039,7 +3095,12 @@ func _ai_attack_targets(owner:String) -> Array[Unit]:
 	var out:Array[Unit] = []
 	var fst:Array[Unit] = []
 	var sec:Array[Unit] = []
-	out.append(_opposite_hq(owner))
+	# 【总部不排第一】原来把敌方总部放在候选第一位，AI 一有机会就冲脸，
+	# 打不死也照打 —— 等于每个回合白送一次攻击。现在只有「这一下能打死」
+	# 才把总部放前面，否则先处理场上单位。
+	var ehq := _opposite_hq(owner)
+	if ehq != null and ehq.hp > 0:
+		out.append(ehq)
 	for l in Board.LINES:
 		for u in board.units_in(l):
 			if u == _opposite_hq(owner):continue
@@ -3050,6 +3111,31 @@ func _ai_attack_targets(owner:String) -> Array[Unit]:
 					fst.append(u)
 	for u in fst:out.append(u)
 	for u in sec:out.append(u)
+	# 【总部什么时候该打】纯「能打死才打」会让快攻牌组永远赢不了
+	# （实测：低费蒙德对任何国家都只有 15%，回合数拖到 21+），
+	# 但「一有机会就冲脸」又会让 AI 白送攻击、被护卫反杀。
+	# 折中成四条：
+	#   1. 这一下能打死 → 打；
+	#   2. 对面场上没有可打单位 → 只能打总部；
+	#   3. 我方场上单位比对面多 ≥2（换血换得过）→ 打总部施压；
+	#   4. 敌方总部血量 ≤ 40% → 收尾。
+	if ehq != null and ehq.hp > 0:
+		var reach := 0
+		for u2 in units_on_board(owner):
+			if u2 != null and u2.hp > 0 and not u2.has_attacked:
+				reach += maxi(0, stat_of(u2, "attack"))
+		var my_n := units_on_board(owner).size()
+		var foe_n := units_on_board(_opposite(owner)).size()
+		var max_hp := maxi(1, ehq.max_hp)
+		var push := reach >= ehq.hp \
+			or fst.is_empty() and sec.is_empty() \
+			or my_n >= foe_n + 2 \
+			or float(ehq.hp) <= 0.4 * float(max_hp)
+		out.erase(ehq)
+		if push:
+			out.insert(0, ehq)
+		else:
+			out.append(ehq)
 	return out
 
 

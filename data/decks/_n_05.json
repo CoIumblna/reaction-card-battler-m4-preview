@@ -1,0 +1,113 @@
+{
+ "_note": "枫丹消耗：治疗护盾磨到底，盟国冰系压制对手节奏。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 枫丹 / 盟国 至冬，盟国卡 10 张上限 12）",
+ "name": "沫芒审判",
+ "nation": "fontaine",
+ "ally_nation": "snezhnaya",
+ "hq": "hq_default",
+ "cards": [
+  {
+   "id": "a013",
+   "count": 1
+  },
+  {
+   "id": "a020",
+   "count": 2
+  },
+  {
+   "id": "a027",
+   "count": 1
+  },
+  {
+   "id": "a031",
+   "count": 2
+  },
+  {
+   "id": "a033",
+   "count": 2
+  },
+  {
+   "id": "a035",
+   "count": 2
+  },
+  {
+   "id": "a037",
+   "count": 1
+  },
+  {
+   "id": "a041",
+   "count": 2
+  },
+  {
+   "id": "ao074",
+   "count": 2
+  },
+  {
+   "id": "ao259",
+   "count": 2
+  },
+  {
+   "id": "ao295",
+   "count": 2
+  },
+  {
+   "id": "f24",
+   "count": 1
+  },
+  {
+   "id": "g063",
+   "count": 1
+  },
+  {
+   "id": "g064",
+   "count": 1
+  },
+  {
+   "id": "g065",
+   "count": 1
+  },
+  {
+   "id": "g066",
+   "count": 1
+  },
+  {
+   "id": "g067",
+   "count": 1
+  },
+  {
+   "id": "g069",
+   "count": 1
+  },
+  {
+   "id": "g070",
+   "count": 1
+  },
+  {
+   "id": "g073",
+   "count": 1
+  },
+  {
+   "id": "g074",
+   "count": 1
+  },
+  {
+   "id": "g075",
+   "count": 1
+  },
+  {
+   "id": "o006",
+   "count": 1
+  },
+  {
+   "id": "s004",
+   "count": 2
+  },
+  {
+   "id": "s005",
+   "count": 2
+  },
+  {
+   "id": "water_blade",
+   "count": 4
+  }
+ ]
+}

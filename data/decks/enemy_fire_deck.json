@@ -7,7 +7,7 @@
  "cards": [
   {
    "id": "a005",
-   "count": 1
+   "count": 2
   },
   {
    "id": "a006",
@@ -38,32 +38,24 @@
    "count": 2
   },
   {
-   "id": "ao027",
+   "id": "ao038",
    "count": 2
   },
   {
-   "id": "ao031",
+   "id": "ao047",
    "count": 2
   },
   {
-   "id": "ao088",
+   "id": "ao065",
    "count": 2
   },
   {
-   "id": "ao132",
-   "count": 2
-  },
-  {
-   "id": "ao384",
+   "id": "ao066",
    "count": 2
   },
   {
    "id": "f25",
    "count": 1
-  },
-  {
-   "id": "fire_bolt",
-   "count": 2
   },
   {
    "id": "fire_mage",
@@ -95,15 +87,15 @@
   },
   {
    "id": "g081",
-   "count": 1
+   "count": 2
   },
   {
    "id": "g082",
-   "count": 1
+   "count": 2
   },
   {
-   "id": "o036",
-   "count": 1
+   "id": "o060",
+   "count": 2
   }
  ]
 }

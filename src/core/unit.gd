@@ -161,7 +161,7 @@ func take_damage(amount: int) -> int:
 		# 放在这里而不是 battle 的 6 个伤害入口，是因为「受了多少伤」只有这里知道真值
 		# （护盾吸收、辩护抵消、重嶂减免都已经算过，进不来就不会误记）。
 		# 总部不吃重嶂（HQ 没有 bulwark 语义），所以跳过 is_hq。
-		if bulwark_enabled and not is_hq and bulwark < 2:
+		if bulwark_enabled and not is_hq and bulwark < 1:
 			damage_taken += amount
 			bulwark_progress += amount
 			while bulwark_progress >= 3 and bulwark < 2:
@@ -304,8 +304,10 @@ func ignores_guard() -> bool:
 	return unit_class == "artillery" || unit_class == "bomber"
 
 ## 重嶂的攻/防加成（battle.stat_of 调，层数最多 2）。
+## 上限 1 层（原 2 层）：每层是「受伤 -1 + 攻击 +1」，2 层等于一件永久重甲 2，
+## 七国里没有任何别的国情值能有这种量级的常驻收益。实测 2 层时璃月对全国家 74%。
 func bulwark_bonus() -> int:
-	return clampi(bulwark, 0, 2)
+	return clampi(bulwark, 0, 1)
 
 
 ## 被封印（眼狩令）：关键词与主动技能全部失效。状态用 buff kind="sealed" 表示。

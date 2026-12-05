@@ -43,6 +43,22 @@ func _initialize() -> void:
 	var all_cards: Array = DataLoader.load_cards()
 	var base_deck: Array = []
 	var enemy_deck: Array = []
+	# --deck-a / --deck-b：指定两套真实牌组（七国互打用）。
+	# 不带这两个参数时是镜像对局（旧行为），量的是「卡池平衡 + 先后手」。
+	var deck_a := str(args.get("deck-a", ""))
+	var deck_b := str(args.get("deck-b", ""))
+	var hq_a: Dictionary = {}
+	var hq_b: Dictionary = {}
+	if deck_a != "":
+		base_deck = DataLoader.load_deck("res://data/decks/%s" % deck_a)
+		hq_a = DataLoader.load_deck_hq("res://data/decks/%s" % deck_a)
+		enemy_deck = DataLoader.load_deck("res://data/decks/%s" % (deck_b if deck_b != "" else deck_a))
+		hq_b = DataLoader.load_deck_hq("res://data/decks/%s" % (deck_b if deck_b != "" else deck_a))
+		if base_deck.is_empty() or enemy_deck.is_empty():
+			printerr("[balance_sim] --deck-a/--deck-b 读不出牌组")
+			quit(2)
+			return
+		real_decks = false
 	if real_decks:
 		base_deck = DataLoader.load_deck("res://data/decks/player_deck.json")
 		# 镜像对局：两边同牌组同总部，量出来的胜率才是「卡池平衡 + 先后手」，
@@ -84,7 +100,12 @@ func _initialize() -> void:
 		var player := Unit.from_dict({ "id": "player", "name": "旅行者", "hp": PLAYER_HP })
 		var enemy := Unit.from_dict({ "id": "enemy", "name": "训练假人", "hp": 9999 })
 		var enemies: Array[Unit] = [enemy]
-		b.setup(player, enemies, base_deck, table, seed_value, {}, {}, enemy_deck)
+		b.setup(player, enemies, base_deck, table, seed_value, hq_a, hq_b, enemy_deck)
+		# 带指定牌组时还要把「主国」告诉 core，否则国情值/流派技能/至冬体系作战都不生效。
+		if deck_a != "":
+			b.set_nation("player", DataLoader.load_deck_nation("res://data/decks/%s" % deck_a))
+			b.set_nation("enemy", DataLoader.load_deck_nation(
+				"res://data/decks/%s" % (deck_b if deck_b != "" else deck_a)))
 		var result := b.run_auto(max_turns)
 		turns_sum += b.turn
 		var player_first: bool = b.first_move == "player"

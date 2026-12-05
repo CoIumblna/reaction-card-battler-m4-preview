@@ -6,35 +6,23 @@
  "hq": "hq_nat_liyue",
  "cards": [
   {
-   "id": "a013",
+   "id": "a049",
    "count": 2
   },
   {
-   "id": "a020",
-   "count": 1
-  },
-  {
-   "id": "a037",
-   "count": 1
-  },
-  {
-   "id": "a049",
-   "count": 1
-  },
-  {
-   "id": "a051",
-   "count": 1
-  },
-  {
    "id": "a058",
-   "count": 1
+   "count": 2
   },
   {
    "id": "a060",
-   "count": 1
+   "count": 2
   },
   {
    "id": "a061",
+   "count": 2
+  },
+  {
+   "id": "ao100",
    "count": 1
   },
   {
@@ -42,15 +30,11 @@
    "count": 2
   },
   {
-   "id": "g019",
+   "id": "f22",
    "count": 1
   },
   {
    "id": "g020",
-   "count": 1
-  },
-  {
-   "id": "g021",
    "count": 1
   },
   {
@@ -59,10 +43,6 @@
   },
   {
    "id": "g023",
-   "count": 1
-  },
-  {
-   "id": "g024",
    "count": 1
   },
   {
@@ -82,32 +62,12 @@
    "count": 1
   },
   {
-   "id": "g029",
-   "count": 1
-  },
-  {
    "id": "g030",
-   "count": 1
-  },
-  {
-   "id": "g031",
-   "count": 1
+   "count": 2
   },
   {
    "id": "g032",
-   "count": 1
-  },
-  {
-   "id": "g033",
-   "count": 1
-  },
-  {
-   "id": "g034",
-   "count": 1
-  },
-  {
-   "id": "g035",
-   "count": 1
+   "count": 2
   },
   {
    "id": "g036",
@@ -115,6 +75,18 @@
   },
   {
    "id": "guarder",
+   "count": 2
+  },
+  {
+   "id": "o005",
+   "count": 2
+  },
+  {
+   "id": "o006",
+   "count": 2
+  },
+  {
+   "id": "o063",
    "count": 2
   },
   {
@@ -131,10 +103,6 @@
   },
   {
    "id": "tank",
-   "count": 1
-  },
-  {
-   "id": "water_blade",
    "count": 2
   }
  ]

@@ -7,15 +7,15 @@
  "cards": [
   {
    "id": "a002",
-   "count": 2
+   "count": 1
   },
   {
    "id": "a003",
-   "count": 2
+   "count": 1
   },
   {
    "id": "a011",
-   "count": 2
+   "count": 1
   },
   {
    "id": "a018",
@@ -23,7 +23,7 @@
   },
   {
    "id": "a029",
-   "count": 2
+   "count": 1
   },
   {
    "id": "a032",
@@ -31,10 +31,18 @@
   },
   {
    "id": "a039",
-   "count": 2
+   "count": 1
   },
   {
    "id": "a062",
+   "count": 2
+  },
+  {
+   "id": "ao057",
+   "count": 2
+  },
+  {
+   "id": "ao103",
    "count": 1
   },
   {
@@ -47,11 +55,11 @@
   },
   {
    "id": "fighter",
-   "count": 2
+   "count": 1
   },
   {
    "id": "footman",
-   "count": 3
+   "count": 4
   },
   {
    "id": "g002",
@@ -79,19 +87,23 @@
   },
   {
    "id": "g012",
-   "count": 2
+   "count": 1
   },
   {
    "id": "g013",
    "count": 1
   },
   {
-   "id": "g015",
-   "count": 1
+   "id": "g014",
+   "count": 2
   },
   {
-   "id": "g016",
-   "count": 1
+   "id": "o008",
+   "count": 2
+  },
+  {
+   "id": "o009",
+   "count": 2
   },
   {
    "id": "s002",
@@ -99,11 +111,11 @@
   },
   {
    "id": "s007",
-   "count": 2
+   "count": 1
   },
   {
    "id": "wind_mage",
-   "count": 2
+   "count": 1
   }
  ]
 }
