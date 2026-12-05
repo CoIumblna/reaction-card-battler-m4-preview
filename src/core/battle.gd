@@ -1333,6 +1333,25 @@ func _dispatch_effects(src: Unit, trigger: String, extra: Dictionary = {}) -> vo
 
 ## 把一条特效作用到它 scope 指向的目标上。返回是否真的结算了（写日志也算）。
 func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
+	# 一条特效 = 主效果 + 若干「追加效果」(e["also"])。
+	# 七圣的很多技能是两段的（造成伤害并治疗自己 / 全体治疗并召唤），
+	# 与其为每种组合新增 kind，不如让特效自己带一串追加项。
+	var ok := _apply_one_effect(src, e, extra, caption)
+	var also: Array = e.get("also", [])
+	for sub in also:
+		if typeof(sub) != TYPE_DICTIONARY:
+			continue
+		var se: Dictionary = (sub as Dictionary).duplicate()
+		if not se.has("scope"):
+			se["scope"] = str(e.get("scope", ""))
+		if not se.has("id"):
+			se["id"] = str(e.get("id", ""))
+		_apply_one_effect(src, se, extra.duplicate(), caption)
+	return ok
+
+
+## 结算一条特效本身（不处理 also）。外部统一走 _apply_effect_on_targets。
+func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
 	var kind := str(e.get("kind", ""))
 	# 指令卡没有「施法单位」，借总部的 owner 结算；日志要显示卡名而不是总部名。
 	var who_name: String = caption if caption != "" else src.display_name
@@ -1424,6 +1443,19 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, capti
 				board.move(str(bpos[0]), int(bpos[1]), back_line, slit)
 				t.has_moved = false
 				_log("%s的「%s」把%s逼退了" % [who_name, str(e.get("name", "")), t.display_name])
+			"splash":
+				# 穿透伤害：七圣的「对所有后台角色造成 N 点穿透伤害」。
+				# 打到目标所在线的其它单位（不含目标自己、不含总部、不吃护盾）。
+				var svalue := int(e.get("value", 1))
+				var sname := str(e.get("name", ""))
+				var starget: Unit = extra.get("target")
+				if starget != null and starget is Unit:
+					_damage_standby(starget, svalue, sname)
+				else:
+					for t2 in _effect_targets(src, "all_enemy", {}):
+						if t2 != null and t2.hp > 0 and not t2.is_hq:
+							_damage_standby(t2, svalue, sname)
+				_log("%s的「%s」对同阵线的其它单位造成 %d 点穿透伤害" % [who_name, sname, svalue])
 			"execute":
 				# 处决：只看当前攻击力（不含 buff），够小就直接消灭
 				if t.is_hq:

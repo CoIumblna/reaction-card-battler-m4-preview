@@ -14,7 +14,7 @@ var warnings: Array[String] = []
 
 const KNOWN_EFFECT_KINDS := ["damage", "status", "aura", "shield", "heal", "dot", "disable", "stat_mod"]
 const KNOWN_CARD_KINDS := ["damage", "shield", "heal", "draw", "buff", "energy",
-	"stat_mod", "suppress", "bounce", "mill", "execute", "summon", "ramp",
+	"stat_mod", "suppress", "bounce", "mill", "execute", "splash", "summon", "ramp",
 	"deny_draw", "reduce_damage"]
 ## M4 扩到 17 条（见 data/tables/keywords.json）。重甲带档位写作 "heavy_armor:1"。
 const KNOWN_KEYWORDS := ["blitz", "guard", "smokescreen", "fury", "ambush",

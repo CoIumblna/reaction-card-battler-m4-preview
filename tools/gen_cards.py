@@ -365,28 +365,159 @@ def clone_for(card_id, base_id, suffix="", owner_name=""):
 
 ## 七圣的「元素爆发」原文 → 一条主动技能的 kind / scope / value。
 ## 只做「文本里明确出现的机制」，不猜；猜不出来就不给主动技能（宁可没有，也不要加错的）。
+SUMMON_TOKENS = {
+    '兔兔伯爵': ('token_bunny', '兔兔伯爵', 1, 2),
+    '蔷薇雷光': ('token_thorn', '蔷薇雷光', 2, 2),
+    '暴风之眼': ('token_eye', '暴风之眼', 1, 3),
+    '蒲公英领域': ('token_dandelion', '蒲公英领域', 1, 3),
+    '锅巴': ('token_guoba', '锅巴', 2, 2),
+    '雷兽之盾': ('token_shield', '雷兽之盾', 1, 4),
+    '奥兹': ('token_oz', '奥兹', 2, 2),
+    '柯里安巴': ('token_curry', '柯里安巴', 2, 2),
+    '冰灵珠': ('token_frost', '冰灵珠', 1, 3),
+    '光降之剑': ('token_sword', '光降之剑', 3, 2),
+    '寒冰之棱': ('token_spike', '寒冰之棱', 2, 2),
+    '月之领域': ('token_moon', '月之领域', 1, 3),
+    '普世欢腾': ('token_celebration', '普世欢腾', 1, 3),
+}
+
+
+def _first_int(pat, t, default=0):
+    m = re.search(pat, t)
+    if not m:
+        return default
+    try:
+        return int(m.group(1))
+    except Exception:
+        return default
+
+
 def burst_active_spec(text, element):
-    t = str(text or "")
+    """把元素爆发原文转成 {kind, scope, value, desc, also, cost}。认不出就不给（不猜）。"""
+    t = str(text or '').replace('\n', ' ')
     if not t:
         return None
-    if ('治疗' in t) or ('恢复' in t):
-        return {'kind': 'heal', 'scope': 'friendly_unit', 'value': 4,
-                'desc': '主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。'}
-    if '护盾' in t:
-        return {'kind': 'shield', 'scope': 'friendly_unit', 'value': 3,
-                'desc': '主动（2 点）：给 1 个友军 3 点护盾。每回合一次。'}
-    if ('抽' in t) or ('摸' in t):
-        return {'kind': 'draw', 'scope': 'self', 'value': 1,
-                'desc': '主动（2 点）：抽 1 张牌。每回合一次。'}
-    if ('切换' in t) or ('退回' in t) or ('击退' in t):
-        return {'kind': 'bounce', 'scope': 'enemy_unit', 'value': 1,
-                'desc': '主动（2 点）：将 1 个敌方单位退回支援阵线。每回合一次。'}
-    if ('召唤' in t) or ('召唤物' in t):
-        return {'kind': 'summon', 'scope': 'self', 'value': 1,
-                'desc': '主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。',
-                'unit': {'id': 'token_spirit', 'name': '元素精灵', 'attack': 1, 'hp': 2}}
-    return {'kind': 'damage', 'scope': 'enemy_unit', 'value': 3,
-            'desc': '主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。'}
+
+    dmg = _first_int(r'造成\s*(\d+)\s*点', t, 0)
+    splash = _first_int(r'后台(?:角色|敌人)?造成\s*(\d+)\s*点穿透', t, 0)
+    if splash == 0:
+        splash = _first_int(r'穿透伤害', t.replace('点穿透伤害', '1点穿透伤害'), 0)
+        if '穿透伤害' in t and splash == 0:
+            splash = 1
+    heal_self = _first_int(r'治疗(?:本角色|自身|此角色|自己)\s*(\d+)\s*点', t, 0)
+    heal_all = _first_int(r'治疗我方(?:所有|全体)角色\s*(\d+)\s*点', t, 0)
+    heal_one = _first_int(r'治疗我方受伤最多的角色\s*(\d+)\s*点', t, 0)
+    draw = _first_int(r'(?:抓|抽)\s*(\d+)\s*张', t, 0)
+    has_shield = ('护盾' in t) or ('护体' in t)
+    summon_name = ''
+    m = re.search(r'召唤(\S+?)[，。；]', t)
+    if m:
+        summon_name = m.group(1)
+    else:
+        for key in SUMMON_TOKENS:
+            if ('召唤' + key) in t or ('生成' + key) in t:
+                summon_name = key
+                break
+    has_attach = '附属' in t
+
+    also = []
+    if splash > 0:
+        also.append({'kind': 'splash', 'value': splash, 'name': '穿透'})
+    if heal_self > 0:
+        also.append({'kind': 'heal', 'scope': 'self', 'value': heal_self, 'name': '治疗'})
+    if heal_all > 0:
+        also.append({'kind': 'heal', 'scope': 'all_friendly', 'value': heal_all, 'name': '治疗'})
+    if heal_one > 0:
+        also.append({'kind': 'heal', 'scope': 'friendly_unit', 'value': heal_one, 'name': '治疗'})
+    if draw > 0:
+        also.append({'kind': 'draw', 'scope': 'self', 'value': draw, 'name': '抽牌'})
+    if has_shield:
+        also.append({'kind': 'shield', 'scope': 'friendly_unit', 'value': 2, 'name': '护盾'})
+    if summon_name:
+        spec = SUMMON_TOKENS.get(summon_name)
+        if spec is None:
+            spec = ('token_summon', summon_name[:6], 1, 2)
+        also.append({'kind': 'summon', 'scope': 'self', 'value': 1, 'name': summon_name,
+                     'unit': {'id': spec[0], 'name': spec[1], 'attack': spec[2], 'hp': spec[3]}})
+    elif '生成' in t and (not also) and dmg == 0:
+        # 纯「生成 XXX」没有伤害 —— 当作召唤 1 个 1/2 衍生物
+        also.append({'kind': 'summon', 'scope': 'self', 'value': 1, 'name': '衍生物',
+                     'unit': {'id': 'token_gen', 'name': '衍生物', 'attack': 1, 'hp': 2}})
+    if has_attach and dmg > 0:
+        also.append({'kind': 'stat_mod', 'stat': 'attack', 'scope': 'self', 'value': 1, 'name': '强化'})
+
+    if dmg <= 0:
+        if also:
+            # 纯辅助型爆发：把第一个追加项提为主效果，其余留在 also
+            main = also.pop(0)
+            main = dict(main)
+            main['desc_extra'] = also
+            return _pack(main, also, 2)
+        return None
+
+    cost = 2
+    if dmg >= 6:
+        cost = 3
+    elif dmg >= 4 and also:
+        cost = 3
+    return _pack({'kind': 'damage', 'scope': 'enemy_unit', 'value': dmg}, also, cost)
+
+
+def _pack(main, also, cost):
+    """把主效果 + 追加效果拼成一条特效 dict，并写一句 KARDS 风格的说明。"""
+    parts = []
+    kind = main['kind']
+    v = int(main.get('value', 0))
+    if kind == 'damage':
+        parts.append('对 1 个敌方单位造成 %d 点伤害' % v)
+    elif kind == 'heal':
+        if main.get('scope') == 'all_friendly':
+            parts.append('恢复全体友军 %d 点生命' % v)
+        else:
+            parts.append('恢复 1 个友军 %d 点生命' % v)
+    elif kind == 'shield':
+        parts.append('给 1 个友军 %d 点护盾' % v)
+    elif kind == 'draw':
+        parts.append('抽 %d 张牌' % v)
+    elif kind == 'summon':
+        un = main.get('unit', {})
+        parts.append('召唤 %d 个 %s（%d/%d）' % (v, un.get('name', '衍生物'),
+                                               int(un.get('attack', 1)), int(un.get('hp', 1))))
+    elif kind == 'bounce':
+        parts.append('逼退 1 个敌方单位')
+    elif kind == 'suppress':
+        parts.append('压制 1 个敌方单位')
+    elif kind == 'ramp':
+        parts.append('获得 %d 点指挥点' % v)
+    for a in also:
+        ak = a.get('kind')
+        av = int(a.get('value', 0))
+        if ak == 'splash':
+            parts.append('并对同阵线的其它敌方单位造成 %d 点穿透伤害' % av)
+        elif ak == 'heal':
+            if a.get('scope') == 'all_friendly':
+                parts.append('并恢复全体友军 %d 点生命' % av)
+            elif a.get('scope') == 'self':
+                parts.append('并恢复自身 %d 点生命' % av)
+            else:
+                parts.append('并恢复 1 个友军 %d 点生命' % av)
+        elif ak == 'draw':
+            parts.append('并抽 %d 张牌' % av)
+        elif ak == 'shield':
+            parts.append('并获得 %d 点护盾' % av)
+        elif ak == 'summon':
+            un = a.get('unit', {})
+            parts.append('并召唤 %s（%d/%d）' % (un.get('name', '衍生物'),
+                                               int(un.get('attack', 1)), int(un.get('hp', 1))))
+        elif ak == 'stat_mod':
+            parts.append('并使自身攻击力 +%d' % av)
+    desc = '主动（%d 点，每回合一次）：%s。' % (cost, '，'.join(parts))
+    out = dict(main)
+    out['cost'] = cost
+    out['desc'] = desc
+    if also:
+        out['also'] = also
+    return out
 
 
 def build_units(gcg):
@@ -438,12 +569,15 @@ def build_units(gcg):
                 e = {
                     'id': eid, 'name': bname, 'desc': spec['desc'],
                     'trigger': 'active', 'scope': spec['scope'], 'kind': spec['kind'],
-                    'value': spec['value'], 'cost': 2, 'once_per_turn': True,
+                    'value': spec['value'], 'cost': int(spec.get('cost', 2)),
+                    'once_per_turn': True,
                     'implemented': True, 'unique': True, 'owner': cid,
                     'src': '七圣召唤·元素爆发转译',
                 }
                 if 'unit' in spec:
                     e['unit'] = spec['unit']
+                if spec.get('also'):
+                    e['also'] = spec['also']
                 EFFECTS.append(e)
                 ab.append(eid)
                 cost_f += ACTIVE_PREMIUM

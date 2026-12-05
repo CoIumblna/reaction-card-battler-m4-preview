@@ -835,17 +835,24 @@
   {
    "id": "sk_g001_a",
    "name": "箭雨",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 2 点穿透伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g001",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 2,
+     "name": "穿透"
+    }
+   ]
   },
   {
    "id": "sk_g002",
@@ -864,17 +871,31 @@
   {
    "id": "sk_g002_a",
    "name": "凛冽轮舞",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 寒冰之棱（2/2）。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g002",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "寒冰之棱",
+     "unit": {
+      "id": "token_spike",
+      "name": "寒冰之棱",
+      "attack": 2,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g003",
@@ -894,23 +915,38 @@
   {
    "id": "sk_g003_a",
    "name": "蔷薇的雷光",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 蔷薇雷光（2/2），并使自身攻击力 +1。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g003",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "蔷薇雷光",
+     "unit": {
+      "id": "token_thorn",
+      "name": "蔷薇雷光",
+      "attack": 2,
+      "hp": 2
+     }
+    },
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g004",
@@ -928,9 +964,9 @@
   {
    "id": "sk_g004_a",
    "name": "闪耀奇迹♪",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：恢复全体友军 4 点生命。",
    "trigger": "active",
-   "scope": "friendly_unit",
+   "scope": "all_friendly",
    "kind": "heal",
    "value": 4,
    "cost": 2,
@@ -958,17 +994,26 @@
   {
    "id": "sk_g005_a",
    "name": "黎明",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 8 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 8,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g005",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g006",
@@ -987,7 +1032,7 @@
   {
    "id": "sk_g006_a",
    "name": "雷牙",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -997,7 +1042,16 @@
    "implemented": true,
    "unique": true,
    "owner": "g006",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g007",
@@ -1015,23 +1069,31 @@
   {
    "id": "sk_g007_a",
    "name": "风神之诗",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 暴风之眼（1/3）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g007",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "暴风之眼",
+     "unit": {
+      "id": "token_eye",
+      "name": "暴风之眼",
+      "attack": 1,
+      "hp": 3
+     }
+    }
+   ]
   },
   {
    "id": "sk_g008",
@@ -1049,17 +1111,31 @@
   {
    "id": "sk_g008_a",
    "name": "蒲公英之风",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：恢复全体友军 2 点生命，并召唤 蒲公英领域（1/3）。",
    "trigger": "active",
-   "scope": "friendly_unit",
+   "scope": "all_friendly",
    "kind": "heal",
-   "value": 4,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g008",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "蒲公英领域",
+     "unit": {
+      "id": "token_dandelion",
+      "name": "蒲公英领域",
+      "attack": 1,
+      "hp": 3
+     }
+    }
+   ]
   },
   {
    "id": "sk_g009",
@@ -1078,11 +1154,11 @@
   {
    "id": "sk_g009_a",
    "name": "美妙旅程",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1106,17 +1182,26 @@
   {
    "id": "sk_g010_a",
    "name": "大扫除",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g010",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g011",
@@ -1134,17 +1219,24 @@
   {
    "id": "sk_g011_a",
    "name": "至夜幻现",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 2 点穿透伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g011",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 2,
+     "name": "穿透"
+    }
+   ]
   },
   {
    "id": "sk_g012",
@@ -1163,10 +1255,10 @@
   {
    "id": "sk_g012_a",
    "name": "禁·风灵作成·柒伍同构贰型",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 大型风灵（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -1174,12 +1266,20 @@
    "unique": true,
    "owner": "g012",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "大型风灵",
+     "unit": {
+      "id": "token_summon",
+      "name": "大型风灵",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g013",
@@ -1197,11 +1297,11 @@
   {
    "id": "sk_g013_a",
    "name": "星命定轨",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 4,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1225,17 +1325,37 @@
   {
    "id": "sk_g014_a",
    "name": "最烈特调",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并恢复自身 2 点生命，并召唤 酒雾领域（1/2）。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
-   "value": 4,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g014",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "heal",
+     "scope": "self",
+     "value": 2,
+     "name": "治疗"
+    },
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "酒雾领域",
+     "unit": {
+      "id": "token_summon",
+      "name": "酒雾领域",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g015",
@@ -1253,11 +1373,11 @@
   {
    "id": "sk_g015_a",
    "name": "诞生式·大地之潮",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 4,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1282,10 +1402,10 @@
   {
    "id": "sk_g016_a",
    "name": "终命的圣礼",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 极寒的冰枪（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -1293,12 +1413,20 @@
    "unique": true,
    "owner": "g016",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "极寒的冰枪",
+     "unit": {
+      "id": "token_summon",
+      "name": "极寒的冰枪",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g017",
@@ -1316,23 +1444,31 @@
   {
    "id": "sk_g017_a",
    "name": "凝浪之光剑",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 光降之剑（3/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g017",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "光降之剑",
+     "unit": {
+      "id": "token_sword",
+      "name": "光降之剑",
+      "attack": 3,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g018",
@@ -1351,11 +1487,11 @@
   {
    "id": "sk_g018_a",
    "name": "苍翎的颂愿",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：恢复全体友军 1 点生命。",
    "trigger": "active",
-   "scope": "friendly_unit",
+   "scope": "all_friendly",
    "kind": "heal",
-   "value": 4,
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1385,7 +1521,7 @@
   {
    "id": "sk_g019_a",
    "name": "旋火轮",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -1413,11 +1549,11 @@
   {
    "id": "sk_g020_a",
    "name": "裁雨留虹",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1441,17 +1577,31 @@
   {
    "id": "sk_g021_a",
    "name": "斫雷",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 雷兽之盾（1/4）。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g021",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "雷兽之盾",
+     "unit": {
+      "id": "token_shield",
+      "name": "雷兽之盾",
+      "attack": 1,
+      "hp": 4
+     }
+    }
+   ]
   },
   {
    "id": "sk_g022",
@@ -1469,12 +1619,12 @@
   {
    "id": "sk_g022_a",
    "name": "天权崩玉",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 6 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 6,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
@@ -1497,12 +1647,12 @@
   {
    "id": "sk_g023_a",
    "name": "云开星落",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 7 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 7,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
@@ -1525,17 +1675,24 @@
   {
    "id": "sk_g024_a",
    "name": "天街巡游",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 3 点穿透伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g024",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 3,
+     "name": "穿透"
+    }
+   ]
   },
   {
    "id": "sk_g025",
@@ -1553,7 +1710,7 @@
   {
    "id": "sk_g025_a",
    "name": "仙法·救苦度厄",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -1581,23 +1738,36 @@
   {
    "id": "sk_g026_a",
    "name": "降众天华",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并召唤 冰灵珠（1/3）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g026",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "splash",
+     "value": 1,
+     "name": "穿透"
+    },
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "冰灵珠",
+     "unit": {
+      "id": "token_frost",
+      "name": "冰灵珠",
+      "attack": 1,
+      "hp": 3
+     }
+    }
+   ]
   },
   {
    "id": "sk_g027",
@@ -1616,17 +1786,25 @@
   {
    "id": "sk_g027_a",
    "name": "安神秘法",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并恢复自身 2 点生命。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 4,
-   "cost": 2,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g027",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "heal",
+     "scope": "self",
+     "value": 2,
+     "name": "治疗"
+    }
+   ]
   },
   {
    "id": "sk_g028",
@@ -1644,17 +1822,26 @@
   {
    "id": "sk_g028_a",
    "name": "凭此结契",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g028",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g029",
@@ -1673,10 +1860,10 @@
   {
    "id": "sk_g029_a",
    "name": "神女遣灵真诀",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 箓灵（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -1684,12 +1871,20 @@
    "unique": true,
    "owner": "g029",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "箓灵",
+     "unit": {
+      "id": "token_summon",
+      "name": "箓灵",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g030",
@@ -1708,11 +1903,11 @@
   {
    "id": "sk_g030_a",
    "name": "破嶂见旌仪",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1736,7 +1931,7 @@
   {
    "id": "sk_g031_a",
    "name": "渊图玲珑骰",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -1764,11 +1959,11 @@
   {
    "id": "sk_g032_a",
    "name": "玉颗珊珊月中落",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1792,11 +1987,11 @@
   {
    "id": "sk_g033_a",
    "name": "愈气全形论",
-   "desc": "主动（2 点）：给 1 个友军 3 点护盾。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：给 1 个友军 2 点护盾。",
    "trigger": "active",
    "scope": "friendly_unit",
    "kind": "shield",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1820,17 +2015,26 @@
   {
    "id": "sk_g034_a",
    "name": "璨焰金猊舞",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g034",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g035",
@@ -1849,11 +2053,11 @@
   {
    "id": "sk_g035_a",
    "name": "暮集竹星",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
-   "value": 4,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -1877,17 +2081,25 @@
   {
    "id": "sk_g036_a",
    "name": "鹍弦踏月出",
-   "desc": "主动（2 点）：给 1 个友军 3 点护盾。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并获得 2 点护盾。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "shield",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 3,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g036",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "shield",
+     "scope": "friendly_unit",
+     "value": 2,
+     "name": "护盾"
+    }
+   ]
   },
   {
    "id": "sk_g037",
@@ -1907,23 +2119,31 @@
   {
    "id": "sk_g037_a",
    "name": "神里流·霜灭",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并召唤 霜见雪关扉（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
-   "cost": 2,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g037",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "霜见雪关扉",
+     "unit": {
+      "id": "token_summon",
+      "name": "霜见雪关扉",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g038",
@@ -1942,7 +2162,7 @@
   {
    "id": "sk_g038_a",
    "name": "琉金云间草",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -1970,7 +2190,7 @@
   {
    "id": "sk_g039_a",
    "name": "奥义·梦想真说",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -1998,17 +2218,26 @@
   {
    "id": "sk_g040_a",
    "name": "海人化羽",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
-   "value": 4,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g040",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g041",
@@ -2026,11 +2255,11 @@
   {
    "id": "sk_g041_a",
    "name": "大密法·天狐显真",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 4,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -2055,17 +2284,26 @@
   {
    "id": "sk_g042_a",
    "name": "最恶鬼王·一斗轰临！！",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g042",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g043",
@@ -2083,10 +2321,10 @@
   {
    "id": "sk_g043_a",
    "name": "万叶之一刀",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 流风秋野（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -2094,12 +2332,20 @@
    "unique": true,
    "owner": "g043",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "流风秋野",
+     "unit": {
+      "id": "token_summon",
+      "name": "流风秋野",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g044",
@@ -2118,10 +2364,10 @@
   {
    "id": "sk_g044_a",
    "name": "神里流·水囿",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 清净之园囿（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -2129,12 +2375,20 @@
    "unique": true,
    "owner": "g044",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "清净之园囿",
+     "unit": {
+      "id": "token_summon",
+      "name": "清净之园囿",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g045",
@@ -2152,17 +2406,25 @@
   {
    "id": "sk_g045_a",
    "name": "御咏鸣神刈山祭",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并恢复自身 2 点生命。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 4,
-   "cost": 2,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g045",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "heal",
+     "scope": "self",
+     "value": 2,
+     "name": "治疗"
+    }
+   ]
   },
   {
    "id": "sk_g046",
@@ -2181,17 +2443,26 @@
   {
    "id": "sk_g046_a",
    "name": "聚风蹴",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g046",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g047",
@@ -2209,10 +2480,10 @@
   {
    "id": "sk_g047_a",
    "name": "呜呼流·影貉缭乱",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 不倒貉貉（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -2220,12 +2491,20 @@
    "unique": true,
    "owner": "g047",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "不倒貉貉",
+     "unit": {
+      "id": "token_summon",
+      "name": "不倒貉貉",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g048",
@@ -2243,17 +2522,25 @@
   {
    "id": "sk_g048_a",
    "name": "真红炽火之大铠",
-   "desc": "主动（2 点）：给 1 个友军 3 点护盾。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并获得 2 点护盾。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "shield",
-   "value": 3,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g048",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "shield",
+     "scope": "friendly_unit",
+     "value": 2,
+     "name": "护盾"
+    }
+   ]
   },
   {
    "id": "sk_g049",
@@ -2271,23 +2558,31 @@
   {
    "id": "sk_g049_a",
    "name": "兽牙逐突形胜战法",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 大将威仪（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g049",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "大将威仪",
+     "unit": {
+      "id": "token_summon",
+      "name": "大将威仪",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g050",
@@ -2305,23 +2600,31 @@
   {
    "id": "sk_g050_a",
    "name": "煌煌千道镇式",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 天狗咒雷·雷（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g050",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "天狗咒雷·雷砾",
+     "unit": {
+      "id": "token_summon",
+      "name": "天狗咒雷·雷",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g051",
@@ -2339,17 +2642,24 @@
   {
    "id": "sk_g051_a",
    "name": "造生缠藤箭",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g051",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 1,
+     "name": "穿透"
+    }
+   ]
   },
   {
    "id": "sk_g052",
@@ -2373,23 +2683,31 @@
   {
    "id": "sk_g052_a",
    "name": "猫猫秘宝",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 柯里安巴（2/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g052",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "柯里安巴",
+     "unit": {
+      "id": "token_curry",
+      "name": "柯里安巴",
+      "attack": 2,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g053",
@@ -2407,10 +2725,10 @@
   {
    "id": "sk_g053_a",
    "name": "卡萨扎莱宫的无微不至",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 灯中幽精（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -2418,12 +2736,20 @@
    "unique": true,
    "owner": "g053",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "灯中幽精",
+     "unit": {
+      "id": "token_summon",
+      "name": "灯中幽精",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g054",
@@ -2442,11 +2768,11 @@
   {
    "id": "sk_g054_a",
    "name": "圣仪·煟煌随狼行",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 4,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -2470,17 +2796,26 @@
   {
    "id": "sk_g055_a",
    "name": "浮莲舞步·远梦聆泉",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g055",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g056",
@@ -2498,11 +2833,11 @@
   {
    "id": "sk_g056_a",
    "name": "心景幻成",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 4,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -2526,23 +2861,31 @@
   {
    "id": "sk_g057_a",
    "name": "星流摇床之梦",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并召唤 饰梦天球（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 3,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g057",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "饰梦天球",
+     "unit": {
+      "id": "token_summon",
+      "name": "饰梦天球",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g058",
@@ -2561,10 +2904,10 @@
   {
    "id": "sk_g058_a",
    "name": "抟风秘道",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 赫耀多方面体（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -2572,12 +2915,20 @@
    "unique": true,
    "owner": "g058",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "赫耀多方面体",
+     "unit": {
+      "id": "token_summon",
+      "name": "赫耀多方面体",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g059",
@@ -2595,11 +2946,11 @@
   {
    "id": "sk_g059_a",
    "name": "圣仪·灰鸰衒潮",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -2623,7 +2974,7 @@
   {
    "id": "sk_g060_a",
    "name": "炎啸狮子咬",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -2652,17 +3003,26 @@
   {
    "id": "sk_g061_a",
    "name": "殊境·显象缚结",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g061",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g062",
@@ -2680,17 +3040,26 @@
   {
    "id": "sk_g062_a",
    "name": "狂言·式乐五番",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 7 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 7,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g062",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g063",
@@ -2714,23 +3083,31 @@
   {
    "id": "sk_g063_a",
    "name": "大魔术·灵迹巡游",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并召唤 怪笑猫猫帽（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 3,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g063",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "怪笑猫猫帽",
+     "unit": {
+      "id": "token_summon",
+      "name": "怪笑猫猫帽",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g064",
@@ -2748,23 +3125,31 @@
   {
    "id": "sk_g064_a",
    "name": "魔术·运变惊奇",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 惊奇猫猫盒（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g064",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "惊奇猫猫盒",
+     "unit": {
+      "id": "token_summon",
+      "name": "惊奇猫猫盒",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g065",
@@ -2782,17 +3167,26 @@
   {
    "id": "sk_g065_a",
    "name": "猎影潜袭",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 4,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g065",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g066",
@@ -2810,17 +3204,24 @@
   {
    "id": "sk_g066_a",
    "name": "潮水啊，我已归来",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g066",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 1,
+     "name": "穿透"
+    }
+   ]
   },
   {
    "id": "sk_g067",
@@ -2839,11 +3240,11 @@
   {
    "id": "sk_g067_a",
    "name": "黑金狼噬",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
-   "value": 4,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -2867,17 +3268,31 @@
   {
    "id": "sk_g068_a",
    "name": "万众狂欢",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 普世欢腾（1/3）。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g068",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "普世欢腾",
+     "unit": {
+      "id": "token_celebration",
+      "name": "普世欢腾",
+      "attack": 1,
+      "hp": 3
+     }
+    }
+   ]
   },
   {
    "id": "sk_g069",
@@ -2896,17 +3311,37 @@
   {
    "id": "sk_g069_a",
    "name": "定格·全方位确证",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并恢复全体友军 1 点生命，并召唤 临事场域（1/2）。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
-   "value": 4,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g069",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "heal",
+     "scope": "all_friendly",
+     "value": 1,
+     "name": "治疗"
+    },
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "临事场域",
+     "unit": {
+      "id": "token_summon",
+      "name": "临事场域",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g070",
@@ -2924,10 +3359,10 @@
   {
    "id": "sk_g070_a",
    "name": "如霰澄天的鸣礼",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并召唤 金花礼炮（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -2935,12 +3370,25 @@
    "unique": true,
    "owner": "g070",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "splash",
+     "value": 1,
+     "name": "穿透"
+    },
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "金花礼炮",
+     "unit": {
+      "id": "token_summon",
+      "name": "金花礼炮",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g071",
@@ -2958,11 +3406,11 @@
   {
    "id": "sk_g071_a",
    "name": "圆阵掷弹爆轰术",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -2992,11 +3440,11 @@
   {
    "id": "sk_g072_a",
    "name": "二刀之形·比翼",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 5 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 5,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -3020,7 +3468,7 @@
   {
    "id": "sk_g073_a",
    "name": "残光将终",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -3030,7 +3478,16 @@
    "implemented": true,
    "unique": true,
    "owner": "g073",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g074",
@@ -3048,11 +3505,11 @@
   {
    "id": "sk_g074_a",
    "name": "过饱和心意注射",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -3076,10 +3533,10 @@
   {
    "id": "sk_g075_a",
    "name": "香氛演绎",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 柔灯之匣·三（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 1,
    "cost": 2,
    "once_per_turn": true,
@@ -3087,12 +3544,20 @@
    "unique": true,
    "owner": "g075",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "柔灯之匣·三阶",
+     "unit": {
+      "id": "token_summon",
+      "name": "柔灯之匣·三",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g076",
@@ -3116,23 +3581,31 @@
   {
    "id": "sk_g076_a",
    "name": "爆瀑飞弹",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 鲨鲨飞弹（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g076",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "鲨鲨飞弹",
+     "unit": {
+      "id": "token_summon",
+      "name": "鲨鲨飞弹",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g077",
@@ -3150,11 +3623,11 @@
   {
    "id": "sk_g077_a",
    "name": "向伟大圣龙致意",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
@@ -3178,17 +3651,31 @@
   {
    "id": "sk_g078_a",
    "name": "豹烈律动！",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并恢复 1 个友军 1 点生命，并抽 1 张牌。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
-   "value": 4,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g078",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "heal",
+     "scope": "friendly_unit",
+     "value": 1,
+     "name": "治疗"
+    },
+    {
+     "kind": "draw",
+     "scope": "self",
+     "value": 1,
+     "name": "抽牌"
+    }
+   ]
   },
   {
    "id": "sk_g079",
@@ -3206,21 +3693,34 @@
   {
    "id": "sk_g079_a",
    "name": "索魂命袭",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并抽 3 张牌。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 1,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g079",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 1,
+     "name": "穿透"
+    },
+    {
+     "kind": "draw",
+     "scope": "self",
+     "value": 3,
+     "name": "抽牌"
+    }
+   ]
   },
   {
    "id": "sk_g080",
-   "name": "称名之刻",
+   "name": "燔天之时",
    "desc": "该单位攻击后，对一个敌方单位造成 3 点伤害。",
    "trigger": "on_attack",
    "scope": "enemy_unit",
@@ -3230,21 +3730,6 @@
    "owner": "g080",
    "src": "七圣召唤·原技能转译",
    "value": 3
-  },
-  {
-   "id": "sk_g080_a",
-   "name": "燔天之时",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
-   "trigger": "active",
-   "scope": "enemy_unit",
-   "kind": "damage",
-   "value": 3,
-   "cost": 2,
-   "once_per_turn": true,
-   "implemented": true,
-   "unique": true,
-   "owner": "g080",
-   "src": "七圣召唤·元素爆发转译"
   },
   {
    "id": "sk_g081",
@@ -3262,17 +3747,24 @@
   {
    "id": "sk_g081_a",
    "name": "诸曜饬令",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g081",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "splash",
+     "value": 1,
+     "name": "穿透"
+    }
+   ]
   },
   {
    "id": "sk_g082",
@@ -3290,23 +3782,31 @@
   {
    "id": "sk_g082_a",
    "name": "黯声回响",
-   "desc": "主动（2 点）：召唤 1 个 1/2 的衍生物。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 超音灵眼（1/2）。",
    "trigger": "active",
-   "scope": "self",
-   "kind": "summon",
-   "value": 1,
+   "scope": "enemy_unit",
+   "kind": "damage",
+   "value": 2,
    "cost": 2,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g082",
    "src": "七圣召唤·元素爆发转译",
-   "unit": {
-    "id": "token_spirit",
-    "name": "元素精灵",
-    "attack": 1,
-    "hp": 2
-   }
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "超音灵眼",
+     "unit": {
+      "id": "token_summon",
+      "name": "超音灵眼",
+      "attack": 1,
+      "hp": 2
+     }
+    }
+   ]
   },
   {
    "id": "sk_g083",
@@ -3324,17 +3824,26 @@
   {
    "id": "sk_g083_a",
    "name": "极恶技·尽灭闪",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 5 点伤害，并使自身攻击力 +1。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
-   "value": 3,
-   "cost": 2,
+   "value": 5,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g083",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "stat_mod",
+     "stat": "attack",
+     "scope": "self",
+     "value": 1,
+     "name": "强化"
+    }
+   ]
   },
   {
    "id": "sk_g084",
@@ -3352,17 +3861,25 @@
   {
    "id": "sk_g084_a",
    "name": "厄月将升",
-   "desc": "主动（2 点）：恢复 1 个友军 4 点生命。每回合一次。",
+   "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并恢复自身 1 点生命。",
    "trigger": "active",
-   "scope": "friendly_unit",
-   "kind": "heal",
+   "scope": "enemy_unit",
+   "kind": "damage",
    "value": 4,
-   "cost": 2,
+   "cost": 3,
    "once_per_turn": true,
    "implemented": true,
    "unique": true,
    "owner": "g084",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "heal",
+     "scope": "self",
+     "value": 1,
+     "name": "治疗"
+    }
+   ]
   },
   {
    "id": "sk_g085",
@@ -3380,7 +3897,7 @@
   {
    "id": "sk_g085_a",
    "name": "她的乡愁",
-   "desc": "主动（2 点）：对 1 个敌方单位造成 3 点伤害。每回合一次。",
+   "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并召唤 月之领域（1/3）。",
    "trigger": "active",
    "scope": "enemy_unit",
    "kind": "damage",
@@ -3390,7 +3907,21 @@
    "implemented": true,
    "unique": true,
    "owner": "g085",
-   "src": "七圣召唤·元素爆发转译"
+   "src": "七圣召唤·元素爆发转译",
+   "also": [
+    {
+     "kind": "summon",
+     "scope": "self",
+     "value": 1,
+     "name": "月之领域",
+     "unit": {
+      "id": "token_moon",
+      "name": "月之领域",
+      "attack": 1,
+      "hp": 3
+     }
+    }
+   ]
   },
   {
    "id": "sk_fire_mage",

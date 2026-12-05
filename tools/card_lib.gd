@@ -117,7 +117,7 @@ const EFFECT_KINDS: Array[String] = [
 	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
 	"draw", "add_card", "no_counter", "forbid_move", "shield",
 	# 2026-12-04 卡池扩容新增：压制 / 补给 / 弃牌 / 逼退 / 处决 / 召唤
-	"suppress", "ramp", "mill", "bounce", "execute", "summon",
+	"suppress", "ramp", "mill", "bounce", "execute", "splash", "summon",
 ]
 
 const EFFECT_TRIGGER_NAMES := {

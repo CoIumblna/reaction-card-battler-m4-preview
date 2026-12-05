@@ -340,6 +340,25 @@ if (-not (Test-Path $drCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8f. 主动技能
+$sectionTitle = "[8f] 主动技能（主效果 + 追加效果两段式都要真的落地）"
+$skCheck = Join-Path $ProjectRoot "tools\skill_check.gd"
+if (-not (Test-Path $skCheck)) {
+    Say-Info "还没有 tools/skill_check.gd，跳过"
+} else {
+    $skout = & $Godot --headless --path $ProjectRoot --script res://tools/skill_check.gd 2>&1 | Out-String
+    if ($skout.Contains("PASS") -and (-not $skout.Contains("[FAIL]")) -and (-not $skout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($skout, "共 (\d+) 项检查")
+        $cnt = if ($m.Success) { $m.Groups[1].Value } else { "?" }
+        Say-Ok ("主动技能 {0} 项全通过（穿透/治疗/召唤/扣费/每回合一次）" -f $cnt)
+    } else {
+        Say-Fail "tools/skill_check.gd 没过 —— 主动技能的主效果或追加效果没落地"
+        Show-Section
+        Write-Host $skout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/skill_check.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 8c. 演出层
 $sectionTitle = "[8c] 演出层（动画只是事后演出，关掉后数据一模一样）"
 $fxSmoke = Join-Path $ProjectRoot "tools\fx_smoke.gd"
