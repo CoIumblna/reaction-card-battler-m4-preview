@@ -489,11 +489,22 @@ func _refresh_fields(sheet: Dictionary) -> void:
 	var parts: Array[String] = []
 	for f in fp:
 		parts.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
-	_field_player.text = UiText.t("field_player") + " " + (" ".join(parts) if not parts.is_empty() else "-")
+	# 没场地就整行隐藏：常驻两行「-」会把战线上的空白挤得很脏。
+	if parts.is_empty():
+		_field_player.text = ""
+		_field_player.visible = false
+	else:
+		_field_player.text = UiText.t("field_player") + " " + " ".join(parts)
+		_field_player.visible = true
 	var parts2: Array[String] = []
 	for f in fe:
 		parts2.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
-	_field_enemy.text = UiText.t("field_enemy") + " " + (" ".join(parts2) if not parts2.is_empty() else "-")
+	if parts2.is_empty():
+		_field_enemy.text = ""
+		_field_enemy.visible = false
+	else:
+		_field_enemy.text = UiText.t("field_enemy") + " " + " ".join(parts2)
+		_field_enemy.visible = true
 
 
 func _refresh() -> void:
@@ -1095,6 +1106,9 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 	if card.type == "unit" or card.type == "field":
 		if valid:
 			_play(card, null)
+			# 场地牌没有落点，靠左侧展示栏告诉玩家「已经铺上了」。
+			if card.type == "field":
+				_show_cast(card)
 	elif valid and t is Unit:
 		var sheet := _sheet_with_targets(battle.snapshot())
 		var resp: Dictionary = play_ctl.call("click_target", sheet, t)
