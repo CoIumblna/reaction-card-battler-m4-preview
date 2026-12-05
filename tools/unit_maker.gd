@@ -1854,13 +1854,15 @@ func _run_selftest() -> void:
 	var hq0: int = CardLib.hq_catalog().size()
 	_switch_doc("hq")
 	_st(_entry_ids.size() == hq0, "总部页列出 %d 张（文件里 %d 张）" % [_entry_ids.size(), hq0])
-	_select_id("hq_command")
-	_st(_widget_text("name") == "前线指挥所", "载入 hq_command → 名字（实际 %s）" % _widget_text("name"))
-	_st(_widget_val("defense") == 18, "载入 → defense=18（实际 %d）" % _widget_val("defense"))
-	_st(not CardLib.active_effects_of(CardLib.find_entry(CardLib.hq_catalog(), "hq_command")).is_empty(),
-		"hq_command 带主动技能（active_effects_of 认出来了）")
-	_st(CardLib.referrers_to("hq", "hq_default").size() >= 2,
-		"hq_default 被 %d 套牌组选定" % CardLib.referrers_to("hq", "hq_default").size())
+	# 2026-12-05：总部改成「每个国家一张」，hq_command/hq_fortress 等旧 id 已删，
+	# 现在带主动技能的是 hq_nat_mondstadt（西风大教堂，20 防，主动：全队 +2 攻）。
+	_select_id("hq_nat_mondstadt")
+	_st(_widget_text("name") == "西风大教堂", "载入 hq_nat_mondstadt → 名字（实际 %s）" % _widget_text("name"))
+	_st(_widget_val("defense") == 20, "载入 → defense=20（实际 %d）" % _widget_val("defense"))
+	_st(not CardLib.active_effects_of(CardLib.find_entry(CardLib.hq_catalog(), "hq_nat_mondstadt")).is_empty(),
+		"hq_nat_mondstadt 带主动技能（active_effects_of 认出来了）")
+	_st(CardLib.referrers_to("hq", "hq_nat_mondstadt").size() >= 1,
+		"hq_nat_mondstadt 被 %d 套牌组选定" % CardLib.referrers_to("hq", "hq_nat_mondstadt").size())
 	# 新建总部 + 保存 + 删除
 	_on_new_pressed()
 	_set_widget_text("id", "selftest_hq_x")

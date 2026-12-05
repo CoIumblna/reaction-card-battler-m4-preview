@@ -18,7 +18,10 @@ const FALLBACK_ENEMY_DECK_PATH := "res://data/decks/enemy_deck.json"
 const ENEMIES_PATH := "res://data/tables/enemies.json"
 
 ## AI 每步之间的间隔（秒）。太小看不清，太大像卡住。
-const AI_STEP_INTERVAL := 0.16
+## 敌方 AI 两个动作之间的停顿（秒）。用户要求「敌军出牌要有短暂的时间间隔」，
+## ai_step 已经改成一次只做一个动作，这里把间隔从 0.16s 拉到 0.55s，
+## 玩家能看清「它出了哪张牌 / 哪个单位在往前线走」。
+const AI_STEP_INTERVAL := 0.55
 
 var battle: Battle = null
 var hand_ctl = null

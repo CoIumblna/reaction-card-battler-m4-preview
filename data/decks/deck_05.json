@@ -1,62 +1,60 @@
 {
- "_note": "机动单位轮转，靠扩散与警戒蹭伤害。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
- "name": "疾风扩散",
- "hq": "hq_command",
+ "_note": "枫丹消耗：治疗护盾磨到底，盟国冰系压制对手节奏。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 枫丹 / 盟国 至冬，盟国卡 10 张上限 12）",
+ "name": "沫芒审判",
+ "nation": "fontaine",
+ "ally_nation": "snezhnaya",
+ "hq": "hq_nat_fontaine",
  "cards": [
   {
-   "id": "footman",
-   "count": 3
-  },
-  {
-   "id": "g002",
+   "id": "a004",
    "count": 1
   },
   {
-   "id": "g004",
-   "count": 1
-  },
-  {
-   "id": "g006",
-   "count": 1
-  },
-  {
-   "id": "g007",
-   "count": 1
-  },
-  {
-   "id": "g008",
-   "count": 1
-  },
-  {
-   "id": "g012",
+   "id": "a013",
    "count": 2
   },
   {
-   "id": "g035",
+   "id": "a020",
    "count": 1
   },
   {
-   "id": "g036",
+   "id": "a022",
+   "count": 1
+  },
+  {
+   "id": "a026",
    "count": 2
   },
   {
-   "id": "g043",
+   "id": "a027",
+   "count": 2
+  },
+  {
+   "id": "a031",
    "count": 1
   },
   {
-   "id": "g046",
+   "id": "a033",
+   "count": 2
+  },
+  {
+   "id": "a034",
+   "count": 2
+  },
+  {
+   "id": "a035",
+   "count": 2
+  },
+  {
+   "id": "a037",
    "count": 1
   },
   {
-   "id": "g047",
+   "id": "a041",
    "count": 1
   },
   {
-   "id": "g058",
-   "count": 1
-  },
-  {
-   "id": "g062",
+   "id": "g063",
    "count": 1
   },
   {
@@ -64,36 +62,56 @@
    "count": 1
   },
   {
-   "id": "g079",
+   "id": "g065",
    "count": 1
   },
   {
-   "id": "guarder",
-   "count": 2
+   "id": "g066",
+   "count": 1
   },
   {
-   "id": "s001",
-   "count": 3
+   "id": "g067",
+   "count": 1
   },
   {
-   "id": "s002",
-   "count": 3
+   "id": "g068",
+   "count": 1
+  },
+  {
+   "id": "g069",
+   "count": 1
+  },
+  {
+   "id": "g070",
+   "count": 1
+  },
+  {
+   "id": "g071",
+   "count": 1
+  },
+  {
+   "id": "g073",
+   "count": 1
+  },
+  {
+   "id": "g074",
+   "count": 1
+  },
+  {
+   "id": "g075",
+   "count": 1
   },
   {
    "id": "s004",
    "count": 3
   },
   {
-   "id": "s006",
-   "count": 3
-  },
-  {
-   "id": "s010",
-   "count": 3
-  },
-  {
-   "id": "wind_mage",
+   "id": "s005",
    "count": 2
+  },
+  {
+   "id": "water_blade",
+   "count": 4
   }
  ]
 }

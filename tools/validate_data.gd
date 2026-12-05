@@ -508,6 +508,10 @@ func _error(where: String, msg: String) -> void:
 # ---------------------------------------------------------------- 牌组校验（M3.5）
 
 const DECK_SIZE := 39
+## KARDS 式国家限制（与 src/core/data_loader.gd / tools/card_lib.gd 保持一致）。
+const ALLY_MAX := 12
+const NATIONS: Array[String] = ["mondstadt", "liyue", "inazuma", "sumeru",
+	"fontaine", "natlan", "snezhnaya"]
 const DEFAULT_CARD_LIMIT := 4      # 与 Card.DEFAULT_LIMIT 保持一致；cards.json 写 "limit" 可覆盖
 
 
@@ -517,16 +521,20 @@ func _check_decks(cards: Array) -> void:
 		return
 	var known := {}
 	var limits := {}
+	var nations := {}
 	for c in cards:
 		if typeof(c) == TYPE_DICTIONARY:
 			var cid := str(c.get("id", ""))
 			known[cid] = true
 			limits[cid] = int(c.get("limit", DEFAULT_CARD_LIMIT))
+			nations[cid] = str(c.get("nation", ""))
 	# 总部表：每个牌组必须选一张，且必须是 hqs.json 里真实存在的
 	var hq_ids: Array = []
+	var hq_nations := {}
 	for h in _as_array(_read_json("res://data/tables/hqs.json").get("hqs", [])):
 		if typeof(h) == TYPE_DICTIONARY:
 			hq_ids.append(str(h.get("id", "")))
+			hq_nations[str(h.get("id", ""))] = str(h.get("nation", ""))
 	var files := DirAccess.get_files_at(dir)
 	for f in files:
 		if not f.ends_with(".json"):
@@ -565,5 +573,29 @@ func _check_decks(cards: Array) -> void:
 				_error(path, "卡 `%s` 超过上限 %d（%d 张）" % [id, limit, int(seen[id])])
 		if total != DECK_SIZE:
 			_error(path, "牌组张数必须 = %d（实际 %d）" % [DECK_SIZE, total])
-		else:
+		# 国家限制（KARDS）：主国不限、盟国 <= 12 张、总部必须是主国专属总部。
+		# 老牌组没写 nation 字段就跳过这一整段（向后兼容）。
+		var main_nation := str(d.get("nation", ""))
+		var ally_nation := str(d.get("ally_nation", ""))
+		if main_nation != "":
+			if not NATIONS.has(main_nation):
+				_error(path, "主国 `%s` 不合法" % main_nation)
+			if ally_nation != "":
+				if not NATIONS.has(ally_nation):
+					_error(path, "盟国 `%s` 不合法" % ally_nation)
+				elif ally_nation == main_nation:
+					_error(path, "盟国不能和主国相同（%s）" % main_nation)
+			var hq_nat := str(hq_nations.get(hq, ""))
+			if hq_nat != "" and hq_nat != main_nation:
+				_error(path, "总部 `%s` 属于 %s，但主国是 %s" % [hq, hq_nat, main_nation])
+			var ally_total := 0
+			for id in seen:
+				var nat := str(nations.get(id, ""))
+				if nat != main_nation and nat != ally_nation:
+					_error(path, "卡 `%s` 属于 %s，不在主国/盟国里" % [id, nat])
+				elif ally_nation != "" and nat == ally_nation:
+					ally_total += int(seen[id])
+			if ally_nation != "" and ally_total > ALLY_MAX:
+				_error(path, "盟国卡最多 %d 张（实际 %d 张）" % [ALLY_MAX, ally_total])
+		if total == DECK_SIZE:
 			print("  [info] 牌组 %s：%d 张 + 总部 %s ✓" % [f, total, hq])

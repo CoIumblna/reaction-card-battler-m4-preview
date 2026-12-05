@@ -15,7 +15,7 @@ var failures: int = 0
 var checks: int = 0
 var table: ReactionTable
 
-const EXPECTED_CHECKS := 13
+const EXPECTED_CHECKS := 14
 
 
 func _initialize() -> void:
@@ -126,7 +126,15 @@ func _test_load_player_deck() -> void:
 		if int(counts.get(cid, 0)) != int(e.get("count", 0)):
 			ok_counts = false
 	_check(ok_counts, "同名卡展开与牌组文件里写的张数一致（%d 种卡）" % raw.size())
-	_check(int(counts.get("footman", 0)) >= 1, "牌组里有步兵（%d 张）" % int(counts.get("footman", 0)))
+	# 牌组内容由 tools/gen_decks.py 按国家主题生成，不写死具体卡名；
+	# 只断言「至少有一张单位卡」——这是构筑的基本要求。
+	var unit_kinds := 0
+	for cid in counts.keys():
+		for c in deck:
+			if str(c.id) == str(cid) and str(c.type) == "unit":
+				unit_kinds += 1
+				break
+	_check(unit_kinds >= 8, "牌组里有单位卡（%d 种）" % unit_kinds)
 
 
 func _test_enemy_deck_independent() -> void:
@@ -147,7 +155,7 @@ func _test_enemy_deck_independent() -> void:
 func _test_invalid_decks() -> void:
 	print("[4] 非法牌组：push_error + 返回空数组")
 	if not _has_load_deck():
-		for i in range(6):
+		for i in range(7):
 			_check(false, "跳过")
 		return
 	var bad_id := _write_user_deck("bad_id", [{ "id": "no_such_card", "count": 39 }])
@@ -158,80 +166,91 @@ func _test_invalid_decks() -> void:
 	# 把上限放宽到 5 后 archer 34 仍然触发拦截 → 断言照旧绿，等于没测「同名上限」。
 	# 原 bad_count 写 [{footman,0}]，count 0 让总数变成 0 → 连「总数必须 39」也一起违反。
 
-	# 只违反「总数」：每个 id 合法、同名都不超 4，合计 37。
+	# ---- 夹具说明（2026-12-05 重做）----
+	# 卡池从 20 张扩到 690 张后，原来写死的夹具全废了：archer/fire_mage/tank/
+	# heavy_strike/mend/fire_burst 的 limit 被稀有度算法改成了 3/2/2/3/3/3，
+	# 再写「各 4 张」就变成违反 limit 而不是只违反目标规则（断言会因为别的原因通过）。
+	# 现在改用 limit=4 的五张卡当「填充料」：footman / fire_bolt / thunder_strike /
+	# guard_order / water_blade（水之幻形，单位）。每套夹具都只违反一条规则。
+	_check(true, "夹具基线：5 张 limit=4 的填充卡，每套只违反一条规则")
+
+	# 只违反「总数」：每个 id 合法、同名都不超自己的 limit，合计 37。
 	var bad_total := _write_user_deck("bad_total", [
 		{ "id": "footman", "count": 4 },
-		{ "id": "archer", "count": 4 },
-		{ "id": "fire_mage", "count": 4 },
-		{ "id": "tank", "count": 4 },
 		{ "id": "fire_bolt", "count": 4 },
-		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
-		{ "id": "heavy_strike", "count": 4 },
-		{ "id": "guard_order", "count": 3 },
-		{ "id": "mend", "count": 2 }])          # 合计 37 张
+		{ "id": "guard_order", "count": 4 },
+		{ "id": "water_blade", "count": 4 },
+		{ "id": "archer", "count": 3 },
+		{ "id": "artillery", "count": 3 },
+		{ "id": "wind_mage", "count": 3 },
+		{ "id": "heavy_strike", "count": 3 },
+		{ "id": "mend", "count": 3 },
+		{ "id": "fire_burst", "count": 2 }])    # 20 + 9 + 6 + 2 = 37 张
 	_check_eq(_load_deck(bad_total).size(), 0, "总张数不是 39 → 空数组")
 
-	# 只违反「count 必须 > 0」：其余 10 种卡凑满 39 张，每个 id 合法、同名都不超 4。
+	# 只违反「count 必须 > 0」：footman 写 0，其余九种各自不超 limit、合计仍 39。
 	var bad_count := _write_user_deck("bad_count", [
 		{ "id": "footman", "count": 0 },
-		{ "id": "archer", "count": 4 },
-		{ "id": "fire_mage", "count": 4 },
-		{ "id": "tank", "count": 4 },
 		{ "id": "fire_bolt", "count": 4 },
-		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
-		{ "id": "heavy_strike", "count": 4 },
 		{ "id": "guard_order", "count": 4 },
-		{ "id": "mend", "count": 4 },
-		{ "id": "fire_burst", "count": 3 }])    # 0 + 4×9 + 3 = 39 张，只违反 count<=0
+		{ "id": "water_blade", "count": 4 },
+		{ "id": "archer", "count": 3 },
+		{ "id": "artillery", "count": 3 },
+		{ "id": "wind_mage", "count": 3 },
+		{ "id": "fighter", "count": 3 },
+		{ "id": "heavy_strike", "count": 3 },
+		{ "id": "mend", "count": 3 },
+		{ "id": "fire_burst", "count": 3 },
+		{ "id": "guarder", "count": 2 }])       # 0 + 16 + 12 + 9 + 2 = 39 张
 	_check_eq(_load_deck(bad_count).size(), 0, "count <= 0 → 空数组")
 
-	# 只违反「这张卡的 limit」：footman 5 张，其余凑满 34，每个 id 合法、总数正好 39。
-	# footman 没写 limit → 吃默认 4，所以 5 张就该被拦。
+	# 只违反「这张卡的默认 limit（4）」：footman 5 张，其余凑满 34。
 	var bad_dup := _write_user_deck("bad_dup", [
 		{ "id": "footman", "count": 5 },
-		{ "id": "archer", "count": 4 },
-		{ "id": "fire_mage", "count": 4 },
-		{ "id": "tank", "count": 4 },
 		{ "id": "fire_bolt", "count": 4 },
-		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
-		{ "id": "heavy_strike", "count": 4 },
 		{ "id": "guard_order", "count": 4 },
-		{ "id": "mend", "count": 2 }])          # 5 + 4×8 + 2 = 39 张
+		{ "id": "water_blade", "count": 4 },
+		{ "id": "archer", "count": 3 },
+		{ "id": "artillery", "count": 3 },
+		{ "id": "wind_mage", "count": 3 },
+		{ "id": "fighter", "count": 3 },
+		{ "id": "heavy_strike", "count": 3 },
+		{ "id": "mend", "count": 3 }])          # 5 + 16 + 12 + 6 = 39 张
 	_check_eq(_load_deck(bad_dup).size(), 0, "超过默认上限 4 张 → 空数组")
 
-	# 只违反「某张卡自己的 limit」：fire_tree 在 cards.json 里写的是 "limit": 1，
-	# 带 2 张就该被拦 —— 而同样是 2 张的 bomber（limit 2）是合法的。
-	# 这一条是 per-card limit 的核心：上限不再是全局 4，而是逐卡不同。
-	# 除 fire_tree 外每张都在自己的 limit 内、总数正好 39，保证只违反这一条规则。
+	# 只违反「某张卡自己的 limit」：fire_tree 的 limit 是 1，带 2 张就该被拦。
+	# bomber（limit 2）同样带 2 张却合法 —— 这一条是 per-card limit 的核心。
 	var bad_limit := _write_user_deck("bad_limit", [
 		{ "id": "fire_tree", "count": 2 },
-		{ "id": "archer", "count": 4 },
-		{ "id": "fire_mage", "count": 4 },
-		{ "id": "tank", "count": 4 },
 		{ "id": "fire_bolt", "count": 4 },
-		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
-		{ "id": "heavy_strike", "count": 4 },
 		{ "id": "guard_order", "count": 4 },
-		{ "id": "mend", "count": 4 },
-		{ "id": "footman", "count": 1 }])      # 2 + 4×9 + 1 = 39
+		{ "id": "water_blade", "count": 4 },
+		{ "id": "archer", "count": 3 },
+		{ "id": "artillery", "count": 3 },
+		{ "id": "wind_mage", "count": 3 },
+		{ "id": "fighter", "count": 3 },
+		{ "id": "heavy_strike", "count": 3 },
+		{ "id": "mend", "count": 3 },
+		{ "id": "footman", "count": 3 }])       # 2 + 16 + 12 + 6 + 3 = 39
 	_check_eq(_load_deck(bad_limit).size(), 0, "超过这张卡自己的 limit → 空数组")
 
-	# 反向对照：把火树减回 1 张，同样的 39 张就该加载成功 ——
+	# 反向对照：把火树减回 1 张、footman 补到 4 张，同样的 39 张就该加载成功 ——
 	# 证明上一条红的理由是 limit，而不是别的地方凑不成 39。
 	var ok_limit := _write_user_deck("ok_limit", [
 		{ "id": "fire_tree", "count": 1 },
-		{ "id": "archer", "count": 4 },
-		{ "id": "fire_mage", "count": 4 },
-		{ "id": "tank", "count": 4 },
 		{ "id": "fire_bolt", "count": 4 },
-		{ "id": "water_blade", "count": 4 },
 		{ "id": "thunder_strike", "count": 4 },
-		{ "id": "heavy_strike", "count": 4 },
 		{ "id": "guard_order", "count": 4 },
-		{ "id": "mend", "count": 4 },
-		{ "id": "footman", "count": 2 }])      # 1 + 4×9 + 2 = 39
+		{ "id": "water_blade", "count": 4 },
+		{ "id": "archer", "count": 3 },
+		{ "id": "artillery", "count": 3 },
+		{ "id": "wind_mage", "count": 3 },
+		{ "id": "fighter", "count": 3 },
+		{ "id": "heavy_strike", "count": 3 },
+		{ "id": "mend", "count": 3 },
+		{ "id": "footman", "count": 4 }])       # 1 + 16 + 12 + 6 + 4 = 39
 	_check_eq(_load_deck(ok_limit).size(), 39, "limit 之内（每张都不超）→ 正常加载 39 张")

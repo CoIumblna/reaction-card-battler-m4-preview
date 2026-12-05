@@ -128,8 +128,12 @@ func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
 	for i in range(decks.size()):
 		var d: Dictionary = decks[i]
 		var b := Button.new()
-		b.text = "  %s      %s：%s      %d %s" % [
-			str(d.get("name", "")), UiText.t("battle_hq_name"),
+		var nat_txt := str(d.get("nation_name", ""))
+		var ally_txt := str(d.get("ally_name", ""))
+		if ally_txt != "":
+			nat_txt += "+" + ally_txt
+		b.text = "  %s   [%s]   %s：%s   %d %s" % [
+			str(d.get("name", "")), nat_txt, UiText.t("battle_hq_name"),
 			str(d.get("hq_name", "")), int(d.get("size", 0)), UiText.t("battle_card_count")]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		# 38 高 + 4 间距 = 42/行：470 高的面板扣掉标题与提示能放 9~10 行，
@@ -171,8 +175,8 @@ func _make_level_panel(pos: Vector2, sz: Vector2) -> void:
 	for i in range(entries.size()):
 		var e: Dictionary = entries[i]
 		var b := Button.new()
-		b.text = "  %s    %s %d   %s %d" % [
-			str(e.get("display_name", "")),
+		b.text = "  %s  [%s]   %s %d   %s %d" % [
+			str(e.get("display_name", "")), str(e.get("nation_name", "")),
 			UiText.t("menu_level_hp"), int(e.get("hp", 0)),
 			UiText.t("menu_level_atk"), int(e.get("attack", 0))]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT

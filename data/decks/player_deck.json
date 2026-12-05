@@ -1,8 +1,66 @@
 {
- "_note": "默认牌组（等同 deck_01）（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
- "name": "烈焰快攻",
- "hq": "hq_levy",
+ "_note": "默认牌组（等同 deck_06）（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 纳塔 / 盟国 无，盟国卡 0 张上限 12）",
+ "name": "圣火燎原",
+ "nation": "natlan",
+ "ally_nation": "",
+ "hq": "hq_nat_natlan",
  "cards": [
+  {
+   "id": "a005",
+   "count": 1
+  },
+  {
+   "id": "a006",
+   "count": 2
+  },
+  {
+   "id": "a010",
+   "count": 2
+  },
+  {
+   "id": "a036",
+   "count": 2
+  },
+  {
+   "id": "a040",
+   "count": 2
+  },
+  {
+   "id": "a046",
+   "count": 2
+  },
+  {
+   "id": "a050",
+   "count": 2
+  },
+  {
+   "id": "a052",
+   "count": 3
+  },
+  {
+   "id": "ao091",
+   "count": 2
+  },
+  {
+   "id": "ao232",
+   "count": 2
+  },
+  {
+   "id": "ao298",
+   "count": 2
+  },
+  {
+   "id": "ao313",
+   "count": 2
+  },
+  {
+   "id": "ao314",
+   "count": 2
+  },
+  {
+   "id": "ao428",
+   "count": 1
+  },
   {
    "id": "fire_mage",
    "count": 2
@@ -12,75 +70,19 @@
    "count": 1
   },
   {
-   "id": "footman",
-   "count": 3
-  },
-  {
-   "id": "g001",
+   "id": "g076",
    "count": 1
   },
   {
-   "id": "g002",
+   "id": "g077",
    "count": 1
   },
   {
-   "id": "g004",
+   "id": "g078",
    "count": 1
   },
   {
-   "id": "g005",
-   "count": 1
-  },
-  {
-   "id": "g006",
-   "count": 1
-  },
-  {
-   "id": "g008",
-   "count": 1
-  },
-  {
-   "id": "g009",
-   "count": 1
-  },
-  {
-   "id": "g012",
-   "count": 1
-  },
-  {
-   "id": "g019",
-   "count": 1
-  },
-  {
-   "id": "g027",
-   "count": 1
-  },
-  {
-   "id": "g028",
-   "count": 1
-  },
-  {
-   "id": "g034",
-   "count": 1
-  },
-  {
-   "id": "g038",
-   "count": 1
-  },
-  {
-   "id": "g048",
-   "count": 1
-  },
-  {
-   "id": "g060",
-   "count": 1
-  },
-  {
-   "id": "g063",
-   "count": 1
-  },
-  {
-   "id": "g071",
+   "id": "g079",
    "count": 1
   },
   {
@@ -88,28 +90,16 @@
    "count": 1
   },
   {
-   "id": "g084",
+   "id": "g081",
    "count": 1
   },
   {
-   "id": "guarder",
+   "id": "g082",
+   "count": 1
+  },
+  {
+   "id": "o053",
    "count": 2
-  },
-  {
-   "id": "s001",
-   "count": 3
-  },
-  {
-   "id": "s002",
-   "count": 3
-  },
-  {
-   "id": "s010",
-   "count": 3
-  },
-  {
-   "id": "s011",
-   "count": 3
   }
  ]
 }

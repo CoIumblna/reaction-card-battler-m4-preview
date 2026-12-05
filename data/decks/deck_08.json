@@ -1,22 +1,64 @@
 {
- "_note": "火水双系，先用火附着再用高伤水牌打蒸发（+2 且无视附着顺序）。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
- "name": "蒸发共鸣",
- "hq": "hq_command",
+ "_note": "蒙德+稻妻双快攻：全场最快的两套组合，靠闪击与爆发抢死。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 蒙德 / 盟国 稻妻，盟国卡 2 张上限 12）",
+ "name": "风雷竞速",
+ "nation": "mondstadt",
+ "ally_nation": "inazuma",
+ "hq": "hq_nat_mondstadt",
  "cards": [
   {
-   "id": "fire_mage",
+   "id": "a002",
+   "count": 1
+  },
+  {
+   "id": "a003",
+   "count": 1
+  },
+  {
+   "id": "a011",
+   "count": 1
+  },
+  {
+   "id": "a018",
+   "count": 1
+  },
+  {
+   "id": "a029",
+   "count": 1
+  },
+  {
+   "id": "a032",
+   "count": 1
+  },
+  {
+   "id": "a039",
+   "count": 1
+  },
+  {
+   "id": "a062",
+   "count": 1
+  },
+  {
+   "id": "archer",
    "count": 2
   },
   {
-   "id": "fire_tree",
-   "count": 1
+   "id": "fighter",
+   "count": 2
   },
   {
    "id": "footman",
-   "count": 1
+   "count": 2
   },
   {
    "id": "g001",
+   "count": 1
+  },
+  {
+   "id": "g002",
+   "count": 1
+  },
+  {
+   "id": "g003",
    "count": 1
   },
   {
@@ -28,7 +70,31 @@
    "count": 1
   },
   {
+   "id": "g006",
+   "count": 1
+  },
+  {
+   "id": "g007",
+   "count": 1
+  },
+  {
+   "id": "g008",
+   "count": 1
+  },
+  {
    "id": "g009",
+   "count": 1
+  },
+  {
+   "id": "g010",
+   "count": 1
+  },
+  {
+   "id": "g011",
+   "count": 1
+  },
+  {
+   "id": "g012",
    "count": 1
   },
   {
@@ -36,104 +102,40 @@
    "count": 1
   },
   {
-   "id": "g019",
+   "id": "g014",
    "count": 1
   },
   {
-   "id": "g020",
+   "id": "g015",
    "count": 1
   },
   {
-   "id": "g027",
+   "id": "g016",
    "count": 1
   },
   {
-   "id": "g028",
+   "id": "g017",
    "count": 1
   },
   {
-   "id": "g031",
+   "id": "g018",
    "count": 1
   },
   {
-   "id": "g034",
-   "count": 1
-  },
-  {
-   "id": "g038",
-   "count": 1
-  },
-  {
-   "id": "g040",
-   "count": 1
-  },
-  {
-   "id": "g044",
-   "count": 1
-  },
-  {
-   "id": "g048",
-   "count": 1
-  },
-  {
-   "id": "g055",
-   "count": 1
-  },
-  {
-   "id": "g059",
-   "count": 1
-  },
-  {
-   "id": "g060",
-   "count": 1
-  },
-  {
-   "id": "g063",
-   "count": 1
-  },
-  {
-   "id": "g066",
-   "count": 1
-  },
-  {
-   "id": "g068",
-   "count": 1
-  },
-  {
-   "id": "g071",
-   "count": 1
-  },
-  {
-   "id": "g074",
+   "id": "s002",
    "count": 2
   },
   {
-   "id": "g076",
+   "id": "s006",
+   "count": 2
+  },
+  {
+   "id": "s007",
    "count": 1
   },
   {
-   "id": "g080",
-   "count": 1
-  },
-  {
-   "id": "g083",
-   "count": 1
-  },
-  {
-   "id": "g084",
-   "count": 1
-  },
-  {
-   "id": "g085",
-   "count": 1
-  },
-  {
-   "id": "s011",
-   "count": 3
-  },
-  {
-   "id": "water_blade",
-   "count": 3
+   "id": "wind_mage",
+   "count": 2
   }
  ]
 }

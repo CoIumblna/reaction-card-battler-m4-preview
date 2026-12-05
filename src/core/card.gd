@@ -40,6 +40,9 @@ var limit: int = DEFAULT_LIMIT
 ## 稀有度（KARDS 规则）：standard 4 张 / limited 3 张 / special 2 张 / elite 1 张。
 ## 卡表里写的是英文 id，界面用 UiText 的 rarity_* 渲染成中文。
 var rarity: String = "standard"
+## 所属国（KARDS 式国家限制）：mondstadt/liyue/inazuma/sumeru/fontaine/natlan/snezhnaya。
+## 组卡时主国不限张数、盟国最多 12 张；总部必须是主国专属总部。
+var nation: String = "mondstadt"
 
 
 static func from_dict(d: Dictionary) -> Card:
@@ -59,6 +62,7 @@ static func from_dict(d: Dictionary) -> Card:
 	c.aura_amount = float(d.get("aura_amount", 1.0))
 	c.limit = int(d.get("limit", DEFAULT_LIMIT))
 	c.rarity = str(d.get("rarity", "standard"))
+	c.nation = str(d.get("nation", "mondstadt"))
 	c.effect = str(d.get("effect", ""))
 	c.desc = str(d.get("desc", ""))
 	var default_target := "enemy" if c.kind == "damage" else "self"

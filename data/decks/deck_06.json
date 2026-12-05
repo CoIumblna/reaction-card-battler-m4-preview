@@ -1,151 +1,105 @@
 {
- "_note": "什么都有，按费用曲线平铺的万金油。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
- "name": "万象中速",
- "hq": "hq_default",
+ "_note": "纳塔强攻：低费高攻铺场，阵亡收益越打越凶。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 纳塔 / 盟国 无，盟国卡 0 张上限 12）",
+ "name": "圣火燎原",
+ "nation": "natlan",
+ "ally_nation": "",
+ "hq": "hq_nat_natlan",
  "cards": [
   {
-   "id": "g001",
+   "id": "a005",
    "count": 1
   },
   {
-   "id": "g002",
-   "count": 1
-  },
-  {
-   "id": "g003",
-   "count": 1
-  },
-  {
-   "id": "g004",
-   "count": 1
-  },
-  {
-   "id": "g005",
-   "count": 1
-  },
-  {
-   "id": "g006",
-   "count": 1
-  },
-  {
-   "id": "g007",
-   "count": 1
-  },
-  {
-   "id": "g008",
-   "count": 1
-  },
-  {
-   "id": "g009",
-   "count": 1
-  },
-  {
-   "id": "g010",
-   "count": 1
-  },
-  {
-   "id": "g011",
-   "count": 1
-  },
-  {
-   "id": "g012",
+   "id": "a006",
    "count": 2
   },
   {
-   "id": "g013",
-   "count": 1
-  },
-  {
-   "id": "g014",
-   "count": 1
-  },
-  {
-   "id": "g015",
-   "count": 1
-  },
-  {
-   "id": "g016",
-   "count": 1
-  },
-  {
-   "id": "g017",
-   "count": 1
-  },
-  {
-   "id": "g018",
-   "count": 1
-  },
-  {
-   "id": "g019",
-   "count": 1
-  },
-  {
-   "id": "g020",
-   "count": 1
-  },
-  {
-   "id": "g021",
-   "count": 1
-  },
-  {
-   "id": "g022",
-   "count": 1
-  },
-  {
-   "id": "g023",
-   "count": 1
-  },
-  {
-   "id": "g024",
-   "count": 1
-  },
-  {
-   "id": "g025",
-   "count": 1
-  },
-  {
-   "id": "g026",
-   "count": 1
-  },
-  {
-   "id": "g027",
-   "count": 1
-  },
-  {
-   "id": "g028",
-   "count": 1
-  },
-  {
-   "id": "g029",
-   "count": 1
-  },
-  {
-   "id": "g030",
-   "count": 1
-  },
-  {
-   "id": "g031",
-   "count": 1
-  },
-  {
-   "id": "g032",
+   "id": "a010",
    "count": 2
   },
   {
-   "id": "g033",
-   "count": 1
-  },
-  {
-   "id": "g034",
-   "count": 1
-  },
-  {
-   "id": "g035",
-   "count": 1
-  },
-  {
-   "id": "g036",
+   "id": "a036",
    "count": 2
+  },
+  {
+   "id": "a040",
+   "count": 2
+  },
+  {
+   "id": "a046",
+   "count": 2
+  },
+  {
+   "id": "a050",
+   "count": 2
+  },
+  {
+   "id": "a052",
+   "count": 3
+  },
+  {
+   "id": "ao001",
+   "count": 2
+  },
+  {
+   "id": "ao030",
+   "count": 2
+  },
+  {
+   "id": "ao065",
+   "count": 2
+  },
+  {
+   "id": "ao124",
+   "count": 1
+  },
+  {
+   "id": "ao221",
+   "count": 2
+  },
+  {
+   "id": "ao256",
+   "count": 2
+  },
+  {
+   "id": "ao327",
+   "count": 2
+  },
+  {
+   "id": "fire_mage",
+   "count": 2
+  },
+  {
+   "id": "fire_tree",
+   "count": 1
+  },
+  {
+   "id": "g076",
+   "count": 1
+  },
+  {
+   "id": "g077",
+   "count": 1
+  },
+  {
+   "id": "g078",
+   "count": 1
+  },
+  {
+   "id": "g079",
+   "count": 1
+  },
+  {
+   "id": "g080",
+   "count": 1
+  },
+  {
+   "id": "g081",
+   "count": 1
+  },
+  {
+   "id": "g082",
+   "count": 1
   }
  ]
 }

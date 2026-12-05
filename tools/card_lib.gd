@@ -38,6 +38,17 @@ const DECKS_DIR := "res://data/decks/"
 
 ## 一个卡组的构成：1 张总部卡 + 39 张普通卡（总部不进牌库、不占 count）。
 const DECK_SIZE := 39
+## KARDS 式国家限制：主国不限张数，盟国最多 12 张，总部必须是主国专属总部。
+const ALLY_MAX := 12
+const NATIONS: Array[String] = ["mondstadt", "liyue", "inazuma", "sumeru",
+	"fontaine", "natlan", "snezhnaya"]
+const NATION_NAMES := {
+	"mondstadt": "蒙德", "liyue": "璃月", "inazuma": "稻妻",
+	"sumeru": "须弥", "fontaine": "枫丹", "natlan": "纳塔",
+	"snezhnaya": "至冬",
+}
+## 国家 → 徽章图（原神七国徽章，assets/ui/nation/<nation>.png）
+const NATION_BADGE_DIR := "res://assets/ui/nation/"
 
 ## 卡牌可选元素：**只有 6 个基础元素**。
 ## v3 起复合元素 id（electro_charged / frozen）已经整个删掉了 ——
@@ -1072,7 +1083,8 @@ static func deck_total(cards: Array) -> int:
 ## lines 是 [{id, count}] 原样；total 是按 count 展开后的张数。
 ## 牌组文件结构：{ "name": ..., "hq": "<hqs.json 里的 id>", "cards": [{id, count}, ...] }
 static func read_deck(path: String) -> Dictionary:
-	var out := {"ok": false, "error": "", "name": "", "hq": "", "lines": [], "total": 0, "data": {}}
+	var out := {"ok": false, "error": "", "name": "", "hq": "", "nation": "",
+		"ally_nation": "", "lines": [], "total": 0, "data": {}}
 	var r := read_table(path, "cards")
 	if not bool(r["ok"]):
 		out["error"] = str(r["error"])
@@ -1081,6 +1093,8 @@ static func read_deck(path: String) -> Dictionary:
 	out["data"] = data
 	out["name"] = str(data.get("name", ""))
 	out["hq"] = str(data.get("hq", ""))
+	out["nation"] = str(data.get("nation", ""))
+	out["ally_nation"] = str(data.get("ally_nation", ""))
 	out["lines"] = r["entries"]
 	out["total"] = deck_total(r["entries"])
 	out["ok"] = true
@@ -1090,17 +1104,44 @@ static func read_deck(path: String) -> Dictionary:
 ## 校验一个牌组（**不写盘，纯校验**）。taken 为空时自动读当前表。
 ## 检查：HQ 存在且在 hqs.json 里、每张卡 id 存在、count 在 1..该卡 limit、
 ##       总张数正好 39、同一张卡只出现一次（合并后算）。
-static func validate_deck(deck_name: String, hq: String, lines: Array) -> Array[String]:
+## 牌组合法性。`main_nation` / `ally_nation` 为空 = 老式「无国家限制」校验（兼容旧调用点）。
+##
+## 国家规则（KARDS）：
+##   * cards 里每张卡的 nation 必须是 main 或 ally；
+##   * ally 的卡最多 ALLY_MAX(12) 张；main 不限；
+##   * 总部必须是 main 的专属总部（hqs.json 的 hq.nation == main）。
+static func validate_deck(deck_name: String, hq: String, lines: Array,
+		main_nation: String = "", ally_nation: String = "") -> Array[String]:
 	var errs: Array[String] = []
 
 	if deck_name.strip_edges() == "":
 		errs.append("牌组名不能为空")
 
 	# 总部：必须是 hqs.json 里的一张
+	var hq_entry: Dictionary = {}
 	if hq.strip_edges() == "":
 		errs.append("必须选一张总部卡（hq 字段）")
-	elif find_entry(hq_catalog(), hq).is_empty():
-		errs.append("总部卡不存在：" + hq + "（先在总部页建一张）")
+	else:
+		hq_entry = find_entry(hq_catalog(), hq)
+		if hq_entry.is_empty():
+			errs.append("总部卡不存在：" + hq + "（先在总部页建一张）")
+
+	# 国家：主国 / 盟国
+	if main_nation != "" and not NATIONS.has(main_nation):
+		errs.append("主国不合法：" + main_nation)
+	if ally_nation != "":
+		if not NATIONS.has(ally_nation):
+			errs.append("盟国不合法：" + ally_nation)
+		elif ally_nation == main_nation:
+			errs.append("盟国不能和主国相同")
+	if main_nation != "" and not hq_entry.is_empty():
+		var hq_nat := str(hq_entry.get("nation", ""))
+		if hq_nat != "" and hq_nat != main_nation:
+			errs.append("总部「%s」属于%s，必须用%s的总部" % [
+				str(hq_entry.get("name", hq)), nation_name(hq_nat),
+				nation_name(main_nation)])
+
+	var ally_total := 0
 
 	var rc := read(CARDS_PATH)
 	var cards: Array = rc["cards"]
@@ -1132,12 +1173,51 @@ static func validate_deck(deck_name: String, hq: String, lines: Array) -> Array[
 			errs.append("%s 超出这张卡的上限（%d 张，limit %d）" % [id, cnt, limit])
 		if str(card.get("type", "")) == "hq":
 			errs.append(id + " 是总部卡，不能放进 cards（用 hq 字段）")
+		# 国家限制
+		if main_nation != "":
+			var nat := str(card.get("nation", ""))
+			if nat != main_nation and nat != ally_nation:
+				errs.append("%s 属于%s，不在主国%s/盟国%s里" % [
+					str(card.get("name", id)), nation_name(nat),
+					nation_name(main_nation),
+					nation_name(ally_nation) if ally_nation != "" else "（无）"])
+			elif ally_nation != "" and nat == ally_nation:
+				ally_total += cnt
 		total += cnt
 
 	if total != DECK_SIZE:
 		errs.append("总张数必须是 %d（实际 %d）" % [DECK_SIZE, total])
+	if ally_nation != "" and ally_total > ALLY_MAX:
+		errs.append("盟国卡最多 %d 张（当前 %d 张）" % [ALLY_MAX, ally_total])
 
 	return errs
+
+
+## 国家的中文名（未知国返回原 id，界面不至于显示空）。
+static func nation_name(nation: String) -> String:
+	return str(NATION_NAMES.get(nation, nation if nation != "" else "无"))
+
+
+## 国家徽章图路径（原神七国徽章）。文件不存在时调用方回落纯色块。
+static func nation_badge_path(nation: String) -> String:
+	return NATION_BADGE_DIR + nation + ".png"
+
+
+## 一个牌组里某个国家的卡占了多少张（给界面显示「盟国 10/12」用）。
+static func nation_count(lines: Array, nation: String) -> int:
+	if nation == "":
+		return 0
+	var cards := read(CARDS_PATH)["cards"] as Array
+	var n := 0
+	for line in lines:
+		if typeof(line) != TYPE_DICTIONARY:
+			continue
+		var card := find_entry(cards, str(line.get("id", "")))
+		if card.is_empty():
+			continue
+		if str(card.get("nation", "")) == nation:
+			n += int(line.get("count", 0))
+	return n
 
 
 ## 造一个「空牌组」（只有总部、没有卡）
@@ -1153,14 +1233,17 @@ static func blank_deck(hq_id: String = "hq_default") -> Dictionary:
 ## 返回 "" = 成功，否则是错误信息。
 static func save_deck(path: String, deck: Dictionary) -> String:
 	var errs := validate_deck(str(deck.get("name", "")), str(deck.get("hq", "")),
-		deck.get("cards", []) as Array)
+		deck.get("cards", []) as Array,
+		str(deck.get("nation", "")), str(deck.get("ally_nation", "")))
 	if not errs.is_empty():
 		return "；".join(errs)
 
 	var lines: Array[String] = []
 	lines.append("{")
-	lines.append("  \"_note\": \"1 张总部卡 + 39 张普通卡。hq = 总部卡 id（见 data/tables/hqs.json），不进牌库、不抽上手，开局自动部署到己方支援线 0 号格。每张卡的上限看 cards.json 里那张卡的 limit（缺省 4）。\",")
+	lines.append("  \"_note\": \"1 张总部卡 + 39 张普通卡。hq = 总部卡 id（见 data/tables/hqs.json），不进牌库、不抽上手，开局自动部署到己方支援线 0 号格。每张卡的上限看 cards.json 里那张卡的 limit（缺省 4）。nation = 主国，ally_nation = 盟国（可空）；盟国卡最多 12 张，总部必须是主国专属总部。\",")
 	lines.append("  \"name\": " + JSON.stringify(str(deck.get("name", ""))) + ",")
+	lines.append("  \"nation\": " + JSON.stringify(str(deck.get("nation", ""))) + ",")
+	lines.append("  \"ally_nation\": " + JSON.stringify(str(deck.get("ally_nation", ""))) + ",")
 	lines.append("  \"hq\": " + JSON.stringify(str(deck.get("hq", ""))) + ",")
 	lines.append("  \"cards\": [")
 	var arr: Array = deck.get("cards", [])

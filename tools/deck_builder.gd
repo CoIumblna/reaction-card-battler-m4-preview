@@ -19,7 +19,7 @@ const TITLE := "牌组构筑"
 const POOL_W := 300
 const DECK_W := 420
 
-const SELFTEST_CHECKS := 28
+const SELFTEST_CHECKS := 38
 
 var _decks: Array[String] = []
 var _path := ""
@@ -29,6 +29,9 @@ var _hqs: Array = []
 var _dirty := false
 
 # 顶部
+var _nation_pick: OptionButton
+var _ally_pick: OptionButton
+var _nation_total: Label
 var _deck_pick: OptionButton
 var _name_edit: LineEdit
 var _hq_pick: OptionButton
@@ -74,11 +77,14 @@ func _load_all() -> void:
 
 func _read_current() -> Dictionary:
 	if _path == "":
-		return {"name": "", "hq": "", "cards": []}
+		return {"name": "", "hq": "", "nation": "", "ally_nation": "", "cards": []}
 	var d := CardLib.read_deck(_path)
 	if not bool(d["ok"]):
-		return {"name": "", "hq": "", "cards": []}
-	return {"name": str(d["name"]), "hq": str(d["hq"]), "cards": d["lines"]}
+		return {"name": "", "hq": "", "nation": "", "ally_nation": "", "cards": []}
+	return {"name": str(d["name"]), "hq": str(d["hq"]),
+		"nation": str(d.get("nation", "")),
+		"ally_nation": str(d.get("ally_nation", "")),
+		"cards": d["lines"]}
 
 
 ## 当前牌组的总张数
@@ -150,6 +156,16 @@ func _build_top() -> Control:
 	_name_edit.custom_minimum_size = Vector2(200, 0)
 	_name_edit.text_changed.connect(func(_t: String): _on_changed())
 	head.add_child(_name_edit)
+
+	head.add_child(UiTheme.label("主国", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+	_nation_pick = OptionButton.new()
+	_nation_pick.item_selected.connect(_on_nation_changed)
+	head.add_child(_nation_pick)
+
+	head.add_child(UiTheme.label("盟国", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+	_ally_pick = OptionButton.new()
+	_ally_pick.item_selected.connect(_on_ally_changed)
+	head.add_child(_ally_pick)
 
 	head.add_child(UiTheme.label("总部", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
 	_hq_pick = OptionButton.new()
@@ -277,6 +293,7 @@ func _build_footer() -> Control:
 
 func _refresh_all() -> void:
 	_refresh_deck_pick()
+	_refresh_nation_pick()
 	_refresh_hq_pick()
 	_name_edit.text = str(_deck.get("name", ""))
 	_refresh_pool()
@@ -298,13 +315,42 @@ func _refresh_deck_pick() -> void:
 	_deck_pick.select(idx if idx >= 0 else 0)
 
 
+## 主国 / 盟国两个下拉。盟国第一项是「（无盟国）」，值为空串。
+func _refresh_nation_pick() -> void:
+	_nation_pick.clear()
+	var ids: Array = []
+	for n in CardLib.NATIONS:
+		ids.append(n)
+		_nation_pick.add_item(CardLib.nation_name(n))
+	_nation_pick.set_meta("values", ids)
+	var mi := ids.find(str(_deck.get("nation", "")))
+	_nation_pick.select(mi if mi >= 0 else 0)
+
+	_ally_pick.clear()
+	var aids: Array = [""]
+	_ally_pick.add_item("（无盟国）")
+	for n in CardLib.NATIONS:
+		aids.append(n)
+		_ally_pick.add_item(CardLib.nation_name(n))
+	_ally_pick.set_meta("values", aids)
+	var ai := aids.find(str(_deck.get("ally_nation", "")))
+	_ally_pick.select(ai if ai >= 0 else 0)
+
+
+## 总部下拉：只列**主国**的专属总部（KARDS 规则：总部必须是主国通用总部）。
+## 没有国家字段的老牌组（nation 为空）仍然列出全部总部，保持向后兼容。
 func _refresh_hq_pick() -> void:
 	_hq_pick.clear()
 	var ids: Array = []
+	var main := str(_deck.get("nation", ""))
 	for h in _hqs:
 		if typeof(h) != TYPE_DICTIONARY:
 			continue
-		ids.append(str(h.get("id", "")))
+		var hid := str(h.get("id", ""))
+		var hnat := str(h.get("nation", ""))
+		if main != "" and hnat != "" and hnat != main:
+			continue
+		ids.append(hid)
 		_hq_pick.add_item("%s  (%d 防)" % [str(h.get("name", "")), int(h.get("defense", 0))])
 	_hq_pick.set_meta("values", ids)
 	var idx := ids.find(str(_deck.get("hq", "")))
@@ -318,6 +364,8 @@ func _refresh_pool() -> void:
 	var tvals: Array = _type_pick.get_meta("values", [])
 	var ti := int(_type_pick.selected)
 	var want_type := str(tvals[ti]) if ti >= 0 and ti < tvals.size() else ""
+	var main := str(_deck.get("nation", ""))
+	var ally := str(_deck.get("ally_nation", ""))
 	for c in _cards:
 		if typeof(c) != TYPE_DICTIONARY:
 			continue
@@ -325,6 +373,10 @@ func _refresh_pool() -> void:
 		if ctype != "unit" and ctype != "order":
 			continue
 		if want_type != "" and ctype != want_type:
+			continue
+		# KARDS 国家限制：卡池里只列主国 + 盟国的卡（老牌组没国家就不筛）
+		var nat := str(c.get("nation", ""))
+		if main != "" and nat != main and nat != ally:
 			continue
 		var id := str(c.get("id", ""))
 		var nm := str(c.get("name", ""))
@@ -342,8 +394,9 @@ func _refresh_pool() -> void:
 		# 稀有度前缀（KARDS 的 4/3/2/1 张规则就靠它体现）
 		var rk := str(c.get("rarity", ""))
 		var rk_tag := "" if rk == "" else (CardLib.rarity_name(rk) + " ")
-		_pool_list.add_item("%s%d费 %s（%s）%s" % [
-			rk_tag, int(c.get("cost", 0)), nm, id, tag])
+		var nat_tag := "[%s] " % CardLib.nation_name(nat)
+		_pool_list.add_item("%s%s%d费 %s（%s）%s" % [
+			nat_tag, rk_tag, int(c.get("cost", 0)), nm, id, tag])
 
 
 func _refresh_deck_rows() -> void:
@@ -445,10 +498,26 @@ func _refresh_stats() -> void:
 	_stats_box.add_child(UiTheme.label("单位 %d 张 / 指令 %d 张" % [nu, no],
 		UiTheme.FONT_SM, UiTheme.TEXT_DIM))
 
+	# 国家分布（KARDS 规则的核心：主国不限、盟国 <= 12）
+	var main := str(_deck.get("nation", ""))
+	var ally := str(_deck.get("ally_nation", ""))
+	if main != "":
+		var mn := CardLib.nation_count(_deck.get("cards", []), main)
+		var an := CardLib.nation_count(_deck.get("cards", []), ally)
+		var txt := "%s %d 张" % [CardLib.nation_name(main), mn]
+		var col := UiTheme.TEXT_DIM
+		if ally != "":
+			txt += " / 盟国%s %d/%d 张" % [
+				CardLib.nation_name(ally), an, CardLib.ALLY_MAX]
+			col = UiTheme.ERR if an > CardLib.ALLY_MAX else (
+				UiTheme.WARN if an >= CardLib.ALLY_MAX else UiTheme.TEXT_DIM)
+		_stats_box.add_child(UiTheme.label("国家：" + txt, UiTheme.FONT_SM, col))
+
 
 func _refresh_validation() -> void:
 	var errs := CardLib.validate_deck(str(_deck.get("name", "")),
-		str(_deck.get("hq", "")), _deck.get("cards", []) as Array)
+		str(_deck.get("hq", "")), _deck.get("cards", []) as Array,
+		str(_deck.get("nation", "")), str(_deck.get("ally_nation", "")))
 	if errs.is_empty():
 		_errors.text = ""
 		_save_btn.disabled = false
@@ -474,6 +543,21 @@ func _on_changed() -> void:
 
 # ================================================================ 编辑
 
+## 这张卡能不能再加 1 张：上限 + 盟国 12 张额度两道闸。
+func _can_add(id: String) -> bool:
+	var c := _card_of(id)
+	if c.is_empty():
+		return false
+	if _count_of(id) >= int(c.get("limit", CardLib.DEFAULT_LIMIT)):
+		return false
+	var main := str(_deck.get("nation", ""))
+	var ally := str(_deck.get("ally_nation", ""))
+	if main != "" and ally != "" and str(c.get("nation", "")) == ally:
+		if CardLib.nation_count(_deck.get("cards", []), ally) >= CardLib.ALLY_MAX:
+			return false
+	return true
+
+
 func _change_count(id: String, delta: int) -> void:
 	var lines: Array = _deck.get("cards", [])
 	var card := _card_of(id)
@@ -489,6 +573,12 @@ func _change_count(id: String, delta: int) -> void:
 				CardLib.rarity_name(str(card.get("rarity", "")))],
 				UiTheme.WARN)
 			return
+		elif delta > 0 and not _can_add(id):
+			_set_status("盟国卡最多 %d 张（当前 %d 张）" % [
+				CardLib.ALLY_MAX,
+				CardLib.nation_count(lines, str(_deck.get("ally_nation", "")))],
+				UiTheme.WARN)
+			return
 		else:
 			line["count"] = n
 		_dirty = true
@@ -502,6 +592,9 @@ func _change_count(id: String, delta: int) -> void:
 	if delta <= 0:
 		return
 	if limit < 1:
+		return
+	if not _can_add(id):
+		_set_status("盟国卡最多 %d 张" % CardLib.ALLY_MAX, UiTheme.WARN)
 		return
 	lines.append({"id": id, "count": 1})
 	_dirty = true
@@ -542,6 +635,54 @@ func _on_deck_pick(index: int) -> void:
 	_dirty = false
 	_refresh_all()
 	_set_status("已载入 " + _path.get_file(), UiTheme.TEXT_DIM)
+
+
+## 换主国：总部自动换成该国的专属总部；不合法的卡（既不是新主国也不是盟国）自动移除。
+func _on_nation_changed(index: int) -> void:
+	var vals: Array = _nation_pick.get_meta("values", [])
+	if index < 0 or index >= vals.size():
+		return
+	var main := str(vals[index])
+	if main == str(_deck.get("nation", "")):
+		return
+	_deck["nation"] = main
+	var ally := str(_deck.get("ally_nation", ""))
+	if ally == main:
+		_deck["ally_nation"] = ""
+		ally = ""
+	# 总部换成该国的（找不到就留空，交给校验报错）
+	for h in _hqs:
+		if typeof(h) == TYPE_DICTIONARY and str(h.get("nation", "")) == main:
+			_deck["hq"] = str(h.get("id", ""))
+			break
+	# 清掉不属于新国家的卡
+	var dropped := 0
+	var kept: Array = []
+	for line in _deck.get("cards", []):
+		if typeof(line) != TYPE_DICTIONARY:
+			continue
+		var c := _card_of(str(line.get("id", "")))
+		var nat := str(c.get("nation", ""))
+		if nat == main or (ally != "" and nat == ally):
+			kept.append(line)
+		else:
+			dropped += int(line.get("count", 0))
+	_deck["cards"] = kept
+	_dirty = true
+	_refresh_all()
+	if dropped > 0:
+		_set_status("换主国：移除了 %d 张不属于该国的卡" % dropped, UiTheme.WARN)
+
+
+## 换盟国：同主国逻辑，只清掉「既非主国也非新盟国」的卡。
+func _on_ally_changed(index: int) -> void:
+	var vals: Array = _ally_pick.get_meta("values", [])
+	if index < 0 or index >= vals.size():
+		return
+	_deck["ally_nation"] = str(vals[index])
+	_dirty = true
+	_refresh_all()
+	_refresh_validation()
 
 
 func _on_hq_changed(index: int) -> void:
@@ -613,6 +754,8 @@ func _save() -> String:
 		return "no path"
 	var payload := {
 		"name": str(_deck.get("name", "")),
+		"nation": str(_deck.get("nation", "")),
+		"ally_nation": str(_deck.get("ally_nation", "")),
 		"hq": str(_deck.get("hq", "")),
 		"cards": _deck.get("cards", []),
 	}
@@ -693,7 +836,16 @@ func _run_selftest() -> void:
 	_st(not _cards.is_empty(), "卡池有 %d 张卡" % _cards.size())
 	_st(_hqs.size() >= 1, "总部表有 %d 张" % _hqs.size())
 	_st(_deck_pick.item_count == _decks.size(), "顶部下拉列出 %d 个牌组" % _deck_pick.item_count)
-	_st(_hq_pick.item_count == _hqs.size(), "总部下拉列出 %d 张" % _hq_pick.item_count)
+	# 总部下拉只列主国总部（KARDS 规则），所以不能简单等于 hqs.json 的总张数。
+	var main_now := str(_deck.get("nation", ""))
+	var want_hq := 0
+	for h in _hqs:
+		if typeof(h) == TYPE_DICTIONARY:
+			var hn := str(h.get("nation", ""))
+			if main_now == "" or hn == "" or hn == main_now:
+				want_hq += 1
+	_st(_hq_pick.item_count == want_hq,
+		"总部下拉列出 %d 张（主国 %s）" % [_hq_pick.item_count, CardLib.nation_name(main_now)])
 
 	# ---- 1. 载入默认玩家牌组：39 张 + 总部
 	_path = "res://data/decks/player_deck.json"
@@ -707,9 +859,13 @@ func _run_selftest() -> void:
 		"牌组行数 = 卡种数（%d）" % _deck_rows.get_child_count())
 
 	# ---- 2. 卡池筛选
-	_filter.text = "footman"
+	# 卡池受国家限制（只列主国 + 盟国），footman 是蒙德卡，未必在池子里。
+	# 用池子里真实存在的一张卡来验筛选。
+	var sample := str(_pool_ids[0]) if not _pool_ids.is_empty() else ""
+	_filter.text = sample
 	_refresh_pool()
-	_st(_pool_ids.has("footman") and _pool_ids.size() == 1, "按 footman 筛选 → 只剩 1 张")
+	_st(sample != "" and _pool_ids.size() == 1 and str(_pool_ids[0]) == sample,
+		"按 %s 筛选 → 只剩 1 张" % sample)
 	_filter.text = ""
 	_refresh_pool()
 	_st(_pool_ids.size() > 5, "清空筛选 → 卡池恢复 %d 张" % _pool_ids.size())
@@ -742,9 +898,13 @@ func _run_selftest() -> void:
 			break
 	if capped_id == "":
 		# 牌组里没有满的卡：先把某张加满，再验
+		# 注意：_change_count 在「盟国额度满」时会静默返回（不加张数），
+		# 所以循环必须有硬上限，否则会死循环（2026-12-05 踩过）。
+		var guard := 0
 		for row in _deck["cards"]:
 			var cid3 := str(row.get("id", ""))
-			while _count_of(cid3) < _limit_of(cid3):
+			while _count_of(cid3) < _limit_of(cid3) and guard < 20:
+				guard += 1
 				_change_count(cid3, 1)
 			capped_id = cid3
 			break
@@ -754,7 +914,9 @@ func _run_selftest() -> void:
 		"%s 已到 limit %d → 再加还是 %d" % [capped_id, _limit_of(capped_id), _count_of(capped_id)])
 	_st(_status.text.contains("最多"), "状态栏提示上限（%s）" % _status.text)
 	# 把刚才为了造「满」而多加的张数还原，免得影响后面的总张数断言
-	while _total_of(_deck["cards"]) > CardLib.DECK_SIZE:
+	var guard2 := 0
+	while _total_of(_deck["cards"]) > CardLib.DECK_SIZE and guard2 < 40:
+		guard2 += 1
 		for row in _deck["cards"]:
 			var cid4 := str(row.get("id", ""))
 			if _count_of(cid4) > 1:
@@ -776,26 +938,96 @@ func _run_selftest() -> void:
 	_st(_count_of(victim) == victim_n, "%s 加回 %d 张" % [victim, _count_of(victim)])
 	_st(not _save_btn.disabled, "恢复 %d 张 → 保存按钮可用" % _total_of(_deck["cards"]))
 
-	# ---- 6. 换总部 → 保存 → 文件里真的变了
-	var old_hq := str(_deck.get("hq", ""))
+	# ---- 6. 换主国：总部自动跟随主国、不属于该国的卡被移除
+	var mons_idx := CardLib.NATIONS.find("mondstadt")
+	_on_nation_changed(mons_idx)
+	_st(str(_deck.get("nation", "")) == "mondstadt", "换主国 → 蒙德")
+	var hq_now := CardLib.find_entry(_hqs, str(_deck.get("hq", "")))
+	_st(str(hq_now.get("nation", "")) == "mondstadt",
+		"总部自动换成蒙德的总部（%s）" % str(_deck.get("hq", "")))
+	var alien := 0
+	for row in _deck["cards"]:
+		var cc := _card_of(str(row.get("id", "")))
+		if str(cc.get("nation", "")) != "mondstadt":
+			alien += 1
+	_st(alien == 0, "不属于蒙德的卡已移除（残留 %d 种）" % alien)
+	_st(_hq_pick.item_count == 2, "总部下拉现在列出 %d 张蒙德总部" % _hq_pick.item_count)
+
+	# ---- 7. 盟国 12 张上限（数据层 validate_deck，不走界面）
+	var ally_lines: Array = []
+	var ally_n := 0
+	for c in _cards:
+		if ally_n >= CardLib.ALLY_MAX + 1:
+			break
+		if str(c.get("nation", "")) != "natlan" or str(c.get("type", "")) == "hq":
+			continue
+		var lim := int(c.get("limit", CardLib.DEFAULT_LIMIT))
+		var take := mini(lim, CardLib.ALLY_MAX + 1 - ally_n)
+		if take <= 0:
+			continue
+		ally_lines.append({"id": str(c.get("id", "")), "count": take})
+		ally_n += take
+	_st(ally_n == CardLib.ALLY_MAX + 1, "凑出 %d 张盟国卡（上限 %d）" % [ally_n, CardLib.ALLY_MAX])
+	var rest_lines: Array = []
+	var rest_n := 0
+	for c in _cards:
+		if rest_n >= CardLib.DECK_SIZE - ally_n:
+			break
+		if str(c.get("nation", "")) != "mondstadt" or str(c.get("type", "")) == "hq":
+			continue
+		var lim2 := int(c.get("limit", CardLib.DEFAULT_LIMIT))
+		var take2 := mini(lim2, CardLib.DECK_SIZE - ally_n - rest_n)
+		if take2 <= 0:
+			continue
+		rest_lines.append({"id": str(c.get("id", "")), "count": take2})
+		rest_n += take2
+	var over_lines: Array = ally_lines + rest_lines
+	var errs_ally := CardLib.validate_deck("test", "hq_nat_mondstadt", over_lines,
+		"mondstadt", "natlan")
+	var quota_hit := false
+	for e in errs_ally:
+		if str(e).contains("盟国"):
+			quota_hit = true
+	_st(quota_hit, "盟国超过 %d 张 → 校验报错（%d 条）" % [CardLib.ALLY_MAX, errs_ally.size()])
+
+	# ---- 8. 保存链路：换总部 → 保存 → 文件里真的变了。
+	# 用一套「主国有 2 张总部」的牌组（蒙德：hq_nat_mondstadt + hq_default），
+	# player_deck 的纳塔只有 1 张总部，换不了。
+	var deck01 := "res://data/decks/deck_01.json"
+	var bak01 := FileAccess.get_file_as_string(deck01)
+	_st(bak01.length() > 0, "读到 deck_01.json 原文（%d 字节）" % bak01.length())
+	_path = deck01
+	_deck = _read_current()
+	_refresh_all()
 	var ids: Array = _hq_pick.get_meta("values", [])
+	_st(ids.size() >= 2, "蒙德有 %d 张可选总部" % ids.size())
 	if ids.size() >= 2:
+		var old_hq := str(_deck.get("hq", ""))
 		var pick_i := 1 if str(ids[0]) == old_hq else 0
 		_hq_pick.select(pick_i)
 		_on_hq_changed(pick_i)
 		_st(str(_deck.get("hq", "")) == str(ids[pick_i]), "换总部 → %s" % str(_deck.get("hq", "")))
 		var err := _save()
 		_st(err == "", "保存成功（%s）" % err)
-		var back := CardLib.read_deck("res://data/decks/player_deck.json")
+		var back := CardLib.read_deck(deck01)
 		_st(str(back.get("hq", "")) == str(ids[pick_i]), "落盘后 hq = %s" % str(back.get("hq", "")))
 		_st(int(back["total"]) == CardLib.DECK_SIZE, "落盘后仍是 %d 张" % int(back["total"]))
+		_st(str(back.get("nation", "")) == "mondstadt", "落盘后 nation = %s" % str(back.get("nation", "")))
+	var werr1 := CardLib.write_text(deck01, bak01)
+	_st(werr1 == "", "还原 deck_01.json（%s）" % werr1)
 
 	# ---- 收尾：还原 player_deck.json
+	# 期望值直接从备份原文里解析，不再依赖上面某个 if 块里的局部变量。
+	var bak_data = JSON.parse_string(bak_player)
+	var bak_hq := ""
+	if typeof(bak_data) == TYPE_DICTIONARY:
+		bak_hq = str(bak_data.get("hq", ""))
 	var werr := CardLib.write_text("res://data/decks/player_deck.json", bak_player)
 	_st(werr == "", "还原 player_deck.json（%s）" % werr)
+	_path = "res://data/decks/player_deck.json"   # 上一段把 _path 换成了 deck_01
 	_deck = _read_current()
 	_refresh_all()
-	_st(str(_deck.get("hq", "")) == old_hq, "还原后 hq 回到 %s" % old_hq)
+	_st(str(_deck.get("hq", "")) == bak_hq, "还原后 hq 回到 %s" % bak_hq)
 
 	print("------------------------------------")
 	if _st_checks != SELFTEST_CHECKS:

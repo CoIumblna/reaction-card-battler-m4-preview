@@ -87,6 +87,11 @@ func _run() -> void:
 	var mine: Unit = _first_player_unit(bt)
 	_ok(mine != null, "[6] 场上有我方单位")
 	if mine != null:
+		# 刚部署的单位有召唤失调（block_actions），legal_moves 会是空、拖不动。
+		# 卡池扩到 690 张后 [4] 随机部署到的单位不一定带闪击，
+		# 所以这里显式「过一回合」：清掉行动标记再测移动。
+		mine.reset_actions()
+		bt.set("energy", 20)
 		var line0: String = str(bt.board.position_of(mine)[0])
 		var front_pos: Vector2 = _lane_center("front")
 		_scene.call("_on_drag_started", mine, _unit_screen(mine), MOUSE_BUTTON_LEFT)

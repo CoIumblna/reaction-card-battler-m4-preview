@@ -8,6 +8,9 @@ extends RefCounted
 ## 所以名字一律从 DataLoader 读，绝不写死；这也是「加一套牌组不用改 UI」的前提。
 
 const ENEMIES_PATH := "res://data/tables/enemies.json"
+## 国家中文名。**显示用的映射必须经 UiText（ui_text.json）**，
+## ui_check [3] 禁止 src/ui 出现中文字面量。
+
 const DECKS_DIR := "res://data/decks/"
 const SAVE_SLOT := 1
 
@@ -23,12 +26,18 @@ func deck_entries() -> Array:
 		var data := DataLoader.load_json(path)
 		var hq_id := DataLoader.load_deck_hq_id(path)
 		var hq := DataLoader.load_hq(hq_id)
+		var main_nat := str(data.get("nation", ""))
+		var ally_nat := str(data.get("ally_nation", ""))
 		out.append({
 			"path": path,
 			"name": str(data.get("name", path.get_file())),
 			"hq": hq_id,
 			"hq_name": str(hq.get("name", hq_id)),
 			"size": cards.size(),
+			"nation": main_nat,
+			"ally_nation": ally_nat,
+			"nation_name": UiText.t("nation_" + main_nat),
+			"ally_name": UiText.t("nation_" + ally_nat),
 		})
 	return out
 
@@ -36,13 +45,25 @@ func deck_entries() -> Array:
 ## 关卡列表：[{id, display_name, hp, attack, element, deck, hq, ...}]，条数与 enemies.json 一致。
 func level_entries() -> Array:
 	var out: Array = []
-	for u in DataLoader.load_enemies(ENEMIES_PATH):
+	var raw: Dictionary = DataLoader.load_json(ENEMIES_PATH)
+	var rows: Array = raw.get("enemies", [])
+	for i in range(rows.size()):
+		if typeof(rows[i]) != TYPE_DICTIONARY:
+			continue
+		var e: Dictionary = rows[i]
+		var nat := str(e.get("nation", ""))
 		out.append({
-			"id": str(u.id),
-			"display_name": str(u.display_name),
-			"hp": int(u.max_hp),
-			"attack": int(u.attack),
-			"element": str(u.element),
+			"id": str(e.get("id", "")),
+			"display_name": str(e.get("name", "")),
+			"hp": int(e.get("hp", 0)),
+			"attack": int(e.get("attack", 0)),
+			"element": str(e.get("element", "none")),
+			"deck": str(e.get("deck", "")),
+			"hq": str(e.get("hq", "")),
+			"nation": nat,
+			"nation_name": UiText.t("nation_" + nat),
+			"level": str(e.get("level", "")),
+			"desc": str(e.get("desc", "")),
 		})
 	return out
 

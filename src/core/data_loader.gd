@@ -6,6 +6,10 @@ const DECK_SIZE := 39
 ## 每张卡各自的上限写在 cards.json 的 "limit" 字段里，没写就用 Card.DEFAULT_LIMIT（4）。
 ## 这里保留常量只为兼容老调用点（tools / 测试里还会引用），实际校验走 per-card limit。
 const MAX_SAME_CARD := Card.DEFAULT_LIMIT
+## KARDS 式国家限制（与 tools/card_lib.gd 的 NATIONS / ALLY_MAX 保持一致）。
+const ALLY_MAX := 12
+const NATIONS: Array[String] = ["mondstadt", "liyue", "inazuma", "sumeru",
+	"fontaine", "natlan", "snezhnaya"]
 
 
 static func load_json(path: String) -> Dictionary:
@@ -107,6 +111,21 @@ static func load_deck(path:String) -> Array[Card]:
 		return out
 	
 	var catalog := _card_catalog()
+	# KARDS 式国家限制（牌组文件写 nation / ally_nation 才生效；
+	# 老牌组没写这两字段 → 不校验国家，保持向后兼容）。
+	var main_nation := str(data.get("nation", ""))
+	var ally_nation := str(data.get("ally_nation", ""))
+	if main_nation != "" and not NATIONS.has(main_nation):
+		push_error("牌组主国不合法:%s path:%s" % [main_nation, path])
+		return out
+	if ally_nation != "":
+		if not NATIONS.has(ally_nation):
+			push_error("牌组盟国不合法:%s path:%s" % [ally_nation, path])
+			return out
+		if ally_nation == main_nation:
+			push_error("盟国不能和主国相同:%s path:%s" % [ally_nation, path])
+			return out
+	var ally_total:int = 0
 	var sum:int = 0
 	var cnt:Dictionary = {}
 	
@@ -142,8 +161,21 @@ static func load_deck(path:String) -> Array[Card]:
 		if sum > DECK_SIZE:
 			push_error("卡组牌数超出上限")
 			return out
+		# 国家归属：卡必须属于主国或盟国；盟国卡合计不超过 ALLY_MAX。
+		if main_nation != "":
+			var nat := str(catalog[id].get("nation", ""))
+			if nat != main_nation and nat != ally_nation:
+				push_error("卡牌「%s」属于%s，不在主国%s/盟国%s里 path:%s" % [
+					str(catalog[id].get("name", id)), nat, main_nation,
+					ally_nation if ally_nation != "" else "（无）", path])
+				return out
+			if ally_nation != "" and nat == ally_nation:
+				ally_total += count
 	if sum != DECK_SIZE:
 		push_error("牌库不足: 当前%d张"%sum)
+		return out
+	if ally_nation != "" and ally_total > ALLY_MAX:
+		push_error("盟国卡最多%d张（当前%d张）path:%s" % [ALLY_MAX, ally_total, path])
 		return out
 	for c in deck:
 		var count:int = int(c["count"])

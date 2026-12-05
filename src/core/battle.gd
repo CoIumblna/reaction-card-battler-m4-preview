@@ -75,6 +75,8 @@ var coexist_settled: Dictionary = {}
 ## ai_step() 的分步状态（见下方 ai_step 注释）
 var _ai_side: String = ""
 var _ai_phase: int = 0
+## 本回合 AI 已经打出的指令卡张数（一次只打一张，用它限流）。
+var _ai_orders_played: int = 0
 var _ai_done_phases: Array[String] = []
 
 
@@ -233,22 +235,77 @@ func _begin_turn() -> void:
 
 
 ## 派发 turn_start 特效。只给该 owner 的单位；HQ 也包含。
+##
+## scope 的三种含义（这里只处理回合开始这一时机常见的三种）：
+##   self            → 效果落在**携带者自己**身上（hq_fortify 回血、mobilize 加攻）
+##   friendly_unit   → 落在**一个友军**身上（纳塔总部「战意燎原」随机强化一个友军）
+##   all_friendly    → 落在全体友军（后续扩展用）
+## ramp 这种「对玩家而非单位生效」的效果，无论 scope 是什么都直接给指挥点。
 func _dispatch_turn_start(owner: String) -> void:
 	for i in Board.LINES:
 		for u in board.units_in(i):
 			if u.owner != owner or u.hp <= 0:
 				continue
 			for e in effect_engine.effects_with_trigger(u, EffectEngine.TRIGGER_TURN_START):
-				match str(e.get("kind", "")):
-					"heal":
-						u.heal(int(e.get("value", 0)))
-					"stat_mod":
-						if str(e.get("stat", "")) == "attack":
-							u.attack += int(e.get("value", 0))
-					"draw":
-						_draw_into(owner, int(e.get("value", 0)))
-					_:
-						pass
+				var kind := str(e.get("kind", ""))
+				var val := int(e.get("value", 0))
+				var scope := str(e.get("scope", "self"))
+				if kind == "ramp":
+					_gain(owner, val)
+					continue
+				if kind == "draw":
+					_draw_into(owner, val)
+					continue
+				var targets: Array = []
+				if scope == "self" or scope == "":
+					targets = [u]
+				elif scope == "friendly_hq":
+					# 「我方总部」类效果（hq_fortify 回血）落在该 owner 的总部上。
+					var own_hq := _hq_of(owner)
+					if own_hq != null:
+						targets = [own_hq]
+				elif scope == "friendly_unit" or scope == "adjacent_friendly":
+					var pick := _first_non_hq(owner)
+					if pick != null:
+						targets = [pick]
+				elif scope == "all_friendly":
+					targets = _units_of(owner)
+				for t in targets:
+					if t == null or t.hp <= 0:
+						continue
+					match kind:
+						"heal":
+							t.heal(val)
+						"shield":
+							t.shield += val
+						"stat_mod":
+							if str(e.get("stat", "")) == "attack":
+								t.attack += val
+							var vd := int(e.get("value_defense", 0))
+							if vd > 0:
+								t.max_hp += vd
+								t.hp += vd
+						"damage":
+							t.take_damage(val)
+
+
+## 该 owner 场上的第一个非总部单位（回合开始类「强化一个友军」用它挑目标）。
+func _first_non_hq(owner: String) -> Unit:
+	for i in Board.LINES:
+		for u in board.units_in(i):
+			if u.owner == owner and not u.is_hq and u.hp > 0:
+				return u
+	return null
+
+
+## 该 owner 场上的全部单位（含总部）。
+func _units_of(owner: String) -> Array:
+	var out: Array = []
+	for i in Board.LINES:
+		for u in board.units_in(i):
+			if u.owner == owner and u.hp > 0:
+				out.append(u)
+	return out
 
 func _ai(owner:String) -> void:#这是初版ai,后续会加入各种流派卡组专用的ai
 	var utmp: Card = null
@@ -330,7 +387,9 @@ func run_auto(max_turns: int = 200) -> String:
 	start_battle()
 	begin_first_turn()
 	var guard: int = 0
-	var cap: int = max_turns * 10 + 100
+	# ai_step() 一次只做一个动作（用户要求 AI 出牌有间隔），
+	# 所以一回合要几十次调用才走得完 —— cap 相应放大。
+	var cap: int = max_turns * 60 + 600
 	while not is_over() and turn < max_turns and guard < cap:
 		if not ai_step():
 			break
@@ -344,14 +403,21 @@ func run_auto(max_turns: int = 200) -> String:
 # 在按钮回调里同步跑完整个 AI 回合 = 窗口假死，玩家看不到任何 AI 动作。
 # 拆成「出兵 → 前压 → 攻击 → 交回合」四小步之后，UI 每帧推一小步就能看到动画。
 #
-# 【语义】让当前行动方的 AI 走一小步，返回「是否还有后续步」。
+# 【语义】让当前行动方的 AI 走**一个动作**，返回「是否还有后续步」。
 #   - 对局已结束 → 恒返回 false（彻底 no-op）
 #   - 当前方不受 AI 控制（ai_sides[x] == false）→ 返回 false 且不改任何状态
-#   - 走完攻击段后再调一次，会执行「交回合」（玩家侧 → end_turn，内部跑敌方回合）
+#   - **一次调用最多产生一个可见动作**（出一张牌 / 推一个单位 / 打一次 / 打一张指令）
+#   - 四个相位都做完后再调一次，会执行「交回合」（玩家侧 → 摆好敌方回合开头）
+#
+# 【为什么一次只做一个动作】用户反馈「敌人出牌一次性全打出来」。
+# 老版本 ai_step 一次把一个**整段**跑完（推线推全场、攻击打全场、指令连打 2 张），
+# 就算界面每次调用之间插一帧，看上去也是「一口气全变」，看不到 AI 的动作节奏。
+# 现在每个动作都要单独一次 ai_step()，UI 每次调用之间隔一段时间，玩家就能看清它在干什么。
 
 func _reset_ai_step() -> void:
 	_ai_side = ""
 	_ai_phase = 0
+	_ai_orders_played = 0
 
 
 func ai_step() -> bool:
@@ -363,33 +429,48 @@ func ai_step() -> bool:
 	if _ai_side != side:
 		_ai_side = side
 		_ai_phase = 0
+		_ai_orders_played = 0
 	if _ai_phase >= 4:
-		_reset_ai_step()
-		if side == "player":
-			# 只把敌方回合的开头摆好，敌方那三步留给后续 ai_step() 一步一步走，
-			# 否则界面一次调用就把整个敌方回合吞掉，看不到任何 AI 动作。
-			_enemy_turn(false)
-		else:
-			_begin_turn()
-		return not is_over()
-	match _ai_phase:
-		0:
-			_ai_deploy_best(side)
-		1:
-			_ai_advance(side)
-		2:
-			_ai_attack_all(side)
-		3:
-			_ai_play_orders(side)
-	_ai_phase += 1
-	if is_over():
-		_reset_ai_step()
-		return false
-	return true
+		return _ai_end_phase(side)
+	# 一次调用最多做一个可见动作：guard 只兜住「四个相位全空转」，
+	# 一旦做了动作就立刻 return —— 绝不在一次调用里连做两个动作。
+	var guard: int = 0
+	while _ai_phase < 4 and guard < 8:
+		guard += 1
+		var did: bool = false
+		match _ai_phase:
+			0:
+				did = _ai_deploy_best(side)
+			1:
+				did = _ai_advance_one(side)
+			2:
+				did = _ai_attack_one(side)
+			3:
+				did = _ai_order_once(side)
+		if did:
+			if is_over():
+				_reset_ai_step()
+				return false
+			return true
+		_ai_phase += 1
+	# 四个相位全部无事可做 → 交回合
+	return _ai_end_phase(side)
+
+
+## 四段都走完：把回合交给对方。玩家侧调 _enemy_turn(false)（只摆开头、不跑 AI），
+## 敌方侧调 _begin_turn()（把回合交回玩家）。
+func _ai_end_phase(side: String) -> bool:
+	_reset_ai_step()
+	if side == "player":
+		_enemy_turn(false)
+	else:
+		_begin_turn()
+	return not is_over()
 
 
 ## _ai() 的第 1 段：出一张能量够得上的最大费单位卡（一回合最多一张）。
-func _ai_deploy_best(owner: String) -> void:
+## 返回是否真的出了一张牌（没得打返回 false，让 ai_step 顺延到下一相位）。
+func _ai_deploy_best(owner: String) -> bool:
 	var utmp: Card = null
 	for u in _hand_of(owner):
 		if u.type == "order":
@@ -398,30 +479,35 @@ func _ai_deploy_best(owner: String) -> void:
 			continue
 		if utmp == null || utmp.cost <= u.cost:
 			utmp = u
-	if utmp != null:
-		_deploy_unit(utmp, owner)
+	if utmp == null:
+		return false
+	return _deploy_unit(utmp, owner)
 
 
-## _ai() 的第 4 段：把手里能用的指令卡打出去。
-## 老版本这里直接跳过 order 卡，导致 AI 永远不造成指令伤害，balance_sim 大量 RUNNING。
-func _ai_play_orders(owner: String) -> void:
-	# 【顺序】先开技能再打牌。技能不消耗行动、只花能量，先开能吃到 buff/召唤物，
-	# 也让「技能」在对局里真的出现（原来放在末尾，遇到「没牌可打」提前 return 就永远开不出来）。
-	_ai_use_skills(owner)
+## _ai() 的第 4 段：打出一张指令卡（或先开一个技能）。
+## 返回是否真的打出去了。**一次只打一张**，AI 打牌之间才有肉眼可见的间隔。
+func _ai_order_once(owner: String) -> bool:
+	# 先技能后指令：技能不消耗行动、只花能量，先开能吃到增益。
+	if _ai_use_skills(owner):
+		return true
 	if _energy_of(owner) <= 0:
-		return
-	# 一轮最多打 2 张，免得一张低费牌把整回合能量烧光还看不见节奏
-	for _round in range(2):
-		var piece: Card = _ai_pick_order(owner)
-		if piece == null:
-			return
-		var tgt := _ai_order_target(owner, piece)
-		if not _play_order_for(owner, piece, tgt):
-			return
+		return false
+	# 一回合最多打 3 张指令，免得把能量全烧光却看不出节奏。
+	if _ai_orders_played >= 3:
+		return false
+	var piece: Card = _ai_pick_order(owner)
+	if piece == null:
+		return false
+	var tgt := _ai_order_target(owner, piece)
+	if not _play_order_for(owner, piece, tgt):
+		return false
+	_ai_orders_played += 1
+	return true
 
 
-## AI 用主动技能：按「打得死 > 加血/护盾 > 其它」挑一个就开，一回合最多开一个。
-func _ai_use_skills(owner: String) -> void:
+## AI 用主动技能：按「打得死 > 加血/护盾 > 其它」挑一个就开。
+## 返回是否真的开了一个（_ai_order_once 用它判断「这一步做了事没有」）。
+func _ai_use_skills(owner: String) -> bool:
 	var foe := _opposite(owner)
 	for u in units_on_board(owner):
 		if u.is_hq or u.hp <= 0:
@@ -442,7 +528,8 @@ func _ai_use_skills(owner: String) -> void:
 				if tgt2 == null:
 					continue
 			if use_unit_active(u, eid, tgt2):
-				return
+				return true
+	return false
 
 
 ## 把一条特效包装成「假的 Card」只为了让 _ai_order_target 复用挑目标的逻辑。
@@ -582,25 +669,34 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 	return true
 
 
-## _ai() 的第 2 段：前线没有敌人时，把支援线单位推到前线。
-func _ai_advance(owner: String) -> void:
+## _ai() 的第 2 段：前线没有敌人时，把**一个**支援线单位推到前线。
+## 返回是否真的推进了（一次只推一个，玩家才看得清是哪个单位在动）。
+func _ai_advance_one(owner: String) -> bool:
 	if board.has_unit_of("front") == _opposite(owner):
-		return
-	for u in board.units_in(_support_of(owner)):
+		return false
+	for u in board.ordered_units_in(_support_of(owner)):
 		if u.is_hq or not u.can_move() or u.operation_cost > _energy_of(owner):
 			continue
-		move_unit(u, "front", board.first_empty_unit_slot("front"))
+		var slot := board.first_empty_unit_slot("front")
+		if slot < 0:
+			return false
+		if move_unit(u, "front", slot):
+			return true
+	return false
 
 
-## _ai() 的第 3 段：所有己方单位攻击一次。
-func _ai_attack_all(owner: String) -> void:
+## _ai() 的第 3 段：让**一个**己方单位攻击一次。
+## 返回是否真的打了一次（一次只打一下，界面上一拳一拳看得见）。
+func _ai_attack_one(owner: String) -> bool:
 	for l in Board.LINES:
-		for u in board.units_in(l):
+		for u in board.ordered_units_in(l):
 			if u.owner != owner or u.is_hq:
 				continue
-			_ai_attack(u, owner)
+			if _ai_attack(u, owner):
+				return true
 			if is_over():
-				return
+				return false
+	return false
 
 
 # ================================================================ M4：只读快照
@@ -750,30 +846,28 @@ func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> boo
 	var cost := int(e.get("cost", 0))
 	if _energy_of(owner) < cost:
 		return false
-	var kind := str(e.get("kind", ""))
-	if kind == "damage":
-		if target == null or board.position_of(target).is_empty():
+	# 目标需求按 scope 判（enemy_unit / friendly_unit / ally_unit 都要指人）
+	var scope := str(e.get("scope", ""))
+	var extra := {}
+	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
+		if target == null or target.hp <= 0:
 			return false
-		if target.owner == owner or target.hp <= 0:
+		if board.position_of(target).is_empty():
 			return false
-	elif kind == "add_card":
+		if scope == "enemy_unit" and target.owner == owner:
+			return false
+		if scope != "enemy_unit" and target.owner != owner:
+			return false
+		extra["target"] = target
+	elif str(e.get("kind", "")) == "add_card":
 		if _card_by_id(str(e.get("card_id", ""))) == null:
 			return false
 	_spend(owner, cost)
-	match kind:
-		"damage":
-			var dealt := target.take_damage(int(e.get("value", 0)))
-			_log("%s总部「%s」：%s受到%d伤害" % [
-				"我方" if owner == "player" else "敌方",
-				str(e.get("name", "")), target.display_name, dealt])
-		"add_card":
-			var c := _card_by_id(str(e.get("card_id", "")))
-			_hand_of(owner).append(c)
-			_log("%s总部「%s」：获得%s" % [
-				"我方" if owner == "player" else "敌方",
-				str(e.get("name", "")), c.display_name])
-		_:
-			pass
+	var who := "我方" if owner == "player" else "敌方"
+	_log("%s总部发动「%s」" % [who, str(e.get("name", effect_id))])
+	# 统一走特效结算：stat_mod / heal / draw / damage / suppress / ramp / shield
+	# 都由 _apply_one_effect 处理，总部技能不再自己写一套 match。
+	_apply_effect_on_targets(hq, e, extra, str(e.get("name", effect_id)))
 	active_used[owner].append(effect_id)
 	return true
 

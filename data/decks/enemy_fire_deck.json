@@ -1,11 +1,65 @@
 {
- "_note": "火系快攻，直伤很多。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
+ "_note": "火系快攻，直伤很多。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 纳塔 / 盟国 无，盟国卡 0 张上限 12）",
  "name": "火史莱姆的烈焰",
- "hq": "hq_levy",
+ "nation": "natlan",
+ "ally_nation": "",
+ "hq": "hq_nat_natlan",
  "cards": [
   {
-   "id": "archer",
+   "id": "a005",
+   "count": 1
+  },
+  {
+   "id": "a006",
+   "count": 2
+  },
+  {
+   "id": "a010",
+   "count": 2
+  },
+  {
+   "id": "a036",
+   "count": 2
+  },
+  {
+   "id": "a040",
+   "count": 2
+  },
+  {
+   "id": "a046",
+   "count": 2
+  },
+  {
+   "id": "a050",
+   "count": 2
+  },
+  {
+   "id": "a052",
    "count": 3
+  },
+  {
+   "id": "ao001",
+   "count": 2
+  },
+  {
+   "id": "ao030",
+   "count": 2
+  },
+  {
+   "id": "ao038",
+   "count": 2
+  },
+  {
+   "id": "ao050",
+   "count": 1
+  },
+  {
+   "id": "ao124",
+   "count": 2
+  },
+  {
+   "id": "ao216",
+   "count": 2
   },
   {
    "id": "fire_mage",
@@ -16,55 +70,19 @@
    "count": 1
   },
   {
-   "id": "footman",
-   "count": 3
-  },
-  {
-   "id": "g001",
+   "id": "g076",
    "count": 1
   },
   {
-   "id": "g005",
+   "id": "g077",
    "count": 1
   },
   {
-   "id": "g009",
+   "id": "g078",
    "count": 1
   },
   {
-   "id": "g019",
-   "count": 1
-  },
-  {
-   "id": "g027",
-   "count": 1
-  },
-  {
-   "id": "g028",
-   "count": 1
-  },
-  {
-   "id": "g034",
-   "count": 1
-  },
-  {
-   "id": "g038",
-   "count": 1
-  },
-  {
-   "id": "g048",
-   "count": 1
-  },
-  {
-   "id": "g060",
-   "count": 1
-  },
-  {
-   "id": "g063",
-   "count": 1
-  },
-  {
-   "id": "g071",
+   "id": "g079",
    "count": 1
   },
   {
@@ -72,31 +90,15 @@
    "count": 1
   },
   {
-   "id": "g084",
+   "id": "g081",
    "count": 1
   },
   {
-   "id": "guarder",
-   "count": 2
+   "id": "g082",
+   "count": 1
   },
   {
-   "id": "s001",
-   "count": 3
-  },
-  {
-   "id": "s002",
-   "count": 3
-  },
-  {
-   "id": "s010",
-   "count": 3
-  },
-  {
-   "id": "s011",
-   "count": 3
-  },
-  {
-   "id": "tank",
+   "id": "o037",
    "count": 2
   }
  ]

@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""牌组生成器：从生成的卡池里组 39 张的牌组。
+"""牌组生成器：从卡池里组 39 张的牌组（KARDS 式国家限制）。
 
-规则（与 core 一致）：
-  * 正好 39 张（`CardLib.DECK_SIZE`），总部不计数；
-  * 同一张卡不超过它自己的 `limit`；
-  * 每套牌一个主题（按元素/兵科筛），保证打法有区分度。
+规则（与 core / tools/card_lib.gd 一致）：
+  * 正好 39 张（`DECK_SIZE`），总部不计数、不进牌库；
+  * 同一张卡不超过它自己的 `limit`（稀有度决定：4/3/2/1）；
+  * **1 个主国 + 最多 1 个盟国；盟国卡最多 12 张**（KARDS 规则）；
+  * 总部必须是**主国**的专属总部（hq_nat_<nation>）。
 
 用法：python tools/gen_decks.py   （必须在 gen_cards.py 之后跑）
 """
@@ -12,36 +13,51 @@ import io
 import json
 import os
 import random
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import gen_hqs
+
 DATA = os.path.join(ROOT, 'data', 'tables')
 DECKS = os.path.join(ROOT, 'data', 'decks')
 SIZE = 39
+ALLY_MAX = 12
 
-# (文件名, 牌组名, 总部, 主元素, 说明, 额外偏好兵科)
-# 第二列的元素可以是一个字符串（单元素主题）或一个列表（双元素共鸣套牌）。
+NATION_CN = {'mondstadt': '蒙德', 'liyue': '璃月', 'inazuma': '稻妻',
+             'sumeru': '须弥', 'fontaine': '枫丹', 'natlan': '纳塔',
+             'snezhnaya': '至冬'}
+
+# (文件名, 牌组名, 主国, 盟国(None=纯主国), 说明)
+# 主国决定总部的选择；盟国提供 12 张的补充（对应主题的第二元素/第二打法）。
 THEMES = [
-    ('deck_01.json', '烈焰快攻', 'hq_levy', 'fire', '低费单位铺场 + 直伤收尾，抢在对手成型前打穿总部。', ['infantry']),
-    ('deck_02.json', '深水控制', 'hq_bunker', 'water', '高防单位守线，靠治疗与护盾拖到后期。', ['tank']),
-    ('deck_03.json', '雷霆节奏', 'hq_command', 'lightning', '中速铺场，靠元素反应与指令卡换血。', ['artillery']),
-    ('deck_04.json', '磐岩铁壁', 'hq_fortress', 'geo', '重甲与护卫堆叠，前线几乎打不动。', ['tank']),
-    ('deck_05.json', '疾风扩散', 'hq_command', 'wind', '机动单位轮转，靠扩散与警戒蹭伤害。', ['infantry']),
-    ('deck_06.json', '万象中速', 'hq_default', 'none', '什么都有，按费用曲线平铺的万金油。', []),
-    # ---- 以下为补全：冰系单主题 + 三套围绕元素反应的「共鸣」套牌 ----
-    ('deck_07.json', '冰霜控制', 'hq_bunker', 'ice',
-     '冰系守线，靠冻结与超导把对手的进攻节奏拆掉。', ['tank']),
-    ('deck_08.json', '蒸发共鸣', 'hq_command', ['fire', 'water'],
-     '火水双系，先用火附着再用高伤水牌打蒸发（+2 且无视附着顺序）。', ['infantry']),
-    ('deck_09.json', '感电共鸣', 'hq_levy', ['lightning', 'water'],
-     '雷水双系，反复触发感电（伤口 + 持续伤害），用数量磨死对手。', ['artillery']),
-    ('deck_10.json', '超导共鸣', 'hq_fortress', ['ice', 'lightning'],
-     '冰雷双系，超导对同线其它单位各 1 点，专治对面铺场。', ['tank']),
+    ('deck_01.json', '西风闪击', 'mondstadt', None,
+     '蒙德快攻：闪击单位与移动连锁，靠出手快抢节奏。'),
+    ('deck_02.json', '玉京壁垒', 'liyue', None,
+     '璃月防守：重甲护卫守线，指挥点成长后大件压场。'),
+    ('deck_03.json', '雷霆天守', 'inazuma', 'natlan',
+     '稻妻爆发：鹰眼式单回合爆发，盟国火系补直伤。'),
+    ('deck_04.json', '净善生长', 'sumeru', 'fontaine',
+     '须弥成长：召唤与抽牌滚雪球，盟国水系补续航。'),
+    ('deck_05.json', '沫芒审判', 'fontaine', 'snezhnaya',
+     '枫丹消耗：治疗护盾磨到底，盟国冰系压制对手节奏。'),
+    ('deck_06.json', '圣火燎原', 'natlan', None,
+     '纳塔强攻：低费高攻铺场，阵亡收益越打越凶。'),
+    ('deck_07.json', '冬宫压境', 'snezhnaya', 'inazuma',
+     '至冬控制：压制与削攻冻结对手，盟国雷系补爆发。'),
+    # ---- 两套非常规组合，给玩家看到「主国+盟国」的搭配空间 ----
+    ('deck_08.json', '风雷竞速', 'mondstadt', 'inazuma',
+     '蒙德+稻妻双快攻：全场最快的两套组合，靠闪击与爆发抢死。'),
+    ('deck_09.json', '岩水守望', 'liyue', 'fontaine',
+     '璃月+枫丹双防守：最厚的盾配最厚的奶，专治快攻。'),
+    ('deck_10.json', '草火生长', 'sumeru', 'natlan',
+     '须弥+纳塔：一边铺场一边强攻，适合喜欢滚雪球的玩家。'),
 ]
 
 ENEMY_THEMES = [
-    ('enemy_deck.json', '史莱姆的杂牌军', 'hq_default', 'none', '低费单位堆场面，靠数量压人。'),
-    ('enemy_fire_deck.json', '火史莱姆的烈焰', 'hq_levy', 'fire', '火系快攻，直伤很多。'),
-    ('enemy_geo_deck.json', '岩傀儡的壁垒', 'hq_fortress', 'geo', '高防高血，专治快攻。'),
+    ('enemy_deck.json', '史莱姆的杂牌军', 'mondstadt', None, '低费单位堆场面，靠数量压人。'),
+    ('enemy_fire_deck.json', '火史莱姆的烈焰', 'natlan', None, '火系快攻，直伤很多。'),
+    ('enemy_geo_deck.json', '岩傀儡的壁垒', 'liyue', None, '高防高血，专治快攻。'),
 ]
 
 
@@ -50,92 +66,107 @@ def load_cards():
         return json.load(f)['cards']
 
 
-def pick_pool(cards, element, prefer_classes):
-    """按主题给卡打分，分高的优先。
+def hq_of(nation):
+    """主国 → 该国专属总部 id（hqs.json 里的 hq_nat_<nation>）。"""
+    return 'hq_nat_' + nation
 
-    element 可以是字符串，也可以是元素列表（双元素共鸣套牌）：
-    列表里每个元素都给同样的加分，这样两种元素都能被挑进来，
-    天然形成「先附着 A、再用 B 打反应」的牌组结构。
-    """
-    wanted = [element] if isinstance(element, str) else list(element)
+
+def score(c, main, ally):
+    """按国家归属给卡打分：主国高、盟国中、其它不要。"""
+    nat = c.get('nation', '')
+    if nat == main:
+        s = 3.0
+    elif ally and nat == ally:
+        s = 2.0
+    else:
+        return -1.0        # 不属于这套牌组的国家 → 不选
+    # 同国内按费用曲线偏好：低费略优先（牌组要能开局）
+    s += 0.6 if c['cost'] <= 2 else (0.3 if c['cost'] <= 4 else 0.0)
+    if c['type'] == 'unit':
+        s += 0.25
+    return s
+
+
+def build(cards, main, ally, seed):
+    rnd = random.Random(seed)
     scored = []
     for c in cards:
-        s = 0.0
-        el = c.get('element', 'none')
-        if 'none' in wanted:
-            s += 1.0
-        elif el in wanted:
-            # 双元素套牌：第一个元素略高一点，保证主元素占比更大
-            s += 3.0 if el == wanted[0] else 2.7
-        elif el == 'none':
-            s += 1.2
-        else:
-            s += 0.2
-        if prefer_classes and c.get('unit_class') in prefer_classes:
-            s += 1.0
-        if c['type'] == 'order' and c['cost'] <= 2:
-            s += 0.4
-        if c['type'] == 'unit':
-            s += 0.3
-        scored.append((s, c))
-    return scored
+        s = score(c, main, ally)
+        if s > 0:
+            scored.append((s + rnd.random() * 0.15, c))
+    scored.sort(key=lambda x: -x[0])
+    units = [c for _, c in scored if c['type'] == 'unit']
+    orders = [c for _, c in scored if c['type'] == 'order']
 
-
-def build(cards, element, prefer_classes, seed):
-    rnd = random.Random(seed)
-    scored = pick_pool(cards, element, prefer_classes)
-    # 先保证单位与指令各占一半，再补到 39
-    units = [c for s, c in sorted(scored, key=lambda x: -x[0]) if c['type'] == 'unit']
-    orders = [c for s, c in sorted(scored, key=lambda x: -x[0]) if c['type'] == 'order']
-    rnd.shuffle(units[:6])
-    picked = {}          # id -> 张数
+    picked = {}
     total = 0
+    ally_total = 0
 
     def add(c, want):
-        nonlocal total
+        nonlocal total, ally_total
+        nat = c.get('nation', '')
+        is_ally = bool(ally) and nat == ally
         lim = int(c.get('limit', 4))
         cur = picked.get(c['id'], 0)
         n = min(want, lim - cur, SIZE - total)
+        if is_ally:
+            n = min(n, ALLY_MAX - ally_total)
         if n <= 0:
             return 0
         picked[c['id']] = cur + n
         total += n
+        if is_ally:
+            ally_total += n
         return n
 
-    # 曲线：低费多铺几个种类，高费少量
+    # 1) 先铺**盟国**的额度：盟国卡要真的进卡组，否则「主国+盟国」形同虚设。
+    #    目标 10 张（上限 12），够 10 张就停，剩下的额度留给主国。
+    if ally:
+        ALLY_TARGET = 10
+        for pool in (units, orders):
+            for c in pool:
+                if ally_total >= ALLY_TARGET or total >= SIZE:
+                    break
+                want = 2 if c['cost'] <= 3 else 1
+                add(c, want)
+    # 2) 主国铺单位（主力），再补指令（解场/增益）
     for c in units:
         if total >= SIZE:
             break
+        if c.get('nation') == ally:
+            continue
         want = 3 if c['cost'] <= 2 else (2 if c['cost'] <= 4 else 1)
         add(c, want)
     for c in orders:
         if total >= SIZE:
             break
-        want = 3 if c['cost'] <= 1 else (2 if c['cost'] <= 3 else 1)
+        if c.get('nation') == ally:
+            continue
+        want = 2 if c['cost'] <= 2 else 1
         add(c, want)
-    # 还差就回头把任何没满的卡补满
-    guard = 0
-    while total < SIZE and guard < 50:
-        guard += 1
-        progressed = False
-        for c in units + orders:
+    # 3) 还差就回头补（先主国后盟国）
+    for pool in (units, orders):
+        for c in pool:
             if total >= SIZE:
                 break
-            if picked.get(c['id'], 0) < int(c.get('limit', 4)):
-                if add(c, 1):
-                    progressed = True
-        if not progressed:
-            break
+            while total < SIZE and picked.get(c['id'], 0) < int(c.get('limit', 4)):
+                if not add(c, 1):
+                    break
     lines = [{'id': cid, 'count': n} for cid, n in picked.items()]
     lines.sort(key=lambda x: x['id'])
-    return lines, total
+    return lines, total, ally_total
 
 
-def write_deck(path, name, hq, lines, note):
+def write_deck(path, name, main, ally, lines, note, ally_total):
     obj = {
-        '_note': note + '（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）',
+        '_note': note + '（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，'
+                        '主国 %s / 盟国 %s，盟国卡 %d 张上限 %d）' % (
+                    NATION_CN.get(main, main), NATION_CN.get(ally, ally or '无'),
+                    ally_total, ALLY_MAX),
         'name': name,
-        'hq': hq,
+        'nation': main,
+        'ally_nation': ally or '',
+        'hq': hq_of(main),
         'cards': lines,
     }
     txt = json.dumps(obj, ensure_ascii=False, indent=1) + '\n'
@@ -146,22 +177,24 @@ def write_deck(path, name, hq, lines, note):
 def main():
     cards = load_cards()
     ok = True
-    for i, (fn, name, hq, el, note, pref) in enumerate(THEMES):
-        lines, total = build(cards, el, pref, 1000 + i)
+    for i, (fn, name, main, ally, note) in enumerate(THEMES):
+        lines, total, ally_total = build(cards, main, ally, 1000 + i)
         if total != SIZE:
             print('  [warn] %s 只组到 %d 张' % (name, total))
             ok = False
-        write_deck(os.path.join(DECKS, fn), name, hq, lines, note)
-        print('%-10s %2d 种 / %d 张' % (name, len(lines), total))
-    # player_deck.json 是战斗场景的兜底牌组（GameState 没选牌组时用它），
-    # 内容就取第一套「烈焰快攻」，保证它永远合法。
-    lines, total = build(cards, 'fire', ['infantry'], 1000)
-    write_deck(os.path.join(DECKS, 'player_deck.json'), '烈焰快攻', 'hq_levy', lines,
-               '默认牌组（等同 deck_01）')
-    for i, (fn, name, hq, el, note) in enumerate(ENEMY_THEMES):
-        lines, total = build(cards, el, [], 2000 + i)
-        write_deck(os.path.join(DECKS, fn), name, hq, lines, note)
-        print('%-10s %2d 种 / %d 张（敌方）' % (name, len(lines), total))
+        write_deck(os.path.join(DECKS, fn), name, main, ally, lines, note, ally_total)
+        print('%-10s 主国 %-4s 盟国 %-4s %2d 种 / %d 张（盟国 %d/%d）' % (
+            name, NATION_CN.get(main, main), NATION_CN.get(ally, ally or '无'),
+            len(lines), total, ally_total, ALLY_MAX))
+    # player_deck.json = 战斗场景的兜底牌组（GameState 没选牌组时用它）
+    lines, total, ally_total = build(cards, 'natlan', None, 1000)
+    write_deck(os.path.join(DECKS, 'player_deck.json'), '圣火燎原', 'natlan', None,
+               lines, '默认牌组（等同 deck_06）', ally_total)
+    for i, (fn, name, main, ally, note) in enumerate(ENEMY_THEMES):
+        lines, total, ally_total = build(cards, main, ally, 2000 + i)
+        write_deck(os.path.join(DECKS, fn), name, main, ally, lines, note, ally_total)
+        print('%-10s 主国 %-4s %2d 种 / %d 张（敌方）' % (
+            name, NATION_CN.get(main, main), len(lines), total))
     if not ok:
         raise SystemExit(1)
 

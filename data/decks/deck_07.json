@@ -1,106 +1,112 @@
 {
- "_note": "冰系守线，靠冻结与超导把对手的进攻节奏拆掉。（由 tools/gen_decks.py 生成，1 张总部 + 39 张普通卡）",
- "name": "冰霜控制",
- "hq": "hq_bunker",
+ "_note": "至冬控制：压制与削攻冻结对手，盟国雷系补爆发。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 至冬 / 盟国 稻妻，盟国卡 10 张上限 12）",
+ "name": "冬宫压境",
+ "nation": "snezhnaya",
+ "ally_nation": "inazuma",
+ "hq": "hq_nat_snezhnaya",
  "cards": [
   {
-   "id": "archer",
+   "id": "a001",
+   "count": 1
+  },
+  {
+   "id": "a004",
+   "count": 1
+  },
+  {
+   "id": "a007",
+   "count": 1
+  },
+  {
+   "id": "a008",
+   "count": 2
+  },
+  {
+   "id": "a012",
+   "count": 1
+  },
+  {
+   "id": "a019",
+   "count": 1
+  },
+  {
+   "id": "a021",
+   "count": 1
+  },
+  {
+   "id": "a022",
+   "count": 1
+  },
+  {
+   "id": "a023",
+   "count": 1
+  },
+  {
+   "id": "a024",
+   "count": 1
+  },
+  {
+   "id": "a025",
+   "count": 1
+  },
+  {
+   "id": "a026",
+   "count": 2
+  },
+  {
+   "id": "a028",
+   "count": 2
+  },
+  {
+   "id": "a030",
+   "count": 1
+  },
+  {
+   "id": "a033",
    "count": 3
+  },
+  {
+   "id": "a034",
+   "count": 2
+  },
+  {
+   "id": "a035",
+   "count": 3
+  },
+  {
+   "id": "a038",
+   "count": 2
+  },
+  {
+   "id": "a042",
+   "count": 1
+  },
+  {
+   "id": "a044",
+   "count": 1
+  },
+  {
+   "id": "a045",
+   "count": 1
+  },
+  {
+   "id": "a056",
+   "count": 1
+  },
+  {
+   "id": "a057",
+   "count": 1
   },
   {
    "id": "bomber",
    "count": 1
   },
   {
-   "id": "footman",
-   "count": 3
-  },
-  {
-   "id": "g002",
+   "id": "dog",
    "count": 1
   },
   {
-   "id": "g005",
-   "count": 1
-  },
-  {
-   "id": "g010",
-   "count": 1
-  },
-  {
-   "id": "g014",
-   "count": 1
-  },
-  {
-   "id": "g016",
-   "count": 1
-  },
-  {
-   "id": "g017",
-   "count": 1
-  },
-  {
-   "id": "g018",
-   "count": 1
-  },
-  {
-   "id": "g021",
-   "count": 1
-  },
-  {
-   "id": "g023",
-   "count": 1
-  },
-  {
-   "id": "g025",
-   "count": 1
-  },
-  {
-   "id": "g026",
-   "count": 1
-  },
-  {
-   "id": "g029",
-   "count": 1
-  },
-  {
-   "id": "g037",
-   "count": 1
-  },
-  {
-   "id": "g042",
-   "count": 1
-  },
-  {
-   "id": "g057",
-   "count": 1
-  },
-  {
-   "id": "g060",
-   "count": 1
-  },
-  {
-   "id": "g065",
-   "count": 1
-  },
-  {
-   "id": "g067",
-   "count": 1
-  },
-  {
-   "id": "g069",
-   "count": 1
-  },
-  {
-   "id": "g070",
-   "count": 1
-  },
-  {
-   "id": "g080",
-   "count": 1
-  },
-  {
-   "id": "g081",
+   "id": "g083",
    "count": 1
   },
   {
@@ -108,23 +114,11 @@
    "count": 1
   },
   {
-   "id": "guarder",
-   "count": 2
-  },
-  {
-   "id": "ret",
+   "id": "g085",
    "count": 1
   },
   {
-   "id": "s001",
-   "count": 3
-  },
-  {
-   "id": "s002",
-   "count": 1
-  },
-  {
-   "id": "tank",
+   "id": "s006",
    "count": 2
   }
  ]

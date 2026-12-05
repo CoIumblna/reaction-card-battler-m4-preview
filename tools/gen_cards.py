@@ -94,6 +94,28 @@ E('hq_conscription', '战时征召', '主动（3 点）：将 1 张步兵加入�
   'active', 'self', 'add_card', 1, card_id='footman', cost=3, once_per_turn=True,
   src='本项目（总部主动技能）')
 
+# ---- 七国国家总部技能（data/tables/hqs.json 的 hq_nat_* 引用）----
+E('hq_mondstadt', '自由之风', '主动（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。',
+  'active', 'friendly_unit', 'stat_mod', 2, stat='attack', cost=1, once_per_turn=True,
+  src='本项目（蒙德总部）')
+E('hq_liyue', '契约之利', '我方回合开始时，获得 1 点指挥点。',
+  'turn_start', 'self', 'ramp', 1, src='本项目（璃月总部）')
+E('hq_inazuma', '雷霆一击', '主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。',
+  'active', 'enemy_unit', 'damage', 4, cost=2, once_per_turn=True,
+  src='本项目（稻妻总部）')
+E('hq_sumeru', '智慧之赐', '主动（2 点，每回合一次）：抽 1 张牌。',
+  'active', 'self', 'draw', 1, cost=2, once_per_turn=True,
+  src='本项目（须弥总部）')
+E('hq_fontaine', '审判之愈', '主动（2 点，每回合一次）：恢复全体友军 2 点生命。',
+  'active', 'all_friendly', 'heal', 2, cost=2, once_per_turn=True,
+  src='本项目（枫丹总部）')
+E('hq_natlan', '战意燎原', '我方回合开始时，一个友军单位攻击力 +1。',
+  'turn_start', 'friendly_unit', 'stat_mod', 1, stat='attack',
+  src='本项目（纳塔总部）')
+E('hq_snezhnaya', '凛冬压制', '主动（2 点，每回合一次）：压制 1 个敌方单位 1 回合。',
+  'active', 'enemy_unit', 'suppress', 1, cost=2, once_per_turn=True,
+  src='本项目（至冬总部）')
+
 E('deploy_strike', '突袭', '部署：对敌方总部造成 2 点伤害。',
   'on_deploy', 'enemy_hq', 'damage', 2, src='KARDS 部署伤害')
 E('deploy_strike_big', '重炮掩护', '部署：对敌方总部造成 4 点伤害。',
@@ -258,6 +280,7 @@ def hq_dmg_cost(power):
 import sys
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import gen_characters as GC
+import gen_auto
 
 # 七圣召唤里名字带杂质的几个（页面上是残缺模板）
 NAME_ALIAS = {
@@ -855,6 +878,58 @@ def assign_rarity(cards):
     return cards
 
 
+NATIONS_PATH = os.path.join(ROOT, 'tools', '_gcg', 'nations.json')
+# 基础卡（本项目自创的 20 张）不属于任何七圣卡，按主题手动归国
+BASE_NATION = {
+    'footman': 'mondstadt', 'archer': 'mondstadt', 'fire_mage': 'natlan',
+    'tank': 'liyue', 'bomber': 'snezhnaya', 'fighter': 'mondstadt',
+    'artillery': 'liyue', 'guarder': 'liyue', 'wind_mage': 'mondstadt',
+    'water_blade': 'fontaine', 'fire_tree': 'natlan', 'ret': 'liyue',
+    'dog': 'inazuma',
+    'fire_bolt': 'natlan', 'water_blade_o': 'fontaine', 'thunder_strike': 'inazuma',
+    'heavy_strike': 'liyue', 'guard_order': 'liyue', 'mend': 'fontaine',
+    'fire_burst': 'natlan',
+}
+
+# 名字带 wiki 占位注释 / 本项目自创的手写卡，按语义手动归国
+NATION_FIX = {
+    '七七': 'liyue', '艾梅莉埃': 'fontaine',
+    '救命稻草': 'fontaine',      # 逼退 = 控制
+    '切断补给': 'snezhnaya',     # 削牌 = 压制
+    '斩首行动': 'natlan',        # 斩杀
+    '旧日之影': 'natlan',
+    '愚人众伏兵': 'snezhnaya',
+    '邪龙的苏醒': 'natlan',      # 召唤进攻单位
+    '水仙十字的馈赠': 'fontaine',  # 治疗+护盾
+    '削月筑阳真君': 'liyue',      # 璃月仙兽，群伤
+    '快问快答': 'sumeru',        # 抽牌
+    '封锁令': 'snezhnaya',       # 禁止抽牌
+    '护法之誓·斩': 'liyue',
+    '碎梦之盾': 'fontaine',      # 减伤/护盾
+}
+
+
+def assign_nation(cards):
+    """给每张卡写 nation 字段。已经有的（自动转译带过来的）不动。"""
+    by_name = {}
+    if os.path.exists(NATIONS_PATH):
+        with io.open(NATIONS_PATH, encoding='utf-8') as f:
+            by_name = json.load(f)
+    miss = []
+    for c in cards:
+        if c.get('nation'):
+            continue
+        nat = (BASE_NATION.get(c['id']) or NATION_FIX.get(c['name'])
+               or by_name.get(c['name']))
+        if not nat:
+            # 手写指令卡里有几张是本项目自创的（切断补给等），按语义兜底
+            nat = 'liyue'
+            miss.append(c['name'])
+        c['nation'] = nat
+    if miss:
+        print('  [info] 以下卡没有七圣对照，按兜底归国：%s' % '、'.join(miss))
+
+
 def main():
     path = GCG if os.path.exists(GCG) else GCG_FALLBACK
     with io.open(path, encoding='utf-8') as f:
@@ -868,7 +943,24 @@ def main():
     units.extend(supports)
     orders = build_orders()
     orders.extend([c for c in base if c['type'] == 'order'])
+
+    # ---- 自动转译：手写表外的剩余 509 张卡 ----
+    hand_names = {n for (n, *_) in GC.ALL_CHARACTERS}
+    hand_names |= {o['name'] for o in GO.ORDERS}
+    hand_names |= {n for (n, *_rest) in SUPPORTS}
+    hand_names |= {n for (_, n, *_rest) in BASE_CARDS}   # 基础卡占用的名字（如「若陀龙王」）
+    auto = gen_auto.eval_auto(hand_names)
+    for c in auto:
+        effs = c.pop('_effects', [])
+        EFFECTS.extend(effs)
+        (units if c['type'] == 'unit' else orders).append(c)
+
     cards = units + orders
+
+    # ---- 国家（nation）：每张卡归属七国之一 ----
+    # 角色牌按原 camp、装备牌跟专武主人、其余按效果语义 —— 全部在
+    # tools/classify_nation.py 里算好，这里按卡名回填。
+    assign_nation(cards)
 
     # 稀有度决定同名卡上限（KARDS 规则 4/3/2/1 张）
     assign_rarity(cards)

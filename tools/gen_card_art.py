@@ -36,6 +36,7 @@ OUT_FULL = os.path.join(ROOT, 'assets', 'cards_full')
 MOLD = os.path.join(ROOT, 'assets', 'ui', 'mold')
 TYPE_DIR = os.path.join(ROOT, 'assets', 'ui', 'type')
 RARITY_DIR = os.path.join(ROOT, 'assets', 'ui', 'rarity')
+NATION_DIR = os.path.join(ROOT, 'assets', 'ui', 'nation')
 BAND = os.path.join(ROOT, 'assets', 'cards')
 
 CACHE = os.environ.get('TEMP', '/tmp')
@@ -259,6 +260,16 @@ def _icon(kind, cls):
     return Image.open(path).convert('RGBA')
 
 
+def _nation_icon(nation):
+    """国家徽章（原神七国，64x64 PNG）。KARDS 把阵营标在卡牌右上角。"""
+    if not nation:
+        return None
+    path = os.path.join(NATION_DIR, '%s.png' % nation)
+    if not os.path.exists(path):
+        return None
+    return Image.open(path).convert('RGBA')
+
+
 def _rarity_icon(rarity):
     path = os.path.join(RARITY_DIR, '%s.png' % rarity)
     if not os.path.exists(path):
@@ -406,6 +417,23 @@ def compose(card, art):
                 break
             d.text((tx0, cury), ln, font=f_body, fill=INK)
             cury += 21
+
+    # ---- 国家徽章：右上角（KARDS 的阵营角标位置）。压在卡图上，带一圈暗底保证可读。
+    nb_icon = _nation_icon(str(card.get('nation', '')))
+    if nb_icon is not None:
+        # 位置：卡图窗的右上角内侧（不是整卡右上角 —— 那里被名称条占着）
+        z = int(44 * (W / 400.0))
+        badge = nb_icon.resize((z, z), Image.LANCZOS)
+        ab2 = scale_box(wins['art'])
+        bx = ab2[2] - z - 10
+        by = ab2[1] + 10
+        # 半透明暗底（圆角），徽章在浅色原画上也看得清
+        pad = 5
+        disc = Image.new('RGBA', (z + pad * 2, z + pad * 2), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(disc)
+        dd.ellipse((0, 0, z + pad * 2 - 1, z + pad * 2 - 1), fill=(18, 16, 13, 190))
+        base.alpha_composite(disc, (bx - pad, by - pad))
+        base.alpha_composite(badge, (bx, by))
 
     # ---- 稀有度：右下角（KARDS 的角标位置）
     rb = _rarity_icon(str(card.get('rarity', 'standard')))
