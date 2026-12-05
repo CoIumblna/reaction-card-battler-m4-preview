@@ -23,6 +23,9 @@ const TRIGGER_ON_ENEMY_ORDER := "on_enemy_order"
 const TRIGGER_TURN_START := "turn_start"
 const TRIGGER_TURN_END := "turn_end"
 const TRIGGER_ACTIVE := "active"
+## 反制牌专用（枫丹）：由 battle._fire_counters 按 counter_cond 匹配后主动结算，
+## 不参与 effects_with_trigger 的常规派发 —— 所以它不会因为回合开始之类被误触发。
+const TRIGGER_COUNTER := "counter"
 
 var effects: Array = []
 var _by_id: Dictionary = {}

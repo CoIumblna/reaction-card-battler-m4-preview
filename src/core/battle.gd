@@ -81,6 +81,15 @@ var akasha_rare: Dictionary = {"player": false, "enemy": false}
 ## 每条 {"owner", "card": Dictionary, "name": String}
 var grave: Array = []
 ## 本回合各方的「抽牌 / 弃牌」计数（须弥国情值用「每 2 张」计一次）。
+## 反制牌「待审席」（枫丹专属，用户 2026-12-06 定稿）：
+## 每方最多 COUNTER_SLOTS 条，每条 {card, effect_id, cond, armed_turn}。
+## 关键规则：**在手里直接发动、发动时扣费、不产生任何提示**（敌方只能靠"你没花完指挥点"去猜）；
+## 只在**下一个敌方回合**检查，没触发就到回合末作废、**不返还**指挥点。
+const COUNTER_SLOTS := 3
+var counters: Dictionary = {"player": [], "enemy": []}
+## 「第几个半回合」。每方回合开始 +1，用来判「下一个敌方回合」——
+## 不能用 turn（它只在玩家回合 +1），否则玩家埋的反制在同一次敌方回合里就会触发。
+var turn_serial: int = 0
 var draw_count: Dictionary = {"player": 0, "enemy": 0}
 var discard_count: Dictionary = {"player": 0, "enemy": 0}
 ## 本回合已经结算过 effects 的**共存型**反应（consume == 0，目前是感电 / 冻结）。
@@ -150,6 +159,8 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	grave.clear()
 	draw_count = {"player": 0, "enemy": 0}
 	discard_count = {"player": 0, "enemy": 0}
+	counters = {"player": [], "enemy": []}
+	turn_serial = 0
 	_reset_ai_step()
 
 
@@ -194,6 +205,110 @@ func is_over() -> bool:
 ## 只读访问器：UI 判断「现在是不是换牌阶段」用。
 ## 不能让 src/ui 裸读 `battle.opening_phase` —— preflight [9] 把 Battle 的内部字段
 ## 列为 UI 禁读（分层铁律：UI 只通过 core 的公开接口取状态）。
+# ================================================================ 反制牌（枫丹）
+
+## 从手牌发动一张反制牌。成功返回 true。
+## 「发动」这个动作本身不写战报 —— 用户明确要求敌方不能知道，
+## 所以这里只 print 一条带 [hidden] 前缀的调试行（不进军 log_lines），
+## 界面上也不会出现任何提示。这是**故意**的窥屏防护，不是漏写日志。
+func play_counter(card: Card, owner: String = "player") -> bool:
+	if card == null or card.type != "counter":
+		return false
+	var side: Array = counters.get(owner, [])
+	if side.size() >= COUNTER_SLOTS:
+		return false
+	var cost := cost_of_order(card, owner)
+	if _energy_of(owner) < cost:
+		return false
+	var eid := str(card.effect) if card.effect != "" else ("ct_" + card.id)
+	var e := effect_engine.get_effect(eid)
+	if e.is_empty():
+		return false
+	_spend(owner, cost)
+	_hand_of(owner).erase(card)
+	side.append({
+		"card": card,
+		"effect_id": eid,
+		"cond": str(e.get("counter_cond", "enemy_order")),
+		"armed_serial": turn_serial,
+	})
+	counters[owner] = side
+	print("[hidden] %s 发动反制（%s）" % [owner, card.display_name])
+	return true
+
+
+## 关闭（取消）一张已发动的反制牌，**仅限自己的回合**，**全额返还**。
+func disarm_counter(card: Card, owner: String = "player") -> bool:
+	if turn_owner != owner:
+		return false
+	var side: Array = counters.get(owner, [])
+	for i in range(side.size()):
+		if (side[i].get("card") as Card) == card:
+			var paid := cost_of_order(card, owner)
+			_gain(owner, paid)
+			_hand_of(owner).append(card)
+			side.remove_at(i)
+			counters[owner] = side
+			return true
+	return false
+
+
+## 敌方回合里，在某个事件点检查该方的反制牌（只结算第一条命中的）。
+## 返回是否触发。**只在下一个敌方回合生效**（armed_turn < 当前回合），
+## 所以本回合刚发动的那张不会在同一个回合里被自己的动作触发。
+func _fire_counters(owner: String, cond: String, ctx: Dictionary = {}) -> bool:
+	var side: Array = counters.get(owner, [])
+	if side.is_empty():
+		return false
+	for i in range(side.size()):
+		var entry: Dictionary = side[i]
+		# 只在「埋下之后的下一个半回合」才生效，且必须是对方回合
+		# （调用方本来就只在自己的回合外调，这里再兜一层）。
+		if int(entry.get("armed_serial", turn_serial)) >= turn_serial:
+			continue
+		if str(entry.get("cond", "")) != cond:
+			continue
+		var e := effect_engine.get_effect(str(entry.get("effect_id", "")))
+		if e.is_empty():
+			continue
+		side.remove_at(i)
+		counters[owner] = side
+		var card: Card = entry.get("card")
+		if card != null:
+			_discard_of(owner).append(card)
+		_log("%s的反制被触发了！" % ("我方" if owner == "player" else "敌方"))
+		_apply_effect_on_targets(_hq_of(owner), e, ctx, str(e.get("name", "")))
+		charge_event(owner, "counter_trigger")
+		return true
+	return false
+
+
+## 敌方回合结束时：所有没触发的反制牌作废（进弃牌堆，**不返还**指挥点）。
+func _expire_counters(owner: String) -> void:
+	var side: Array = counters.get(owner, [])
+	if side.is_empty():
+		return
+	for entry in side:
+		var card: Card = entry.get("card")
+		if card != null:
+			_discard_of(owner).append(card)
+	counters[owner] = []
+	_log("%s未触发的反制牌作废" % ("我方" if owner == "player" else "敌方"))
+
+
+## 该方已发动的反制牌（仅限自己看；UI 画图标用，纯读）。
+## 敌方永远返回空数组 —— 界面上不留任何「对面有反制」的痕迹。
+func counters_of(owner: String) -> Array:
+	if owner != "player":
+		return []
+	var out: Array = []
+	for e in counters.get("player", []):
+		var c: Card = e.get("card")
+		if c != null:
+			out.append({"id": c.id, "name": c.display_name, "card": c})
+	return out
+
+
 ## 设定某一方的主国（牌组主国）。必须在 start_battle() 之前调用。
 ## 只接受 nations.json 里存在的 id，写错不报错但国情值不会涨 —— 所以这里直接拒绝。
 func set_nation(owner: String, p_nation: String) -> bool:
@@ -351,6 +466,7 @@ func begin_first_turn() -> void:
 
 func _begin_turn() -> void:
 	turn_owner = "player"
+	turn_serial += 1
 	_reset_ai_step()
 	# 行动重置只给非 HQ；turn_start 特效则连 HQ 一起派发（§45.4.2 约定 2）。
 	# 拆成两个判断，别写成 `if u.owner != "player" || u.is_hq: continue` ——
@@ -585,6 +701,7 @@ func _ai(owner:String) -> void:#这是初版ai,后续会加入各种流派卡组
 
 func _enemy_turn(run_ai: bool = true) -> void:
 	turn_owner = "enemy"
+	turn_serial += 1
 	_reset_ai_step()
 	for i in Board.LINES:
 		for u in board.units_in(i):
@@ -605,7 +722,10 @@ func _enemy_turn(run_ai: bool = true) -> void:
 	_dispatch_turn_start("enemy")
 	if enemy_turns_taken != 1 || first_move != "enemy":
 		_draw_into("enemy", 1)
+	# 敌方回合结束（AI 跑完那一刻才叫结束）—— 未触发的反制牌作废、不返还。
+	# 放在 run_ai 判断之后，保证单步模式也会在真正收尾时清理。
 	if not bool(ai_sides.get("enemy", true)):
+		_expire_counters("player")
 		return
 	if not run_ai:
 		# 单步模式下由调用方一步一步推 ai_step()，这里只把敌方回合的开头摆好。
@@ -752,6 +872,9 @@ func _ai_order_once(owner: String) -> bool:
 	# 一回合最多打 3 张指令，免得把能量全烧光却看不出节奏。
 	if _ai_orders_played >= 3:
 		return false
+	# 反制牌（枫丹）：AI 也会提前埋，但只在手里有富余时埋一张，避免把能量全压上去。
+	if _ai_arm_counter(owner):
+		return true
 	var piece: Card = _ai_pick_order(owner)
 	if piece == null:
 		return false
@@ -810,6 +933,23 @@ func _ai_use_hq_style(owner: String) -> bool:
 			if tgt == null:
 				continue
 		return use_hq_active(owner, eid, tgt)
+	return false
+
+
+## AI 埋反制牌：手牌里有一张 => 且能量够、槽没满，就埋下去。
+## 只在「本回合已经打过至少 1 张指令」之后才考虑，免得开局就把钱烧在赌注上。
+func _ai_arm_counter(owner: String) -> bool:
+	if _ai_orders_played < 1:
+		return false
+	var side: Array = counters.get(owner, [])
+	if side.size() >= COUNTER_SLOTS:
+		return false
+	for c in _hand_of(owner):
+		if c.type != "counter":
+			continue
+		if c.cost > _energy_of(owner):
+			continue
+		return play_counter(c, owner)
 	return false
 
 
@@ -920,6 +1060,13 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 		return false
 	if not _hand_of(owner).has(card):
 		return false
+	# 反制牌（对手方视角）：命中则这张指令打空。
+	if _fire_counters(_opposite(owner), "enemy_order", {"target": target}):
+		_spend(owner, card.cost)
+		_hand_of(owner).erase(card)
+		_discard_of(owner).append(card)
+		_log("%s打出的指令被打空了（反制）" % ("我方" if owner == "player" else "敌方"))
+		return true
 	var e := effect_engine.get_effect(card.effect)
 	var extra := {}
 	if not e.is_empty():
@@ -1042,6 +1189,13 @@ func snapshot() -> Dictionary:
 		"active_used": {"player": active_used.get("player", []).duplicate(), "enemy": active_used.get("enemy", []).duplicate()},
 		"draw_blocked": draw_blocked.duplicate(),
 		# 国家流派：两方各一份（纯读副本，UI 直接画点数条与两个流派按键）
+		# 反制席：只暴露自己的数量，敌方给 -1（不发出去就等于不存在）。
+		# 用户定稿：「发动不会有任何提示，敌方不知道，只知道你剩了指挥点没用」。
+		"counter_slots": COUNTER_SLOTS,
+		"counter_count": {
+			"player": (counters.get("player", []) as Array).size(),
+			"enemy": -1,
+		},
 		"nation": {
 			"player": nation_state("player"),
 			"enemy": nation_state("enemy"),
@@ -1214,6 +1368,11 @@ func use_unit_active(unit: Unit, effect_id: String, target: Unit = null) -> bool
 	_log("%s%s发动「%s」" % [who, unit.display_name, str(e.get("name", effect_id))])
 	_apply_effect_on_targets(unit, e, extra, unit.display_name)
 	active_used[unit.owner].append(key)
+	# 反制牌「谕示裁定」：对手使用主动技能 → 技能失效且本回合视为已用。
+	# 注意这里只能"事后"结算（技能已经生效了），所以效果写成「封掉对手下个技能」，
+	# 而不是「让这次技能无效」—— 前者做得到，后者要做到得把结算反着跑一遍。
+	if unit.owner != "player":
+		_fire_counters("player", "enemy_skill", {"target": unit, "unit": unit})
 	# 放技能也暴露位置：掉烟幕（用户定稿）
 	if unit.smoke:
 		unit.break_smoke()
@@ -1310,6 +1469,17 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 	var slot := board.first_empty_unit_slot(_line_of(owner))
 	board.place(nu,_line_of(owner),slot)
 	_hand_of(owner).erase(card)
+	# 反制牌：对手部署单位 / 部署高费大件。
+	# 「原始胎海」要的是「费用 ≥ 6」的大件，所以先判 high 再判普通，
+	# 否则一张 6 费单位会先被「伪证」抢走，那就不叫溶解了。
+	if _fire_counters(_opposite(owner), "enemy_deploy_high", {"target": nu, "unit": nu, "cost": card.cost}):
+		if nu.hp > 0:
+			nu.hp = 0
+			_log("%s被反制溶解" % nu.display_name)
+			_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DESTROYED)
+			_remove_unit(nu)
+		return true
+	_fire_counters(_opposite(owner), "enemy_unit", {"target": nu, "unit": nu, "cost": card.cost})
 	# 动员：进场时相邻友军攻击力 +1（KARDS Mobilize）。
 	# 「相邻」按图上顺序算 —— 新单位落在该线末尾，所以它的邻居是末尾那个和（可能）HQ。
 	if nu.is_mobilize_kw():
@@ -1363,6 +1533,14 @@ func play_card(card: Card, target: Unit) -> bool:
 		# 注意：本函数目前只服务玩家方（§43.A.1），敌方 AI 走的还是 _ai()，
 		# 所以下面这条派发写在真正打出的那一刻，两边将来都能复用。
 		_dispatch_enemy_order_hooks()
+		# 反制牌「敌方打出指令卡」：命中则这张指令打空（仍然扣费、仍然进弃牌堆）。
+		if _fire_counters("enemy", "enemy_order", {"target": target}):
+			energy -= cost_of_order(card, "player")
+			hand.erase(card)
+			_discard_of("player").append(card)
+			_note_discard("player")
+			_log("这张指令被打空了（反制）")
+			return true
 		# 新卡池的指令卡都带 effect（指向 effects.json 的一条特效），统一走特效引擎；
 		# 老卡没有 effect 时仍走下面的 kind/power 老分支，保持既有测试与数值不变。
 		if card.effect != "":
@@ -1571,6 +1749,16 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 					var rgt: Unit = list[idx + 1]
 					if lft.owner == unit.owner and rgt.owner == unit.owner:
 						res += 2
+		# 站位奖励（蒙德专属）：己方场上带 alpine / pincer 的单位 ≥3 个时全体 +1，
+		# ≥5 个时 +2。这是用户点名的「钳击/山地够多应当具有奖励机制」。
+		var stance := 0
+		for u in units_on_board(unit.owner):
+			if u != null and u.hp > 0 and (u.is_alpine() or u.is_pincer()):
+				stance += 1
+		if stance >= 5:
+			res += 2
+		elif stance >= 3:
+			res += 1
 	elif stat == "defense":
 		# 固守：防御 +2（它同时也被禁止移动）
 		if unit.is_entrenched():
@@ -1887,6 +2075,17 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 			akasha_rare[src.owner] = true
 			_log("%s的「%s」生效：本回合指令 -1 费，下次虚空调取必出稀有" % [who_name, str(e.get("name", ""))])
 			return true
+		"swap_hand":
+			# 蒙德的「手牌置换」：弃 1 抽 1。手牌空就什么都不做，不报错。
+			if _hand_of(src.owner).is_empty():
+				return false
+			_discard_cheapest(src.owner)
+			_draw_into(src.owner, 1)
+			_log("%s的「%s」生效：置换 1 张手牌" % [who_name, str(e.get("name", ""))])
+			charge_event(src.owner, "swap_hand")
+			return true
+		"tutor_type":
+			return _tutor_type(src.owner, str(e.get("card_type", "unit")), str(e.get("name", "")))
 		"akasha":
 			return _akasha_pull(src.owner, str(e.get("name", "")))
 		"tutor_high":
@@ -2012,6 +2211,26 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				_log("%s的「%s」献祭了%s" % [who_name, str(e.get("name", "")), t.display_name])
 				charge_event(src.owner, "sacrifice", maxi(1, value))
 				_draw_into(src.owner, 2)
+			"recall":
+				# 蒙德的「回手」：把友军收回手牌。再部署时 on_deploy 会重放一次 —— 这是 A 套的核心。
+				if t.is_hq:
+					continue
+				if _hand_of(t.owner).size() >= MAX_HAND:
+					_log("%s的「%s」失败：手牌已满" % [who_name, str(e.get("name", ""))])
+					continue
+				var rc := _card_by_id(str(t.id))
+				if rc == null:
+					rc = Card.from_dict({
+						"id": t.id, "name": t.display_name, "type": "unit",
+						"cost": t.operation_cost, "attack": t.base_attack,
+						"defense": t.max_hp, "element": t.element,
+						"unit_class": t.unit_class, "keywords": t.keywords,
+						"abilities": t.abilities, "count": 1,
+					})
+				board.remove(t)   # 回手不是阵亡：不走 _remove_unit，不进墓地
+				_hand_of(t.owner).append(rc)
+				_log("%s的「%s」把%s收回手牌" % [who_name, str(e.get("name", "")), t.display_name])
+				charge_event(src.owner, "recall")
 			"smoke":
 				if t.is_hq:
 					continue
@@ -2097,6 +2316,31 @@ func _akasha_pull(owner: String, caption: String) -> bool:
 	_hand_of(owner).append(card)
 	_log("%s的「%s」从知识池调取到「%s」" % ["我方" if owner == "player" else "敌方", caption, card.display_name])
 	charge_event(owner, "akasha")
+	return true
+
+
+## 三奉行（稻妻）：从牌库里定向检索一张指定类型的卡（unit / order / field）。
+## 与 tutor_high 的差别：那个按「费用最高」挑，这个按「类型」挑 ——
+## 三奉行各自管一摊（天领=单位、勘定=指令、社奉行=场地），这是制度化的检索。
+func _tutor_type(owner: String, card_type: String, caption: String) -> bool:
+	var dk := _deck_of(owner)
+	var idx := -1
+	for i in range(dk.size()):
+		if str((dk[i] as Card).type) == card_type:
+			idx = i
+			break
+	if idx < 0:
+		_log("%s的「%s」没找到%s类卡" % ["我方" if owner == "player" else "敌方",
+			caption, card_type])
+		return false
+	var got: Card = dk[idx]
+	dk.remove_at(idx)
+	if _hand_of(owner).size() < MAX_HAND:
+		_hand_of(owner).append(got)
+		_log("%s的「%s」检索到「%s」" % ["我方" if owner == "player" else "敌方", caption, got.display_name])
+	else:
+		_discard_of(owner).append(got)
+		_log("%s的「%s」检索到「%s」但手牌已满，进弃牌堆" % ["我方" if owner == "player" else "敌方", caption, got.display_name])
 	return true
 
 
@@ -2297,6 +2541,12 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DESTROYED)
 			_remove_unit(attacker)
 			_log("%s退场" % attacker.display_name)
+			return true
+	# 反制牌「休庭」：敌方单位攻击我方总部 → 该次攻击取消、攻击者本回合不能行动。
+	if target.is_hq and attacker.owner != "player":
+		if _fire_counters("player", "enemy_attack_hq", {"target": attacker, "unit": attacker}):
+			attacker.block_actions()
+			_log("这次攻击被反制取消了")
 			return true
 	var disc:int = target.take_damage(dam["damage"])
 	if not dam["immune"]:

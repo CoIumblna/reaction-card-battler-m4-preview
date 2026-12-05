@@ -33,6 +33,7 @@ const CARD_CHOICE_ELEMENTS := ["none", "fire", "water", "lightning", "ice", "win
 const EFFECT_TRIGGERS := [
 	"passive", "on_deploy", "on_enter_front", "on_attack", "on_damaged",
 	"on_destroyed", "on_enemy_order", "turn_start", "turn_end", "active",
+	"counter",
 ]
 const EFFECT_SCOPES := [
 	"self", "adjacent_friendly", "all_friendly", "all_enemy",
@@ -44,6 +45,7 @@ const EFFECT_KINDS := [
 	"suppress", "ramp", "mill", "bounce", "execute", "splash", "summon",
 	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
 	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
+	"recall", "swap_hand", "tutor_type",
 ]
 
 
@@ -225,8 +227,8 @@ func _check_cards(cards: Array, statuses: Dictionary, element_ids: Array[String]
 			_error(where, "id 重复")
 		seen[id] = true
 		var ctype := str(c.get("type", ""))
-		if ctype != "unit" and ctype != "order" and ctype != "field":
-			_error(where, "type 必须是 unit/order/field，实际 `%s`" % ctype)
+		if ctype != "unit" and ctype != "order" and ctype != "field" and ctype != "counter":
+			_error(where, "type 必须是 unit/order/field/counter，实际 `%s`" % ctype)
 		if not c.has("cost") or int(c.get("cost", -1)) < 0:
 			_error(where, "cost 缺失或为负")
 		var count := int(c.get("count", 0))
@@ -266,6 +268,26 @@ func _check_cards(cards: Array, statuses: Dictionary, element_ids: Array[String]
 				var kw_base := str(kw).split(":")[0]
 				if not KNOWN_KEYWORDS.has(kw_base):
 					warnings.append("%s：未知关键词 `%s`（M3 只实现 %s）" % [where, str(kw), "、".join(KNOWN_KEYWORDS)])
+		elif ctype == "counter":
+			# 反制牌（枫丹专属）：必须带 effect，且 effect 必须写 counter_cond
+			# 说明它在哪种敌方动作上触发 —— 漏写会变成「永远不触发」，最难查。
+			var eid := str(c.get("effect", ""))
+			if eid == "":
+				_error(where, "反制牌必须带 effect（指向 effects.json）")
+			elif not _known_effect_ids().has(eid):
+				_error(where, "反制牌的 effect `%s` 不存在" % eid)
+			else:
+				var ee := {}
+				for x in _as_array(_read_json("res://data/tables/effects.json").get("effects", [])):
+					if typeof(x) == TYPE_DICTIONARY and str(x.get("id", "")) == eid:
+						ee = x
+						break
+				var cond := str(ee.get("counter_cond", ""))
+				if cond == "":
+					_error(where, "反制特效 `%s` 缺 counter_cond（触发条件）" % eid)
+				elif not ["enemy_order", "enemy_unit", "enemy_attack_hq",
+						"enemy_deploy_high", "enemy_skill"].has(cond):
+					_error(where, "反制特效 `%s` 的 counter_cond `%s` 不合法" % [eid, cond])
 		elif ctype == "order":
 			var kind := str(c.get("kind", ""))
 			if not KNOWN_CARD_KINDS.has(kind):

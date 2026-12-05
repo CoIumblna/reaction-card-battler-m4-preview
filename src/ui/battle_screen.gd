@@ -82,6 +82,9 @@ var _style_a_btn: Button
 var _style_b_btn: Button
 ## 需要指向目标的流派技能：点按钮后进入「等待点目标」状态，下次点场上单位就施放。
 var _await_style: String = ""
+## 反制席（枫丹）：顶栏一个小标签「反制 1/3」，点开看已发动的是哪几张。
+## 用户定稿：发动不给任何提示，所以敌方那一侧**不显示任何东西**。
+var _counter_label: Label
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
@@ -282,6 +285,9 @@ func _build() -> void:
 	row.add_child(_hq_label)
 	# 国情点数条（「蒙德·自由 3/6」）与两个流派按键。
 	# 用户拍板：流派打法「直接通过总部来释放技能，给总部 ui 加两个特殊按键」。
+	_counter_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+	row.add_child(_counter_label)
+
 	_nation_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
 	row.add_child(_nation_label)
 
@@ -549,6 +555,7 @@ func _refresh() -> void:
 	var attacks := _legal_attacks_map(sheet)
 	_refresh_fields(sheet)
 	_refresh_nation(sheet)
+	_refresh_counters(sheet)
 
 	_turn_label.text = "%s %d" % [U("battle_turn"), int(sheet.get("turn", 0))]
 	_energy_label.text = "%s %d/%d" % [U("battle_energy"), int(sheet.get("energy", 0)), int(sheet.get("max_energy", 0))]
@@ -1066,6 +1073,10 @@ func _drag_valid(global_pos: Vector2) -> bool:
 	if _drag_kind == "card":
 		if _drag_card == null:
 			return false
+		if _drag_card.type == "counter":
+			# 反制牌没有落点：拖出一定距离松手就算「发动」，拖回手牌区算「关闭」。
+			# 这里只判「能不能发」（费用 + 槽位），松手时再按位置决定发/关。
+			return _drag_card.cost <= _energy_now()
 		if _drag_card.type == "unit":
 			return line == "player_support" and _drag_card.cost <= _energy_now()
 		if _drag_card.type == "field":
@@ -1141,6 +1152,30 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		return
 	var hit: Dictionary = _board_view.call("pick_at", global_pos)
 	var t = hit.get("unit")
+	if card.type == "counter":
+		# 松手位置决定：还在手牌区（y 偏下）→ 关闭；否则 → 发动。
+		# 用户要求「向上拖动控制开和关」，所以判据是纵向位置。
+		if global_pos.y < HAND_Y:
+			if battle.play_counter(card, "player"):
+				_hint.text = UiText.tf("counter_armed", [card.display_name, card.cost])
+			else:
+				var sheet0 := battle.snapshot()
+				var n := int((sheet0.get("counter_count", {}) as Dictionary).get("player", 0))
+				if n >= int(sheet0.get("counter_slots", 3)):
+					_hint.text = UiText.tf("counter_full", [n, int(sheet0.get("counter_slots", 3))])
+				else:
+					_hint.text = UiText.tf("counter_no_energy", [card.display_name, card.cost])
+		else:
+			# 拖回手牌区 = 取消（仅自己的回合 + 全额返还）
+			if battle.disarm_counter(card, "player"):
+				_hint.text = UiText.tf("counter_disarmed", [card.display_name])
+			else:
+				_hint.text = UiText.t("drag_invalid")
+		_drag_card = null
+		hand_ctl.call("clear_selection")
+		_pin_card(null)
+		_refresh()
+		return
 	if card.type == "unit" or card.type == "field":
 		if valid:
 			_play(card, null)
@@ -1258,6 +1293,25 @@ func _on_mulligan() -> void:
 
 
 ## 右键点按总部 = 放总部技能（不需要目标的那些）。
+## 反制席标签。只在真有牌时显示 —— 空的时候连「0/3」都不写，
+## 否则玩家一眼就知道「对面有没有反制」，而规则要求他不知道。
+func _refresh_counters(sheet: Dictionary) -> void:
+	if _counter_label == null:
+		return
+	var n := int((sheet.get("counter_count", {}) as Dictionary).get("player", 0))
+	if n <= 0:
+		_counter_label.text = ""
+		_counter_label.visible = false
+		return
+	var cap := int(sheet.get("counter_slots", 3))
+	_counter_label.visible = true
+	var names: Array[String] = []
+	for c in battle.counters_of("player"):
+		names.append(str(c.get("name", "")))
+	_counter_label.text = UiText.tf("battle_counter_slot", [n, cap])
+	_counter_label.tooltip_text = "、".join(names)
+
+
 # ================================================================ 国家流派（P1）
 ## 顶栏两个按键 = 总部的流派 A / B 技能。数据全在 nations.json，
 ## 这里只做三件事：把「能不能点」画出来、点下去问 core、需要目标就等一次点击。

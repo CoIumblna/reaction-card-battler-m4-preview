@@ -1,141 +1,149 @@
 {
- "_note": "稻妻爆发：鹰眼式单回合爆发，盟国火系补直伤。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 稻妻 / 盟国 纳塔，盟国卡 10 张上限 12）",
- "name": "雷霆天守",
- "nation": "inazuma",
- "ally_nation": "natlan",
- "hq": "hq_nat_inazuma",
- "cards": [
-  {
-   "id": "a006",
-   "count": 1
-  },
-  {
-   "id": "a008",
-   "count": 2
-  },
-  {
-   "id": "a010",
-   "count": 1
-  },
-  {
-   "id": "a028",
-   "count": 2
-  },
-  {
-   "id": "a030",
-   "count": 1
-  },
-  {
-   "id": "a036",
-   "count": 1
-  },
-  {
-   "id": "a040",
-   "count": 1
-  },
-  {
-   "id": "a042",
-   "count": 1
-  },
-  {
-   "id": "a046",
-   "count": 1
-  },
-  {
-   "id": "a050",
-   "count": 1
-  },
-  {
-   "id": "a052",
-   "count": 2
-  },
-  {
-   "id": "a057",
-   "count": 1
-  },
-  {
-   "id": "a059",
-   "count": 1
-  },
-  {
-   "id": "dog",
-   "count": 2
-  },
-  {
-   "id": "f39",
-   "count": 1
-  },
-  {
-   "id": "fire_mage",
-   "count": 2
-  },
-  {
-   "id": "g037",
-   "count": 1
-  },
-  {
-   "id": "g038",
-   "count": 1
-  },
-  {
-   "id": "g039",
-   "count": 1
-  },
-  {
-   "id": "g040",
-   "count": 1
-  },
-  {
-   "id": "g041",
-   "count": 1
-  },
-  {
-   "id": "g042",
-   "count": 1
-  },
-  {
-   "id": "g043",
-   "count": 1
-  },
-  {
-   "id": "g044",
-   "count": 1
-  },
-  {
-   "id": "g045",
-   "count": 1
-  },
-  {
-   "id": "g046",
-   "count": 1
-  },
-  {
-   "id": "g047",
-   "count": 1
-  },
-  {
-   "id": "g048",
-   "count": 1
-  },
-  {
-   "id": "g049",
-   "count": 1
-  },
-  {
-   "id": "g050",
-   "count": 1
-  },
-  {
-   "id": "g062",
-   "count": 1
-  },
-  {
-   "id": "g072",
-   "count": 1
-  },
-  {
-   "id": "s006",
-   "count": 2
-  }
- ]
+  "_note": "稻妻爆发：鹰眼式单回合爆发，盟国火系补直伤。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 稻妻 / 盟国 纳塔，盟国卡 10 张上限 12）",
+  "name": "雷霆天守",
+  "nation": "inazuma",
+  "ally_nation": "natlan",
+  "hq": "hq_nat_inazuma",
+  "cards": [
+    {
+      "id": "a006",
+      "count": 1
+    },
+    {
+      "id": "a010",
+      "count": 1
+    },
+    {
+      "id": "a030",
+      "count": 1
+    },
+    {
+      "id": "a036",
+      "count": 1
+    },
+    {
+      "id": "a040",
+      "count": 1
+    },
+    {
+      "id": "a042",
+      "count": 1
+    },
+    {
+      "id": "a046",
+      "count": 1
+    },
+    {
+      "id": "a050",
+      "count": 1
+    },
+    {
+      "id": "a052",
+      "count": 2
+    },
+    {
+      "id": "a057",
+      "count": 1
+    },
+    {
+      "id": "a059",
+      "count": 1
+    },
+    {
+      "id": "dog",
+      "count": 2
+    },
+    {
+      "id": "f39",
+      "count": 1
+    },
+    {
+      "id": "fire_mage",
+      "count": 2
+    },
+    {
+      "id": "g037",
+      "count": 1
+    },
+    {
+      "id": "g038",
+      "count": 1
+    },
+    {
+      "id": "g039",
+      "count": 1
+    },
+    {
+      "id": "g040",
+      "count": 1
+    },
+    {
+      "id": "g041",
+      "count": 1
+    },
+    {
+      "id": "g042",
+      "count": 1
+    },
+    {
+      "id": "g043",
+      "count": 1
+    },
+    {
+      "id": "g044",
+      "count": 1
+    },
+    {
+      "id": "g045",
+      "count": 1
+    },
+    {
+      "id": "g046",
+      "count": 1
+    },
+    {
+      "id": "g047",
+      "count": 1
+    },
+    {
+      "id": "g048",
+      "count": 1
+    },
+    {
+      "id": "g049",
+      "count": 1
+    },
+    {
+      "id": "g050",
+      "count": 1
+    },
+    {
+      "id": "g062",
+      "count": 1
+    },
+    {
+      "id": "g072",
+      "count": 1
+    },
+    {
+      "id": "s006",
+      "count": 2
+    },
+    {
+      "id": "f_tenryou",
+      "count": 1
+    },
+    {
+      "id": "f_kanjou",
+      "count": 1
+    },
+    {
+      "id": "f_yashiro",
+      "count": 1
+    },
+    {
+      "id": "f_sakoku",
+      "count": 1
+    }
+  ]
 }

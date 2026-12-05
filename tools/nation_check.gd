@@ -82,6 +82,7 @@ func _initialize() -> void:
 	_test_seal()
 	_test_akasha()
 	_test_resurrect()
+	_test_counter()
 	print("---------------------------------------")
 	print("共 %d 项检查，失败 %d 项" % [checks, fails])
 	print("CHECKS=%d FAILS=%d" % [checks, fails])
@@ -291,6 +292,66 @@ func _test_akasha() -> void:
 	b.akasha_rare["player"] = true
 	b._akasha_pull("player", "虚空调取")
 	_ok(not bool(b.akasha_rare["player"]), "稀有标记用掉即清")
+
+
+# ---------------------------------------------------------------- 反制牌（枫丹）
+func _test_counter() -> void:
+	var b = _battle("fontaine")
+	b.energy = 10
+	b.max_energy = 10
+	var Card = load("res://src/core/card.gd")
+	var card = Card.from_dict({"id": "ct_dispute", "name": "异议！", "type": "counter",
+		"cost": 1, "effect": "ct_dispute", "count": 1})
+	b.hand.append(card)
+	var e0: int = b.energy
+	_ok(b.play_counter(card, "player"), "反制牌能在手里直接发动")
+	_ok(b.energy <= e0 - 1, "发动即扣指挥点（%d → %d）" % [e0, b.energy])
+	_ok(b.counters_of("player").size() == 1, "进了待审席")
+	_ok(b.counters_of("enemy").is_empty(), "敌方看不到玩家埋了什么（界面只暴露数量）")
+	# 同一个回合里不会触发自己的动作
+	_ok(not b._fire_counters("player", "enemy_order", {}), "本回合刚埋的不生效（只在下一个敌方回合）")
+	# 推进一回合后，敌方打指令 → 触发
+	b._enemy_turn(false)
+	_ok(b._fire_counters("player", "enemy_order", {}), "下一个敌方回合能触发")
+	_ok(b.counters_of("player").is_empty(), "触发后离开待审席")
+	# 没触发 → 作废且不返还
+	var b2 = _battle("fontaine")
+	b2.energy = 10
+	b2.max_energy = 10
+	var c2 = Card.from_dict({"id": "ct_recess", "name": "休庭", "type": "counter",
+		"cost": 1, "effect": "ct_recess", "count": 1})
+	b2.hand.append(c2)
+	b2.play_counter(c2, "player")
+	var e1: int = b2.energy
+	b2._enemy_turn(false)
+	b2._expire_counters("player")
+	_ok(b2.counters_of("player").is_empty(), "未触发的反制作废")
+	_ok(b2.energy == e1, "作废不返还指挥点（%d → %d）" % [e1, b2.energy])
+	# 自己的回合里可以关闭并全额返还
+	var b3 = _battle("fontaine")
+	b3.energy = 10
+	b3.max_energy = 10
+	var c3 = Card.from_dict({"id": "ct_dispute", "name": "异议！", "type": "counter",
+		"cost": 2, "effect": "ct_dispute", "count": 1})
+	c3.cost = 2
+	b3.hand.append(c3)
+	b3.play_counter(c3, "player")
+	var e2: int = b3.energy
+	_ok(b3.disarm_counter(c3, "player"), "自己的回合能关闭")
+	_ok(b3.energy == e2 + 2, "关闭全额返还（%d → %d）" % [e2, b3.energy])
+	_ok(b3.hand.has(c3), "关闭后回到手里")
+	# 槽位上限
+	var b4 = _battle("fontaine")
+	b4.energy = 30
+	b4.max_energy = 30
+	var armed := 0
+	for i in range(5):
+		var cx = Card.from_dict({"id": "ct_dispute", "name": "异议！", "type": "counter",
+			"cost": 1, "effect": "ct_dispute", "count": 1})
+		b4.hand.append(cx)
+		if b4.play_counter(cx, "player"):
+			armed += 1
+	_ok(armed == 3, "待审席上限 3（实际 %d）" % armed)
 
 
 # ---------------------------------------------------------------- 还魂诗

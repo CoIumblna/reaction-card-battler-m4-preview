@@ -117,6 +117,8 @@ const EFFECT_KEY_ORDER: Array[String] = [
 const EFFECT_TRIGGERS: Array[String] = [
 	"passive", "on_deploy", "on_enter_front", "on_attack", "on_damaged",
 	"on_destroyed", "on_enemy_order", "turn_start", "turn_end", "active",
+	# 反制牌的触发时机（枫丹 type=counter 专用，由 counter_cond 细化）
+	"counter",
 ]
 const EFFECT_SCOPES: Array[String] = [
 	"self", "adjacent_friendly", "all_friendly", "all_enemy",
@@ -133,9 +135,11 @@ const EFFECT_KINDS: Array[String] = [
 	# 重置行动 / 烟幕 / 顿悟 / 虚空调取 / 因论推演 / 还魂诗
 	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
 	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
+	"recall", "swap_hand", "tutor_type",
 ]
 
 const EFFECT_TRIGGER_NAMES := {
+	"counter": "反制",
 	"passive": "常驻",
 	"on_deploy": "部署时",
 	"on_enter_front": "进入前线时",

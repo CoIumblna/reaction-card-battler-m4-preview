@@ -11752,17 +11752,17 @@
     {
       "id": "nat_mondstadt_b",
       "name": "游击重整",
-      "desc": "主动（2 费，每回合一次）：抽 1 张，并获得 1 点指挥点。",
+      "desc": "主动（2 费，每回合一次）：把一个友军收回手牌，抽 1 张牌。",
       "trigger": "active",
-      "scope": "self",
-      "kind": "draw",
+      "scope": "friendly_unit",
+      "kind": "recall",
       "value": 1,
       "cost": 2,
       "once_per_turn": true,
       "implemented": true,
       "also": [
         {
-          "kind": "ramp",
+          "kind": "draw",
           "value": 1,
           "scope": "self"
         }
@@ -11850,15 +11850,22 @@
     {
       "id": "nat_fontaine_a",
       "name": "传唤",
-      "desc": "主动（1 费，每回合一次）：压制一个敌方单位 1 回合（本回合不能行动）。",
+      "desc": "主动（1 费，每回合一次）：对一个敌方单位立案并压制 1 回合；有罪判决只能打已立案的敌人。",
       "trigger": "active",
       "scope": "enemy_unit",
-      "kind": "suppress",
-      "value": 1,
+      "kind": "mark",
+      "value": 2,
       "cost": 1,
       "once_per_turn": true,
       "implemented": true,
-      "src": "本项目（枫丹流派A）"
+      "src": "本项目（枫丹流派A）",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "nat_fontaine_b",
@@ -11935,6 +11942,129 @@
         }
       ],
       "src": "本项目（至冬流派B）"
+    },
+    {
+      "id": "ct_dispute",
+      "name": "异议！",
+      "desc": "反制（1 费）：敌方打出指令卡时，该指令失效。",
+      "trigger": "counter",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "cost": 1,
+      "once_per_turn": false,
+      "implemented": true,
+      "counter_cond": "enemy_order",
+      "src": "本项目（枫丹反制牌）"
+    },
+    {
+      "id": "ct_perjury",
+      "name": "伪证",
+      "desc": "反制（2 费）：敌方部署单位时，该单位攻击力 -2（战前收押，上来就弱）。",
+      "trigger": "counter",
+      "scope": "enemy_unit",
+      "kind": "stat_mod",
+      "value": -2,
+      "cost": 2,
+      "once_per_turn": false,
+      "implemented": true,
+      "counter_cond": "enemy_unit",
+      "src": "本项目（枫丹反制牌）",
+      "stat": "attack"
+    },
+    {
+      "id": "ct_recess",
+      "name": "休庭",
+      "desc": "反制（1 费）：敌方单位攻击我方总部时，该次攻击取消，攻击者本回合不能行动。",
+      "trigger": "counter",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "cost": 1,
+      "once_per_turn": false,
+      "implemented": true,
+      "counter_cond": "enemy_attack_hq",
+      "src": "本项目（枫丹反制牌）"
+    },
+    {
+      "id": "ct_primordial",
+      "name": "原始胎海",
+      "desc": "反制（3 费）：敌方部署费用 ≥ 6 的单位时，该单位被溶解（消灭）。",
+      "trigger": "counter",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "cost": 3,
+      "once_per_turn": false,
+      "implemented": true,
+      "counter_cond": "enemy_deploy_high",
+      "src": "本项目（枫丹反制牌）"
+    },
+    {
+      "id": "ct_verdict",
+      "name": "谕示裁定",
+      "desc": "反制（2 费）：敌方使用主动技能时，封印该技能的使用者 1 回合。",
+      "trigger": "counter",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "value": 1,
+      "cost": 2,
+      "once_per_turn": false,
+      "implemented": true,
+      "counter_cond": "enemy_skill",
+      "src": "本项目（枫丹反制牌）"
+    },
+    {
+      "id": "jp_tenryou",
+      "name": "天领奉行",
+      "desc": "场地（1 费，2 回合）：每回合开始检索 1 张单位卡。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "tutor_type",
+      "card_type": "unit",
+      "value": 1,
+      "implemented": true,
+      "src": "本项目（稻妻三奉行）"
+    },
+    {
+      "id": "jp_kanjou",
+      "name": "勘定奉行",
+      "desc": "场地（1 费，2 回合）：每回合开始获得 1 点指挥点。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "ramp",
+      "value": 1,
+      "implemented": true,
+      "src": "本项目（稻妻三奉行）"
+    },
+    {
+      "id": "jp_yashiro",
+      "name": "社奉行",
+      "desc": "场地（1 费，2 回合）：每回合开始抽 1 张牌。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "src": "本项目（稻妻三奉行）"
+    },
+    {
+      "id": "jp_sakoku",
+      "name": "锁国令",
+      "desc": "场地（3 费，2 回合）：我方全体单位获得烟幕；我方下个回合开始少抽 1 张。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "smoke",
+      "value": 1,
+      "implemented": true,
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ],
+      "src": "本项目（稻妻锁国令）"
     }
   ]
 }

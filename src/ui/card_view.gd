@@ -332,7 +332,7 @@ func set_card(card: Dictionary) -> void:
 	_rule.text = rule
 	_rule_bg.visible = rule != ""
 
-	var is_order := str(card.get("type", "unit")) == "order"
+	var is_order := str(card.get("type", "unit")) == "order" or str(card.get("type", "unit")) == "counter"
 	_atk_title.text = UiText.t("card_stats_effect") if is_order else UiText.t("card_stats_attack")
 	_def_title.text = "" if is_order else UiText.t("card_stats_defense")
 	_atk_value.text = str(int(card.get("power", 0))) if is_order else str(int(card.get("attack", 0)))
@@ -360,7 +360,7 @@ static func art_path_of(card: Dictionary) -> String:
 func stats_text() -> String:
 	if _card.is_empty():
 		return ""
-	if str(_card.get("type", "unit")) == "order":
+	if str(_card.get("type", "unit")) == "order" or str(_card.get("type", "unit")) == "counter":
 		return UiText.tf("card_stats_order", [int(_card.get("power", 0))])
 	return UiText.tf("card_stats_unit", [
 		int(_card.get("attack", 0)), int(_card.get("defense", 0)),
@@ -393,6 +393,6 @@ func _fill_kw_icons(kw_ids: Array) -> void:
 
 func _class_text(card: Dictionary) -> String:
 	var cls := str(card.get("unit_class", ""))
-	if str(card.get("type", "unit")) == "order":
+	if str(card.get("type", "unit")) == "order" or str(card.get("type", "unit")) == "counter":
 		return UiText.t("card_kind_order")
 	return str(CardLib.UNIT_CLASS_NAMES.get(cls, cls))

@@ -1,6 +1,6 @@
 {
   "_note": "界面文案表。src/ui/*.gd 里不许出现中文字面量（tools/ui_check.ps1 [3] 会扫），所有要显示的中文都从这里读。加文案 = 改本文件，不用改代码。",
-  "schema_version": 8,
+  "schema_version": 9,
   "texts": {
     "battle_ai_thinking": "对手行动中……",
     "battle_back": "返回主菜单",
@@ -117,6 +117,12 @@
     "nation_style_used": "「%s」本回合已用过",
     "nation_style_energy": "「%s」需要 %d 点指挥点",
     "nation_none": "无国家",
-    "nation_payoff_at": "%s %d：%s"
+    "nation_payoff_at": "%s %d：%s",
+    "card_kind_counter": "反制",
+    "battle_counter_slot": "反制 %d/%d",
+    "counter_armed": "已发动「%s」（%d 点）—— 只在下一个敌方回合生效",
+    "counter_disarmed": "「%s」已关闭，指挥点已返还",
+    "counter_full": "反制席已满（%d/%d）",
+    "counter_no_energy": "「%s」需要 %d 点指挥点"
   }
 }

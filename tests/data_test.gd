@@ -90,12 +90,18 @@ func _test_cards() -> void:
 		_check_eq(first_order.type, "order", "指令卡 type = order（%s）" % first_order.display_name)
 	var bad_type := 0
 	var field_cnt := 0
+	var counter_cnt := 0
 	for c in cards:
-		if c.type != "order" and c.type != "unit" and c.type != "field":
+		# counter = 枫丹专属的反制牌（用户 2026-12-06 定稿的新卡型）
+		if c.type != "order" and c.type != "unit" and c.type != "field" and c.type != "counter":
 			bad_type += 1
 		if c.type == "field":
 			field_cnt += 1
-	_check_eq(bad_type, 0, "卡牌 type 只能是 order / unit / field")
+		if c.type == "counter":
+			counter_cnt += 1
+	_check_eq(bad_type, 0, "卡牌 type 只能是 order / unit / field / counter")
+	if counter_cnt == 0:
+		_check(false, "反制牌应当至少有 1 张（枫丹专属）")
 	_check_eq(field_cnt > 0, true, "场地牌（type=field）已入池")
 	var unit_cards := 0
 	for c in cards:
