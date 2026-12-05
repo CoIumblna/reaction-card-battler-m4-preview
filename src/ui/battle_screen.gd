@@ -76,6 +76,12 @@ const CAST_W := 150.0
 const CAST_SECONDS := 1.8
 var _end_btn: Button
 var _mulligan_btn: Button
+## 国家流派：顶栏的国情点数条 + 总部两个流派按键。
+var _nation_label: Label
+var _style_a_btn: Button
+var _style_b_btn: Button
+## 需要指向目标的流派技能：点按钮后进入「等待点目标」状态，下次点场上单位就施放。
+var _await_style: String = ""
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
@@ -159,6 +165,16 @@ func _new_battle(seed_value: int = 1) -> void:
 	battle = Battle.new()
 	var foes: Array[Unit] = [foe]
 	battle.setup(me, foes, deck, table, seed_value, phq, ehq, enemy_deck)
+	# 国家流派：主国来自牌组文件的 nation 字段（构筑器保证总和 39 张）。
+	# 敌方没有 nation 字段时回落到它总部卡上标的国家。
+	var p_nation := DataLoader.load_deck_nation(player_deck_path)
+	if p_nation == "":
+		p_nation = str(phq.get("nation", ""))
+	var e_nation := str(level.get("nation", ""))
+	if e_nation == "":
+		e_nation = str(ehq.get("nation", ""))
+	battle.set_nation("player", p_nation)
+	battle.set_nation("enemy", e_nation)
 	battle.ai_sides = {"player": false, "enemy": true}
 	# --demo：双方都交给 AI，用来截「打了几回合」的展示图（正常游玩不加这个参数）。
 	if _demo:
@@ -201,6 +217,7 @@ func _level_entry(index: int) -> Dictionary:
 		"immunities": e.get("immunities", []),
 		"deck": str(e.get("deck", "")),
 		"hq": str(e.get("hq", "")),
+		"nation": str(e.get("nation", "")),
 	}
 
 
@@ -263,6 +280,23 @@ func _build() -> void:
 	row.add_child(_energy_label)
 	_hq_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
 	row.add_child(_hq_label)
+	# 国情点数条（「蒙德·自由 3/6」）与两个流派按键。
+	# 用户拍板：流派打法「直接通过总部来释放技能，给总部 ui 加两个特殊按键」。
+	_nation_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+	row.add_child(_nation_label)
+
+	_style_a_btn = Button.new()
+	_style_a_btn.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
+	_style_a_btn.pressed.connect(_on_style_a)
+	_style_a_btn.mouse_entered.connect(_on_style_hover.bind(_style_a_btn))
+	row.add_child(_style_a_btn)
+
+	_style_b_btn = Button.new()
+	_style_b_btn.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
+	_style_b_btn.pressed.connect(_on_style_b)
+	_style_b_btn.mouse_entered.connect(_on_style_hover.bind(_style_b_btn))
+	row.add_child(_style_b_btn)
+
 	_deck_label = Button.new()
 	_deck_label.flat = true
 	_deck_label.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
@@ -514,6 +548,7 @@ func _refresh() -> void:
 	var moves := _legal_moves_map(sheet)
 	var attacks := _legal_attacks_map(sheet)
 	_refresh_fields(sheet)
+	_refresh_nation(sheet)
 
 	_turn_label.text = "%s %d" % [U("battle_turn"), int(sheet.get("turn", 0))]
 	_energy_label.text = "%s %d/%d" % [U("battle_energy"), int(sheet.get("energy", 0)), int(sheet.get("max_energy", 0))]
@@ -748,6 +783,9 @@ func _hq_skill_of(hq: Unit) -> Dictionary:
 ##   · 先看是不是要点选/攻击（旧的点选手感保留，拖拽是主路径）
 ##   · 没有选中态时 = 选中它（右侧浮出介绍，这是「点击查看」而不是悬停）
 func _on_unit_clicked(u: Unit) -> void:
+	if _await_style != "":
+		_consume_await_style(u)
+		return
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
 	var sheet := _sheet_with_targets(battle.snapshot())
@@ -1220,6 +1258,116 @@ func _on_mulligan() -> void:
 
 
 ## 右键点按总部 = 放总部技能（不需要目标的那些）。
+# ================================================================ 国家流派（P1）
+## 顶栏两个按键 = 总部的流派 A / B 技能。数据全在 nations.json，
+## 这里只做三件事：把「能不能点」画出来、点下去问 core、需要目标就等一次点击。
+
+func _style_skill(state: Dictionary, which: String) -> Dictionary:
+	var key := "style_a" if which == "a" else "style_b"
+	var sk = state.get(key, {})
+	return sk if typeof(sk) == TYPE_DICTIONARY else {}
+
+
+## 刷新国情条与两个按键的文字/可用性（在 _refresh 里调）。
+func _refresh_nation(sheet: Dictionary) -> void:
+	if _nation_label == null:
+		return
+	var pack = (sheet.get("nation", {}) as Dictionary).get("player", {})
+	var st: Dictionary = pack if typeof(pack) == TYPE_DICTIONARY else {}
+	var nid := str(st.get("id", ""))
+	if nid == "":
+		_nation_label.text = ""
+		_style_a_btn.visible = false
+		_style_b_btn.visible = false
+		return
+	var names := {"mondstadt": "nation_mondstadt", "liyue": "nation_liyue",
+		"inazuma": "nation_inazuma", "sumeru": "nation_sumeru",
+		"fontaine": "nation_fontaine", "natlan": "nation_natlan",
+		"snezhnaya": "nation_snezhnaya"}
+	var disp := U(names.get(nid, "nation_none"))
+	_nation_label.text = "%s·%s %d/%d" % [disp, str(st.get("charge_name", "")),
+		int(st.get("charge", 0)), int(st.get("max", 6))]
+	_set_style_button(_style_a_btn, _style_skill(st, "a"))
+	_set_style_button(_style_b_btn, _style_skill(st, "b"))
+
+
+func _set_style_button(btn: Button, sk: Dictionary) -> void:
+	if sk.is_empty():
+		btn.visible = false
+		return
+	btn.visible = true
+	var ready := bool(sk.get("ready", false))
+	btn.disabled = not ready and not bool(turn_ctl.call("input_allowed", battle.snapshot()))
+	btn.text = "%s %d" % [str(sk.get("name", "")), int(sk.get("cost", 0))]
+	btn.tooltip_text = str(sk.get("desc", ""))
+	btn.modulate = Color(1, 1, 1, 1) if ready else Color(0.62, 0.62, 0.62, 1)
+
+
+func _on_style_hover(btn: Button) -> void:
+	if btn == null or battle == null:
+		return
+	var sheet := battle.snapshot()
+	var pack = (sheet.get("nation", {}) as Dictionary).get("player", {})
+	var sk := _style_skill(pack if typeof(pack) == TYPE_DICTIONARY else {},
+		"a" if btn == _style_a_btn else "b")
+	if sk.is_empty():
+		return
+	if bool(sk.get("ready", false)):
+		_hint.text = UiText.tf("skill_hint_text", [str(sk.get("name", "")), str(sk.get("desc", ""))])
+	else:
+		_hint.text = UiText.tf("skill_not_ready", [str(sk.get("name", "")), int(sk.get("cost", 0))])
+
+
+func _on_style_a() -> void:
+	_try_style("a")
+
+
+func _on_style_b() -> void:
+	_try_style("b")
+
+
+## 点流派按键：可用就直接发（不需要目标的），需要目标就进入「等你点一个人」。
+func _try_style(which: String) -> void:
+	if battle == null or not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	var sheet := battle.snapshot()
+	var pack = (sheet.get("nation", {}) as Dictionary).get("player", {})
+	var sk := _style_skill(pack if typeof(pack) == TYPE_DICTIONARY else {}, which)
+	if sk.is_empty():
+		return
+	var eid := str(sk.get("id", ""))
+	if not bool(sk.get("ready", false)):
+		_hint.text = UiText.tf("skill_not_ready", [str(sk.get("name", "")), int(sk.get("cost", 0))])
+		return
+	if bool(sk.get("needs_target", false)):
+		_await_style = eid
+		_hint.text = UiText.t("skill_pick_target")
+		return
+	_cast_hq_skill(eid, null)
+
+
+## 等待点目标的流派技能：在 _on_unit_clicked 开头先问一句。
+## 返回 true 表示这次点击已经被流派技能吃掉了，不要再走选中/攻击逻辑。
+func _consume_await_style(u: Unit) -> bool:
+	if _await_style == "":
+		return false
+	var eid := _await_style
+	_await_style = ""
+	if u == null:
+		_refresh()
+		return true
+	var e := battle.effect_engine.get_effect(eid)
+	var scope := str(e.get("scope", ""))
+	if scope == "enemy_unit" and u.owner != "enemy":
+		_hint.text = UiText.t("skill_pick_target")
+		return true
+	if scope != "enemy_unit" and u.owner != "player":
+		_hint.text = UiText.t("skill_pick_target")
+		return true
+	_cast_hq_skill(eid, u)
+	return true
+
+
 func _cast_hq_skill(effect_id: String, target: Unit = null) -> void:
 	var before := _fx_state()
 	var ok := battle.use_hq_active("player", effect_id, target)

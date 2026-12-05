@@ -41,7 +41,9 @@ const EFFECT_SCOPES := [
 const EFFECT_KINDS := [
 	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
 	"draw", "add_card", "no_counter", "forbid_move", "shield",
-	"suppress", "ramp", "mill", "bounce", "execute", "summon",
+	"suppress", "ramp", "mill", "bounce", "execute", "splash", "summon",
+	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
+	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
 ]
 
 
@@ -73,6 +75,7 @@ func _initialize() -> void:
 	_check_cards(cards, statuses, element_ids)
 	_check_hqs(_load_array("res://data/tables/hqs.json", "hqs"), element_ids)
 	_check_enemies(element_ids)
+	_check_nations(_load_array("res://data/tables/nations.json", "nations"))
 	_check_decks(cards)
 
 	print("---------------------------------------")
@@ -519,6 +522,69 @@ const ALLY_MAX := 12
 const NATIONS: Array[String] = ["mondstadt", "liyue", "inazuma", "sumeru",
 	"fontaine", "natlan", "snezhnaya"]
 const DEFAULT_CARD_LIMIT := 4      # 与 Card.DEFAULT_LIMIT 保持一致；cards.json 写 "limit" 可覆盖
+
+
+## 国家流派表（nations.json）。七国各一条，charge_rules / payoffs 里的 kind 必须存在。
+## 为什么放在 validate_data 而不是只看 engine：这张表决定「国情值怎么涨」，
+## 写错事件名不会报错，只会在实战里永远涨不上去 —— 那是最难查的一类 bug。
+func _check_nations(entries: Array) -> void:
+	if entries.is_empty():
+		_error("nations.json", "nations 为空或加载失败")
+		return
+	var seen := {}
+	for n in entries:
+		if typeof(n) != TYPE_DICTIONARY:
+			_error("nations.json", "国家项不是对象")
+			continue
+		var nid := str(n.get("id", ""))
+		var where := "nations.json/%s" % (nid if nid != "" else "<无 id>")
+		if nid == "":
+			_error(where, "缺 id")
+		elif seen.has(nid):
+			_error(where, "id 重复")
+		seen[nid] = true
+		if str(n.get("name", "")) == "":
+			_error(where, "缺 name")
+		if str(n.get("charge_name", "")) == "":
+			_error(where, "缺 charge_name（国情值叫什么）")
+		var maxc := int(n.get("max_charge", 6))
+		if maxc < 1 or maxc > 12:
+			_error(where, "max_charge 必须在 1~12（实际 %d）" % maxc)
+		for r in _as_array(n.get("charge_rules", [])):
+			if typeof(r) != TYPE_DICTIONARY:
+				_error(where, "charge_rules 项不是对象")
+				continue
+			if str(r.get("event", "")) == "":
+				_error(where, "charge_rules 缺 event 名")
+			if not _is_number(r.get("value")):
+				_error(where, "charge_rules 的 value 必须是数字")
+		var payoffs := _as_array(n.get("payoffs", []))
+		if payoffs.is_empty():
+			_error(where, "至少要有一个 payoff")
+		for p in payoffs:
+			if typeof(p) != TYPE_DICTIONARY:
+				_error(where, "payoffs 项不是对象")
+				continue
+			var th := int(p.get("threshold", 0))
+			if th <= 0 or th > maxc:
+				_error(where, "payoff 阈值必须在 1~max_charge（实际 %d）" % th)
+			var eff = p.get("effect", {})
+			if typeof(eff) != TYPE_DICTIONARY:
+				_error(where, "payoff 缺 effect 对象")
+			elif not EFFECT_KINDS.has(str(eff.get("kind", ""))):
+				_error(where, "payoff 的 kind `%s` 不存在" % str(eff.get("kind", "")))
+			for sub in _as_array(p.get("also", [])):
+				if typeof(sub) == TYPE_DICTIONARY and not EFFECT_KINDS.has(str(sub.get("kind", ""))):
+					_error(where, "payoff.also 的 kind `%s` 不存在" % str(sub.get("kind", "")))
+		# 两个流派按键必须指向 hqs.json 里真实存在的总部主动技能
+		var eids := _known_effect_ids()
+		for key in ["style_a", "style_b"]:
+			var sid := str(n.get(key, ""))
+			if sid == "":
+				_error(where, "缺 %s（总部流派按键）" % key)
+			elif not eids.has(sid):
+				_error(where, "%s 指向的特效 `%s` 不存在" % [key, sid])
+	print("  [info] 国家流派 %d 种 ✓" % seen.size())
 
 
 func _check_decks(cards: Array) -> void:

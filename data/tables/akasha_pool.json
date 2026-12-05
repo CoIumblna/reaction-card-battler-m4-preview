@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "_note": "须弥「虚空试飞」的知识池（用户 2026-12-06 拍板：池子公开）。条目 {id, rare}。概率 = 在对应档位内均分；常规调取在全部条目里均分，若 akasha_rare 标记为真则只在 rare 里抽。",
+  "cards": [
+    {
+      "id": "g051",
+      "name": "提纳里",
+      "rare": true
+    },
+    {
+      "id": "g052",
+      "name": "柯莱",
+      "rare": true
+    },
+    {
+      "id": "g053",
+      "name": "多莉",
+      "rare": true
+    },
+    {
+      "id": "g054",
+      "name": "赛诺",
+      "rare": true
+    },
+    {
+      "id": "g055",
+      "name": "妮露",
+      "rare": true
+    },
+    {
+      "id": "g056",
+      "name": "纳西妲",
+      "rare": true
+    },
+    {
+      "id": "g057",
+      "name": "莱依拉",
+      "rare": true
+    },
+    {
+      "id": "g058",
+      "name": "珐露珊",
+      "rare": true
+    },
+    {
+      "id": "s001",
+      "name": "冒险家协会",
+      "rare": false
+    },
+    {
+      "id": "s003",
+      "name": "璃月港口",
+      "rare": false
+    },
+    {
+      "id": "s008",
+      "name": "鸣神大社",
+      "rare": false
+    },
+    {
+      "id": "s009",
+      "name": "化城郭",
+      "rare": false
+    },
+    {
+      "id": "s010",
+      "name": "参量质变仪",
+      "rare": false
+    },
+    {
+      "id": "s011",
+      "name": "卯师傅",
+      "rare": false
+    },
+    {
+      "id": "s012",
+      "name": "千柱之殿",
+      "rare": false
+    },
+    {
+      "id": "a014",
+      "name": "圣骸毒蝎",
+      "rare": false
+    },
+    {
+      "id": "a015",
+      "name": "圣骸牙兽",
+      "rare": false
+    },
+    {
+      "id": "a016",
+      "name": "圣骸角鳄",
+      "rare": false
+    },
+    {
+      "id": "a017",
+      "name": "圣骸飞蛇",
+      "rare": false
+    },
+    {
+      "id": "a047",
+      "name": "贪食匿叶龙山王",
+      "rare": false
+    },
+    {
+      "id": "a048",
+      "name": "赛索斯",
+      "rare": false
+    },
+    {
+      "id": "a053",
+      "name": "镀金旅团·叶轮舞者",
+      "rare": false
+    },
+    {
+      "id": "a054",
+      "name": "镀金旅团·炽沙叙事人",
+      "rare": false
+    },
+    {
+      "id": "a055",
+      "name": "阿佩普的绿洲守望者",
+      "rare": false
+    },
+    {
+      "id": "o001",
+      "name": "送你一程",
+      "rare": false
+    },
+    {
+      "id": "o003",
+      "name": "可控性去危害化式定向爆破",
+      "rare": false
+    },
+    {
+      "id": "o004",
+      "name": "岩与契约",
+      "rare": false
+    },
+    {
+      "id": "o011",
+      "name": "愚人众的阴谋",
+      "rare": false
+    },
+    {
+      "id": "o021",
+      "name": "运筹帷幄",
+      "rare": false
+    },
+    {
+      "id": "o022",
+      "name": "草与智慧",
+      "rare": false
+    },
+    {
+      "id": "o026",
+      "name": "元素共鸣：交织之火",
+      "rare": false
+    },
+    {
+      "id": "o027",
+      "name": "元素共鸣：交织之冰",
+      "rare": false
+    }
+  ]
+}

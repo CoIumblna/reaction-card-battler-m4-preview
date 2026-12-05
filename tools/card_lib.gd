@@ -129,6 +129,10 @@ const EFFECT_KINDS: Array[String] = [
 	"draw", "add_card", "no_counter", "forbid_move", "shield",
 	# 2026-12-04 卡池扩容新增：压制 / 补给 / 弃牌 / 逼退 / 处决 / 召唤
 	"suppress", "ramp", "mill", "bounce", "execute", "splash", "summon",
+	# 七国流派落地新增（2026-12-06）：重嶂 / 封印 / 辩护 / 立案 / 判决 / 献祭 /
+	# 重置行动 / 烟幕 / 顿悟 / 虚空调取 / 因论推演 / 还魂诗
+	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
+	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
 ]
 
 const EFFECT_TRIGGER_NAMES := {
@@ -788,6 +792,11 @@ static func validate_effect(entry: Dictionary, taken_ids: Array = []) -> Array[S
 			elif find_entry(read(CARDS_PATH)["cards"], cid).is_empty():
 				errs.append("add_card 的 card_id 在 cards.json 里不存在：" + cid)
 		"no_counter", "forbid_move":
+			pass
+		"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice", "smoke":
+			if not _is_number(entry.get("value")):
+				errs.append(kind + " 必须写数字 value（层数 / 回合数 / 伤害值）")
+		"reset_action", "insight", "akasha", "tutor_high", "resurrect":
 			pass
 
 	# active 技能必须写 cost，并且应当 once_per_turn

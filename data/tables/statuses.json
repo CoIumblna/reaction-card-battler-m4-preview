@@ -1,55 +1,64 @@
 {
- "schema_version": 2,
- "_note": "状态定义。M1 只实现 turn_start（dot）和 action（无法行动）两种时机；passive 到 M2。",
- "statuses": {
-  "burn": {
-   "name": "燃烧",
-   "effects": [
-    {
-     "kind": "dot",
-     "value": 1.0,
-     "timing": "turn_start"
+  "schema_version": 2,
+  "_note": "状态定义。M1 只实现 turn_start（dot）和 action（无法行动）两种时机；passive 到 M2。",
+  "statuses": {
+    "burn": {
+      "name": "燃烧",
+      "effects": [
+        {
+          "kind": "dot",
+          "value": 1.0,
+          "timing": "turn_start"
+        }
+      ]
+    },
+    "shock": {
+      "name": "感电",
+      "effects": [
+        {
+          "kind": "dot",
+          "value": 1.0,
+          "timing": "turn_start"
+        }
+      ]
+    },
+    "immobilized": {
+      "name": "冻结",
+      "effects": [
+        {
+          "kind": "disable",
+          "timing": "action"
+        }
+      ]
+    },
+    "defense_down": {
+      "name": "减防",
+      "effects": [
+        {
+          "kind": "stat_mod",
+          "stat": "defense",
+          "value": -1.0,
+          "timing": "passive"
+        }
+      ]
+    },
+    "suppressed": {
+      "name": "压制",
+      "effects": [
+        {
+          "kind": "disable",
+          "timing": "action"
+        }
+      ]
+    },
+    "sealed": {
+      "name": "封印",
+      "effects": [
+        {
+          "kind": "disable",
+          "timing": "action"
+        }
+      ]
     }
-   ]
-  },
-  "shock": {
-   "name": "感电",
-   "effects": [
-    {
-     "kind": "dot",
-     "value": 1.0,
-     "timing": "turn_start"
-    }
-   ]
-  },
-  "immobilized": {
-   "name": "冻结",
-   "effects": [
-    {
-     "kind": "disable",
-     "timing": "action"
-    }
-   ]
-  },
-  "defense_down": {
-   "name": "减防",
-   "effects": [
-    {
-     "kind": "stat_mod",
-     "stat": "defense",
-     "value": -1.0,
-     "timing": "passive"
-    }
-   ]
-  },
-  "suppressed": {
-   "name": "压制",
-   "effects": [
-    {
-     "kind": "disable",
-     "timing": "action"
-    }
-   ]
   }
- }
 }

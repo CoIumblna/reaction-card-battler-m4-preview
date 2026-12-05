@@ -379,6 +379,23 @@ if (-not (Test-Path $tileCheck)) {
 }
 
 # ---------------------------------------------------------------- 8i. 场地机制
+$sectionTitle = "[8j] 七国流派框架（国情值 / 总部两个流派按键 / 六条新规则）"
+$ncCheck = Join-Path $ProjectRoot "tools\nation_check.gd"
+if (-not (Test-Path $ncCheck)) {
+    Say-Info "还没有 tools/nation_check.gd，跳过"
+} else {
+    $ncout = & $Godot --headless --path $ProjectRoot --script res://tools/nation_check.gd 2>&1 | Out-String
+    if ($ncout.Contains("PASS") -and (-not $ncout.Contains("[FAIL]")) -and (-not $ncout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($ncout, "CHECKS=(\d+) FAILS=(\d+)")
+        Say-Ok ("七国流派框架 %s 项全通过（nations.json / 国情值 / 总部流派按键 / 烟幕·重嶂·辩护·封印·虚空调取·还魂诗）" -f $m.Groups[1].Value)
+    } else {
+        Say-Fail "tools/nation_check.gd 没过 —— 国情值或流派按键有问题"
+        Show-Section
+        Write-Host $ncout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/nation_check.gd"
+    }
+}
+
 $sectionTitle = "[8i] 场地机制（每方 4 槽 / 持续回合到期清除）"
 $fdCheck = Join-Path $ProjectRoot "tools\field_check.gd"
 if (-not (Test-Path $fdCheck)) {

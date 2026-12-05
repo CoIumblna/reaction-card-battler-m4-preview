@@ -29,6 +29,15 @@ static func load_json(path: String) -> Dictionary:
 
 ## 读一张总部卡（hqs.json 里的一条）。找不到就返回空字典，调用方回落默认总部。
 ## **不改 load_deck 的签名** —— deck_test / battle_m2_test / opening_test 都在用它。
+## 读 nations.json 的单条国家定义（找不到返回 {}）。
+static func load_nation(nation_id: String, path: String = DATA_DIR + "nations.json") -> Dictionary:
+	var data := load_json(path)
+	for n in data.get("nations", []):
+		if typeof(n) == TYPE_DICTIONARY and str(n.get("id", "")) == nation_id:
+			return n
+	return {}
+
+
 static func load_hq(id: String, path: String = DATA_DIR + "hqs.json") -> Dictionary:
 	var data := load_json(path)
 	if data.is_empty():
@@ -96,6 +105,12 @@ static func _card_catalog(path:String = DATA_DIR +"cards.json") -> Dictionary:
 			continue
 		out[str(c["id"])] = c
 	return out
+
+
+## 牌组的主国 id（没写 nation 字段就回落""）。
+static func load_deck_nation(path: String) -> String:
+	var data := load_json(path)
+	return str(data.get("nation", ""))
 
 
 static func load_deck(path:String) -> Array[Card]:

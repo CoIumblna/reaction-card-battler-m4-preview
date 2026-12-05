@@ -42,6 +42,16 @@ var keywords: Array[String] = []
 var abilities: Array[String] = []
 ## 已经用掉的一次性特效（`once: true`，如 shock_first）。一生只触发一次。
 var fired_effects: Array[String] = []
+## 烟幕标记（用户 2026-12-06 定稿的 KARDS 语义）。**这是状态不是词条**：
+## 带标记时不能被攻击，但指令卡可以指向它；它一旦攻击 / 放技能 / 移动就自己掉标记。
+## 所以不能放进 keywords（keywords 是卡面印着的、永不消失的东西）。
+var smoke: bool = false
+## 重嶂层数（璃月专属特效）：每层受伤 -1、攻击 +1，最多 2 层。
+var bulwark: int = 0
+## 辩护层数（枫丹）：抵挡接下来 N 次伤害（整次抵消，不是护盾）。
+var advocate: int = 0
+## 被传唤 / 立案的回合数（枫丹）：>0 表示「已在案」，有罪判决只能打这样的人。
+var marked: int = 0
 
 var buffs: Array[Buff] = []
 
@@ -81,6 +91,12 @@ static func from_dict(d: Dictionary) -> Unit:
 	newu.abilities.clear()
 	for a in d.get("abilities", []):
 		newu.abilities.append(str(a))
+	# 烟幕是「状态」：卡面带 smokescreen 词条的单位进场即处于烟幕中，
+	# 之后攻击 / 放技能 / 移动会把它破掉（用户 2026-12-06 定稿）。
+	newu.smoke = bool(d.get("smoke", "smokescreen" in newu.keywords))
+	newu.bulwark = int(d.get("bulwark", 0))
+	newu.advocate = int(d.get("advocate", 0))
+	newu.marked = int(d.get("marked", 0))
 	newu.fired_effects.clear()
 	for f in d.get("fired_effects", []):
 		newu.fired_effects.append(str(f))
@@ -98,8 +114,24 @@ func is_immune(element_id: String) -> bool:
 	return false
 
 
-## 返回实际掉的血（被护盾吸收的不算）
+## 返回实际掉的血（被护盾吸收的不算）。
+##
+## 两套「减免」在这里统一处理，因为伤害有 6 个入口（攻击/反击/指令/特效/场地/dot），
+## 分散到每个入口去查会漏。注意它们和重甲/场地减伤是**乘加关系**，不是互斥：
+##   1. 辩护（advocate）：整次伤害直接抵消，消耗 1 层。它在这里而不是在外面，
+##      是因为「抵挡下一次伤害」必须对所有伤害来源都成立。
+##   2. 重嶂（bulwark）：每层 -1（最多 2 层）。
 func take_damage(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	if advocate > 0:
+		advocate -= 1
+		return 0
+	var reduc := bulwark_bonus()
+	if reduc > 0:
+		amount = maxi(0, amount - reduc)
+		if amount <= 0:
+			return 0
 	if shield >= amount:
 		shield -= amount
 		return 0
@@ -243,6 +275,19 @@ func is_air() -> bool:
 func ignores_guard() -> bool:
 	return unit_class == "artillery" || unit_class == "bomber"
 
+## 重嶂的攻/防加成（battle.stat_of 调，层数最多 2）。
+func bulwark_bonus() -> int:
+	return clampi(bulwark, 0, 2)
+
+
+## 被封印（眼狩令）：关键词与主动技能全部失效。状态用 buff kind="sealed" 表示。
+func is_sealed() -> bool:
+	for b in buffs:
+		if b.kind == "sealed":
+			return true
+	return false
+
+
 func is_blitz() -> bool:
 	return "blitz" in keywords
 
@@ -254,8 +299,21 @@ func is_guard() -> bool:
 ## 以下关键词是 M4 新增的 12 条（见 data/tables/keywords.json）。
 ## 每个都只做「读属性」这一件事，具体怎么结算在 battle.gd 里 —— 关键词存在 Unit 上，
 ## 规则存在 Battle 上，这样同一张卡放进不同模式还能复用。
+## 卡面关键词 smokescreen 保留（老的构筑器/卡面还在用它），
+## 但真正参与规则判定的是 smoke 标记，见上方字段注释。
 func is_smokescreen() -> bool:
-	return "smokescreen" in keywords
+	return smoke or "smokescreen" in keywords
+
+
+## 上烟幕 / 掉烟幕。掉烟幕的时机由 battle 决定（攻击、放技能、移动）。
+func set_smoke(on: bool) -> void:
+	smoke = on
+
+
+## 破除烟幕：单位自己的动作会掉烟幕（KARDS 语义）。
+func break_smoke() -> void:
+	if smoke:
+		smoke = false
 
 
 func is_fury_kw() -> bool:

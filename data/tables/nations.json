@@ -1,0 +1,370 @@
+{
+  "schema_version": "1.0",
+  "_note": "七国流派框架（v2.1 策划案 §8 落地）。charge = 国情值 0~6；charge_rules = 事件→+N；payoffs = 阈值自动结算的特效（复用 effects 的 kind 字典）；style_a/style_b = 总部两个流派按键对应的主动技能 id。",
+  "nations": [
+    {
+      "id": "mondstadt",
+      "name": "蒙德",
+      "element": "wind",
+      "charge_name": "自由",
+      "max_charge": 6,
+      "theme": "自由城邦、游击、打完就走",
+      "charge_rules": [
+        {
+          "event": "move_front",
+          "value": 1
+        },
+        {
+          "event": "recall",
+          "value": 1
+        },
+        {
+          "event": "swap_hand",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "疾风",
+          "desc": "抽 1 张，并让一个友军重置行动。",
+          "effect": {
+            "kind": "draw",
+            "value": 1,
+            "scope": "self"
+          },
+          "also": [
+            {
+              "kind": "reset_action",
+              "scope": "friendly_unit",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "自由之风",
+          "desc": "抽 2 张，全体友军本回合攻击力 +1。",
+          "effect": {
+            "kind": "draw",
+            "value": 2,
+            "scope": "self"
+          },
+          "also": [
+            {
+              "kind": "stat_mod",
+              "stat": "attack",
+              "value": 1,
+              "scope": "all_friendly"
+            }
+          ]
+        }
+      ],
+      "style_a": "nat_mondstadt_a",
+      "style_b": "nat_mondstadt_b"
+    },
+    {
+      "id": "liyue",
+      "name": "璃月",
+      "element": "geo",
+      "charge_name": "契约",
+      "max_charge": 6,
+      "theme": "契约、商业、千岩军",
+      "charge_rules": [
+        {
+          "event": "ramp",
+          "value": 1
+        },
+        {
+          "event": "survive",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "重嶂",
+          "desc": "给一个友军 1 层重嶂（受伤 -1、攻击 +1，最多 2 层）。",
+          "effect": {
+            "kind": "bulwark",
+            "value": 1,
+            "scope": "friendly_unit"
+          }
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "千岩不移",
+          "desc": "全体友军获得 1 层重嶂。",
+          "effect": {
+            "kind": "bulwark",
+            "value": 1,
+            "scope": "all_friendly"
+          }
+        }
+      ],
+      "style_a": "nat_liyue_a",
+      "style_b": "nat_liyue_b"
+    },
+    {
+      "id": "inazuma",
+      "name": "稻妻",
+      "element": "lightning",
+      "charge_name": "雷罚",
+      "max_charge": 6,
+      "theme": "锁国令、眼狩令、三奉行、永恒",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "seal_enemy",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "雷罚·壹",
+          "desc": "对敌方全体单位各造成 1 点伤害。",
+          "effect": {
+            "kind": "damage",
+            "value": 1,
+            "scope": "all_enemy"
+          }
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "雷罚·贰",
+          "desc": "对敌方全体单位各造成 2 点伤害。",
+          "effect": {
+            "kind": "damage",
+            "value": 2,
+            "scope": "all_enemy"
+          }
+        }
+      ],
+      "style_a": "nat_inazuma_a",
+      "style_b": "nat_inazuma_b"
+    },
+    {
+      "id": "sumeru",
+      "name": "须弥",
+      "element": "dendro",
+      "charge_name": "知识",
+      "max_charge": 6,
+      "theme": "教令院六派、虚空系统、禁忌知识",
+      "charge_rules": [
+        {
+          "event": "draw2",
+          "value": 1
+        },
+        {
+          "event": "discard2",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "顿悟",
+          "desc": "本回合指令卡费用 -1，并且下一次虚空调取必定出稀有。",
+          "effect": {
+            "kind": "insight",
+            "value": 1,
+            "scope": "self"
+          }
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "智慧之冠",
+          "desc": "抽 2 张，并获得 2 点指挥点。",
+          "effect": {
+            "kind": "draw",
+            "value": 2,
+            "scope": "self"
+          },
+          "also": [
+            {
+              "kind": "ramp",
+              "value": 2,
+              "scope": "self"
+            }
+          ]
+        }
+      ],
+      "style_a": "nat_sumeru_a",
+      "style_b": "nat_sumeru_b"
+    },
+    {
+      "id": "fontaine",
+      "name": "枫丹",
+      "element": "water",
+      "charge_name": "审判",
+      "max_charge": 6,
+      "theme": "法庭审判、谕示裁定、梅洛彼得堡",
+      "charge_rules": [
+        {
+          "event": "counter_trigger",
+          "value": 1
+        },
+        {
+          "event": "suppress_enemy",
+          "value": 1
+        },
+        {
+          "event": "advocate",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "有罪判决",
+          "desc": "对一个被传唤的敌方单位造成 4 点伤害（无视护盾）。",
+          "effect": {
+            "kind": "verdict",
+            "value": 4,
+            "scope": "enemy_unit"
+          }
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "终审",
+          "desc": "对敌方全体单位各造成 2 点伤害，并压制它们 1 回合。",
+          "effect": {
+            "kind": "damage",
+            "value": 2,
+            "scope": "all_enemy"
+          },
+          "also": [
+            {
+              "kind": "suppress",
+              "value": 1,
+              "scope": "all_enemy"
+            }
+          ]
+        }
+      ],
+      "style_a": "nat_fontaine_a",
+      "style_b": "nat_fontaine_b"
+    },
+    {
+      "id": "natlan",
+      "name": "纳塔",
+      "element": "fire",
+      "charge_name": "魂火",
+      "max_charge": 6,
+      "theme": "还魂诗、夜魂传递、圣火竞技场",
+      "charge_rules": [
+        {
+          "event": "ally_death",
+          "value": 1
+        },
+        {
+          "event": "sacrifice",
+          "value": 2
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "还魂诗",
+          "desc": "把一个本场阵亡的友军以 1 血部署到己方支援线。",
+          "effect": {
+            "kind": "resurrect",
+            "value": 1,
+            "scope": "self"
+          }
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "战意燎原",
+          "desc": "全体友军攻击力 +2。",
+          "effect": {
+            "kind": "stat_mod",
+            "stat": "attack",
+            "value": 2,
+            "scope": "all_friendly"
+          }
+        }
+      ],
+      "style_a": "nat_natlan_a",
+      "style_b": "nat_natlan_b"
+    },
+    {
+      "id": "snezhnaya",
+      "name": "至冬",
+      "element": "ice",
+      "charge_name": "军令",
+      "max_charge": 6,
+      "theme": "愚人众、军事化、制式装备",
+      "charge_rules": [
+        {
+          "event": "equip",
+          "value": 1
+        },
+        {
+          "event": "intel",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "clear": true,
+          "name": "总攻令",
+          "desc": "全体友军攻击力 +1，并获得 1 点指挥点。",
+          "effect": {
+            "kind": "stat_mod",
+            "stat": "attack",
+            "value": 1,
+            "scope": "all_friendly"
+          },
+          "also": [
+            {
+              "kind": "ramp",
+              "value": 1,
+              "scope": "self"
+            }
+          ]
+        },
+        {
+          "threshold": 6,
+          "clear": true,
+          "name": "全面动员",
+          "desc": "全体友军 +2 攻 +1 防。",
+          "effect": {
+            "kind": "stat_mod",
+            "stat": "attack",
+            "value": 2,
+            "scope": "all_friendly"
+          },
+          "also": [
+            {
+              "kind": "stat_mod",
+              "stat": "attack",
+              "value": 1,
+              "value_defense": 1,
+              "scope": "all_friendly"
+            }
+          ]
+        }
+      ],
+      "style_a": "nat_snezhnaya_a",
+      "style_b": "nat_snezhnaya_b"
+    }
+  ]
+}
