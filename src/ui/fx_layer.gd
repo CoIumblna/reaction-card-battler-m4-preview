@@ -178,29 +178,29 @@ func banner(text: String, color: Color) -> void:
 	if not _enabled:
 		return
 	var band := ColorRect.new()
-	band.color = Color(0.05, 0.045, 0.04, 0.82)
-	band.size = Vector2(1280, 64)
-	band.position = Vector2(-1280, 250)
+	band.color = Color(0.05, 0.045, 0.04, 0.80)
+	band.size = Vector2(1280, 44)
+	band.position = Vector2(-1280, 58)
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(band)
 	var edge := ColorRect.new()
 	edge.color = color
 	edge.size = Vector2(1280, 2)
-	edge.position = Vector2(-1280, 250)
+	edge.position = Vector2(-1280, 58)
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(edge)
 	var edge2 := ColorRect.new()
 	edge2.color = color
 	edge2.size = Vector2(1280, 2)
-	edge2.position = Vector2(-1280, 312)
+	edge2.position = Vector2(-1280, 100)
 	edge2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(edge2)
 
-	var l := UiTheme.label(text, UiTheme.FONT_XXL, color)
+	var l := UiTheme.label(text, UiTheme.FONT_LG, color)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.size = Vector2(1280, 64)
-	l.position = Vector2(-1280, 250)
+	l.size = Vector2(1280, 44)
+	l.position = Vector2(-1280, 58)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 6)
