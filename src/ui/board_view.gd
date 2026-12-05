@@ -1,34 +1,57 @@
 extends Control
-## 棋盘的显示与点击派发。15 个格子（3 线 × 5 格）+ 总部格。
+## 棋盘的显示与点击派发 —— KARDS 式「居中排布」版本。
 ##
-## 【为什么点击在这里统一处理】
-## 每个格子是普通 Control，如果各自连输入，就要在 15 个地方重复「是不是合法目标」的判断。
-## 反过来，这里只负责「点到了哪个格子 / 哪个单位」，合法与否交给 BoardController
-## 对着 sheet["legal_moves"] / sheet["legal_attacks"] 判。
+## 与上一版的根本区别：
+##   · 上一版把单位画在「座位格」里（3 线 × 5 格），一眼就能看出空位；
+##   · 这一版**不显示格子**，单位在线上紧凑摆成一排并整体居中，
+##     1 个就正中，3 个就「中 + 左右」，与座位下标无关。
 ##
-## 【界面层不许碰 core 字段】
-## tools/preflight.ps1 [9] 会扫 src/ui 下的 `battle.energy` / `battle.turn` 这类写法。
-## 所以这里只吃 sheet 字典，一个 core 字段都不读。
+## 座位仍然存在于 core（Board.slots），只是**渲染不再暴露它**。
+## 拖拽落点也只按「哪条线」判定（部署 → 我方支援线；移动 → 前线），
+## 因为 KARDS 里玩家从来不需要指定「第几个格子」。
+##
+## 【为什么命中判定自己做】
+## 单位是绝对定位的控件，父层是整条线的大 Control；
+## 如果给每个 tile 单独连 gui_input，拖拽（按下后移出控件）会被控件边界切断。
+## 所以统一在 lane 上按下/抬起，再用矩形反查点到了谁。
 
-signal cell_clicked(line: String, index: int)
 signal unit_clicked(unit: Unit)
 signal unit_right_clicked(unit: Unit)
 signal unit_hovered(unit: Unit)
 signal unit_unhovered()
+signal lane_clicked(line: String)
 signal blank_clicked()
+## 【拖拽只有一套机制】
+## 左键拖 = 移动 / 攻击；右键拖 = 释放该单位的主动技能。
+## 两者共用同一个状态机与同一组信号，只是 button 不同 ——
+## 分开写两份会导致「拖到一半按钮判错」这类只在真机上出现的 bug。
+##
+## 拖拽开始（按下并移动超过阈值），button 是 MOUSE_BUTTON_LEFT / RIGHT
+signal drag_started(unit: Unit, global_pos: Vector2, button: int)
+## 拖拽过程中（跟着鼠标更新箭头终点）
+signal drag_moved(global_pos: Vector2, button: int)
+## 拖拽松手（此时才算一次操作的落点）
+signal drag_released(global_pos: Vector2, button: int)
 
-const TILE_GAP := 6.0
-## 左侧线名条宽度：棋盘整体右移这么多，给「敌方支援线 / 前线 / 我方支援线」让位。
 const LANE_LABEL_W := 62.0
+## 拖拽判定阈值：小于这个距离算「点」，大于算「拖」。
+const DRAG_THRESHOLD := 8.0
 
-var _layout = null            # BoardLayout 实例
-var _cells: Dictionary = {}   # "line:index" -> PanelContainer
-var _tiles: Dictionary = {}   # 同上 -> UnitTile
-var _marks: Dictionary = {}   # 同上 -> 高亮类型 "move" / "attack" / ""
-var _flash: Dictionary = {}   # "line:index" -> 剩余闪烁秒数
-
-var _flash_timer: float = 0.0
-var _lane_labels: Array = []
+var _layout = null
+var _lanes: Dictionary = {}       # line -> Control（整条线的命中区）
+var _bands: Dictionary = {}       # line -> PanelContainer（底带，随线宽变化）
+var _tiles: Dictionary = {}       # line -> Array[Control]（复用池）
+var _order: Dictionary = {}       # line -> Array[Unit]（当前渲染顺序）
+var _sel: Unit = null
+var _move_lanes: Dictionary = {}  # line -> true（可移动落点）
+var _attack_set: Array = []       # 可攻击的目标
+var _hover: Unit = null
+## 按下中（还没判定是点还是拖）：一个状态机同时服务左右键
+var _press_unit: Unit = null
+var _press_pos: Vector2 = Vector2.ZERO
+var _press_line: String = ""
+var _press_button: int = 0
+var _dragging: bool = false
 
 
 func _ready() -> void:
@@ -39,184 +62,282 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	for c in _cells.values():
-		if is_instance_valid(c):
-			c.queue_free()
-	_cells.clear()
-	_tiles.clear()
-
-	# ---- 前线底带：中间那条比两边亮一点，KARDS 的前线是最显眼的一条
-	var grid: Rect2 = _layout.grid_rect()
-	var front_rect: Rect2 = _layout.cell_rect("front", 0)
-	var band := ColorRect.new()
-	band.position = Vector2(LANE_LABEL_W - 6.0, front_rect.position.y - 6.0)
-	band.size = Vector2(grid.size.x + 12.0, front_rect.size.y + 12.0)
-	band.color = Color(1.0, 0.78, 0.30, 0.055)
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(band)
-	var band_line := ColorRect.new()
-	band_line.position = band.position
-	band_line.size = Vector2(band.size.x, 1.0)
-	band_line.color = Color(1.0, 0.78, 0.30, 0.22)
-	band_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(band_line)
-	var band_line2 := ColorRect.new()
-	band_line2.position = band.position + Vector2(0, band.size.y - 1.0)
-	band_line2.size = Vector2(band.size.x, 1.0)
-	band_line2.color = Color(1.0, 0.78, 0.30, 0.22)
-	band_line2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(band_line2)
-
-	# ---- 左侧三条线名（竖排、竖排字太麻烦，就横排 3 字 + 小字号）
 	for line in _layout.line_order():
-		var r: Rect2 = _layout.cell_rect(str(line), 0)
-		var nm := UiTheme.label(UiText.t("lane_" + str(line)), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-		nm.position = Vector2(2.0, r.position.y)
-		nm.size = Vector2(LANE_LABEL_W - 6.0, r.size.y)
+		var line_s := str(line)
+		var grid: Rect2 = _layout.grid_rect()
+		var row: int = _layout.line_order().find(line)
+		var y: float = float(row) * (_layout.SLOT_H + _layout.GAP)
+
+		# ---- 底带：前线最亮（KARDS 的前线是最显眼的一条）
+		var band := PanelContainer.new()
+		band.position = Vector2(LANE_LABEL_W, y)
+		band.size = Vector2(grid.size.x, _layout.SLOT_H)
+		band.custom_minimum_size = band.size
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		band.add_theme_stylebox_override("panel", _band_style(line_s))
+		add_child(band)
+		_bands[line_s] = band
+
+		# ---- 线名（在左边的窄条里，垂直居中）
+		var nm := UiTheme.label(UiText.t("lane_" + line_s), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+		nm.position = Vector2(2.0, y)
+		nm.size = Vector2(LANE_LABEL_W - 6.0, _layout.SLOT_H)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		nm.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(nm)
-		_lane_labels.append(nm)
 
-	for cell in _layout.all_cells():
-		var line := str(cell["line"])
-		var index := int(cell["index"])
-		var rect: Rect2 = cell["rect"]
-		var key := "%s:%d" % [line, index]
-
-		var panel := PanelContainer.new()
-		panel.position = rect.position + Vector2(LANE_LABEL_W, 0.0)
-		panel.size = rect.size
-		panel.custom_minimum_size = rect.size
-		panel.mouse_filter = Control.MOUSE_FILTER_STOP
-		var sb := StyleBoxFlat.new()
-		# 支援线是后方，底色压暗；前线保持原色，配合上面的淡金底带
-		sb.bg_color = UiTheme.PANEL.darkened(0.38) if line != "front" else UiTheme.PANEL.darkened(0.12)
-		sb.set_corner_radius_all(8)
-		sb.set_border_width_all(1)
-		sb.border_color = UiTheme.LINE
-		panel.add_theme_stylebox_override("panel", sb)
-		add_child(panel)
-		panel.gui_input.connect(_on_cell_input.bind(line, index))
-		_cells[key] = panel
-
-		var tile: Control = load("res://src/ui/unit_tile.gd").new()
-		tile.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tile.visible = false
-		panel.add_child(tile)
-		_tiles[key] = tile
-		# 悬停看大图：挂在格子上（tile 自己是 MOUSE_FILTER_IGNORE，收不到事件）
-		panel.mouse_entered.connect(_on_cell_hover.bind(key))
-		panel.mouse_exited.connect(_on_cell_unhover)
+		# ---- 命中区：整条线一块，单位是它的子节点
+		var lane := Control.new()
+		lane.position = Vector2(LANE_LABEL_W, y)
+		lane.size = Vector2(grid.size.x, _layout.SLOT_H)
+		lane.custom_minimum_size = lane.size
+		lane.mouse_filter = Control.MOUSE_FILTER_STOP
+		lane.gui_input.connect(_on_lane_input.bind(line_s))
+		lane.mouse_entered.connect(_on_lane_enter.bind(line_s))
+		lane.mouse_exited.connect(_on_lane_exit)
+		add_child(lane)
+		_lanes[line_s] = lane
+		_tiles[line_s] = []
+		_order[line_s] = []
 
 	custom_minimum_size = _layout.grid_rect().size + Vector2(LANE_LABEL_W, 0.0)
 	size = custom_minimum_size
 
 
-## 外部（battle_screen）每次刷新时调。
+func _band_style(line: String, hot: bool = false) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	if line == "front":
+		sb.bg_color = Color(1.0, 0.78, 0.30, 0.065 if not hot else 0.16)
+	else:
+		sb.bg_color = Color(UiTheme.PANEL.r, UiTheme.PANEL.g, UiTheme.PANEL.b, 0.42 if not hot else 0.60)
+	sb.set_corner_radius_all(5)
+	sb.set_border_width_all(1 if not hot else 2)
+	sb.border_color = Color(1.0, 0.78, 0.30, 0.16) if line == "front" else UiTheme.LINE * Color(1, 1, 1, 0.7)
+	if hot:
+		sb.border_color = Color(0.96, 0.30, 0.24, 0.95)
+	return sb
+
+
+## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
 func refresh(sheet: Dictionary, moves: Dictionary, attacks: Dictionary, selected: Unit) -> void:
 	var lines: Dictionary = sheet.get("lines", {})
-	_marks.clear()
-	for key in _cells.keys():
-		var parts: PackedStringArray = str(key).split(":")
-		var line: String = parts[0]
-		var index: int = int(parts[1])
+	_sel = selected
+	_move_lanes.clear()
+	_attack_set.clear()
 
-		var arr = lines.get(line, [])
-		var u: Unit = null
-		if typeof(arr) == TYPE_ARRAY and index < arr.size():
-			u = arr[index]
-
-		var tile = _tiles[key]
-		var panel: PanelContainer = _cells[key]
-		var sb: StyleBoxFlat = panel.get_theme_stylebox("panel")
-
-		if u == null:
-			tile.visible = false
-			sb.bg_color = UiTheme.PANEL.darkened(0.30)
-			sb.border_color = UiTheme.LINE
-			continue
-
-		tile.visible = true
-		var marks: Array = _layout.action_marks(u)
-		tile.set_unit(u, marks, u.owner == "enemy" and int(u.has_attacked) != 0)
-		sb.bg_color = UiTheme.PANEL
-		sb.border_color = UiTheme.element_color(str(u.element))
-
-	# 高亮：可移动的格子 → 亮边框；可攻击的目标 → 红边框
 	if selected != null:
 		var mv: Array = moves.get(selected, [])
 		for m in mv:
 			if typeof(m) == TYPE_ARRAY and m.size() == 2:
-				var k := "%s:%d" % [str(m[0]), int(m[1])]
-				_marks[k] = "move"
+				_move_lanes[str(m[0])] = true
 		var at: Array = attacks.get(selected, [])
 		for t in at:
-			if t == null:
-				continue
-			var pos: Array = _position_in_sheet(lines, t)
-			if pos.size() == 2:
-				_marks["%s:%d" % [str(pos[0]), int(pos[1])]] = "attack"
+			if t is Unit:
+				_attack_set.append(t)
 
-	for key in _cells.keys():
-		var mk: String = _marks.get(key, "")
-		if mk == "":
+	for line in _layout.line_order():
+		_render_line(str(line), lines)
+
+	if _hover != null and not _unit_on_board(_hover):
+		_hover = null
+		unit_unhovered.emit()
+
+
+func _unit_on_board(u: Unit) -> bool:
+	for line in _order.keys():
+		if (_order[line] as Array).has(u):
+			return true
+	return false
+
+
+## 渲染一条线：把该线上的单位（不含 HQ）紧凑居中摆开，HQ 钉在最左。
+func _render_line(line: String, sheet_lines: Dictionary) -> void:
+	var units: Array = _layout.ordered_units(sheet_lines, line)
+	_order[line] = units
+	var pool: Array = _tiles[line]
+	var lane: Control = _lanes[line]
+
+	var count := units.size()
+	var rects: Array = _layout.centered_rects(line, count)
+	# 单位牌按需扩容（一条线最多扩容到该线容量）
+	while pool.size() < count:
+		pool.append(_make_tile(lane))
+
+	# 座位序（下标）只用于在同一条线上稳定排序，不用于定位
+	for i in range(pool.size()):
+		var t: Control = pool[i]
+		if i >= count:
+			t.visible = false
 			continue
-		var panel: PanelContainer = _cells[key]
-		var sb: StyleBoxFlat = panel.get_theme_stylebox("panel")
-		if mk == "move":
-			sb.border_color = UiTheme.OK
-			sb.set_border_width_all(2)
+		var u: Unit = units[i]
+		var r: Rect2 = rects[i]
+		t.visible = true
+		t.position = r.position
+		t.size = r.size
+		t.custom_minimum_size = r.size
+		var marks: Array = _layout.action_marks(u)
+		var dim: bool = u.owner == "enemy" and not _can_act(u)
+		t.call("set_unit", u, marks, dim)
+		t.set("selected", u == _sel)
+		if _attack_set.has(u):
+			t.set("danger", true)
 		else:
-			sb.border_color = UiTheme.ERR
-			sb.set_border_width_all(2)
+			t.set("danger", false)
+
+	# HQ：单独钉在支援线最左
+	var hq := _hq_of_line(sheet_lines, line)
+	if hq != null:
+		if pool.size() <= count:
+			pool.append(_make_tile(lane))
+		var ht: Control = pool[count]
+		var hr: Rect2 = _layout.hq_rect(line)
+		ht.visible = true
+		ht.position = hr.position
+		ht.size = hr.size
+		ht.custom_minimum_size = hr.size
+		ht.call("set_unit", hq, [], false)
+		ht.set("selected", false)
+		ht.set("danger", _attack_set.has(hq))
 
 
-func _position_in_sheet(lines: Dictionary, u: Unit) -> Array:
-	for line in lines.keys():
-		var arr = lines[line]
-		if typeof(arr) != TYPE_ARRAY:
+func _hq_of_line(sheet_lines: Dictionary, line: String) -> Unit:
+	if line != "player_support" and line != "enemy_support":
+		return null
+	var arr = sheet_lines.get(line, [])
+	if typeof(arr) != TYPE_ARRAY or arr.is_empty():
+		return null
+	var u = arr[0]
+	if u is Unit and u.is_hq:
+		return u
+	return null
+
+
+func _make_tile(parent: Control) -> Control:
+	var t: Control = load("res://src/ui/unit_tile.gd").new()
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(t)
+	return t
+
+
+## 单位「还能不能做任意行动」——KARDS 的黄/灰就是这一条。
+func _can_act(u: Unit) -> bool:
+	if u == null or u.is_hq:
+		return false
+	return u.can_move() or u.can_attack()
+
+
+# ================================================================ 命中与输入
+
+## 某个**全局**坐标落在哪条线 / 哪个单位上（拖拽落点判定用）。
+func pick_at(global_pos: Vector2) -> Dictionary:
+	for line in _layout.line_order():
+		var lane: Control = _lanes[str(line)]
+		var local: Vector2 = global_pos - lane.global_position
+		if local.x < 0.0 or local.y < 0.0 or local.x > lane.size.x or local.y > lane.size.y:
 			continue
-		for i in range(arr.size()):
-			if arr[i] == u:
-				return [line, i]
-	return []
+		var pool: Array = _tiles[str(line)]
+		for i in range(pool.size()):
+			var t: Control = pool[i]
+			if not t.visible:
+				continue
+			if Rect2(t.position, t.size).has_point(local):
+				return {"line": str(line), "unit": t.get("unit")}
+		return {"line": str(line), "unit": null}
+	return {"line": "", "unit": null}
 
 
-func _on_cell_hover(key: String) -> void:
-	if not _tiles.has(key):
+## 唯一一条输入路径：左右键共用。区别只有「松手时派发给哪个语义」。
+func _on_lane_input(event: InputEvent, line: String) -> void:
+	if event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _press_unit != null:
+			if not _dragging and (mm.global_position - _press_pos).length() > DRAG_THRESHOLD:
+				_dragging = true
+				drag_started.emit(_press_unit, mm.global_position, _press_button)
+			if _dragging:
+				drag_moved.emit(mm.global_position, _press_button)
+			return
+		# 没按下时只做悬停探测（悬停不再弹介绍，仅用于清浮层）
+		var hit := pick_at(mm.global_position)
+		var hu = hit.get("unit")
+		if hu is Unit and hu != _hover:
+			_hover = hu
+			unit_hovered.emit(hu)
+		elif not (hu is Unit) and _hover != null:
+			_hover = null
+			unit_unhovered.emit()
 		return
-	var t = _tiles[key]
-	if t != null and t.visible and t.unit != null:
-		unit_hovered.emit(t.unit)
 
-
-func _on_cell_unhover() -> void:
-	unit_unhovered.emit()
-
-
-func _on_cell_input(event: InputEvent, line: String, index: int) -> void:
 	if not (event is InputEventMouseButton):
 		return
 	var mb := event as InputEventMouseButton
-	if not mb.pressed:
-		return
 	if mb.button_index != MOUSE_BUTTON_LEFT and mb.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	var key := "%s:%d" % [line, index]
-	if _tiles.has(key) and _tiles[key].visible and _tiles[key].unit != null:
-		# 右键 = 查看详情（KARDS 里右键也是看卡）
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			unit_right_clicked.emit(_tiles[key].unit)
-			accept_event()
-			return
-		unit_clicked.emit(_tiles[key].unit)
+	var hit := _pick_local(line, mb.position)
+
+	if mb.pressed:
+		# 按下只记录，不立刻派发 —— 拖不起来就是因为按下即触发。
+		_press_pos = mb.global_position
+		_dragging = false
+		_press_unit = hit if hit is Unit else null
+		_press_line = line
+		_press_button = mb.button_index
+		accept_event()
+		return
+
+	# 抬起：_process 的轮询可能已经处理过（拖到线外松手），避免重复派发
+	if _press_unit == null and _press_button != mb.button_index:
+		accept_event()
+		return
+	var was_drag := _dragging
+	var pu := _press_unit
+	var pl := _press_line
+	var btn := _press_button
+	var gp := mb.global_position
+	_press_unit = null
+	_press_line = ""
+	_press_button = 0
+	_dragging = false
+
+	if was_drag:
+		drag_released.emit(gp, btn)
+		accept_event()
+		return
+	# 没拖动 = 点击：左键选中/落点，右键看详情
+	if btn == MOUSE_BUTTON_RIGHT:
+		if pu != null:
+			unit_right_clicked.emit(pu)
 	else:
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			cell_clicked.emit(line, index)
+		if pu != null:
+			unit_clicked.emit(pu)
+		else:
+			lane_clicked.emit(pl)
 	accept_event()
+
+
+## 在指定线内用局部坐标反查单位。
+func _pick_local(line: String, local: Vector2) -> Unit:
+	var pool: Array = _tiles.get(line, [])
+	for i in range(pool.size()):
+		var t: Control = pool[i]
+		if not t.visible:
+			continue
+		if Rect2(t.position, t.size).has_point(local):
+			var u = t.get("unit")
+			return u if u is Unit else null
+	return null
+
+
+func _on_lane_enter(_line: String) -> void:
+	pass
+
+
+func _on_lane_exit() -> void:
+	if _hover != null:
+		_hover = null
+		unit_unhovered.emit()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -226,37 +347,107 @@ func _gui_input(event: InputEvent) -> void:
 			blank_clicked.emit()
 
 
-## 命中一格让它闪一下（攻击 / 移动落点反馈）。
-func flash_cell(line: String, index: int, seconds: float = 0.25) -> void:
-	var key := "%s:%d" % [line, index]
-	_flash[key] = seconds
-
-
-func _process(delta: float) -> void:
-	_flash_timer += delta
-	if _flash.is_empty():
+## 松手可能发生在整条线之外（拖到敌方线上、拖到窗口外、拖出窗口），
+## Control 的 gui_input 收不到那种抬起事件，所以这里按按钮状态轮询兜底。
+func _process(_delta: float) -> void:
+	if _press_unit == null:
 		return
-	var done: Array = []
-	for key in _flash.keys():
-		_flash[key] = float(_flash[key]) - delta
-		if _flash[key] <= 0.0:
-			done.append(key)
-	for key in done:
-		_flash.erase(key)
+	if Input.is_mouse_button_pressed(_press_button):
+		return
+	var gp := get_global_mouse_position() if is_inside_tree() else _press_pos
+	var was_drag := _dragging
+	var pu := _press_unit
+	var pl := _press_line
+	var btn := _press_button
+	_press_unit = null
+	_press_line = ""
+	_press_button = 0
+	_dragging = false
+	if was_drag:
+		drag_released.emit(gp, btn)
+	elif btn == MOUSE_BUTTON_RIGHT:
+		if pu != null:
+			unit_right_clicked.emit(pu)
+	else:
+		if pu != null:
+			unit_clicked.emit(pu)
+		else:
+			lane_clicked.emit(pl)
 
 
-## 某格中心的**全局**坐标（给演出层定位用）。
+## 当前正在拖的单位（没有就是 null）。
+func dragging_unit() -> Unit:
+	return _press_unit if _dragging else null
+
+
+## 当前按下的是哪条线（落点提示用）。
+func pressed_line() -> String:
+	return _press_line
+
+
+func is_dragging() -> bool:
+	return _dragging
+
+
+## 拖拽结束（由 battle_screen 调，清掉内部拖拽态）。
+func end_drag() -> void:
+	_press_unit = null
+	_dragging = false
+
+
+# ================================================================ 坐标（演出层用）
+
+## 某格中心的**全局**坐标。格子不再显示，但演出层仍需要一个稳定的锚点，
+## 所以这里返回「居中排布后该座位序号上的位置」，找不到就用逻辑格中心。
 func cell_center(line: String, index: int) -> Vector2:
+	var lane: Control = _lanes.get(line, null)
+	# 注意：cell_rect 返回的是「棋盘坐标系」（y 已经含线序偏移），
+	# 而每条 lane 自己就已经摆在了那一行的 y 上。所以这里只用 x，y 用 0，
+	# 否则线序偏移会被加两次（第 3 条线直接跑到棋盘外面）。
 	var r: Rect2 = _layout.cell_rect(line, index)
-	return global_position + Vector2(LANE_LABEL_W, 0.0) + r.position + r.size * 0.5
+	var local := Vector2(r.position.x, 0.0) + r.size * 0.5
+	if lane == null:
+		return global_position + Vector2(LANE_LABEL_W, 0.0) + local
+	return lane.global_position + local
 
 
-## 某个单位在棋盘上的全局中心；找不到返回 Vector2.ZERO。
-## 单位一定在 sheet["lines"] 里，所以这里直接从 sheet 找位置，不碰 core。
+## 某个单位在棋盘上的全局中心（按当前居中位置算）；找不到返回 Vector2.ZERO。
 func unit_center(unit: Unit, lines: Dictionary) -> Vector2:
 	if unit == null:
 		return Vector2.ZERO
-	var pos: Array = _position_in_sheet(lines, unit)
-	if pos.size() != 2:
+	for line in _layout.line_order():
+		var arr: Array = _order.get(str(line), [])
+		var i := arr.find(unit)
+		if i == -1:
+			continue
+		var pool: Array = _tiles[str(line)]
+		if i < pool.size():
+			var t: Control = pool[i]
+			if t.visible:
+				return t.global_position + t.size * 0.5
+		var rects: Array = _layout.centered_rects(str(line), arr.size())
+		if i < rects.size():
+			var lane: Control = _lanes[str(line)]
+			var rr: Rect2 = rects[i]
+			return lane.global_position + rr.position + rr.size * 0.5
+	return Vector2.ZERO
+
+
+## HQ 的全局中心。
+func hq_center(line: String) -> Vector2:
+	var lane: Control = _lanes.get(line, null)
+	if lane == null:
 		return Vector2.ZERO
-	return cell_center(str(pos[0]), int(pos[1]))
+	var r: Rect2 = _layout.hq_rect(line)
+	return lane.global_position + r.position + r.size * 0.5
+
+
+## 落点反馈：拖拽时把可落的那条线高亮起来。
+func set_drop_hint(line: String) -> void:
+	for l in _bands.keys():
+		var b: PanelContainer = _bands[l]
+		b.add_theme_stylebox_override("panel", _band_style(str(l), str(l) == line))
+
+
+func flash_cell(line: String, index: int, seconds: float = 0.25) -> void:
+	pass

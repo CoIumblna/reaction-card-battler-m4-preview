@@ -135,8 +135,12 @@ func _test_not_adjacent_not_protected() -> void:
 	var b := _new_battle()
 	var atk := _attacker(b, "front", 1)
 	_guard_unit(b, "enemy_support", 1)
+	# 相邻按**图上顺序**算：1 号与 3 号之间如果没有别的单位，
+	# 紧凑居中后它们就是挨着的，仍然受保护。要制造「不相邻」，
+	# 必须在中间垫一个单位（这样它在屏幕上排第 3 个，隔着一个人）。
+	_other_unit(b, "enemy_support", 2)
 	var far := _other_unit(b, "enemy_support", 3)
-	_check(b.attack_unit(atk, far), "距离 Guard 2 格（slot3）的单位不受保护")
+	_check(b.attack_unit(atk, far), "图上排第 3 位、隔着一个单位的敌人不受保护")
 
 
 func _test_cross_line_not_protected() -> void:

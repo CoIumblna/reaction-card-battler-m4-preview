@@ -16,6 +16,11 @@ signal card_clicked(index: int)
 signal card_right_clicked(index: int)
 signal card_hovered(index: int)
 signal card_unhovered()
+## 拖拽打出手牌（KARDS 的操作方式：把手牌拖到场上）。
+## 与棋盘共用同一套拖拽语义，button 恒为左键（右键在手牌上是看详情）。
+signal card_drag_started(index: int, global_pos: Vector2, button: int)
+signal card_drag_moved(global_pos: Vector2, button: int)
+signal card_drag_released(index: int, global_pos: Vector2, button: int)
 
 const CARD_H := 300.0
 ## CardView 里 VBox 的实际内容高度会略超 300，缩放时按这个「真实占用高度」算，
@@ -36,6 +41,12 @@ var _cards: Array = []      # CardView 数组
 var _selected: int = -1
 var _picked: Array = []
 var _hover := -1
+## 按下待判定：按下时不动手，等松手时再决定是「点」还是「拖」
+const DRAG_THRESHOLD := 10.0
+var _press_index: int = -1
+var _press_pos: Vector2 = Vector2.ZERO
+var _drag_index: int = -1
+var _drag_pos: Vector2 = Vector2.ZERO
 ## 上次 refresh 算好的「基准」几何。悬停进出时只在这上面加减，
 ## 不做「先乘 1.06 再除回来」这种会累积漂移的反推。
 var _base_scale: Array = []
@@ -197,7 +208,39 @@ func _on_card_input(event: InputEvent, index: int) -> void:
 		return
 	if mb.button_index != MOUSE_BUTTON_LEFT:
 		return
-	card_clicked.emit(index)
+	# 左键：先记下来，等松手 / 拖动超过阈值再决定
+	_press_index = index
+	_press_pos = mb.global_position
+	_drag_index = -1
+
+
+## 松手与拖动都在这里轮询（松手可能发生在 hand_view 之外，靠事件流拿不到）
+func _process(_delta: float) -> void:
+	if _press_index < 0:
+		return
+	var gp := get_global_mouse_position() if is_inside_tree() else _press_pos
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if _drag_index < 0 and (_press_pos - gp).length() > DRAG_THRESHOLD:
+			_drag_index = _press_index
+			card_drag_started.emit(_press_index, gp, MOUSE_BUTTON_LEFT)
+		if _drag_index >= 0:
+			_drag_pos = gp
+			card_drag_moved.emit(gp, MOUSE_BUTTON_LEFT)
+		return
+	# 松手
+	var idx := _press_index
+	var was_drag := _drag_index
+	_press_index = -1
+	_drag_index = -1
+	if was_drag >= 0:
+		card_drag_released.emit(idx, gp, MOUSE_BUTTON_LEFT)
+	else:
+		card_clicked.emit(idx)
+
+
+## 当前正在拖的手牌下标（-1 = 没在拖）
+func dragging_card() -> int:
+	return _drag_index
 
 
 ## 当前选中下标（给 battle_screen 判断要不要重画）

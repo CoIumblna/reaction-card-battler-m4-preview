@@ -87,6 +87,13 @@
   "rarity_standard": "标准",
   "rarity_limited": "限定",
   "rarity_special": "特殊",
-  "rarity_elite": "精英"
+  "rarity_elite": "精英",
+  "skill_none": "这个单位没有主动技能",
+  "skill_not_ready": "「%s」暂时不能用（需要 %d 点，或本回合已用过）",
+  "skill_hint_text": "「%s」：%s",
+  "drag_hint_skill": "右键拖动到目标上释放技能",
+  "drag_hint_move": "拖到前线=推进，拖到敌人=攻击",
+  "drag_hint_card": "拖到我方支援线=部署，拖到敌人=施放",
+  "drag_invalid": "这里放不了 —— 灰箭头表示松手也不会生效"
  }
 }

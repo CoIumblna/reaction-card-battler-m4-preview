@@ -27,6 +27,10 @@ const ICON := 17.0
 const ICON_GAP := 2.0
 
 var unit: Unit = null
+## 被选中（白/金边框）——由 board_view 用 set() 写入
+var selected: bool = false
+## 是当前可攻击的目标（红边框）
+var danger: bool = false
 
 var _flat: StyleBoxFlat
 var _art: TextureRect
@@ -224,12 +228,10 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 	if tex == null:
 		_art_hint.text = str(u.display_name).substr(0, 1)
 
-	# 行动花费：还要花几点行动点才能动（KARDS 黄=可动 / 灰=动过了）
-	var can_act := true
-	if int(u.has_attacked) != 0 and not u.is_tank():
-		can_act = false
-	elif u.has_moved and not u.is_tank():
-		can_act = false
+	# 行动花费：KARDS 的黄/灰判据是「还能不能做**任意**一个行动」。
+	# 不能只判第一个动作 —— 坦克能「移动 + 攻击」两次，
+	# 只按 has_moved 判就会在它还能攻击时错误地显示成灰。
+	var can_act: bool = u.can_move() or u.can_attack()
 	_cost.visible = not u.is_hq
 	var op := int(u.operation_cost)
 	_cost_label.text = str(op)
@@ -265,9 +267,28 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 	_hp_bar.color = UiTheme.OK if ratio > 0.5 else (UiTheme.WARN if ratio > 0.25 else UiTheme.ERR)
 
 	_draw_side_icons(u)
+	_apply_frame(u)
 	# tile 是 PRESET_FULL_RECT 挂在格子上，尺寸由父格子决定；
 	# 这里延后一帧再摆，_init 阶段 size 还是 0 会摆到 x=负数。
 	_place_side()
+
+
+## 边框三态：可攻击目标 = 红；选中 = 金；其余 = 元素色。
+func _apply_frame(u: Unit) -> void:
+	if u == null:
+		return
+	var tint := UiTheme.element_color(str(u.element))
+	if danger:
+		_flat.border_color = UiTheme.ERR
+		_flat.set_border_width_all(3)
+	elif selected:
+		_flat.border_color = UiTheme.ACCENT
+		_flat.set_border_width_all(3)
+	else:
+		_flat.border_color = UiTheme.ACCENT if u.is_hq else tint
+		_flat.set_border_width_all(2)
+	if selected or danger:
+		_flat.bg_color = _flat.bg_color.lerp(UiTheme.ACCENT, 0.10 if selected else 0.0)
 
 
 ## 侧面图标列：词条（亮/暗看是否生效）+ 状态（护盾/附着/buff）。

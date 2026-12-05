@@ -298,6 +298,48 @@ if (-not (Test-Path $kwCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8d. 战线居中排布
+# KARDS 的战线是「有几个单位就紧凑居中排一排」，不是按卡槽位显示。
+# 这里只验几何：1 个居中、3 个对称、5 个等距不重叠、0 个为空。
+$sectionTitle = "[8d] 战线居中排布（单位按图上顺序排，不按卡槽）"
+$ctCheck = Join-Path $ProjectRoot "tools\center_check.gd"
+if (-not (Test-Path $ctCheck)) {
+    Say-Info "还没有 tools/center_check.gd，跳过"
+} else {
+    $cout = & $Godot --headless --path $ProjectRoot --script res://tools/center_check.gd 2>&1 | Out-String
+    if ($cout.Contains("PASS") -and (-not $cout.Contains("[FAIL]")) -and (-not $cout.Contains("SCRIPT ERROR"))) {
+        $m2 = [regex]::Match($cout, "共 (\d+) 项检查")
+        $c2 = if ($m2.Success) { $m2.Groups[1].Value } else { "?" }
+        Say-Ok ("战线居中排布 {0} 项全通过" -f $c2)
+    } else {
+        Say-Fail "tools/center_check.gd 没过 —— 战线排布不是居中/对称/等距"
+        Show-Section
+        Write-Host $cout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/center_check.gd"
+    }
+}
+
+# ---------------------------------------------------------------- 8e. 拖拽机制
+# KARDS 的操作全是拖：左键拖=部署/移动/攻击，右键拖=放技能，同一套状态机。
+# 这里跑一遍真实场景，验证「按在 X 松在 Y」真的能出牌/推进/放技能。
+$sectionTitle = "[8e] 拖拽机制（一套状态机：左键移动攻击 / 右键技能）"
+$drCheck = Join-Path $ProjectRoot "tools\drag_check.gd"
+if (-not (Test-Path $drCheck)) {
+    Say-Info "还没有 tools/drag_check.gd，跳过"
+} else {
+    $drout = & $Godot --headless --path $ProjectRoot --script res://tools/drag_check.gd 2>&1 | Out-String
+    if ($drout.Contains("PASS") -and (-not $drout.Contains("[FAIL]")) -and (-not $drout.Contains("SCRIPT ERROR"))) {
+        $m3 = [regex]::Match($drout, "共 (\d+) 项检查")
+        $c3 = if ($m3.Success) { $m3.Groups[1].Value } else { "?" }
+        Say-Ok ("拖拽机制 {0} 项全通过（部署/推线/技能都能落地）" -f $c3)
+    } else {
+        Say-Fail "tools/drag_check.gd 没过 —— 拖拽出牌/推线/放技能链路断了"
+        Show-Section
+        Write-Host $drout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/drag_check.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 8c. 演出层
 $sectionTitle = "[8c] 演出层（动画只是事后演出，关掉后数据一模一样）"
 $fxSmoke = Join-Path $ProjectRoot "tools\fx_smoke.gd"

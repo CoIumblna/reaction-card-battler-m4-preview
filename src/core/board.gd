@@ -163,3 +163,49 @@ func has_fighter(line:String) -> bool:
 		if u.unit_class == "fighter":
 			return true
 	return false
+
+# ================================================================ 相邻（KARDS 式：按**图上顺序**）
+#
+# 旧规则是「座位下标相差 1 才算相邻」，那是把棋盘当格子看的结果：
+# 单位摆在 1 号和 4 号就永远不相邻，哪怕屏幕上它们挨在一起。
+#
+# KARDS 的战线是**紧凑居中**的 —— 单位之间没有空档，所以「相邻」只能按
+# 屏幕上从左到右的顺序算：排在第 i 个的和第 i±1 个相邻。
+# 座位下标从此只用于「先来后到」的排序，不再直接参与相邻判定。
+#
+# HQ 例外：总部永远钉在支援线最左，所以 HQ 的唯一邻居就是该线第一个单位。
+
+## 该线上所有非 HQ 单位，按座位下标升序（= 屏幕从左到右）。
+func ordered_units_in(line: String) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if LINES.find(line) == -1:
+		return out
+	for u in slots[line]:
+		if u != null and not u.is_hq:
+			out.append(u)
+	return out
+
+
+## 两个单位在**图上**是否相邻。跨线一律 false。
+func are_adjacent(a: Unit, b: Unit) -> bool:
+	if a == null or b == null or a == b:
+		return false
+	var pa := position_of(a)
+	var pb := position_of(b)
+	if pa.is_empty() or pb.is_empty():
+		return false
+	if str(pa[0]) != str(pb[0]):
+		return false
+	var line := str(pa[0])
+	var list := ordered_units_in(line)
+	if a.is_hq or b.is_hq:
+		# HQ 钉在最左：它只与第一个单位相邻
+		if list.is_empty():
+			return false
+		var other := b if a.is_hq else a
+		return other == list[0]
+	var ia := list.find(a)
+	var ib := list.find(b)
+	if ia == -1 or ib == -1:
+		return false
+	return absi(ia - ib) == 1

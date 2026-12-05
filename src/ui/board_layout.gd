@@ -77,3 +77,71 @@ func action_marks(unit: Unit) -> Array:
 func centered_offset(area: Vector2) -> Vector2:
 	var g := grid_rect().size
 	return Vector2(maxf(0.0, (area.x - g.x) * 0.5), maxf(0.0, (area.y - g.y) * 0.5))
+
+
+# ================================================================ 居中排布（KARDS 式）
+#
+# KARDS 的战线不是「按格子放」，而是「有多少单位就紧凑摆成一排并居中」：
+# 只有 1 个单位就摆正中间，两个就左右各一个，三个就中间 + 两边。
+# 所以**视觉位置与座位下标无关**，只与该线上单位的相对顺序有关。
+#
+# 这里只提供几何：给定「这条线上有几个单位」，算出 n 个矩形。
+# 一个单位都不放的时候返回空数组（那条线就只剩一条淡底带）。
+#
+# 【为什么保留 cell_rect】
+# tests/ui_board_view_test.gd 锁定了 15 格的逻辑坐标（那是「座位」的地图，
+# 拖拽落点判定要用），居中是**另一套**只给渲染用的坐标，两套并存互不影响。
+
+## 支援线 HQ 固定占掉的宽度（HQ 不参与居中，它像 KARDS 的总部一样钉在一侧）。
+func hq_reserve(line: String) -> float:
+	if line == "player_support" or line == "enemy_support":
+		return SLOT_W + GAP
+	return 0.0
+
+
+## n 个单位在一条线上的紧凑矩形（相对棋盘原点，从左到右）。
+## 单位太多、一行放不下时会等比缩窄，绝不横向溢出。
+func centered_rects(line: String, count: int) -> Array:
+	var out: Array = []
+	if count <= 0:
+		return out
+	var g := grid_rect()
+	var x_off := hq_reserve(line)
+	var area_w := maxf(1.0, g.size.x - x_off)
+	var unit_w := SLOT_W
+	var gap := GAP
+	if count > 1:
+		var need := float(count) * SLOT_W + float(count - 1) * GAP
+		if need > area_w:
+			gap = maxf(4.0, GAP * (area_w / need))
+			unit_w = maxf(56.0, (area_w - float(count - 1) * gap) / float(count))
+	var total := float(count) * unit_w + float(count - 1) * gap
+	var x0 := x_off + maxf(0.0, (area_w - total) * 0.5)
+	var row := LINE_ORDER.find(line)
+	var y := float(row) * (SLOT_H + GAP)
+	for i in range(count):
+		out.append(Rect2(
+			Vector2(x0 + float(i) * (unit_w + gap), y),
+			Vector2(unit_w, SLOT_H)))
+	return out
+
+
+## 某条线上的单位列（按座位升序，**不含 HQ**）—— 渲染顺序的唯一依据。
+func ordered_units(sheet_lines: Dictionary, line: String) -> Array:
+	var arr = sheet_lines.get(line, [])
+	if typeof(arr) != TYPE_ARRAY:
+		return []
+	var out: Array = []
+	for i in range(arr.size()):
+		var u = arr[i]
+		if not (u is Unit) or u.is_hq:
+			continue
+		out.append(u)
+	return out
+
+
+## 逻辑座位矩形（HQ 用）：支援线的 HQ 固定钉在最左。
+func hq_rect(line: String) -> Rect2:
+	var row := LINE_ORDER.find(line)
+	var y := float(row) * (SLOT_H + GAP)
+	return Rect2(Vector2(0.0, y), Vector2(SLOT_W, SLOT_H))

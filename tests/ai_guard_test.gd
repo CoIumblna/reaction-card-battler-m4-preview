@@ -29,7 +29,7 @@ var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被跳过 / 运行期脚本报错打断。
-const EXPECTED_CHECKS := 14
+const EXPECTED_CHECKS := 15
 
 
 func _initialize() -> void:
@@ -171,10 +171,14 @@ func _test_prefers_plain_unit_over_guard() -> void:
 	print("[4] 同线既有 Guard 又有可打的普通单位 → 优先打普通单位")
 	var b := _new_battle()
 	var guard := _place(b, "player_support", 1, "player", 6, 0, true)
+	# 「相邻」按图上顺序算（KARDS 战线紧凑居中），所以要在中间垫一个单位，
+	# plain 才会在屏幕上排在 Guard 隔一个的位置。只放 1 和 3 时它们是挨着的。
+	var filler := _place(b, "player_support", 2, "player", 5, 1)
 	var plain := _place(b, "player_support", 3, "player", 5, 1)
 	_place(b, "front", 1, "enemy", 9, 3)
 
-	_check(not b._is_guarded(plain), "局面成立：slot3 距 Guard 两格，不受保护")
+	_check(b._is_guarded(filler), "局面成立：垫在中间的 filler 受 Guard 保护")
+	_check(not b._is_guarded(plain), "局面成立：plain 隔着 filler，不受保护")
 	var guard_hp0: int = guard.hp
 	var plain_hp0: int = plain.hp
 

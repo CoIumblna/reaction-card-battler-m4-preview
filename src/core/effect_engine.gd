@@ -167,11 +167,9 @@ func _applies(board, src, e: Dictionary, target) -> bool:
 		"adjacent_friendly":
 			if src.owner != target.owner or src == target:
 				return false
-			var a: Array = board.position_of(src)
-			var b: Array = board.position_of(target)
-			if a.is_empty() or b.is_empty():
-				return false
-			return str(a[0]) == str(b[0]) and absi(int(a[1]) - int(b[1])) == 1
+			# 「相邻」按**图上顺序**判定（KARDS 的战线是紧凑居中的，
+			# 屏幕挨着就是相邻），不再看座位下标差。见 Board.are_adjacent()。
+			return board.are_adjacent(src, target)
 		"all_friendly":
 			if src.owner != target.owner:
 				return false

@@ -900,19 +900,22 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 	var slot := board.first_empty_unit_slot(_line_of(owner))
 	board.place(nu,_line_of(owner),slot)
 	_hand_of(owner).erase(card)
-	# 动员：进场时相邻友军攻击力 +1（KARDS Mobilize）
+	# 动员：进场时相邻友军攻击力 +1（KARDS Mobilize）。
+	# 「相邻」按图上顺序算 —— 新单位落在该线末尾，所以它的邻居是末尾那个和（可能）HQ。
 	if nu.is_mobilize_kw():
 		var line := _line_of(owner)
 		var buffed := 0
-		for i in range(Board.SLOT_COUNT):
-			if i == slot:
-				continue
-			if absi(i - slot) != 1:
-				continue
-			var nb := board.unit_at(line, i)
-			if nb != null and nb.owner == owner and not nb.is_hq:
-				nb.attack += 1
-				buffed += 1
+		var list := board.ordered_units_in(line)
+		var me := list.find(nu)
+		if me != -1:
+			for step in range(-1, 2, 2):
+				var j: int = me + int(step)
+				if j < 0 or j >= list.size():
+					continue
+				var nb: Unit = list[j]
+				if nb.owner == owner and not nb.is_hq:
+					nb.attack += 1
+					buffed += 1
 		if buffed > 0:
 			_log("%s的动员：%d 个相邻友军攻击力 +1" % [nu.display_name, buffed])
 	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
@@ -1122,22 +1125,17 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 				res += 2
 		# 钳击：同线左右两侧都有友军时 +2
 		if unit.is_pincer():
-			var pp: Array = board.position_of(unit)
-			if not pp.is_empty():
-				var left_ok := false
-				var right_ok := false
-				for u in board.units_in(str(pp[0])):
-					if u == null or u == unit or u.owner != unit.owner:
-						continue
-					var p2: Array = board.position_of(u)
-					if p2.is_empty():
-						continue
-					if int(p2[1]) == int(pp[1]) - 1:
-						left_ok = true
-					elif int(p2[1]) == int(pp[1]) + 1:
-						right_ok = true
-				if left_ok and right_ok:
-					res += 2
+			# 钳击要「左右各有一个友军」——左右按图上顺序算，
+			# 所以取该线有序列表里它前后各一个（不是座位 ±1）。
+			var line := str(board.position_of(unit)[0]) if not board.position_of(unit).is_empty() else ""
+			if line != "":
+				var list := board.ordered_units_in(line)
+				var idx := list.find(unit)
+				if idx > 0 and idx + 1 < list.size():
+					var lft: Unit = list[idx - 1]
+					var rgt: Unit = list[idx + 1]
+					if lft.owner == unit.owner and rgt.owner == unit.owner:
+						res += 2
 	elif stat == "defense":
 		# 固守：防御 +2（它同时也被禁止移动）
 		if unit.is_entrenched():
@@ -1762,10 +1760,12 @@ func _is_guarded(target:Unit) -> bool:
 	if target.is_guard(): return false
 	var tmp = board.position_of(target)
 	if tmp.is_empty(): return false
-	for i in range(Board.SLOT_COUNT):
-		if abs(i-tmp[1]) == 1:
-			if board.slots[tmp[0]][i] != null && board.slots[tmp[0]][i].is_guard():
-				return true
+	# 「保护相邻」按图上顺序判定：战场上紧凑居中，屏幕挨着就是相邻。
+	for u in board.units_in(str(tmp[0])):
+		if u == null or u == target:
+			continue
+		if u.is_guard() and board.are_adjacent(u, target):
+			return true
 	return false
 
 

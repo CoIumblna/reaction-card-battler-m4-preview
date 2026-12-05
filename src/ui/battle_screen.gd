@@ -40,9 +40,7 @@ var _deck_label: Button      # 「牌库 N」做成了按钮，点开能看牌�
 var _discard_label: Button   # 「弃牌 N」同理
 var _pile: Control           # 牌堆查看器浮层
 var _hover: Control          # 悬停放大卡（KARDS 的鼠标悬停看大图）
-var _skill_bar: HBoxContainer  # 选中单位时浮出的技能条
-var _pending_skill: Unit = null  # 已点技能、正在等目标
-var _pending_effect: String = ""
+var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
 var _end_btn: Button
 var _mulligan_btn: Button
 var _hq_btn: Button
@@ -279,12 +277,15 @@ func _build() -> void:
 	_board_view = load("res://src/ui/board_view.gd").new()
 	_board_view.position = Vector2(12, 84)
 	add_child(_board_view)
-	_board_view.cell_clicked.connect(_on_cell_clicked)
+	_board_view.lane_clicked.connect(_on_lane_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
 	_board_view.unit_right_clicked.connect(_on_unit_right_clicked)
 	_board_view.unit_hovered.connect(_on_unit_hovered)
 	_board_view.unit_unhovered.connect(_on_card_unhovered)
 	_board_view.blank_clicked.connect(_on_blank_clicked)
+	_board_view.drag_started.connect(_on_drag_started)
+	_board_view.drag_moved.connect(_on_drag_moved)
+	_board_view.drag_released.connect(_on_drag_released)
 
 	# ---- 战报
 	_log_panel = PanelContainer.new()
@@ -333,13 +334,9 @@ func _build() -> void:
 	_hand_view.card_right_clicked.connect(_on_card_right_clicked)
 	_hand_view.card_hovered.connect(_on_card_hovered)
 	_hand_view.card_unhovered.connect(_on_card_unhovered)
-
-	# ---- 技能条（选中带主动技能的己方单位时出现）
-	_skill_bar = HBoxContainer.new()
-	_skill_bar.add_theme_constant_override("separation", 6)
-	_skill_bar.position = Vector2(12, 442)
-	_skill_bar.size = Vector2(860, 26)
-	add_child(_skill_bar)
+	_hand_view.card_drag_started.connect(_on_card_drag_started)
+	_hand_view.card_drag_moved.connect(_on_drag_moved)
+	_hand_view.card_drag_released.connect(_on_card_drag_released)
 
 	# ---- 演出层：盖在棋盘与手牌之上、浮层之下。整层 MOUSE_FILTER_IGNORE，不抢点击。
 	_fx_layer = load("res://src/ui/fx_layer.gd").new()
@@ -352,6 +349,11 @@ func _build() -> void:
 	add_child(_pile)
 	_pile.visible = false
 	_pile.card_picked.connect(_on_pile_card_picked)
+
+	# ---- 拖拽箭头层（KARDS 的红色箭头）。整层不吃鼠标，盖在棋盘与手牌之上。
+	_drag_layer = load("res://src/ui/drag_layer.gd").new()
+	add_child(_drag_layer)
+	_drag_layer.visible = false
 
 	# ---- 悬停放大卡（鼠标停在哪张牌上就浮出来，不抢左键语义）
 	_hover = load("res://src/ui/hover_card.gd").new()
@@ -367,6 +369,10 @@ func _build() -> void:
 ## 被「钉住」的悬停卡：点了手牌之后，放大卡不再跟着鼠标走，
 ## 一直显示这张牌的效果，直到出牌/取消（KARDS 也是点一下就把牌效摊开）。
 var _pinned_card: Card = null
+var _drag_layer: Control       # 拖拽红色箭头层
+var _drag_kind: String = ""    # "" / "card" / "unit"
+var _drag_card: Card = null
+var _drag_unit: Unit = null
 var _last_turn_owner: String = ""
 var _banner_shown_turn: int = -1
 
@@ -460,7 +466,6 @@ func _refresh() -> void:
 		_hint.text = U("battle_hint_idle")
 
 	_update_result(sheet)
-	_refresh_skill_bar()
 	_check_turn_banner(sheet)
 
 	# 钉住的牌效优先：刷新时用最新的快照重画（手牌可能已经变了）
@@ -621,81 +626,110 @@ func _on_card_clicked(index: int) -> void:
 	_refresh()
 
 
-## 选中己方单位且有主动技能时，把技能按钮摆出来。
-## 「技能不是一次行动」——用完还能移动/攻击，所以这里不做任何禁用联动，只按 ready 置灰。
-func _refresh_skill_bar() -> void:
-	if _skill_bar == null:
-		return
-	for c in _skill_bar.get_children():
-		if is_instance_valid(c):
-			c.queue_free()
-	if battle == null or _pending_skill != null:
-		return
-	var unit: Unit = board_ctl.get("selected")
-	if unit == null or unit.owner != "player" or unit.is_hq:
-		return
+## 主动技能：每个单位最多一个，所以不画技能条 —— 直接用**右键拖动**释放。
+## 与左键的移动/攻击共用同一套拖拽状态机（见下面「拖拽」一节）。
+func _skill_of(unit: Unit) -> Dictionary:
+	if battle == null or unit == null:
+		return {}
 	var skills: Array = battle.active_skills_of(unit)
 	if skills.is_empty():
-		return
-	for sk in skills:
-		var e: Dictionary = sk
-		var b := Button.new()
-		b.text = "%s (%d)" % [str(e.get("name", "")), int(e.get("cost", 0))]
-		b.disabled = not bool(e.get("ready", false))
-		b.tooltip_text = UiText.t("skill_hint")
-		var eid := str(e.get("id", ""))
-		var needs := bool(e.get("needs_target", false))
-		b.pressed.connect(func() -> void: _on_skill_pressed(unit, eid, needs))
-		_skill_bar.add_child(b)
+		return {}
+	return skills[0]
 
 
-## 点技能按钮：要目标的进入等待目标状态，不要目标的立刻施放。
-func _on_skill_pressed(unit: Unit, effect_id: String, needs_target: bool) -> void:
-	if battle == null or unit == null:
+
+
+## 点场上单位（左键原地松开、没拖动）：
+##   · 先看是不是要点选/攻击（旧的点选手感保留，拖拽是主路径）
+##   · 没有选中态时 = 选中它（右侧浮出介绍，这是「点击查看」而不是悬停）
+func _on_unit_clicked(u: Unit) -> void:
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
-	if needs_target:
-		_pending_skill = unit
-		_pending_effect = effect_id
-		_hint.text = UiText.t("skill_pick_target")
+	var sheet := _sheet_with_targets(battle.snapshot())
+	if str(play_ctl.call("state")) == "card_selected":
+		var resp: Dictionary = play_ctl.call("click_target", sheet, u)
+		if str(resp.get("action", "")) == "play_card":
+			_play(resp.get("card", null), resp.get("target", null))
+			play_ctl.call("notify_played")
+			hand_ctl.call("clear_selection")
+		_refresh()
 		return
-	var before := battle.snapshot()
-	battle.use_unit_active(unit, effect_id, null)
-	_animate(before, battle.snapshot())
-	_skill_flash(unit)
+	var sel: Unit = board_ctl.get("selected")
+	if sel != null and sel != u:
+		var resp2: Dictionary = board_ctl.call("click_unit", _sheet_with_legal(sheet), u)
+		if str(resp2.get("action", "")) == "attack_unit":
+			_attack(resp2.get("attacker", null), resp2.get("target", null))
+			board_ctl.call("cancel")
+			_refresh()
+			return
+	board_ctl.call("select", sheet, u)
+	# 左键点单位 = 看详情（用户要求：介绍只在点击时出现，不要悬停弹窗）
+	if u != null and not u.is_hq:
+		_detail.call("show_card", str(u.id))
 	_refresh()
 
 
-## 技能等待目标时，点敌方单位就是选目标。
-func _try_cast_pending_skill(u: Unit) -> bool:
-	if _pending_skill == null:
-		return false
-	if u == null or u.owner != "enemy" or u.is_hq:
-		return false
-	var caster := _pending_skill
-	var before := battle.snapshot()
-	var ok := battle.use_unit_active(caster, _pending_effect, u)
-	_pending_skill = null
-	_pending_effect = ""
-	if ok:
-		_animate(before, battle.snapshot(), u)
-		_skill_flash(caster)
+## 点「一条线」（不是某个格子 —— KARDS 的落点是线，不是座位）。
+func _on_lane_clicked(line: String) -> void:
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	if str(play_ctl.call("state")) == "card_selected":
+		play_ctl.call("cancel")
+		hand_ctl.call("clear_selection")
+		_pin_card(null)
+		_refresh()
+		return
+	var sel: Unit = board_ctl.get("selected")
+	if sel == null:
+		return
+	var sheet := _sheet_with_legal(battle.snapshot())
+	var moves: Array = (sheet.get("legal_moves", {}) as Dictionary).get(sel, [])
+	for m in moves:
+		if typeof(m) == TYPE_ARRAY and m.size() == 2 and str(m[0]) == line:
+			_move(sel, line, int(m[1]))
+			break
+	board_ctl.call("cancel")
 	_refresh()
-	return ok
 
 
-## 技能施放的一道向上光柱。
-func _skill_flash(unit: Unit) -> void:
-	if unit == null or _fx_layer == null:
+func _on_deck_pressed() -> void:
+	if battle == null:
 		return
 	var sheet := battle.snapshot()
-	var p: Vector2 = _board_view.call("unit_center", unit, (sheet.get("lines", {}) as Dictionary))
-	if p != Vector2.ZERO:
-		_fx_layer.call("skill", _to_fx(p), UiTheme.element_color(str(unit.element)))
+	var cards: Array = (sheet.get("deck_cards", []) as Array).duplicate()
+	cards.sort_custom(func(a: Card, b: Card) -> bool:
+		if a.cost != b.cost:
+			return a.cost < b.cost
+		return str(a.display_name) < str(b.display_name))
+	_pile.call("show_pile", "pile_deck", cards, int(sheet.get("deck_left", 0)))
 
 
-## 悬停手牌 → 右侧浮出放大卡（KARDS 的看大图）。
-## 左键已经用于「选中出牌」，所以放大只能靠悬停/右键，不能抢左键。
-## 钉住 / 解除钉住一张牌（null = 解除）。钉住时放大卡固定在右侧。
+## 点「弃牌 N」→ 看已经打掉/被弃掉的牌。
+
+
+func _on_discard_pressed() -> void:
+	if battle == null:
+		return
+	var sheet := battle.snapshot()
+	_pile.call("show_pile", "pile_discard", sheet.get("discard_cards", []))
+
+
+## 点牌堆里的某张卡 → 打开它的详情（牌堆里的卡也能看效果，和手牌一致）。
+
+
+func _on_pile_card_picked(card_id: String) -> void:
+	_detail.call("show_card", card_id)
+
+
+## 右键场上单位 → 打开详情浮层（与手牌右键同一个 CardDetail）。
+
+
+func _on_unit_right_clicked(u: Unit) -> void:
+	if u == null or u.is_hq:
+		return
+	_detail.call("show_card", str(u.id))
+
+
 func _pin_card(card: Card) -> void:
 	_pinned_card = card
 	if _hover == null:
@@ -711,125 +745,267 @@ func _pin_card(card: Card) -> void:
 	_hover.call("place_at_right", size, 92.0)
 
 
-func _on_card_hovered(index: int) -> void:
-	if battle == null:
+func _skill_flash(unit: Unit) -> void:
+	if unit == null or _fx_layer == null:
 		return
 	var sheet := battle.snapshot()
-	var hand: Array = sheet.get("hand", [])
-	if index < 0 or index >= hand.size():
-		return
-	if _pinned_card != null:
-		return     # 已经钉住一张了，别让鼠标一扫就把牌效换掉
-	_hover.set("_hover_unit", null)
-	_hover.set("_hover_index", index)
-	_hover.call("show_card", hand[index])
-	_hover.call("place_near", get_local_mouse_position(), size)
+	var p: Vector2 = _board_view.call("unit_center", unit, (sheet.get("lines", {}) as Dictionary))
+	if p != Vector2.ZERO:
+		_fx_layer.call("skill", _to_fx(p), UiTheme.element_color(str(unit.element)))
 
 
-## 悬停场上单位 → 同样浮出放大卡（单位用 id 去数据表查说明）。
-func _on_unit_hovered(u: Unit) -> void:
-	if u == null or u.is_hq:
-		return
-	_hover.set("_hover_unit", u)
-	_hover.set("_hover_index", -1)
-	_hover.call("show_unit", u)
-	_hover.call("place_near", get_local_mouse_position(), size)
+## 悬停手牌 → 右侧浮出放大卡（KARDS 的看大图）。
+## 左键已经用于「选中出牌」，所以放大只能靠悬停/右键，不能抢左键。
+## 钉住 / 解除钉住一张牌（null = 解除）。钉住时放大卡固定在右侧。
+
+
+## 【不再做「鼠标悬停就浮出介绍」】
+## 用户明确要求：介绍只在**点击**时显示。悬停回调保留空实现，
+## 只用来清掉上一次遗留的浮层状态。
+func _on_card_hovered(_index: int) -> void:
+	if _hover != null and _pinned_card == null and _hover.visible:
+		_hover.call("hide_card")
+
+
+func _on_unit_hovered(_u: Unit) -> void:
+	pass
 
 
 func _on_card_unhovered() -> void:
 	if _hover == null:
 		return
 	if _pinned_card != null:
-		return     # 钉住中，鼠标移开也继续显示牌效
+		return
 	_hover.call("hide_card")
 
 
-## 点「牌库 N」→ 看牌库里还剩哪些牌（按费用排序，方便判断还能抽到什么）。
-func _on_deck_pressed() -> void:
-	if battle == null:
-		return
-	var sheet := battle.snapshot()
-	var cards: Array = (sheet.get("deck_cards", []) as Array).duplicate()
-	cards.sort_custom(func(a: Card, b: Card) -> bool:
-		if a.cost != b.cost:
-			return a.cost < b.cost
-		return str(a.display_name) < str(b.display_name))
-	_pile.call("show_pile", "pile_deck", cards, int(sheet.get("deck_left", 0)))
+# ================================================================ 拖拽（KARDS 式，只有一套机制）
+#
+# 四种来源，一个状态机：
+#   手牌左键拖 → 部署（拖到我方支援线）/ 施放指令（拖到敌方单位）
+#   场上左键拖 → 移动（拖到前线）/ 攻击（拖到敌人）
+#   场上右键拖 → 释放该单位的主动技能（每个单位最多一个）
+#
+# 拖拽期间由 drag_layer 画红色箭头；落点是否合法由 _drag_valid() 统一判，
+# 不合法箭头变灰、松手即取消。**不合法绝不产生任何效果**（这是上一版技能
+# 「点了没反应」的根因：按钮回调里 core 静默 return false，界面没提示）。
 
-
-## 点「弃牌 N」→ 看已经打掉/被弃掉的牌。
-func _on_discard_pressed() -> void:
-	if battle == null:
-		return
-	var sheet := battle.snapshot()
-	_pile.call("show_pile", "pile_discard", sheet.get("discard_cards", []))
-
-
-## 点牌堆里的某张卡 → 打开它的详情（牌堆里的卡也能看效果，和手牌一致）。
-func _on_pile_card_picked(card_id: String) -> void:
-	_detail.call("show_card", card_id)
-
-
-## 右键场上单位 → 打开详情浮层（与手牌右键同一个 CardDetail）。
-func _on_unit_right_clicked(u: Unit) -> void:
-	if u == null or u.is_hq:
-		return
-	_detail.call("show_card", str(u.id))
-
-
-func _on_unit_clicked(u: Unit) -> void:
+## 手牌开始拖（左键）。
+func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> void:
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
-	# 技能在等目标 → 这次点击就是选目标
-	if _try_cast_pending_skill(u):
+	var sheet := battle.snapshot()
+	if bool(hand_ctl.call("is_mulligan_visible", sheet)):
 		return
+	var hand: Array = sheet.get("hand", [])
+	if index < 0 or index >= hand.size():
+		return
+	var card: Card = hand[index]
+	if card == null:
+		return
+	_drag_kind = "card"
+	_drag_card = card
+	_drag_unit = null
+	_drag_layer.call("begin", global_pos, false)
+	_drag_layer.visible = true
 
-	var sheet := _sheet_with_targets(battle.snapshot())
-	# 有指令卡在选中态 → 把这次点击当成「选目标」
-	if str(play_ctl.call("state")) == "card_selected":
-		var resp: Dictionary = play_ctl.call("click_target", sheet, u)
+
+## 场上单位开始拖：左键 = 移动/攻击，右键 = 技能。
+func _on_drag_started(unit: Unit, global_pos: Vector2, button: int) -> void:
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		return
+	if unit == null or unit.is_hq or unit.owner != "player":
+		return
+	_drag_unit = unit
+	_drag_card = null
+	if button == MOUSE_BUTTON_RIGHT:
+		var sk := _skill_of(unit)
+		if sk.is_empty():
+			_hint.text = UiText.t("skill_none")
+			return
+		_drag_kind = "skill"
+		_pending_effect = str(sk.get("id", ""))
+		_drag_layer.call("begin", global_pos, true)
+		var e := battle.effect_engine.get_effect(_pending_effect)
+		if not bool(sk.get("ready", false)):
+			_hint.text = UiText.tf("skill_not_ready", [str(sk.get("name", "")), int(sk.get("cost", 0))])
+		else:
+			_hint.text = UiText.tf("skill_hint_text", [str(sk.get("name", "")), str(e.get("desc", ""))])
+	else:
+		_drag_kind = "unit"
+		board_ctl.call("select", _sheet_with_targets(battle.snapshot()), unit)
+		_drag_layer.call("begin", global_pos, false)
+		_refresh()
+	_drag_layer.visible = true
+
+
+func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
+	if _drag_layer == null or not _drag_layer.visible:
+		return
+	_drag_layer.call("update_to", global_pos, _drag_valid(global_pos))
+
+
+## 落点合法性：唯一判据。红箭头 = 能落，灰箭头 = 松手也没事发生。
+func _drag_valid(global_pos: Vector2) -> bool:
+	var hit: Dictionary = _board_view.call("pick_at", global_pos)
+	var line: String = str(hit.get("line", ""))
+	var t = hit.get("unit")
+	var tu: Unit = t if t is Unit else null
+
+	if _drag_kind == "card":
+		if _drag_card == null:
+			return false
+		if _drag_card.type == "unit":
+			return line == "player_support" and _drag_card.cost <= _energy_now()
+		if _drag_card.effect != "":
+			var e := battle.effect_engine.get_effect(_drag_card.effect)
+			var sc := str(e.get("scope", ""))
+			if sc in ["enemy_unit", "friendly_unit", "ally_unit"]:
+				return _scope_ok(sc, tu, "player")
+			return true
+		# 老式指令卡：只需有个敌方单位
+		return tu != null and tu.owner != "player"
+
+	if _drag_kind == "unit":
+		if _drag_unit == null:
+			return false
+		if tu != null and tu.owner == "enemy":
+			return _can_attack(_drag_unit, tu)
+		return line == "front" and _can_move_to_front(_drag_unit)
+
+	if _drag_kind == "skill":
+		var sk := _skill_of(_drag_unit)
+		if sk.is_empty() or not bool(sk.get("ready", false)):
+			return false
+		var e2 := battle.effect_engine.get_effect(str(sk.get("id", "")))
+		var sc2 := str(e2.get("scope", ""))
+		if not (sc2 in ["enemy_unit", "friendly_unit", "ally_unit"]):
+			return true      # 不需要目标的技能：拖出去松手就放
+		return _scope_ok(sc2, tu, "player")
+
+	return false
+
+
+## scope 与目标的匹配（enemy_unit / friendly_unit / ally_unit 三种要指人）。
+func _scope_ok(scope: String, target: Unit, owner: String) -> bool:
+	if target == null or target.hp <= 0 or target.is_hq:
+		return false
+	if scope == "enemy_unit":
+		return target.owner != owner
+	return target.owner == owner
+
+
+func _energy_now() -> int:
+	return int(battle.snapshot().get("energy", 0))
+
+
+func _can_move_to_front(u: Unit) -> bool:
+	var moves: Array = battle.legal_moves(u)
+	for m in moves:
+		if typeof(m) == TYPE_ARRAY and m.size() == 2 and str(m[0]) == "front":
+			return true
+	return false
+
+
+func _can_attack(a: Unit, t: Unit) -> bool:
+	return battle.legal_attacks(a).has(t)
+
+
+## 手牌松手。
+func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> void:
+	_drag_layer.call("end")
+	_drag_layer.visible = false
+	# 先判合法再清状态：_drag_valid() 依赖 _drag_kind / _drag_card，
+	# 清早了它只会返回 false（上一版「拖上去没反应」就是这个顺序写反）。
+	var valid := _drag_valid(global_pos)
+	var kind := _drag_kind
+	var card := _drag_card
+	_drag_kind = ""
+	_drag_card = null
+	if kind != "card" or card == null:
+		_refresh()
+		return
+	var hit: Dictionary = _board_view.call("pick_at", global_pos)
+	var t = hit.get("unit")
+	if card.type == "unit":
+		if valid:
+			_play(card, null)
+	elif valid and t is Unit:
+		var sheet := _sheet_with_targets(battle.snapshot())
+		var resp: Dictionary = play_ctl.call("click_target", sheet, t)
 		if str(resp.get("action", "")) == "play_card":
 			_play(resp.get("card", null), resp.get("target", null))
 			play_ctl.call("notify_played")
-			hand_ctl.call("clear_selection")
+	board_ctl.call("cancel")
+	hand_ctl.call("clear_selection")
+	_pin_card(null)
+	_refresh()
+
+
+## 场上松手（移动 / 攻击 / 技能三选一，由 _drag_kind 决定）。
+func _on_drag_released(global_pos: Vector2, _button: int) -> void:
+	_drag_layer.call("end")
+	_drag_layer.visible = false
+	var kind := _drag_kind
+	var u := _drag_unit
+	var eid := _pending_effect
+	_drag_kind = ""
+	_drag_unit = null
+	_pending_effect = ""
+	if u == null:
+		board_ctl.call("cancel")
 		_refresh()
 		return
 
-	# 否则当作棋盘操作：选中 / 攻击
-	var sel: Unit = board_ctl.get("selected")
-	if sel != null and sel != u:
-		var resp2: Dictionary = board_ctl.call("click_unit", _sheet_with_legal(sheet), u)
-		if str(resp2.get("action", "")) == "attack_unit":
-			_attack(resp2.get("attacker", null), resp2.get("target", null))
-			board_ctl.call("cancel")
-			_refresh()
-			return
-	board_ctl.call("select", sheet, u)
-	_refresh()
+	var valid := _drag_valid_for(kind, u, eid, global_pos)
+	var hit: Dictionary = _board_view.call("pick_at", global_pos)
+	var line: String = str(hit.get("line", ""))
+	var t = hit.get("unit")
+	var tu: Unit = t if t is Unit else null
 
-
-func _on_cell_clicked(line: String, index: int) -> void:
-	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
-		return
-	var sheet := _sheet_with_legal(battle.snapshot())
-	var sel: Unit = board_ctl.get("selected")
-	if sel == null:
-		return
-	var resp: Dictionary = board_ctl.call("click_cell", sheet, line, index)
-	if str(resp.get("action", "")) == "move_unit":
-		_move(resp.get("unit", null), str(resp.get("to_line", "")), int(resp.get("to_index", -1)))
-		board_ctl.call("cancel")
+	if not valid:
+		_hint.text = UiText.t("drag_invalid")
 	else:
-		board_ctl.call("cancel")
+		match kind:
+			"skill":
+				var before := battle.snapshot()
+				if battle.use_unit_active(u, eid, tu):
+					_animate(before, battle.snapshot(), tu)
+					_skill_flash(u)
+			"unit":
+				if tu != null and tu.owner == "enemy":
+					_attack(u, tu)
+				elif line == "front":
+					var moves: Array = battle.legal_moves(u)
+					for m in moves:
+						if typeof(m) == TYPE_ARRAY and m.size() == 2 and str(m[0]) == "front":
+							_move(u, str(m[0]), int(m[1]))
+							break
+	board_ctl.call("cancel")
 	_refresh()
+
+
+## 松手时的合法性（独立成函数，因为松手前状态已被清掉）。
+func _drag_valid_for(kind: String, u: Unit, eid: String, global_pos: Vector2) -> bool:
+	var hit: Dictionary = _board_view.call("pick_at", global_pos)
+	var line: String = str(hit.get("line", ""))
+	var t = hit.get("unit")
+	var tu: Unit = t if t is Unit else null
+	if kind == "unit":
+		if tu != null and tu.owner == "enemy":
+			return _can_attack(u, tu)
+		return line == "front" and _can_move_to_front(u)
+	if kind == "skill":
+		var e := battle.effect_engine.get_effect(eid)
+		var sc := str(e.get("scope", ""))
+		if not (sc in ["enemy_unit", "friendly_unit", "ally_unit"]):
+			var sk := _skill_of(u)
+			return not sk.is_empty() and bool(sk.get("ready", false))
+		return _scope_ok(sc, tu, u.owner)
+	return false
 
 
 func _on_blank_clicked() -> void:
-	if _pending_skill != null:
-		_pending_skill = null
-		_pending_effect = ""
-		_refresh()
-		return
 	board_ctl.call("cancel")
 	play_ctl.call("cancel")
 	hand_ctl.call("clear_selection")
