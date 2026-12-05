@@ -179,10 +179,12 @@ func _k_pincer() -> void:
 	var p := _u("pin", 5, 2, ["pincer"])
 	var l := _u("l", 5, 1, [])
 	var r := _u("r", 5, 1, [])
-	b.board.place(p, "front", 2)
+	# 【按入场顺序摆】相邻改按显示顺序算之后，要「左右都有友军」就必须
+	# 先放左边、再放中间、最后放右边 —— 入场顺序 = 屏幕上从左到右。
+	b.board.place(l, "front", 0)
+	b.board.place(p, "front", 1)
 	var base := b.stat_of(p, "attack")
-	b.board.place(l, "front", 1)
-	b.board.place(r, "front", 3)
+	b.board.place(r, "front", 2)
 	var both: int = b.stat_of(p, "attack")
 	_ok(both == base + 2, "[钳击] 左右都有友军时 +2（%d → %d）" % [base, both])
 

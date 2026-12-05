@@ -146,6 +146,18 @@ func centered_rects(line: String, count: int) -> Array:
 	return _compact_rects(line, count)
 
 
+## 从快照的 order 表取该线显示顺序（core 维护，入列追加、阵亡移除）。
+## 【为什么不用 seats】死亡会在座位里留洞，新兵填第一个洞 → 老兵被挤到右边，
+## 用户看到的就是「回合开始时同线单位顺序被交换」。
+func order_of(sheet: Dictionary, line: String) -> Array:
+	var od = sheet.get("order", {})
+	if od is Dictionary:
+		var lst = od.get(line, [])
+		if lst is Array:
+			return lst
+	return ordered_units(sheet.get("lines", {}), line)
+
+
 ## 某条线上的单位列（按座位升序，**不含 HQ**）—— 渲染顺序的唯一依据。
 func ordered_units(sheet_lines: Dictionary, line: String) -> Array:
 	var arr = sheet_lines.get(line, [])

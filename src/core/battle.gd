@@ -611,17 +611,22 @@ func _ai_attack_all(owner: String) -> void:
 
 func snapshot() -> Dictionary:
 	var lines: Dictionary = {}
+	# order：每线的**显示顺序**（不含 HQ）。界面按这个顺序从左到右摆，
+	# 与 Board.order 是同一份语义 —— 不再用「座位下标」当显示顺序。
+	var order_map: Dictionary = {}
 	for line in Board.LINES:
 		var arr: Array = []
 		for i in range(Board.SLOT_COUNT):
 			arr.append(board.unit_at(line, i))
 		lines[line] = arr
+		order_map[line] = board.ordered_units_in(line)
 	var phq := _hq_of("player")
 	var ehq := _hq_of("enemy")
 	return {
 		"hand": hand.duplicate(),
 		"enemy_hand": enemy_hand.duplicate(),
 		"lines": lines,
+		"order": order_map,
 		"player_hq_hp": phq.hp if phq != null else 0,
 		"enemy_hq_hp": ehq.hp if ehq != null else 0,
 		"player_hq_max": phq.max_hp if phq != null else 0,
@@ -1477,17 +1482,39 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				t.add_buff(Buff.make("suppressed", 1, 1))
 				_log("%s的「%s」压制了%s" % [who_name, str(e.get("name", "")), t.display_name])
 			"bounce":
-				# 强制撤退：退回它自己的支援阵线第一个空格
+				# 【逼退规则（用户定稿）】
+				#   · 目标是前线单位 → 退回它自己的支援阵线；支援阵线已满 → 退回所有者手牌
+				#   · 目标是支援阵线单位 → 直接退回所有者手牌
 				var bpos: Array = board.position_of(t)
 				if bpos.is_empty():
 					continue
 				var back_line := _line_of(t.owner)
+				var on_front := str(bpos[0]) == "front"
 				var slit := board.first_empty_unit_slot(back_line)
-				if slit == -1:
-					continue
-				board.move(str(bpos[0]), int(bpos[1]), back_line, slit)
-				t.has_moved = false
-				_log("%s的「%s」把%s逼退了" % [who_name, str(e.get("name", "")), t.display_name])
+				if on_front and slit != -1:
+					board.move(str(bpos[0]), int(bpos[1]), back_line, slit)
+					t.has_moved = false
+					t.block_actions()
+					_log("%s的「%s」把%s逼退回支援阵线" % [who_name, str(e.get("name", "")), t.display_name])
+				else:
+					# 支援阵线已满（或本来就在支援阵线）→ 回手牌
+					var back_card := _card_by_id(str(t.id))
+					if back_card == null:
+						# 找不到原型（召唤物 / 测试造的单位）：用单位自身字段造一张，
+						# 保证「回手牌」这条规则对任何单位都成立，而不是静默变成离场。
+						back_card = Card.from_dict({
+							"id": t.id, "name": t.display_name, "type": "unit",
+							"cost": t.operation_cost, "attack": t.attack,
+							"defense": t.max_hp, "element": t.element,
+							"unit_class": t.unit_class, "keywords": t.keywords,
+							"abilities": t.abilities, "count": 1,
+						})
+					board.remove(t)
+					if _hand_of(t.owner).size() < MAX_HAND:
+						_hand_of(t.owner).append(back_card)
+						_log("%s的「%s」把%s退回手牌" % [who_name, str(e.get("name", "")), t.display_name])
+					else:
+						_log("%s的「%s」把%s逼退了（手牌已满，直接离场）" % [who_name, str(e.get("name", "")), t.display_name])
 			"splash":
 				# 穿透伤害：七圣的「对所有后台角色造成 N 点穿透伤害」。
 				# 打到目标所在线的其它单位（不含目标自己、不含总部、不吃护盾）。

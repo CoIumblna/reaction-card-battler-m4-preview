@@ -19,7 +19,15 @@ const UNIT_SLOTS_PER_SUPPORT := 4     # 5 格 - 1 个 HQ
 const HQ_DEFENSE := 20
 
 ## 线名 -> Array（长度 SLOT_COUNT，空位为 null）
+##
+## 【slots 只是「座位」，不是显示顺序】
+## 单位死亡会在座位里留下空洞，新单位又总是填进第一个空洞 ——
+## 于是「后出的兵插到了老兵的左边」，用户看到的就是「回合开始时顺序被换了」。
+## 所以另外维护一份 order：每线一个**有序表**，入列追加到末尾、阵亡从中删除，
+## 这份顺序就是场上的**显示顺序**，也是「相邻」的判定依据。
+## 两个结构用 Unit 引用对齐，插/删 O(n) 但 n ≤ 5，不需要更复杂的东西。
 var slots: Dictionary = {}
+var order: Dictionary = {}
 var ENEMY_HQ := Unit.new()
 var PLAYER_HQ := Unit.new()
  
@@ -40,6 +48,7 @@ func setup(p_player_hq: Dictionary = {}, p_enemy_hq: Dictionary = {}) -> void:
 			slots[ids][HQ_SLOT] = ENEMY_HQ
 		elif ids == "player_support":
 			slots[ids][HQ_SLOT] = PLAYER_HQ
+		order[ids] = []
 
 
 ## 从 hqs.json 的一条造 HQ 单位；空字典 / 缺 defense 时回落 HQ_DEFENSE。
@@ -78,7 +87,18 @@ func place(unit: Unit, line: String, index: int) -> bool:
 	if LINES.find(line) == -1 or not in_board(index) or unit_at(line,index) != null:
 		return false
 	slots[line][index] = unit
+	_push_order(line, unit)
 	return true
+
+
+## 把单位追加到该线的显示顺序末尾（已存在就不重复加）。
+func _push_order(line: String, unit: Unit) -> void:
+	if not order.has(line):
+		order[line] = []
+	var lst: Array = order[line]
+	if lst.has(unit):
+		return
+	lst.append(unit)
 
 
 func first_empty_unit_slot(line: String) -> int:
@@ -123,6 +143,9 @@ func move(from_line: String,from_index: int,to_line: String,to_index: int) -> bo
 	var moved: Unit = slots[from_line][from_index]
 	slots[to_line][to_index] = moved
 	slots[from_line][from_index] = null
+	if from_line != to_line:
+		_drop_order(from_line, moved)
+		_push_order(to_line, moved)
 	# 这是「带外」位移（测试里用来清场 / 退回支援线），不是一次行动，所以清掉移动标记。
 	# 正常的推进走 Battle.move_unit()，它自己不调这里以外的路径，行为不受影响。
 	moved.has_moved = false
@@ -134,7 +157,18 @@ func remove(unit: Unit) -> bool:
 	if tar.is_empty():
 		return false
 	slots[tar[0]][tar[1]] = null
+	_drop_order(str(tar[0]), unit)
 	return true
+
+
+## 从该线的显示顺序里摘掉一个单位。
+func _drop_order(line: String, unit: Unit) -> void:
+	if not order.has(line):
+		return
+	var lst: Array = order[line]
+	var i := lst.find(unit)
+	if i != -1:
+		lst.remove_at(i)
 
 
 func find_first_unit(line:String) -> Unit:
@@ -175,13 +209,19 @@ func has_fighter(line:String) -> bool:
 #
 # HQ 例外：总部永远钉在支援线最左，所以 HQ 的唯一邻居就是该线第一个单位。
 
-## 该线上所有非 HQ 单位，按座位下标升序（= 屏幕从左到右）。
+## 该线上所有非 HQ 单位，按**显示顺序**（= 场上从左到右，= 相邻判定依据）。
+##
+## 【为什么不再按座位下标排】
+## 座位会留空洞，新兵填第一个空洞 → 数据显示顺序和新兵出场顺序不一致，
+## 用户看到的就是「回合开始时同一阵线的单位顺序被交换了」。
+## 现在直接返回维护好的有序表，存进去的顺序就是看到的顺序。
 func ordered_units_in(line: String) -> Array[Unit]:
 	var out: Array[Unit] = []
 	if LINES.find(line) == -1:
 		return out
-	for u in slots[line]:
-		if u != null and not u.is_hq:
+	var lst: Array = order.get(line, [])
+	for u in lst:
+		if u is Unit and u.hp > 0 and not u.is_hq:
 			out.append(u)
 	return out
 

@@ -171,7 +171,7 @@ func refresh(sheet: Dictionary, moves: Dictionary, attacks: Dictionary, selected
 				_attack_set.append(t)
 
 	for line in _layout.line_order():
-		_render_line(str(line), lines)
+		_render_line(str(line), lines, sheet)
 
 	if _hover != null and not _unit_on_board(_hover):
 		_hover = null
@@ -186,8 +186,8 @@ func _unit_on_board(u: Unit) -> bool:
 
 
 ## 渲染一条线：把该线上的单位（不含 HQ）紧凑居中摆开，HQ 钉在最左。
-func _render_line(line: String, sheet_lines: Dictionary) -> void:
-	var units: Array = _layout.ordered_units(sheet_lines, line)
+func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {}) -> void:
+	var units: Array = _layout.order_of(sheet, line) if not sheet.is_empty() else _layout.ordered_units(sheet_lines, line)
 	_order[line] = units
 	var pool: Array = _tiles[line]
 	var lane: Control = _lanes[line]

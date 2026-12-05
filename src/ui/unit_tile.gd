@@ -1,35 +1,45 @@
 extends Control
-## 一个单位的显示块（棋盘格子里的那张「小卡」）—— 按 KARDS 战场单位版式重画。
+## 一个单位的显示块（KARDS 战场上的那张「小卡」）。
 ##
-## KARDS 的战场单位长这样（这里只抄信息布局，不抄素材）：
-##   - 整块被单位原画铺满，一眼认出是谁
-##   - 左上角行动花费（黄色 = 这回合还能动，灰白 = 已经动过）
-##   - 左下角攻击力、右下角防御力/当前血量（KARDS 就是攻左下、防右下）
-##   - **不显示任何效果文字**（KARDS 战场上从不写规则，规则要点开来才看）
-##   - 词条 / buff / 附着 全部缩成侧面一列小图标，
-##     激活时亮、未激活时暗（KARDS 的「奋战」就是侧面一个小闪电）
+## 【这一版的核心变化：不再自绘 UI，直接显示成品卡面的微缩版】
+## 用户：「场上的卡面展示应当是像这样的微缩版，而不是你自己写的 ui」。
+## 所以这里把 `assets/cards_full/<id>.webp`（400×600，KARDS 卡框 + 立绘 + 名字
+## + 费用 + 攻/防/兵种 + 技能名）整张贴满，只在必要的地方覆盖**动态数值**：
+##   · 左上行动花费圆牌（黄 = 这回合还能动 / 灰 = 动过了）
+##   · 左下攻击、右下血量（数值会被 buff / 掉血改变，必须盖住卡面印着的原始值）
+##   · 底部血条
+##   · 右侧一列状态图标（词条 / 护盾 / 元素附着 / buff / 主动技能）
 ##
-## 所以本文件里：没有名字带、没有词条文字带、没有规则文字。
-## 名字与完整规则由 battle_screen 的悬停浮层 / 右键详情负责。
+## 卡面自己已经印了「部署花费、攻、防、兵种」，所以这里一个都不要重画 ——
+## 重画就会跟卡面打架，看起来像两套 UI 叠在一起（上一版就是这么糊的）。
 ##
 ## 只做显示：不接受点击（点击由 board_view 统一处理），
 ## 不认识 Battle / Board，只吃 Unit 和一小撮标记字符串。
 
-const ART_DIR := "res://assets/cards/"
+## 卡面成品图（400×600，2:3）
+const FULL_DIR := "res://assets/cards_full/"
+## 立绘横条（368×300，上半身特写）—— 成品图缺失时的退路
+const BAND_DIR := "res://assets/cards/"
 
-## 行动花费圆牌直径
-const COST_BADGE := 19.0
-## 角落数值块尺寸
-const STAT_W := 34.0
-const STAT_H := 26.0
-## 侧面图标（词条 + 状态）边长与间距
-const ICON := 17.0
+## 行动花费圆牌直径（按 112px 宽的卡算）
+const COST_BADGE := 18.0
+## 角落数值块
+const STAT_W := 30.0
+const STAT_H := 22.0
+## 侧面图标
+const ICON := 15.0
 const ICON_GAP := 2.0
 
+## 卡面里各窗口的相对位置（由 tools/gen_card_art.py 的 MOLDS 换算：
+## 卡框 1000×1404，卡面 400×600，所以 dx = x/1000、dy = y/1404）。
+## 攻 (190,952)-(330,1100) / 防 (672,960)-(810,1110) / 费 (26,28)-(178,180)
+const R_ATK := Rect2(0.190, 0.678, 0.140, 0.105)
+const R_DEF := Rect2(0.672, 0.684, 0.138, 0.107)
+const R_COST := Rect2(0.026, 0.020, 0.152, 0.108)
+
 var unit: Unit = null
-## 被选中（白/金边框）——由 board_view 用 set() 写入
+## 被选中 / 是攻击目标 —— 由 board_view 用 set() 写入
 var selected: bool = false
-## 是当前可攻击的目标（红边框）
 var danger: bool = false
 
 var _flat: StyleBoxFlat
@@ -44,45 +54,44 @@ var _cost: PanelContainer
 var _cost_label: Label
 var _hp_bar: ColorRect
 var _hp_bg: ColorRect
-var _side: VBoxContainer        # 侧面图标列（词条 + 状态）
-var _icons: Array = []          # 复用的 TextureRect
-var _chips: Array = []          # 与 _icons 一一对应的底衬 PanelContainer
-var _tips: Array = []           # 与 _icons 一一对应的说明文字
+var _side: VBoxContainer        # 右侧图标列
+var _icons: Array = []
+var _chips: Array = []
+var _tips: Array = []
+var _aura_row: HBoxContainer    # 元素附着色块（单独一行，比通用图标更直观）
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 
-	# KARDS 的战场单位是「压在桌上的铁片」：硬边框 + 外投影，
-	# 否则亮色原画直接糊在木纹上，看不出这是张牌。
+	# 卡面自己带卡框，这里只留一个很淡的描边给「选中/可攻击」用。
 	_flat = StyleBoxFlat.new()
-	_flat.set_corner_radius_all(3)
-	_flat.set_border_width_all(2)
-	_flat.bg_color = UiTheme.PANEL
+	_flat.set_corner_radius_all(2)
+	_flat.set_border_width_all(1)
+	_flat.bg_color = Color(0.06, 0.055, 0.05, 1.0)
 	_flat.border_color = Color(0.09, 0.08, 0.07, 1.0)
-	_flat.shadow_color = Color(0, 0, 0, 0.62)
-	_flat.shadow_size = 7
-	_flat.shadow_offset = Vector2(0, 3)
+	_flat.shadow_color = Color(0, 0, 0, 0.55)
+	_flat.shadow_size = 5
+	_flat.shadow_offset = Vector2(0, 2)
 	add_theme_stylebox_override("panel", _flat)
 
-	# ---- 卡面图铺满整块（KARDS 战场单位就是一张原画）
+	# ---- 成品卡面铺满（这是整块的主视觉）
 	_art = TextureRect.new()
 	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_art.texture = null
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_art)
 
-	# ---- 没有卡图时的占位（名字首字）
+	# ---- 没有卡面时的占位（名字首字）
 	_art_ph = Control.new()
 	_art_ph.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art_ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_art_ph)
 	var ph_bg := ColorRect.new()
 	ph_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ph_bg.color = Color(0, 0, 0, 0.30)
+	ph_bg.color = Color(0.16, 0.14, 0.12, 1.0)
 	ph_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_ph.add_child(ph_bg)
 	_art_hint = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT_DIM)
@@ -92,36 +101,24 @@ func _init() -> void:
 	_art_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_ph.add_child(_art_hint)
 
-	# ---- 血条（贴着底部，掉血一眼看得出来）
+	# ---- 底部血条
 	_hp_bg = ColorRect.new()
 	_hp_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_hp_bg.offset_top = -3
+	_hp_bg.offset_top = -2
 	_hp_bg.offset_bottom = 0
-	_hp_bg.color = Color(0, 0, 0, 0.60)
+	_hp_bg.color = Color(0, 0, 0, 0.62)
 	_hp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hp_bg)
 	_hp_bar = ColorRect.new()
 	_hp_bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_hp_bar.offset_top = -3
+	_hp_bar.offset_top = -2
 	_hp_bar.offset_bottom = 0
 	_hp_bar.color = UiTheme.OK
 	_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hp_bar)
 
-	# ---- 底部压暗带：让攻/防数字在亮色原画上也读得出来
-	var foot_shade := ColorRect.new()
-	foot_shade.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	foot_shade.offset_top = -(STAT_H + 7.0)
-	foot_shade.offset_bottom = -3
-	foot_shade.color = Color(0.02, 0.02, 0.03, 0.42)
-	foot_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(foot_shade)
-
-	# ---- 左上角行动花费（KARDS 的行动点数小圆牌）
+	# ---- 左上行动花费
 	_cost = PanelContainer.new()
-	_cost.position = Vector2(3, 3)
-	_cost.custom_minimum_size = Vector2(COST_BADGE, COST_BADGE)
-	_cost.size = Vector2(COST_BADGE, COST_BADGE)
 	_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cost)
 	_cost_label = UiTheme.label("1", UiTheme.FONT_SM, Color.BLACK)
@@ -130,29 +127,24 @@ func _init() -> void:
 	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cost.add_child(_cost_label)
 
-	# ---- 左下角攻击力 / 右下角防御力
+	# ---- 左下攻击 / 右下血量（盖住卡面印的原始值）
 	_atk_box = PanelContainer.new()
 	_atk = _corner_stat(_atk_box, true)
 	_def_box = PanelContainer.new()
 	_def = _corner_stat(_def_box, false)
 
-	# ---- 侧面图标列（贴在右边缘，从上往下排）
+	# ---- 右侧图标列
 	_side = VBoxContainer.new()
 	_side.add_theme_constant_override("separation", int(ICON_GAP))
-	_side.position = Vector2(0, COST_BADGE + 4.0)
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_side)
-
-	# 图标节点预先建好复用，避免每帧 new。
-	# 每个图标套一层深色圆角底：白色线稿压在亮色原画上会看不清，
-	# KARDS 的小图标也是带底衬的（不然烟幕那种浅色卡面根本认不出来）。
-	for i in range(8):
+	for i in range(6):
 		var chip := PanelContainer.new()
 		var csb := StyleBoxFlat.new()
 		csb.bg_color = Color(0.03, 0.03, 0.04, 0.72)
 		csb.set_corner_radius_all(3)
 		csb.set_border_width_all(1)
-		csb.border_color = Color(1, 1, 1, 0.14)
+		csb.border_color = Color(1, 1, 1, 0.16)
 		csb.set_content_margin_all(1)
 		chip.add_theme_stylebox_override("panel", csb)
 		chip.custom_minimum_size = Vector2(ICON, ICON)
@@ -168,16 +160,20 @@ func _init() -> void:
 		_icons.append(t)
 		_chips.append(chip)
 
+	# ---- 元素附着色块（底部居中偏上，一眼看出身上挂了什么元素）
+	_aura_row = HBoxContainer.new()
+	_aura_row.add_theme_constant_override("separation", 2)
+	_aura_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_aura_row)
 
-## 画一个「深色圆角块 + 数字」的角落数值（攻/防共用）
+
+## 一个「深色圆角块 + 数字」的角落数值
 func _corner_stat(box: PanelContainer, left: bool) -> Label:
 	var tint := UiTheme.ERR if left else UiTheme.OK
-	box.custom_minimum_size = Vector2(STAT_W, STAT_H)
-	box.size = Vector2(STAT_W, STAT_H)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.03, 0.04, 0.80)
-	sb.set_corner_radius_all(4)
+	sb.bg_color = Color(0.03, 0.03, 0.04, 0.86)
+	sb.set_corner_radius_all(3)
 	sb.set_border_width_all(1)
 	sb.border_color = tint
 	sb.content_margin_left = 2
@@ -186,22 +182,6 @@ func _corner_stat(box: PanelContainer, left: bool) -> Label:
 	sb.content_margin_bottom = 0
 	box.add_theme_stylebox_override("panel", sb)
 	add_child(box)
-	if left:
-		box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		box.offset_left = 3
-		# 下沿留 7px：格子有 2px 边框 + 底部血条 3px + clip_contents，
-		# 贴太低会把数字下半截切掉（截图里「3/5」只剩上半就是这个原因）。
-		box.offset_top = -STAT_H - 7
-		box.offset_bottom = -7
-	else:
-		box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		box.offset_right = -3
-		box.offset_left = -STAT_W - 3
-		# 下沿留 7px：格子有 2px 边框 + 底部血条 3px + clip_contents，
-		# 贴太低会把数字下半截切掉（截图里「3/5」只剩上半就是这个原因）。
-		box.offset_top = -STAT_H - 7
-		box.offset_bottom = -7
-
 	var n := UiTheme.label("0", UiTheme.FONT_MD, tint)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -210,61 +190,50 @@ func _corner_stat(box: PanelContainer, left: bool) -> Label:
 	return n
 
 
-## 第 4 参 skill_ready：这个单位的主动技能这回合能不能放。
-## 由 board_view 从 battle_screen 传进来 —— 单位自己不知道「本回合放没放过」，也不该知道。
+## 第 4 参 skill_ready：这个单位的主动技能这回合能不能放（由 battle_screen 提供）。
 func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = true) -> void:
 	unit = u
 	if u == null:
 		return
-	var tint := UiTheme.element_color(str(u.element))
-	_flat.bg_color = UiTheme.PANEL.lerp(tint, 0.20)
-	if dimmed:
-		_flat.bg_color = _flat.bg_color.darkened(0.35)
-	_flat.border_color = UiTheme.ACCENT if u.is_hq else tint
 
-	# 卡面：用 assets/cards 里的**横条立绘**（上半身特写），不用成品卡面。
-	# 成品卡面下半截是规则文字，缩到 150x110 就是一团糊 ——
-	# KARDS 的战场单位也只看图，规则要点开才看，所以这里的取图和手牌是刻意不同的。
-	# 没有横条时退回成品卡面（有总比没有强，但会被裁掉下半部）。
+	# 卡面：优先成品卡面（微缩版 = 和手牌同一张卡，只是小）
 	var tex: Texture2D = null
-	var path := ART_DIR + str(u.id) + ".png"
-	if ResourceLoader.exists(path):
-		var res := load(path)
-		if res is Texture2D:
-			tex = res
+	var full := FULL_DIR + str(u.id) + ".webp"
+	if ResourceLoader.exists(full):
+		var r0 := load(full)
+		if r0 is Texture2D:
+			tex = r0
 	if tex == null:
-		var full := "res://assets/cards_full/" + str(u.id) + ".webp"
-		if ResourceLoader.exists(full):
-			var r0 := load(full)
-			if r0 is Texture2D:
-				tex = r0
+		var band := BAND_DIR + str(u.id) + ".png"
+		if ResourceLoader.exists(band):
+			var r1 := load(band)
+			if r1 is Texture2D:
+				tex = r1
 	_art.texture = tex
 	_art.visible = tex != null
 	_art_ph.visible = tex == null
 	if tex == null:
 		_art_hint.text = str(u.display_name).substr(0, 1)
 
-	# 行动花费：KARDS 的黄/灰判据是「还能不能做**任意**一个行动」。
-	# 不能只判第一个动作 —— 坦克能「移动 + 攻击」两次，
-	# 只按 has_moved 判就会在它还能攻击时错误地显示成灰。
+	# 敌方单位压暗一点，一眼分清敌我（KARDS 也靠明度区分）
+	_art.modulate = Color(0.78, 0.78, 0.80) if dimmed else Color.WHITE
+
+	# 行动花费：黄 = 还能做任意行动（移动**或**攻击），灰 = 两个都不行。
+	# 不能只看 has_moved：坦克移动后仍可攻击，那时必须是黄的。
 	var can_act: bool = u.can_move() or u.can_attack()
 	_cost.visible = not u.is_hq
-	var op := int(u.operation_cost)
-	_cost_label.text = str(op)
+	_cost_label.text = str(int(u.operation_cost))
 	var csb := StyleBoxFlat.new()
-	csb.bg_color = Color(1.0, 0.82, 0.18) if can_act else Color(0.86, 0.86, 0.86)
+	csb.bg_color = Color(1.0, 0.82, 0.18) if can_act else Color(0.84, 0.84, 0.82)
 	csb.set_corner_radius_all(int(COST_BADGE / 2))
 	csb.set_border_width_all(1)
-	csb.border_color = Color(0, 0, 0, 0.60)
-	csb.content_margin_left = 0
-	csb.content_margin_right = 0
-	csb.content_margin_top = 0
-	csb.content_margin_bottom = 0
+	csb.border_color = Color(0, 0, 0, 0.62)
+	csb.set_content_margin_all(0)
 	_cost.add_theme_stylebox_override("panel", csb)
 	_cost_label.add_theme_color_override("font_color",
-		Color(0.10, 0.07, 0.0) if can_act else Color(0.34, 0.34, 0.34))
+		Color(0.10, 0.07, 0.0) if can_act else Color(0.36, 0.36, 0.36))
 
-	# 攻/防。总部没有攻击力，只显示血量（攻击力角标整块隐藏，别留空框）
+	# 攻 / 血：总部没有攻击力
 	if u.is_hq:
 		_atk_box.visible = false
 		_def_box.visible = true
@@ -274,6 +243,11 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = t
 		_def_box.visible = true
 		_atk.text = "%d" % u.attack
 		_def.text = "%d" % u.hp
+	# 掉血/被 buff 时数字变色，提醒「这不是卡面印的原始值」
+	var atk_changed: bool = _base_attack(u) != u.attack
+	var hp_lost: bool = u.hp < u.max_hp
+	_atk.add_theme_color_override("font_color", UiTheme.WARN if atk_changed else UiTheme.ERR)
+	_def.add_theme_color_override("font_color", UiTheme.WARN if hp_lost else UiTheme.OK)
 
 	# 血条
 	var ratio := 1.0
@@ -282,18 +256,25 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = t
 	_hp_bar.anchor_right = ratio
 	_hp_bar.color = UiTheme.OK if ratio > 0.5 else (UiTheme.WARN if ratio > 0.25 else UiTheme.ERR)
 
+	_draw_aura_row(u)
 	_draw_side_icons(u, skill_ready)
 	_apply_frame(u)
-	# tile 是 PRESET_FULL_RECT 挂在格子上，尺寸由父格子决定；
-	# 这里延后一帧再摆，_init 阶段 size 还是 0 会摆到 x=负数。
-	_place_side()
+	_layout_overlays()
 
 
-## 边框三态：可攻击目标 = 红；选中 = 金；其余 = 元素色。
+## 卡面印的攻击力（用来判断有没有被 buff）。读不到就返回当前值（视为没变）。
+func _base_attack(u: Unit) -> int:
+	if u == null:
+		return 0
+	if u.base_attack > 0:
+		return u.base_attack
+	return u.attack
+
+
+## 边框三态：可攻击目标 = 红；选中 = 金；其余 = 极淡（卡面自己有框）
 func _apply_frame(u: Unit) -> void:
 	if u == null:
 		return
-	var tint := UiTheme.element_color(str(u.element))
 	if danger:
 		_flat.border_color = UiTheme.ERR
 		_flat.set_border_width_all(3)
@@ -301,17 +282,37 @@ func _apply_frame(u: Unit) -> void:
 		_flat.border_color = UiTheme.ACCENT
 		_flat.set_border_width_all(3)
 	else:
-		_flat.border_color = UiTheme.ACCENT if u.is_hq else tint
-		_flat.set_border_width_all(2)
-	if selected or danger:
-		_flat.bg_color = _flat.bg_color.lerp(UiTheme.ACCENT, 0.10 if selected else 0.0)
+		_flat.border_color = Color(0.07, 0.06, 0.05, 1.0)
+		_flat.set_border_width_all(1)
 
 
-## 侧面图标列：词条（亮/暗看是否生效）+ 状态（护盾/附着/buff）。
-## 这是 KARDS 的做法 —— 战场上不写文字，想知道细节就把鼠标停上去。
+## 元素附着：底部一排元素色小方块（每槽一个），比通用「附着」图标直观得多。
+func _draw_aura_row(u: Unit) -> void:
+	for c in _aura_row.get_children():
+		c.queue_free()
+	if u.auras.is_empty():
+		_aura_row.visible = false
+		return
+	_aura_row.visible = true
+	for a in u.auras:
+		var el := str(a.get("element", ""))
+		var dot := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = UiTheme.element_color(el)
+		sb.set_corner_radius_all(2)
+		sb.set_border_width_all(1)
+		sb.border_color = Color(0, 0, 0, 0.65)
+		dot.add_theme_stylebox_override("panel", sb)
+		dot.custom_minimum_size = Vector2(7, 7)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot.tooltip_text = "%s %.1f" % [Element.display_name(el), float(a.get("amount", 0.0))]
+		_aura_row.add_child(dot)
+
+
+## 右侧图标列：词条（亮/暗看是否生效）+ 护盾 + buff + 主动技能。
 func _draw_side_icons(u: Unit, skill_ready: bool = true) -> void:
 	_tips.clear()
-	var entries: Array = []      # [[texture, active, tooltip], ...]
+	var entries: Array = []
 
 	for k in u.keywords:
 		var kid := str(k)
@@ -327,13 +328,6 @@ func _draw_side_icons(u: Unit, skill_ready: bool = true) -> void:
 		entries.append([IconLib.status_icon("shield"), true,
 			UiText.tf("tile_shield", [u.shield])])
 
-	for a in u.auras:
-		var el := str(a.get("element", ""))
-		var t2 := IconLib.status_icon("attach")
-		if t2 == null:
-			continue
-		entries.append([t2, true, Element.display_name(el)])
-
 	for b in u.buffs:
 		var bid := str(b.kind)
 		var t3 := IconLib.status_icon(bid)
@@ -341,11 +335,9 @@ func _draw_side_icons(u: Unit, skill_ready: bool = true) -> void:
 			continue
 		entries.append([t3, true, bid])
 
-	# 单位主动技能：亮 = 这回合还能放，暗 = 已经放过 / 指挥点不够。
-	# 这是右键拖拽的可见入口 —— 不再有技能按钮，全靠这个图标告诉玩家「能放技能」。
+	# 主动技能：亮 = 这回合还能放，暗 = 已放过 / 指挥点不够。
+	# 没有技能按钮了，这个图标就是右键拖拽的唯一可见入口。
 	if not u.is_hq and not u.abilities.is_empty():
-		# 亮 = 这回合还能放；暗 = 已经放过或指挥点不够。
-		# 没有技能按钮了，这个图标就是右键拖拽的唯一可见入口。
 		entries.append([IconLib.status_icon("skill"), skill_ready,
 			UiText.t("tile_skill_ready") if skill_ready else UiText.t("tile_skill_used")])
 
@@ -361,30 +353,69 @@ func _draw_side_icons(u: Unit, skill_ready: bool = true) -> void:
 		var e: Array = entries[i]
 		node.texture = e[0]
 		node.visible = true
-		# 亮 = 生效中；暗 = 暂时用不上（KARDS 的未激活态）
-		node.modulate = Color(1, 1, 1, 1) if bool(e[1]) else Color(0.55, 0.55, 0.55, 0.55)
+		node.modulate = Color(1, 1, 1, 1) if bool(e[1]) else Color(0.55, 0.55, 0.55, 0.5)
 		_tips.append(str(e[2]))
 
-	# 悬停提示：图标不够放时也要能看到全部说明
-	if _tips.is_empty():
-		tooltip_text = ""
-	else:
-		tooltip_text = "\n".join(_tips)
+	tooltip_text = "" if _tips.is_empty() else "\n".join(_tips)
 
 
-## 把侧面图标列贴到右边缘（尺寸一帧后才准，所以延后一次）
-func _place_side() -> void:
-	_side.position = Vector2(maxf(0.0, size.x - ICON - 3.0), COST_BADGE + 5.0)
+## 卡面在当前格子里的**实际绘制矩形**（STRETCH_KEEP_ASPECT_COVERED 下，
+## 图会被放大到刚好铺满、超出部分被裁掉）。覆盖层必须按这个矩形换算，
+## 直接用格子尺寸会算偏 —— 卡面是 400×600（0.667），格子是 112×152（0.737），
+## 两者比例不同，卡面实际被横向铺满、纵向裁掉一小截。
+func _art_rect() -> Rect2:
+	var w: float = size.x
+	var h: float = size.y
+	if w <= 1.0 or h <= 1.0:
+		return Rect2()
+	var tw: float = float(CardView.CARD_W) * 2.0   # 400
+	var th: float = float(CardView.CARD_H) * 2.0   # 600
+	var sc: float = maxf(w / tw, h / th)
+	var dw: float = tw * sc
+	var dh: float = th * sc
+	return Rect2((w - dw) * 0.5, (h - dh) * 0.5, dw, dh)
+
+
+## 按卡面里各窗口的相对位置摆覆盖层（尺寸一帧后才准，所以要能重复调）。
+func _layout_overlays() -> void:
+	var w: float = size.x
+	var h: float = size.y
+	if w <= 1.0 or h <= 1.0:
+		return
+	var ar := _art_rect()
+
+	# 行动花费：压在卡面印着部署花费的那块上方一点（部署花费留原样，不盖）
+	var cw: float = R_COST.size.x * w
+	_cost.custom_minimum_size = Vector2(minf(COST_BADGE, cw), minf(COST_BADGE, cw))
+	_cost.size = _cost.custom_minimum_size
+	_cost.position = Vector2(w - COST_BADGE - 3.0, 3.0)
+
+	# 攻 / 血：正好压在卡面印数字的位置上（盖住原始值）
+	_atk_box.custom_minimum_size = Vector2(STAT_W, STAT_H)
+	_atk_box.size = Vector2(STAT_W, STAT_H)
+	_atk_box.position = Vector2(
+		ar.position.x + R_ATK.position.x * ar.size.x,
+		ar.position.y + R_ATK.position.y * ar.size.y)
+
+	_def_box.custom_minimum_size = Vector2(STAT_W, STAT_H)
+	_def_box.size = Vector2(STAT_W, STAT_H)
+	_def_box.position = Vector2(
+		ar.position.x + (R_DEF.position.x + R_DEF.size.x) * ar.size.x - STAT_W,
+		ar.position.y + R_DEF.position.y * ar.size.y)
+
+	# 右侧图标列贴着右边缘、从花费牌下面开始
+	_side.position = Vector2(maxf(0.0, w - ICON - 2.0), COST_BADGE + 5.0)
+
+	# 元素色块贴着底部左侧（避开左下攻击块）
+	_aura_row.position = Vector2(STAT_W + 6.0, h - 11.0)
 
 
 func _process(_delta: float) -> void:
-	if _side != null and size.x > 0.0:
-		var want := Vector2(maxf(0.0, size.x - ICON - 3.0), COST_BADGE + 5.0)
-		if _side.position.distance_to(want) > 0.5:
-			_side.position = want
+	if size.x > 1.0 and size.y > 1.0:
+		_layout_overlays()
 
 
-## 自检用：把当前显示的四角数值与图标数拼成一行
+## 自检用：四角数值 + 图标数
 func stats_text() -> String:
 	return UiText.tf("tile_stats_debug",
 		[_atk.text, _def.text, _cost_label.text, str(_tips.size())])

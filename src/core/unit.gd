@@ -16,6 +16,9 @@ var max_hp: int = 30
 var hp: int = 30
 var shield: int = 0
 var attack: int = 0
+## 出生时的攻击力（唯一用途：界面判断「这个数字被 buff 改过没有」，
+## 被改过就标黄，玩家才分得清卡面印的值和当前值）。
+var base_attack: int = 0
 var has_moved: bool = false
 ## 【为什么不把 has_attacked 改成 int】
 ## 狂怒（fury）要攻击两次，本来想直接把 has_attacked 改成计数 —— 但 bool 变量
@@ -49,6 +52,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	newu.display_name = str(d.get("name",newu.id))
 	newu.max_hp = int(d.get("hp",0))
 	newu.attack = int(d.get("attack",0))
+	newu.base_attack = newu.attack
 	newu.is_hq = bool(d.get("is_hq",false))
 	newu.hp = newu.max_hp
 	newu.owner = str(d.get("owner",""))
