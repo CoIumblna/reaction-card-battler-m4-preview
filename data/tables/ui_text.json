@@ -126,6 +126,10 @@
     "counter_no_energy": "「%s」需要 %d 点指挥点",
     "kw_pierce_smoke": "穿烟",
     "nation_field_slot": "场地",
-    "battle_equip": "装备"
+    "battle_equip": "装备",
+    "battle_akasha_pool": "知识池",
+    "pile_akasha": "知识池（公开）",
+    "recall_done": "%s 已回手（再次部署会重新触发部署特效）",
+    "battle_equip_short": "[装]"
   }
 }

@@ -564,8 +564,10 @@ func _play_field_card(card: Card, owner: String) -> bool:
 	if side.size() >= FIELD_SLOTS:
 		_log("%s：场地已满（%d/%d），无法再铺" % [card.display_name, side.size(), FIELD_SLOTS])
 		return false
-	energy -= card.cost
-	hand.erase(card)
+	# 必须走 _spend / _hand_of：这里写死 energy/hand 的话，
+	# 敌方 AI 铺场地会去扣**玩家**的指挥点和手牌。
+	_spend(owner, card.cost)
+	_hand_of(owner).erase(card)
 	side.append({
 		"id": card.id, "name": card.display_name,
 		"abilities": card.abilities.duplicate(),
@@ -635,6 +637,41 @@ func _field_fire(owner: String, e: Dictionary) -> void:
 		"shield":
 			for t in _units_of(owner):
 				t.shield += val
+		"smoke":
+			# 锁国令：我方全体（含之后进场的）进入烟幕。
+			for t in _units_of(owner):
+				if t.is_hq:
+					continue
+				t.set_smoke(true)
+			_log("%s：我方全体进入烟幕" % str(e.get("name", "")))
+		"deny_draw":
+			var blocked_side := owner if str(e.get("scope", "")) == "self" else _opposite(owner)
+			draw_blocked[blocked_side] = int(draw_blocked.get(blocked_side, 0)) + val
+			_log("%s：%s下回合少抽 %d 张" % [str(e.get("name", "")),
+				"我方" if blocked_side == owner else "敌方", val])
+		"bulwark":
+			for t in _units_of(owner):
+				if t.is_hq:
+					continue
+				t.bulwark = mini(2, t.bulwark + maxi(1, val))
+				t.bulwark_enabled = true
+			_log("%s：我方全体获得重嶂" % str(e.get("name", "")))
+		"advocate":
+			for t in _units_of(owner):
+				if t.is_hq:
+					continue
+				t.advocate += maxi(1, val)
+
+
+## 己方场上有没有「给全体烟幕」的场地（锁国令）。进场单位要据此决定是否在烟幕中。
+func _field_grants_smoke(owner: String) -> bool:
+	for f in fields.get(owner, []):
+		for eid in f.get("abilities", []):
+			var e := effect_engine.get_effect(str(eid))
+			if str(e.get("kind", "")) == "smoke":
+				return true
+	return false
+
 
 ## 场地上 passive 类 stat_mod 的全体光环（stat_of 末尾调用）。
 func _field_stat_bonus(owner: String, stat: String) -> int:
@@ -1186,6 +1223,8 @@ func snapshot() -> Dictionary:
 		"log_lines": log_lines.duplicate(),
 		"turn_owner": turn_owner,
 		"fields": fields.duplicate(true),
+		"equips": equips.duplicate(true),
+		"equip_slots": EQUIP_SLOTS,
 		"first_move": first_move,
 		"deck_left": deck.size(),
 		"enemy_deck_left": enemy_deck.size(),
@@ -1292,6 +1331,57 @@ func legal_attacks(unit: Unit) -> Array[Unit]:
 # ================================================================ M4：总部主动技能
 
 ## 发动总部主动技能（§45.8 第 4 步）。target 可选：炮击要目标，征召不需要。
+## 蒙德「回手」动作：把己方一个单位收回手牌，代价 1 点指挥点。
+## 为什么做成独立动作而不是只靠效果 kind="recall"：
+##   1. 它是**玩家可主动做的动作**（和移动/攻击同级），不是某张卡的附带；
+##   2. 指令卡里的 recall 走 _apply_one_effect，两者结算要一致，所以共用 _recall_to_hand()。
+## 返回是否成功（手牌满 / 非己方 / 不在场上 / 能量不够 都会失败）。
+func recall_unit(u: Unit, owner: String = "player") -> bool:
+	if u == null or u.owner != owner or u.is_hq:
+		return false
+	if board.position_of(u).is_empty():
+		return false
+	if _hand_of(owner).size() >= MAX_HAND:
+		_log("%s的「回手」失败：手牌已满" % ("我方" if owner == "player" else "敌方"))
+		return false
+	if _energy_of(owner) < 1:
+		return false
+	_spend(owner, 1)
+	_recall_to_hand(u)
+	return true
+
+
+## 能不能回手（界面拖拽时用来点亮/变灰落点，避免松手才发现不行）。
+func can_recall(u: Unit, owner: String = "player") -> bool:
+	if u == null or u.owner != owner or u.is_hq:
+		return false
+	if board.position_of(u).is_empty():
+		return false
+	if _hand_of(owner).size() >= MAX_HAND:
+		return false
+	return _energy_of(owner) >= 1
+
+
+## 回手的共用结算（动作与效果卡都走这里，避免两处行为不一致）。
+## 注意：回手**不是阵亡** —— 不进墓地、不触发 on_destroyed，但要记一次「离场」。
+func _recall_to_hand(u: Unit) -> bool:
+	if u == null or u.is_hq or _hand_of(u.owner).size() >= MAX_HAND:
+		return false
+	var rc := _card_by_id(str(u.id))
+	if rc == null:
+		rc = Card.from_dict({
+			"id": u.id, "name": u.display_name, "type": "unit",
+			"cost": u.operation_cost, "attack": u.base_attack,
+			"defense": u.max_hp, "element": u.element,
+			"unit_class": u.unit_class, "keywords": u.keywords,
+			"abilities": u.abilities, "count": 1,
+		})
+	board.remove(u)
+	_hand_of(u.owner).append(rc)
+	charge_event(u.owner, "recall")
+	return true
+
+
 func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> bool:
 	if is_over():
 		return false
@@ -1463,6 +1553,10 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 	else:nu.block_actions()
 	# 璃月「重嶂」是国情不是单位属性：只有璃月阵营的单位挨打才累计层数。
 	nu.bulwark_enabled = str(nation_id.get(owner, "")) == "liyue"
+	# 锁国令：场地写着「我方全体获得烟幕」时，之后进场的单位也要在烟幕里，
+	# 否则这条卡就只保护铺场那一刻在场的单位，跟卡面写的不一致。
+	if _field_grants_smoke(owner):
+		nu.set_smoke(true)
 	# 情报：进场时看对手牌库顶 2 张（KARDS Intel）
 	if nu.is_intel():
 		charge_event(owner, "intel")
@@ -2327,19 +2421,9 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				if _hand_of(t.owner).size() >= MAX_HAND:
 					_log("%s的「%s」失败：手牌已满" % [who_name, str(e.get("name", ""))])
 					continue
-				var rc := _card_by_id(str(t.id))
-				if rc == null:
-					rc = Card.from_dict({
-						"id": t.id, "name": t.display_name, "type": "unit",
-						"cost": t.operation_cost, "attack": t.base_attack,
-						"defense": t.max_hp, "element": t.element,
-						"unit_class": t.unit_class, "keywords": t.keywords,
-						"abilities": t.abilities, "count": 1,
-					})
-				board.remove(t)   # 回手不是阵亡：不走 _remove_unit，不进墓地
-				_hand_of(t.owner).append(rc)
-				_log("%s的「%s」把%s收回手牌" % [who_name, str(e.get("name", "")), t.display_name])
-				charge_event(src.owner, "recall")
+				# 与 recall_unit（玩家动作）共用同一套结算，防止两处行为漂移。
+				if _recall_to_hand(t):
+					_log("%s的「%s」把%s收回手牌" % [who_name, str(e.get("name", "")), t.display_name])
 			"smoke":
 				if t.is_hq:
 					continue

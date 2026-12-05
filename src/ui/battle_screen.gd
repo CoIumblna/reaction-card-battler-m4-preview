@@ -45,6 +45,9 @@ var _hq_label: Label
 var _deck_label: Button      # 「牌库 N」做成了按钮，点开能看牌库里还剩什么
 var _discard_label: Button   # 「弃牌 N」同理
 var _pile: Control           # 牌堆查看器浮层
+## 「知识池」按钮（须弥专属）：把 akasha_pool.json 摊开给玩家看。
+## 用户拍板「池子公开」—— 公示的意义在于玩家能算概率，藏起来等于没公示。
+var _akasha_label: Button = null
 var _hover: Control          # 悬停放大卡（KARDS 的鼠标悬停看大图）
 var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
 
@@ -310,6 +313,14 @@ func _build() -> void:
 	_deck_label.pressed.connect(_on_deck_pressed)
 	row.add_child(_deck_label)
 
+	_akasha_label = Button.new()
+	_akasha_label.flat = true
+	_akasha_label.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
+	_akasha_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
+	_akasha_label.pressed.connect(_on_akasha_pressed)
+	_akasha_label.visible = false
+	row.add_child(_akasha_label)
+
 	_discard_label = Button.new()
 	_discard_label.flat = true
 	_discard_label.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
@@ -529,6 +540,11 @@ func _refresh_fields(sheet: Dictionary) -> void:
 	var parts: Array[String] = []
 	for f in fp:
 		parts.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
+	# 制式装备挂同一行：它也是「我方阵营里常驻的东西」，
+	# 单开一行会让左侧空隙更碎，所以拼在场地后面。
+	var eq: Array = sheet.get("equips", {}).get("player", [])
+	for e2 in eq:
+		parts.append(U("battle_equip_short") + str(e2.get("name", "")))
 	# 没场地就整行隐藏：常驻两行「-」会把战线上的空白挤得很脏。
 	if parts.is_empty():
 		_field_player.text = ""
@@ -539,6 +555,9 @@ func _refresh_fields(sheet: Dictionary) -> void:
 	var parts2: Array[String] = []
 	for f in fe:
 		parts2.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
+	var eq2: Array = sheet.get("equips", {}).get("enemy", [])
+	for e3 in eq2:
+		parts2.append(U("battle_equip_short") + str(e3.get("name", "")))
 	if parts2.is_empty():
 		_field_enemy.text = ""
 		_field_enemy.visible = false
@@ -852,6 +871,26 @@ func _on_deck_pressed() -> void:
 			return a.cost < b.cost
 		return str(a.display_name) < str(b.display_name))
 	_pile.call("show_pile", "pile_deck", cards, int(sheet.get("deck_left", 0)))
+
+
+## 点「知识池」→ 把须弥的公共池摊开（卡名 + 稀有标记）。
+## 这里刻意复用牌堆查看器：它已经是「一堆卡格的浮层」，知识池就是另一堆卡。
+func _on_akasha_pressed() -> void:
+	if battle == null:
+		return
+	var pool: Array = battle.akasha_pool()
+	var byid := {}
+	for c in DataLoader.load_cards():
+		byid[str(c.id)] = c
+	var cards: Array = []
+	for e in pool:
+		var cid := str(e.get("id", ""))
+		var c: Card = byid.get(cid, null)
+		if c != null:
+			cards.append(c)
+	cards.sort_custom(func(a: Card, b: Card) -> bool:
+		return int(a.cost) < int(b.cost))
+	_pile.call("show_pile", "pile_akasha", cards, cards.size())
 
 
 ## 点「弃牌 N」→ 看已经打掉/被弃掉的牌。
@@ -1230,6 +1269,10 @@ func _on_drag_released(global_pos: Vector2, _button: int) -> void:
 			"unit":
 				if tu != null and tu.owner == "enemy":
 					_attack(u, tu)
+				elif global_pos.y >= HAND_Y:
+					# 蒙德回手：单位回手牌，下一次部署会重放 on_deploy。
+					if battle.recall_unit(u, "player"):
+						_hint.text = UiText.tf("recall_done", [u.display_name])
 				elif line == "front":
 					var moves: Array = battle.legal_moves(u)
 					for m in moves:
@@ -1249,6 +1292,10 @@ func _drag_valid_for(kind: String, u: Unit, eid: String, global_pos: Vector2) ->
 	if kind == "unit":
 		if tu != null and tu.owner == "enemy":
 			return _can_attack(u, tu)
+		# 拖到下方手牌区 = 蒙德「回手」（把单位收回手牌，再部署会重放部署特效）。
+		# 只有蒙德有这个动作：别的国家拖到手牌区就是「取消」，不产生任何效果。
+		if global_pos.y >= HAND_Y:
+			return _nation_id() == "mondstadt" and battle.can_recall(u, "player")
 		return line == "front" and _can_move_to_front(u)
 	if kind == "skill":
 		var e := battle.effect_engine.get_effect(eid)
@@ -1258,6 +1305,14 @@ func _drag_valid_for(kind: String, u: Unit, eid: String, global_pos: Vector2) ->
 			return not sk.is_empty() and bool(sk.get("ready", false))
 		return _scope_ok(sc, tu, u.owner)
 	return false
+
+
+## 当前玩家主国 id（UI 层需要它来判「这个动作只有某国才有」）。
+func _nation_id() -> String:
+	var pack = (battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
+	if typeof(pack) != TYPE_DICTIONARY:
+		return ""
+	return str((pack as Dictionary).get("id", ""))
 
 
 func _on_blank_clicked() -> void:
@@ -1341,6 +1396,11 @@ func _refresh_nation(sheet: Dictionary) -> void:
 	var disp := U(names.get(nid, "nation_none"))
 	_nation_label.text = "%s·%s %d/%d" % [disp, str(st.get("charge_name", "")),
 		int(st.get("charge", 0)), int(st.get("max", 6))]
+	# 「知识池」只在须弥出现（别的国家没有这个公共池，按钮摆着只会误导）。
+	if _akasha_label != null:
+		_akasha_label.visible = nid == "sumeru"
+		if _akasha_label.visible:
+			_akasha_label.text = U("battle_akasha_pool")
 	_set_style_button(_style_a_btn, _style_skill(st, "a"))
 	_set_style_button(_style_b_btn, _style_skill(st, "b"))
 
