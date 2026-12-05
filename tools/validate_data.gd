@@ -46,6 +46,8 @@ const EFFECT_KINDS := [
 	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
 	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
 	"recall", "swap_hand", "tutor_type",
+	# 2026-12-06 P7/P8：夜魂 / 制式装备 / 先遣情报
+	"nightsoul", "equip", "intel_pick",
 ]
 
 

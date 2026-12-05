@@ -87,6 +87,10 @@ var grave: Array = []
 ## 只在**下一个敌方回合**检查，没触发就到回合末作废、**不返还**指挥点。
 const COUNTER_SLOTS := 3
 var counters: Dictionary = {"player": [], "enemy": []}
+## 至冬「制式装备」：每方 2 个槽，给**全军同兵科**加成（不是单个单位）。
+## 每条 {id, name, unit_class, attack, defense}。清空时机：本场不清（装备是长期的）。
+const EQUIP_SLOTS := 2
+var equips: Dictionary = {"player": [], "enemy": []}
 ## 「第几个半回合」。每方回合开始 +1，用来判「下一个敌方回合」——
 ## 不能用 turn（它只在玩家回合 +1），否则玩家埋的反制在同一次敌方回合里就会触发。
 var turn_serial: int = 0
@@ -160,6 +164,7 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	draw_count = {"player": 0, "enemy": 0}
 	discard_count = {"player": 0, "enemy": 0}
 	counters = {"player": [], "enemy": []}
+	equips = {"player": [], "enemy": []}
 	turn_serial = 0
 	_reset_ai_step()
 
@@ -1456,8 +1461,11 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 		})
 	if nu.is_blitz():nu.reset_actions()
 	else:nu.block_actions()
+	# 璃月「重嶂」是国情不是单位属性：只有璃月阵营的单位挨打才累计层数。
+	nu.bulwark_enabled = str(nation_id.get(owner, "")) == "liyue"
 	# 情报：进场时看对手牌库顶 2 张（KARDS Intel）
 	if nu.is_intel():
+		charge_event(owner, "intel")
 		var peek: Array = []
 		var foe_deck: Array = _deck_of(_opposite(owner))
 		for i in range(mini(2, foe_deck.size())):
@@ -1498,6 +1506,17 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 					buffed += 1
 		if buffed > 0:
 			_log("%s的动员：%d 个相邻友军攻击力 +1" % [nu.display_name, buffed])
+	# 至冬「体系作战」：同兵科凑到 2 个即算一个体系成型，推进军令。
+	# 只在「刚好凑到 2」时给，避免每多一个同类就白拿一次。
+	if str(nation_id.get(owner, "")) == "snezhnaya":
+		var same_now := 0
+		for u2 in units_on_board(owner):
+			if u2 != null and u2.hp > 0 and u2.unit_class == nu.unit_class:
+				same_now += 1
+		if same_now == 2:
+			_log("%s的体系作战成形（%s 编成完成）" % [
+				"我方" if owner == "player" else "敌方", nu.unit_class])
+			charge_event(owner, "doctrine")
 	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
 	return true
 
@@ -1702,10 +1721,58 @@ func stat_of(unit:Unit, stat:String) -> int:
 	# 重嶂（璃月专属）：每层攻击 +1、受伤 -1（受伤那半在 Unit.take_damage 里）。
 	if stat == "attack":
 		res += unit.bulwark_bonus()
+	# 至冬「制式装备」：全军同兵科加成（走槽而不是走单个单位）。
+	# 体系作战（同兵科 ≥2 → +1/+1）是至冬专属国情，别国不白给。
+	if unit.owner != "" and str(nation_id.get(unit.owner, "")) == "snezhnaya":
+		res += _doctrine_bonus(unit.owner, unit.unit_class, stat)
+	if unit.owner != "":
+		res += _equip_stat_bonus(unit.owner, unit.unit_class, stat)
+	# 纳塔「夜魂」：承接/传递时直接 +1 攻（夜魂本身记在 Unit.nightsoul）。
+	if stat == "attack":
+		res += unit.nightsoul
 	# 关键词的属性加成（羁绊 / 山地 / 钳击 / 固守），与特效分开算：
 	# 关键词是「卡面上印着的那行字」，特效是「abilities 里挂的」。混在一起调平衡会互相看不见。
 	res += _keyword_stat_bonus(unit, stat)
 	return res
+
+
+## 至冬「制式装备」加成：看槽里有没有同兵科的装备。
+func _equip_stat_bonus(owner: String, unit_class: String, stat: String) -> int:
+	var res := 0
+	for e in equips.get(owner, []):
+		if str(e.get("unit_class", "")) != unit_class:
+			continue
+		res += int(e.get(str(stat), 0))
+	return res
+
+
+## 装上/卸下一件制式装备（槽满 2 就拒绝，返回 false）。AI 与指令卡共用。
+func add_equip(owner: String, spec: Dictionary) -> bool:
+	var slot: Array = equips.get(owner, [])
+	if slot.size() >= EQUIP_SLOTS:
+		_log("%s的制式装备槽已满" % ("我方" if owner == "player" else "敌方"))
+		return false
+	slot.append(spec.duplicate(true))
+	equips[owner] = slot
+	_log("%s装上了「%s」（全体%s +%d攻/+%d防）" % [
+		"我方" if owner == "player" else "敌方", str(spec.get("name", "")),
+		str(spec.get("unit_class", "")), int(spec.get("attack", 0)), int(spec.get("defense", 0))])
+	charge_event(owner, "equip")
+	return true
+
+
+## 体系作战（至冬）：场上同兵科友军 ≥2 个时，全体该兵科 +1 攻 +1 防。
+## 这是 bond（羁绊，单体 +N 攻）的全军版 —— 单体看「有几个同类」，这里看「够不够成编」。
+func _doctrine_bonus(owner: String, unit_class: String, stat: String) -> int:
+	if unit_class == "":
+		return 0
+	var same := 0
+	for u in units_on_board(owner):
+		if u != null and u.hp > 0 and u.unit_class == unit_class:
+			same += 1
+	if same < 2:
+		return 0
+	return 1
 
 
 ## 关键词给的减伤：重甲 N 级 + 己方在场的「集团军旗」光环。
@@ -2099,6 +2166,37 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				return false
 			_log("%s的「%s」召唤了%s" % [who_name, str(e.get("name", "")), summoned.display_name])
 			return true
+		"equip":
+			# 至冬「制式装备」：不是给单个单位，是给全军同兵科加一个槽（走全局分支，
+			# 因为 scope=self 时 src 是总部，而总部在目标循环里会被跳过）。
+			return add_equip(src.owner, {
+				"id": str(e.get("id", "")),
+				"name": str(e.get("name", "")),
+				"unit_class": str(e.get("unit_class", "infantry")),
+				"attack": int(e.get("equip_attack", 1)),
+				"defense": int(e.get("equip_defense", 0)),
+			})
+		"intel_pick":
+			# 至冬「先遣情报」：看对手手牌 2 张，弃其中 1 张。
+			# 玩家没有"选哪张"的交互，所以固定弃最贵的 —— 情报的意义是拆关键牌。
+			var foe_hand: Array = _hand_of(foe)
+			if foe_hand.is_empty():
+				_log("%s的「%s」：对手没有手牌" % [who_name, str(e.get("name", ""))])
+				return false
+			var shown: Array = []
+			for i in range(mini(2, foe_hand.size())):
+				shown.append((foe_hand[i] as Card).display_name)
+			var pick: Card = foe_hand[0]
+			for c2 in foe_hand:
+				if int(c2.cost) > int(pick.cost):
+					pick = c2
+			foe_hand.erase(pick)
+			_discard_of(foe).append(pick)
+			_note_discard(foe)
+			_log("%s的「%s」：看到对手手牌 %s，弃掉「%s」" % [
+				who_name, str(e.get("name", "")), "、".join(shown), pick.display_name])
+			charge_event(src.owner, "intel")
+			return true
 	var targets := _effect_targets(src, scope, extra)
 	if targets.is_empty():
 		return false
@@ -2109,6 +2207,8 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 			"damage":
 				var dealt: int = t.take_damage(value)
 				_log("%s的「%s」对%s造成 %d 点伤害" % [who_name, str(e.get("name", "")), t.display_name, dealt])
+				if dealt > 0:
+					_note_damaged(t, dealt)
 			"heal":
 				t.heal(value)
 				_log("%s的「%s」为%s恢复 %d 点生命" % [who_name, str(e.get("name", "")), t.display_name, value])
@@ -2192,6 +2292,15 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				t.advocate += maxi(1, value)
 				_log("%s的「%s」为%s添加辩护（抵挡 %d 次伤害）" % [who_name, str(e.get("name", "")), t.display_name, t.advocate])
 				charge_event(src.owner, "advocate")
+			"nightsoul":
+				# 纳塔「夜魂承接/传递」：给单位挂 1 点夜魂（+1 攻，阵亡还 1 魂火）。
+				# 上限 2 点，防止把魂火全堆成一个免疫级大哥。
+				if t.is_hq or t.nightsoul >= 2:
+					continue
+				t.nightsoul += maxi(1, value)
+				_log("%s的「%s」把夜魂传给%s（夜魂 %d）" % [
+					who_name, str(e.get("name", "")), t.display_name, t.nightsoul])
+				charge_event(src.owner, "nightsoul")
 			"mark":
 				t.marked = maxi(1, value)
 				_log("%s的「%s」对%s立案" % [who_name, str(e.get("name", "")), t.display_name])
@@ -2398,7 +2507,12 @@ func _resurrect_one(owner: String, caption: String) -> bool:
 	# 1 血复活：max_hp 也跟着压到 1，否则下一次治疗会把它回满
 	nu.max_hp = 1
 	nu.hp = 1
-	nu.block_actions()
+	nu.bulwark_enabled = str(nation_id.get(owner, "")) == "liyue"
+	# 用户定稿：还魂诗是「部署」—— 吃 blitz、吃部署特效，但否则吃召唤失调。
+	if nu.is_blitz():
+		nu.reset_actions()
+	else:
+		nu.block_actions()
 	board.place(nu, _line_of(owner), slot)
 	_log("%s的「%s」让%s以 1 点生命归来" % ["我方" if owner == "player" else "敌方", caption, nu.display_name])
 	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
@@ -2503,7 +2617,8 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	# 烟幕（用户 2026-12-06 定稿的 KARDS 语义）：单位带 smoke 标记时不能被攻击，
 	# 但**指令卡照样能指向它**，而且它一旦攻击 / 放技能 / 移动就自己掉烟幕。
 	# 标记存在 Unit.smoke（不是 keywords），因为它是会被消耗的状态而不是卡面词条。
-	if target.smoke: return false
+	# 穿烟（pierce_smoke）：锁国令的专属解 —— 只有带这个词条的单位能打烟幕中的单位。
+	if target.smoke and not attacker.has_keyword("pierce_smoke"): return false
 	# 隐蔽：不能被主动选为目标（KARDS Covert）
 	if target.is_covert() and not attacker.ignores_target(): return false
 	_spend(attacker.owner,attacker.operation_cost)
@@ -2554,6 +2669,7 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		_apply_aura(target,attacker.element,1.0,attacker)
 	else : _log("%s攻击%s,伤害被免疫"%[attacker.display_name,target.display_name])
 	if disc > 0:
+		_note_damaged(target, disc)
 		_dispatch_effects(target, EffectEngine.TRIGGER_ON_DAMAGED, {"target": attacker})
 	if target.is_hq:
 		return true
@@ -2565,6 +2681,7 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			_apply_aura(attacker,target.element,1.0,target)
 		else : _log("%s攻击%s,伤害被免疫"%[target.display_name,attacker.display_name])
 		if rdisc > 0:
+			_note_damaged(attacker, rdisc)
 			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DAMAGED, {"target": target})
 		if attacker.hp <= 0:
 			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DESTROYED)
@@ -2579,6 +2696,22 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		_remove_unit(target)
 		_log("%s退场"%target.display_name)
 	return true
+
+
+## 记录「一个单位挨了实战伤害但还活着」——璃月「守约」国情值 + 重嶂战报都挂这里。
+## 只统计活着的情况：死了的走 _remove_unit_impl（那边记 ally_death）。
+func _note_damaged(u: Unit, dealt: int) -> void:
+	if u == null or dealt <= 0:
+		return
+	if u.is_hq:
+		return
+	# 重嶂是 Unit.take_damage 里自动涨的，这里只负责把「拿到了」说给玩家看。
+	if u.bulwark_gained:
+		u.bulwark_gained = false
+		_log("%s的「重嶂」凝聚成形（%d 层：受伤 -%d、攻击 +%d）" % [
+			u.display_name, u.bulwark, u.bulwark_bonus(), u.bulwark_bonus()])
+	if u.hp > 0:
+		charge_event(u.owner, "survive")
 
 
 ## 记一次「弃牌」并推进须弥「每弃 2 张 +1 知识」。
@@ -2657,6 +2790,10 @@ func _remove_unit_impl(u: Unit) -> void:
 			"operation_cost": u.operation_cost, "count": 1,
 		}
 	grave.append({"owner": u.owner, "card": spec, "name": u.display_name})
+	# 纳塔「夜魂」：承接了夜魂的单位阵亡，魂火回到总部（剧情里是"魂归圣火"）。
+	if u.nightsoul > 0:
+		_log("%s阵亡，夜魂归火（魂火 +%d）" % [u.display_name, u.nightsoul])
+		charge_event(u.owner, "nightsoul_return", u.nightsoul)
 	charge_event(u.owner, "ally_death")
 
 

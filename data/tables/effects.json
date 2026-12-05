@@ -11896,12 +11896,11 @@
     {
       "id": "nat_natlan_b",
       "name": "夜魂传递",
-      "desc": "主动（1 费，每回合一次）：一个友军攻击力 +1、生命上限 +1。",
+      "desc": "主动（1 费，每回合一次）：把夜魂传给一个友军（攻击 +1；阵亡时归还 1 点魂火）。",
       "trigger": "active",
       "scope": "friendly_unit",
-      "kind": "stat_mod",
+      "kind": "nightsoul",
       "value": 1,
-      "stat": "attack",
       "value_defense": 1,
       "cost": 1,
       "once_per_turn": true,
@@ -12065,6 +12064,35 @@
         }
       ],
       "src": "本项目（稻妻锁国令）"
+    },
+    {
+      "id": "nat_snezhnaya_c",
+      "name": "制式装备·步兵",
+      "desc": "主动（1 费，每回合一次）：全军步兵获得 +1 攻（占 1 个装备槽，最多 2 件）。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "equip",
+      "value": 1,
+      "implemented": true,
+      "src": "本项目（至冬军械）",
+      "cost": 1,
+      "once_per_turn": true,
+      "unit_class": "infantry",
+      "equip_attack": 1,
+      "equip_defense": 0
+    },
+    {
+      "id": "nat_snezhnaya_d",
+      "name": "先遣情报",
+      "desc": "主动（2 费，每回合一次）：查看对手手牌 2 张，弃掉其中最贵的一张。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "intel_pick",
+      "value": 1,
+      "implemented": true,
+      "src": "本项目（至冬情报网）",
+      "cost": 2,
+      "once_per_turn": true
     }
   ]
 }

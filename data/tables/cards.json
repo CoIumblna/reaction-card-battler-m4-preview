@@ -14296,6 +14296,36 @@
       "nation": "inazuma",
       "desc": "",
       "src": "本项目（稻妻）"
+    },
+    {
+      "id": "o_snez_equip",
+      "name": "制式装备·步兵",
+      "type": "order",
+      "cost": 1,
+      "element": "ice",
+      "effect": "nat_snezhnaya_c",
+      "nation": "snezhnaya",
+      "rarity": "standard",
+      "limit": 3,
+      "desc": "全军步兵 +1 攻（占 1 个装备槽，最多 2 件）。",
+      "src": "本项目（至冬军械）",
+      "count": 1,
+      "kind": "stat_mod"
+    },
+    {
+      "id": "o_snez_intel",
+      "name": "先遣情报",
+      "type": "order",
+      "cost": 2,
+      "element": "ice",
+      "effect": "nat_snezhnaya_d",
+      "nation": "snezhnaya",
+      "rarity": "standard",
+      "limit": 3,
+      "desc": "查看对手手牌 2 张，弃掉其中最贵的一张。",
+      "src": "本项目（至冬情报网）",
+      "count": 1,
+      "kind": "draw"
     }
   ]
 }

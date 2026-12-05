@@ -123,6 +123,9 @@
     "counter_armed": "已发动「%s」（%d 点）—— 只在下一个敌方回合生效",
     "counter_disarmed": "「%s」已关闭，指挥点已返还",
     "counter_full": "反制席已满（%d/%d）",
-    "counter_no_energy": "「%s」需要 %d 点指挥点"
+    "counter_no_energy": "「%s」需要 %d 点指挥点",
+    "kw_pierce_smoke": "穿烟",
+    "nation_field_slot": "场地",
+    "battle_equip": "装备"
   }
 }

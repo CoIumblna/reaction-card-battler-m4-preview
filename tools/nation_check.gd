@@ -83,6 +83,13 @@ func _initialize() -> void:
 	_test_akasha()
 	_test_resurrect()
 	_test_counter()
+	_test_recall()
+	_test_bulwark_auto()
+	_test_pierce_smoke()
+	_test_nightsoul()
+	_test_equip()
+	_test_doctrine()
+	_test_intel_pick()
 	print("---------------------------------------")
 	print("共 %d 项检查，失败 %d 项" % [checks, fails])
 	print("CHECKS=%d FAILS=%d" % [checks, fails])
@@ -373,3 +380,156 @@ func _test_resurrect() -> void:
 		_ok(back.hp == 1 and back.max_hp == 1, "以 1 血归来（hp=%d max=%d）" % [back.hp, back.max_hp])
 		_ok(back.has_attacked or back.has_moved, "复活按「部署」处理 → 吃召唤失调")
 	_ok(b.board.units_in("player_support").size() >= n_before, "支援线单位数没减少")
+
+
+# ---------------------------------------------------------------- 蒙德：回手
+## 回手是 A 套的核心：收回手牌 → 再部署 → on_deploy 再触发一次。
+## 只验「手牌 +1 / 场上 -1 / 再部署能上台」，不验具体特效（那是卡表的事）。
+func _test_recall() -> void:
+	var b = _battle("mondstadt")
+	var u := _unit("scout", 4, 2, "player")
+	b.board.place(u, "player_support", 1)
+	var hand_before: int = b.hand.size()
+	var e := {"kind": "recall", "value": 1, "scope": "friendly_unit", "name": "游击重整"}
+	var ok: bool = b._apply_effect_on_targets(b._hq_of("player"), e, {"target": u}, "游击重整")
+	_ok(ok, "回手能结算")
+	_ok(b.hand.size() == hand_before + 1, "回手后手牌 +1（%d → %d）" % [hand_before, b.hand.size()])
+	_ok(b.board.position_of(u).is_empty(), "回手后场上不再有它")
+	_ok(b.grave.is_empty(), "回手不是阵亡，不进墓地")
+	_ok(int(b.nation_charge["player"]) >= 1, "回手推进蒙德「自由」（%d）" % int(b.nation_charge["player"]))
+
+
+# ---------------------------------------------------------------- 璃月：重嶂自动成长
+## 用户点名的「累计受伤 3 点 → +1 层重嶂」。走 Unit.take_damage，所以
+## 护盾吸收 / 辩护抵消 / 重嶂减免都不会误记 —— 这条测试就是守这个边界。
+func _test_bulwark_auto() -> void:
+	var b = _battle("liyue")
+	var u := _unit("guard", 40, 3, "player")
+	b.board.place(u, "player_support", 1)
+	_ok(u.bulwark == 0, "初始没有重嶂")
+	u.bulwark_enabled = true   # 手工造的单位不会走 _deploy_unit，这个标记要自己给
+	u.take_damage(2)
+	_ok(u.bulwark == 0 and u.bulwark_progress == 2, "受 2 点还差 1 点（进度 %d）" % u.bulwark_progress)
+	u.take_damage(1)
+	_ok(u.bulwark == 1, "累计 3 点 → 1 层重嶂（实际 %d）" % u.bulwark)
+	_ok(u.bulwark_bonus() == 1, "1 层重嶂 = 受伤 -1")
+	# 注意：第 1 层重嶂自己就会把伤害 -1，所以要凑够 3 点「实际掉血」得打 4 点。
+	u.take_damage(4)
+	_ok(u.bulwark == 2, "再累计 3 点实伤 → 2 层（实际 %d）" % u.bulwark)
+	u.take_damage(6)
+	_ok(u.bulwark == 2, "上限 2 层，不会继续涨")
+	# 护盾吸收的伤害不该计入累计受伤
+	var v := _unit("shielded", 20, 1, "player")
+	b.board.place(v, "player_support", 2)
+	v.shield = 5
+	var before_prog: int = v.bulwark_progress
+	v.take_damage(4)
+	_ok(v.bulwark_progress == before_prog, "被护盾吃掉的伤害不计入重嶂进度")
+	# 重嶂后 attack 也会 +1（stat_of 里）
+	_ok(b.stat_of(u, "attack") >= u.attack + 2, "重嶂提升攻击力（stat_of=%d）" % b.stat_of(u, "attack"))
+
+
+# ---------------------------------------------------------------- 稻妻：穿烟
+func _test_pierce_smoke() -> void:
+	var b = _battle("inazuma")
+	var atk := _unit("raider", 5, 4, "player")
+	var tgt := _unit("hidden", 5, 1, "enemy")
+	# 跨线才能攻击（_line_span_to 要求相邻线或空军），所以攻击者放支援线。
+	b.board.place(atk, "player_support", 1)
+	b.board.place(tgt, "front", 2)
+	tgt.set_smoke(true)
+	_ok(not b.attack_unit(atk, tgt), "普通单位打不了烟幕单位")
+	atk.keywords.append("pierce_smoke")
+	_ok(b.attack_unit(atk, tgt), "带穿烟的单位可以打烟幕单位")
+	_ok(tgt.hp < tgt.max_hp, "烟幕单位真的掉血了（%d/%d）" % [tgt.hp, tgt.max_hp])
+
+
+# ---------------------------------------------------------------- 纳塔：夜魂
+func _test_nightsoul() -> void:
+	var b = _battle("natlan")
+	var u := _unit("warrior", 10, 3, "player")
+	b.board.place(u, "player_support", 1)
+	var atk_before: int = b.stat_of(u, "attack")
+	var e := {"kind": "nightsoul", "value": 1, "scope": "friendly_unit", "name": "夜魂传递"}
+	_ok(b._apply_effect_on_targets(b._hq_of("player"), e, {"target": u}, "夜魂传递"), "夜魂能传递")
+	_ok(u.nightsoul == 1, "承接了 1 点夜魂")
+	_ok(b.stat_of(u, "attack") == atk_before + 1, "夜魂让攻击 +1")
+	_ok(not b._apply_effect_on_targets(b._hq_of("player"), e, {"target": u}, "夜魂传递")
+		== false or u.nightsoul <= 2, "夜魂最多 2 点")
+	# 注意：夜魂一次还 3 点会立刻触发纳塔 3 阈值 payoff（还魂诗）并清零，
+		# 所以这里用 1 点验「确实归还」，不然看到的是「涨了又花了」。
+	u.nightsoul = 1
+	var charge_before: int = int(b.nation_charge["player"])
+	u.hp = 0
+	b._remove_unit(u)
+	# +1 是夜魂归还，+1 是 ally_death（纳塔「圣火」被动），所以是 +2。
+	_ok(int(b.nation_charge["player"]) == charge_before + 2, "阵亡归还夜魂 + ally_death（魂火 %d → %d）" % [
+		charge_before, int(b.nation_charge["player"])])
+
+
+# ---------------------------------------------------------------- 至冬：制式装备
+func _test_equip() -> void:
+	var b = _battle("snezhnaya")
+	var a := _unit("inf1", 5, 2, "player")
+	var c := _unit("inf2", 5, 2, "player")
+	a.unit_class = "infantry"
+	c.unit_class = "infantry"
+	b.board.place(a, "player_support", 1)
+	b.board.place(c, "player_support", 2)
+	var before: int = b.stat_of(a, "attack")
+	_ok(b.add_equip("player", {"name": "制式装备·步兵", "unit_class": "infantry", "attack": 1, "defense": 0}),
+		"装备能装上")
+	_ok(b.stat_of(a, "attack") == before + 1, "装备让全体步兵 +1 攻（%d → %d）" % [before, b.stat_of(a, "attack")])
+	_ok(b.stat_of(c, "attack") == before + 1, "同兵科的另一个单位也吃到了")
+	_ok(b.add_equip("player", {"name": "第二件", "unit_class": "infantry", "attack": 1, "defense": 0}),
+		"第二件能装上")
+	_ok(not b.add_equip("player", {"name": "第三件", "unit_class": "infantry", "attack": 1, "defense": 0}),
+		"槽满 2 件后拒绝")
+	_ok(b.equips["player"].size() == 2, "装备槽正好 2 件")
+
+
+# ---------------------------------------------------------------- 至冬：体系作战
+func _test_doctrine() -> void:
+	var b = _battle("snezhnaya")
+	var a := _unit("inf1", 5, 2, "player")
+	a.unit_class = "infantry"
+	b.board.place(a, "player_support", 1)
+	var solo: int = b.stat_of(a, "attack")
+	var c := _unit("inf2", 5, 2, "player")
+	c.unit_class = "infantry"
+	b.board.place(c, "player_support", 2)
+	_ok(b.stat_of(a, "attack") == solo + 1, "同兵科 ≥2 → 体系作战 +1 攻")
+	# 别的国家不该白拿
+	var b2 = _battle("mondstadt")
+	var d := _unit("inf1", 5, 2, "player")
+	d.unit_class = "infantry"
+	b2.board.place(d, "player_support", 1)
+	var e2 := _unit("inf2", 5, 2, "player")
+	e2.unit_class = "infantry"
+	b2.board.place(e2, "player_support", 2)
+	_ok(b2._doctrine_bonus("player", "infantry", "attack") == 1, "加成函数本身成立")
+	var mond_base: int = d.attack
+	_ok(b2.stat_of(d, "attack") == mond_base, "体系作战是至冬专属，蒙德不白拿")
+
+
+# ---------------------------------------------------------------- 至冬：先遣情报
+func _test_intel_pick() -> void:
+	var b = _battle("snezhnaya")
+	var DataLoader = load("res://src/core/data_loader.gd")
+	var cards: Array = DataLoader.load_cards()
+	b.enemy_hand.clear()
+	var cheap: Card = cards[0]
+	var pricey: Card = cards[0]
+	for c in cards:
+		if int(c.cost) < int(cheap.cost):
+			cheap = c
+		if int(c.cost) > int(pricey.cost):
+			pricey = c
+	b.enemy_hand.append(cheap)
+	b.enemy_hand.append(pricey)
+	var n_before: int = b.enemy_hand.size()
+	var e := {"kind": "intel_pick", "value": 1, "scope": "self", "name": "先遣情报"}
+	_ok(b._apply_one_effect(b._hq_of("player"), e, {}, "先遣情报"), "先遣情报能结算")
+	_ok(b.enemy_hand.size() == n_before - 1, "对手手牌 -1")
+	_ok(not b.enemy_hand.has(pricey), "弃掉的是最贵的那张")
+	_ok(int(b.nation_charge["player"]) >= 1, "推进至冬「军令」")

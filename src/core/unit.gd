@@ -52,6 +52,20 @@ var bulwark: int = 0
 var advocate: int = 0
 ## 被传唤 / 立案的回合数（枫丹）：>0 表示「已在案」，有罪判决只能打这样的人。
 var marked: int = 0
+## 累计受伤（璃月「契约」国情值与重嶂的前置）。只统计真掉到 HP 上的伤害。
+var damage_taken: int = 0
+## 距下一层重嶂还差几点（璃月：每累计受 3 点伤得 1 层，最多 2 层）。
+var bulwark_progress: int = 0
+## 这个单位是否适用「重嶂」自动成长。**必须由 Battle 按国家打标**：
+## 重嶂是璃月专属国情，别的国家的单位挨打也会累计，那就不是专属了。
+## Unit 自己不知道 battle/nation，所以不能在这里判断。
+var bulwark_enabled: bool = false
+## 刚刚拿到一层重嶂（battle 读它打一次战报，然后清掉；Unit 自己不打日志）。
+var bulwark_gained: bool = false
+## 夜魂（纳塔）：>0 表示该单位承接了夜魂，攻击力已 +1；阵亡时把魂火还给总部。
+var nightsoul: int = 0
+## 是否已经用过「还魂诗」（纳塔：一个单位本场只能被还魂一次）。
+var reborn_once: bool = false
 
 var buffs: Array[Buff] = []
 
@@ -97,6 +111,9 @@ static func from_dict(d: Dictionary) -> Unit:
 	newu.bulwark = int(d.get("bulwark", 0))
 	newu.advocate = int(d.get("advocate", 0))
 	newu.marked = int(d.get("marked", 0))
+	newu.damage_taken = int(d.get("damage_taken", 0))
+	newu.bulwark_progress = int(d.get("bulwark_progress", 0))
+	newu.nightsoul = int(d.get("nightsoul", 0))
 	newu.fired_effects.clear()
 	for f in d.get("fired_effects", []):
 		newu.fired_effects.append(str(f))
@@ -140,6 +157,17 @@ func take_damage(amount: int) -> int:
 		shield = 0
 		hp -= amount
 		hp = max(0,hp)
+		# 【璃月·契约】累计受伤 3 点 → 1 层重嶂（最多 2 层）。
+		# 放在这里而不是 battle 的 6 个伤害入口，是因为「受了多少伤」只有这里知道真值
+		# （护盾吸收、辩护抵消、重嶂减免都已经算过，进不来就不会误记）。
+		# 总部不吃重嶂（HQ 没有 bulwark 语义），所以跳过 is_hq。
+		if bulwark_enabled and not is_hq and bulwark < 2:
+			damage_taken += amount
+			bulwark_progress += amount
+			while bulwark_progress >= 3 and bulwark < 2:
+				bulwark_progress -= 3
+				bulwark += 1
+				bulwark_gained = true
 		return amount
 
 

@@ -274,6 +274,10 @@
         {
           "event": "sacrifice",
           "value": 2
+        },
+        {
+          "event": "nightsoul_return",
+          "value": 1
         }
       ],
       "payoffs": [
@@ -318,6 +322,10 @@
         },
         {
           "event": "intel",
+          "value": 1
+        },
+        {
+          "event": "doctrine",
           "value": 1
         }
       ],
