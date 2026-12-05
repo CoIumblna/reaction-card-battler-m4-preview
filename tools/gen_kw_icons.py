@@ -179,6 +179,14 @@ def gear(d, cx=C, cy=C):
               fill=(255, 255, 255, 255))
 
 
+def spark(d, cx=C, cy=C):
+    """技能星光（单位主动技能可用时亮起）。四角星 + 中心点。"""
+    pts = [(cx, cy - 7), (cx + 2.2, cy - 2.2), (cx + 7, cy),
+           (cx + 2.2, cy + 2.2), (cx, cy + 7), (cx - 2.2, cy + 2.2),
+           (cx - 7, cy), (cx - 2.2, cy - 2.2)]
+    d.polygon(pts, fill=(255, 255, 255, 225), outline=(255, 255, 255, 255))
+
+
 # 词条 id -> 画法
 KW = {
     'blitz': lambda d: bolt(d),
@@ -211,6 +219,7 @@ ST = {
     'attach': lambda d: drop(d),
     'heal': lambda d: plus(d),
     'death': lambda d: star(d, r=5),
+    'skill': lambda d: spark(d),
 }
 
 

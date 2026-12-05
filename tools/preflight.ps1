@@ -359,6 +359,25 @@ if (-not (Test-Path $skCheck)) {
     }
 }
 
+# ---------------------------------------------------------------- 8g. 战场单位块
+$sectionTitle = "[8g] 战场单位块（不写字，全靠图标）"
+$tileCheck = Join-Path $ProjectRoot "tools\tile_check.gd"
+if (-not (Test-Path $tileCheck)) {
+    Say-Info "还没有 tools/tile_check.gd，跳过"
+} else {
+    $tlout = & $Godot --headless --path $ProjectRoot --script res://tools/tile_check.gd 2>&1 | Out-String
+    if ($tlout.Contains("PASS") -and (-not $tlout.Contains("[FAIL]")) -and (-not $tlout.Contains("SCRIPT ERROR"))) {
+        $m = [regex]::Match($tlout, "共 (\d+) 项检查")
+        $cnt = if ($m.Success) { $m.Groups[1].Value } else { "?" }
+        Say-Ok ("战场单位块 {0} 项全通过（技能/词条图标、花费亮暗、攻防数字）" -f $cnt)
+    } else {
+        Say-Fail "tools/tile_check.gd 没过 —— 战场单位上的图标或数值显示不对"
+        Show-Section
+        Write-Host $tlout
+        Say-Info "手动跑：& `$g --headless --path . --script res://tools/tile_check.gd"
+    }
+}
+
 # ---------------------------------------------------------------- 8c. 演出层
 $sectionTitle = "[8c] 演出层（动画只是事后演出，关掉后数据一模一样）"
 $fxSmoke = Join-Path $ProjectRoot "tools\fx_smoke.gd"

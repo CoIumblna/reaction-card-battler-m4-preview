@@ -443,6 +443,15 @@ func _refresh() -> void:
 	_hand_view.call("refresh", sheet, sel, hand_ctl.get("mulligan_picked"))
 
 	var selected_unit: Unit = board_ctl.get("selected")
+	# 主动技能的亮暗要全局能量 + 本回合已用记录，只有 battle 知道 ——
+	# 这里算好交给棋盘视图，单位块自己不去读 battle（分层边界）。
+	var skill_units: Array = []
+	for u in battle.units_on_board("player"):
+		for sk in battle.active_skills_of(u):
+			if bool(sk.get("ready", false)):
+				skill_units.append(u)
+				break
+	_board_view.call("set_skill_ready", skill_units)
 	_board_view.call("refresh", sheet, moves, attacks, selected_unit)
 
 	var log_text: String = str(sheet.get("log", ""))
@@ -968,9 +977,9 @@ func _on_drag_released(global_pos: Vector2, _button: int) -> void:
 	else:
 		match kind:
 			"skill":
-				var before := battle.snapshot()
+				var before := _fx_state()
 				if battle.use_unit_active(u, eid, tu):
-					_animate(before, battle.snapshot(), tu)
+					_animate(before, _fx_state(), tu)
 					_skill_flash(u)
 			"unit":
 				if tu != null and tu.owner == "enemy":
@@ -1042,7 +1051,7 @@ func _on_hq_skill() -> void:
 	var ids: Array = sheet.get("player_hq_abilities", [])
 	if ids.is_empty():
 		return
-	var before := battle.snapshot()
+	var before := _fx_state()
 	var eff: Dictionary = battle.effect_engine.get_effect(str(ids[0]))
 	var target: Unit = null
 	if str(eff.get("kind", "")) == "damage":
@@ -1052,7 +1061,7 @@ func _on_hq_skill() -> void:
 		battle.use_hq_active("player", str(ids[0]), target)
 	else:
 		battle.use_hq_active("player", str(ids[0]), null)
-	_animate(before, battle.snapshot(), target)
+	_animate(before, _fx_state(), target)
 	var hq_pos: Vector2 = _board_view.call("cell_center", "player_support", 0)
 	if hq_pos != Vector2.ZERO:
 		_fx_layer.call("skill", _to_fx(hq_pos), UiTheme.ACCENT)
@@ -1081,21 +1090,21 @@ func _play(card: Card, target: Unit) -> void:
 	if card == null:
 		return
 	_pin_card(null)   # 牌已经出去了，牌效预览随之收起
-	var before := battle.snapshot()
+	var before := _fx_state()
 	if card.type == "unit":
 		battle.play_card(card, battle.player)
 	else:
 		battle.play_card(card, target)
-	_animate(before, battle.snapshot(), target)
+	_animate(before, _fx_state(), target)
 
 
 func _move(u: Unit, line: String, index: int) -> void:
 	if u == null:
 		return
-	var before := battle.snapshot()
+	var before := _fx_state()
 	var from: Vector2 = _board_view.call("unit_center", u, (before.get("lines", {}) as Dictionary))
 	battle.move_unit(u, line, index)
-	var after := battle.snapshot()
+	var after := _fx_state()
 	_animate(before, after, u)
 	var to: Vector2 = _board_view.call("unit_center", u, (after.get("lines", {}) as Dictionary))
 	if from != Vector2.ZERO and to != Vector2.ZERO:
@@ -1105,11 +1114,11 @@ func _move(u: Unit, line: String, index: int) -> void:
 func _attack(a: Unit, t: Unit) -> void:
 	if a == null or t == null:
 		return
-	var before := battle.snapshot()
+	var before := _fx_state()
 	var from: Vector2 = _board_view.call("unit_center", a, (before.get("lines", {}) as Dictionary))
 	var to: Vector2 = _board_view.call("unit_center", t, (before.get("lines", {}) as Dictionary))
 	battle.attack_unit(a, t)
-	_animate(before, battle.snapshot(), t)
+	_animate(before, _fx_state(), t)
 	if from != Vector2.ZERO and to != Vector2.ZERO:
 		_fx_layer.call("attack", _to_fx(from), _to_fx(to),
 			UiTheme.element_color(str(t.element)))
@@ -1129,39 +1138,37 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 		return
 	var bl: Dictionary = before.get("lines", {})
 	var al: Dictionary = after.get("lines", {})
+	var bhp: Dictionary = before.get("hp", {})
+	var bsh: Dictionary = before.get("shield", {})
+	var ahp: Dictionary = after.get("hp", {})
+	var ash: Dictionary = after.get("shield", {})
 
-	# ---- 同一格：掉血 / 护盾
-	for line in al.keys():
-		var aarr: Array = al[line]
-		var barr: Array = bl.get(line, [])
-		for i in range(aarr.size()):
-			var au = aarr[i]
-			if au == null:
-				continue
-			var bu = barr[i] if i < barr.size() else null
-			var pos: Vector2 = _to_fx(_board_view.call("cell_center", str(line), i))
-			if bu != null and bu == au:
-				var dhp: int = int(bu.hp) - int(au.hp)
-				if dhp > 0:
-					_fx_layer.call("damage", pos, dhp)
-				var dsh: int = int(au.shield) - int(bu.shield)
-				if dsh > 0:
-					_fx_layer.call("shield", pos, dsh)
-			elif bu == null and au != null and not au.is_hq:
-				# 新上场的单位：从手牌区飞过来
+	# ---- 按「单位身份」对账，不按格子下标。
+	# 战线现在是居中排布、没有固定格子，用坐落下标取坐标会把数字飘到错的地方。
+	var before_units: Array = _units_in(bl)
+	var after_units: Array = _units_in(al)
+
+	for au in after_units:
+		var pos: Vector2 = _unit_fx_pos(au, al)
+		if not before_units.has(au):
+			# 新上场的单位：从手牌区飞过来
+			if not au.is_hq:
 				_fx_layer.call("card_fly", Vector2(640, 700), pos,
 					UiTheme.element_color(str(au.element)))
+			continue
+		var dhp: int = int(bhp.get(au, ahp.get(au, 0))) - int(ahp.get(au, 0))
+		if dhp > 0:
+			_fx_layer.call("damage", pos, dhp)
+		var dsh: int = int(ash.get(au, 0)) - int(bsh.get(au, 0))
+		if dsh > 0:
+			_fx_layer.call("shield", pos, dsh)
 
-	# ---- 旧位置有、新位置没有 → 阵亡
-	for line in bl.keys():
-		var barr2: Array = bl[line]
-		for i in range(barr2.size()):
-			var bu2 = barr2[i]
-			if bu2 == null or bu2.is_hq:
-				continue
-			if not _unit_still_on_board(al, bu2):
-				var p2: Vector2 = _to_fx(_board_view.call("cell_center", str(line), i))
-				_fx_layer.call("death", p2)
+	# ---- 阵亡：旧快照里有、新快照里没有
+	for bu in before_units:
+		if bu.is_hq or after_units.has(bu):
+			continue
+		var p2: Vector2 = _unit_fx_pos(bu, bl)
+		_fx_layer.call("death", p2)
 
 	# ---- 反应：日志增量里找 reaction 名字（名字来自数据表，不写死）
 	var new_lines: Array = []
@@ -1171,7 +1178,7 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 		new_lines.append(str(all_lines[i]))
 	if new_lines.is_empty():
 		return
-	var react_name := _reaction_name_in(new_lines)
+	var react_name: String = _reaction_name_in(new_lines)
 	if react_name != "":
 		var p3: Vector2 = Vector2(640, 400)
 		if focus != null:
@@ -1190,13 +1197,44 @@ func _reaction_name_in(lines: Array) -> String:
 	return ""
 
 
-func _unit_still_on_board(lines: Dictionary, u: Unit) -> bool:
+## 演出用的「值快照」：snapshot() 里的 Unit 是活的（board.unit_at 直接返回对象），
+## 两帧之间同一个对象读到的 hp 已经变了，所以这里必须把数值抄出来。
+func _fx_state() -> Dictionary:
+	var sheet := battle.snapshot()
+	var hp: Dictionary = {}
+	var sh: Dictionary = {}
+	var lines: Dictionary = sheet.get("lines", {})
 	for line in lines.keys():
 		var arr: Array = lines[line]
 		for x in arr:
-			if x == u:
-				return true
-	return false
+			if x is Unit:
+				hp[x] = int((x as Unit).hp)
+				sh[x] = int((x as Unit).shield)
+	return {
+		"lines": lines,
+		"hp": hp,
+		"shield": sh,
+		"log_lines": (sheet.get("log_lines", []) as Array).duplicate(),
+	}
+
+
+## 快照里所有非空单位（展平三条线）。
+func _units_in(lines: Dictionary) -> Array:
+	var out: Array = []
+	for line in lines.keys():
+		var arr: Array = lines[line]
+		for x in arr:
+			if x is Unit:
+				out.append(x)
+	return out
+
+
+## 单位在演出层坐标系里的中心；取不到就退回棋盘中心（宁可能偏，也不要不显示）。
+func _unit_fx_pos(u: Unit, lines: Dictionary) -> Vector2:
+	var p: Vector2 = _board_view.call("unit_center", u, lines)
+	if p == Vector2.ZERO:
+		return Vector2(640, 400)
+	return _to_fx(p)
 
 
 ## sheet + legal_targets（手牌卡 → 可打目标）。
@@ -1228,18 +1266,18 @@ func _process(delta: float) -> void:
 		_ai_accum += delta
 		if _ai_accum >= AI_STEP_INTERVAL:
 			_ai_accum = 0.0
-			var b0 := battle.snapshot()
+			var b0 := _fx_state()
 			battle.ai_step()
-			_animate(b0, battle.snapshot())
+			_animate(b0, _fx_state())
 			_refresh()
 		return
 	if st == "ai_busy":
 		_ai_accum += delta
 		if _ai_accum >= AI_STEP_INTERVAL:
 			_ai_accum = 0.0
-			var b1 := battle.snapshot()
+			var b1 := _fx_state()
 			turn_ctl.call("next_action", battle)
-			_animate(b1, battle.snapshot())
+			_animate(b1, _fx_state())
 			_refresh()
 			return
 	# 玩家回合且没结束：只在「有新日志」时重画（避免每帧重建手牌）

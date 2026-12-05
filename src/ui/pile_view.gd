@@ -133,7 +133,9 @@ func _make_cell(card: Card) -> Control:
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(stack)
 
-	var path := CardView.ART_DIR + str(card.id) + ".png"
+	var path := CardView.full_path_of({"id": card.id})
+	if not ResourceLoader.exists(path):
+		path = CardView.ART_DIR + str(card.id) + ".png"
 	if ResourceLoader.exists(path):
 		var res := load(path)
 		if res is Texture2D:

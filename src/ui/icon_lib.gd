@@ -45,6 +45,7 @@ const ST_ICON := {
 	"attach": "attach",
 	"heal": "heal",
 	"death": "death",
+	"skill": "skill",
 }
 
 static var _cache: Dictionary = {}

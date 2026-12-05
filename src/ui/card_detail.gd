@@ -13,9 +13,11 @@ extends Control
 
 signal close_requested()
 
-const PANEL_W := 700.0
+const PANEL_W := 780.0
+## 左侧卡面框：400x600 等比缩到 300x450（2:3）
+const CARD_W_PX := Vector2(300, 450)
 ## 固定高度：卡片说明最多 3~4 行，再长就在右列里滚动，不撑高整块浮层。
-const PANEL_H := 336.0
+const PANEL_H := 500.0
 
 var _info = null            # CardInfo 实例
 var _card_id: String = ""
@@ -63,11 +65,9 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", 14)
 	_panel.add_child(row)
 
-	# 左：卡图
-	# 卡图是 368x300 的横向画带，框也按这个比例给（312x254），
-	# 等比显示时才刚好铺满；给竖框会缩成中间一小块。
+	# 左：整张成品卡面（KARDS 卡框 + 立绘合成，400x600 = 2:3）
 	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(312, 254)
+	frame.custom_minimum_size = CARD_W_PX
 	# 不参与纵向拉伸：否则 HBox 会把它拉到整列高，卡图在留边里掉到底部去。
 	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	frame.clip_contents = true
@@ -79,7 +79,9 @@ func _build() -> void:
 	# 详情是「看卡」的地方，卡图必须完整可见：
 	# KEEP_ASPECT_COVERED 会把 368x300 的画带拉进 210x360 的竖框里放大裁切，
 	# 结果只看得见半张脸（用户截图反馈）。这里改成等比留边显示。
-	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# 成品卡面本身就是 2:3，而框也是 2:3，COVERED 与 CENTERED 等效；
+	# 用 COVERED 保证「绝对不留黑边」——留边会让卡看着比旁边的小一圈。
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_art)
 
@@ -92,7 +94,7 @@ func _build() -> void:
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
-	col.custom_minimum_size = Vector2(PANEL_W - 312.0 - 42.0, 0)
+	col.custom_minimum_size = Vector2(PANEL_W - CARD_W_PX.x - 42.0, 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(col)
 
@@ -163,7 +165,10 @@ func show_card(card_id: String) -> void:
 	var src := str(d.get("src", ""))
 	_src.text = ("%s：%s" % [UiText.t("battle_detail_source"), src]) if src != "" else ""
 
-	var path := CardView.ART_DIR + card_id + ".png"
+	# 详情里放「成品卡面」而不是裸立绘：玩家点开的是一张卡，不是一张插画。
+	var path := CardView.full_path_of({"id": card_id})
+	if not ResourceLoader.exists(path):
+		path = CardView.ART_DIR + card_id + ".png"
 	var tex: Texture2D = null
 	if ResourceLoader.exists(path):
 		var res := load(path)

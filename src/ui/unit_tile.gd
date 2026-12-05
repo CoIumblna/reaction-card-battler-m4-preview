@@ -205,7 +205,9 @@ func _corner_stat(box: PanelContainer, left: bool) -> Label:
 	return n
 
 
-func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
+## 第 4 参 skill_ready：这个单位的主动技能这回合能不能放。
+## 由 board_view 从 battle_screen 传进来 —— 单位自己不知道「本回合放没放过」，也不该知道。
+func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = true) -> void:
 	unit = u
 	if u == null:
 		return
@@ -215,13 +217,22 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 		_flat.bg_color = _flat.bg_color.darkened(0.35)
 	_flat.border_color = UiTheme.ACCENT if u.is_hq else tint
 
-	# 卡面
-	var path := ART_DIR + str(u.id) + ".png"
+	# 卡面：用 assets/cards 里的**横条立绘**（上半身特写），不用成品卡面。
+	# 成品卡面下半截是规则文字，缩到 150x110 就是一团糊 ——
+	# KARDS 的战场单位也只看图，规则要点开才看，所以这里的取图和手牌是刻意不同的。
+	# 没有横条时退回成品卡面（有总比没有强，但会被裁掉下半部）。
 	var tex: Texture2D = null
+	var path := ART_DIR + str(u.id) + ".png"
 	if ResourceLoader.exists(path):
 		var res := load(path)
 		if res is Texture2D:
 			tex = res
+	if tex == null:
+		var full := "res://assets/cards_full/" + str(u.id) + ".webp"
+		if ResourceLoader.exists(full):
+			var r0 := load(full)
+			if r0 is Texture2D:
+				tex = r0
 	_art.texture = tex
 	_art.visible = tex != null
 	_art_ph.visible = tex == null
@@ -266,7 +277,7 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false) -> void:
 	_hp_bar.anchor_right = ratio
 	_hp_bar.color = UiTheme.OK if ratio > 0.5 else (UiTheme.WARN if ratio > 0.25 else UiTheme.ERR)
 
-	_draw_side_icons(u)
+	_draw_side_icons(u, skill_ready)
 	_apply_frame(u)
 	# tile 是 PRESET_FULL_RECT 挂在格子上，尺寸由父格子决定；
 	# 这里延后一帧再摆，_init 阶段 size 还是 0 会摆到 x=负数。
@@ -293,7 +304,7 @@ func _apply_frame(u: Unit) -> void:
 
 ## 侧面图标列：词条（亮/暗看是否生效）+ 状态（护盾/附着/buff）。
 ## 这是 KARDS 的做法 —— 战场上不写文字，想知道细节就把鼠标停上去。
-func _draw_side_icons(u: Unit) -> void:
+func _draw_side_icons(u: Unit, skill_ready: bool = true) -> void:
 	_tips.clear()
 	var entries: Array = []      # [[texture, active, tooltip], ...]
 
@@ -325,9 +336,13 @@ func _draw_side_icons(u: Unit) -> void:
 			continue
 		entries.append([t3, true, bid])
 
-	# 总部技能：KARDS 的 HQ 不显示技能图标，但这里给一个提示点
-	if u.is_hq and not u.abilities.is_empty():
-		entries.append([IconLib.status_icon("heal"), true, UiText.t("tile_hq_skill")])
+	# 单位主动技能：亮 = 这回合还能放，暗 = 已经放过 / 指挥点不够。
+	# 这是右键拖拽的可见入口 —— 不再有技能按钮，全靠这个图标告诉玩家「能放技能」。
+	if not u.is_hq and not u.abilities.is_empty():
+		# 亮 = 这回合还能放；暗 = 已经放过或指挥点不够。
+		# 没有技能按钮了，这个图标就是右键拖拽的唯一可见入口。
+		entries.append([IconLib.status_icon("skill"), skill_ready,
+			UiText.t("tile_skill_ready") if skill_ready else UiText.t("tile_skill_used")])
 
 	var n: int = mini(entries.size(), _icons.size())
 	for i in range(_icons.size()):

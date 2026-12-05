@@ -43,6 +43,7 @@ var _bands: Dictionary = {}       # line -> PanelContainer（底带，随线宽�
 var _tiles: Dictionary = {}       # line -> Array[Control]（复用池）
 var _order: Dictionary = {}       # line -> Array[Unit]（当前渲染顺序）
 var _sel: Unit = null
+var _skill_ready: Array = []
 var _move_lanes: Dictionary = {}  # line -> true（可移动落点）
 var _attack_set: Array = []       # 可攻击的目标
 var _hover: Unit = null
@@ -120,6 +121,12 @@ func _band_style(line: String, hot: bool = false) -> StyleBoxFlat:
 	return sb
 
 
+## 哪些单位的主动技能这回合还能放。battle_screen 每帧算好灌进来，
+## 因为这需要全局能量 + 本回合已用记录，单位自己不知道。
+func set_skill_ready(units: Array) -> void:
+	_skill_ready = units
+
+
 ## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
 func refresh(sheet: Dictionary, moves: Dictionary, attacks: Dictionary, selected: Unit) -> void:
 	var lines: Dictionary = sheet.get("lines", {})
@@ -174,12 +181,14 @@ func _render_line(line: String, sheet_lines: Dictionary) -> void:
 		var u: Unit = units[i]
 		var r: Rect2 = rects[i]
 		t.visible = true
-		t.position = r.position
+		# 只取 x：lane 自己已经摆在那条线的 y 上了，rect.y 里的行偏移不能再加一次，
+		# 否则第 3 条线（我方支援）的单位会被推到棋盘下沿之外、被手牌盖住 = 「放上场看不见」。
+		t.position = Vector2(r.position.x, 0.0)
 		t.size = r.size
 		t.custom_minimum_size = r.size
 		var marks: Array = _layout.action_marks(u)
 		var dim: bool = u.owner == "enemy" and not _can_act(u)
-		t.call("set_unit", u, marks, dim)
+		t.call("set_unit", u, marks, dim, _skill_ready.has(u))
 		t.set("selected", u == _sel)
 		if _attack_set.has(u):
 			t.set("danger", true)
@@ -194,7 +203,7 @@ func _render_line(line: String, sheet_lines: Dictionary) -> void:
 		var ht: Control = pool[count]
 		var hr: Rect2 = _layout.hq_rect(line)
 		ht.visible = true
-		ht.position = hr.position
+		ht.position = Vector2(hr.position.x, 0.0)
 		ht.size = hr.size
 		ht.custom_minimum_size = hr.size
 		ht.call("set_unit", hq, [], false)

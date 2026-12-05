@@ -102,21 +102,32 @@ func hq_reserve(line: String) -> float:
 ## n 个单位在一条线上的紧凑矩形（相对棋盘原点，从左到右）。
 ## 单位太多、一行放不下时会等比缩窄，绝不横向溢出。
 func centered_rects(line: String, count: int) -> Array:
+	# 【为什么按整条线居中，而不是「HQ 右边剩下的那块」居中】
+	# 按剩余区域居中时，支援线的 HQ 会凭空吃掉左侧 162px，两侧同样的兵数
+	# 看起来却都往右偏 —— 用户报的「敌人单位不居中」就是这个。
+	# 正确做法：先在**整条线**上居中，只有当最左边那张会压到 HQ 时，才整体右移让开。
 	var out: Array = []
 	if count <= 0:
 		return out
 	var g := grid_rect()
-	var x_off := hq_reserve(line)
-	var area_w := maxf(1.0, g.size.x - x_off)
+	var hq_w := hq_reserve(line)
+	var area_w := maxf(1.0, g.size.x)
 	var unit_w := SLOT_W
 	var gap := GAP
 	if count > 1:
 		var need := float(count) * SLOT_W + float(count - 1) * GAP
-		if need > area_w:
-			gap = maxf(4.0, GAP * (area_w / need))
-			unit_w = maxf(56.0, (area_w - float(count - 1) * gap) / float(count))
+		if need > area_w - hq_w:
+			# 放不下（连 HQ 的位置都让不出来）→ 等比缩窄，绝不横向溢出
+			var room := maxf(1.0, area_w - hq_w)
+			gap = maxf(4.0, GAP * (room / need))
+			unit_w = maxf(56.0, (room - float(count - 1) * gap) / float(count))
 	var total := float(count) * unit_w + float(count - 1) * gap
-	var x0 := x_off + maxf(0.0, (area_w - total) * 0.5)
+	var x0 := maxf(0.0, (area_w - total) * 0.5)
+	# 压到 HQ 就整体右移；右移后还溢出就把 x0 夹回能放下的范围
+	if x0 < hq_w:
+		x0 = hq_w
+	if x0 + total > area_w:
+		x0 = maxf(0.0, area_w - total)
 	var row := LINE_ORDER.find(line)
 	var y := float(row) * (SLOT_H + GAP)
 	for i in range(count):
