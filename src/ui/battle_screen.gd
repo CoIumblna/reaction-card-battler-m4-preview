@@ -1019,6 +1019,9 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			return false
 		if _drag_card.type == "unit":
 			return line == "player_support" and _drag_card.cost <= _energy_now()
+		if _drag_card.type == "field":
+			# 场地牌不指定目标：拖到桌面任意处松手就铺（代价只是能量 + 一个槽）
+			return _drag_card.cost <= _energy_now()
 		if _drag_card.effect != "":
 			var e := battle.effect_engine.get_effect(_drag_card.effect)
 			var sc := str(e.get("scope", ""))
@@ -1089,7 +1092,7 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		return
 	var hit: Dictionary = _board_view.call("pick_at", global_pos)
 	var t = hit.get("unit")
-	if card.type == "unit":
+	if card.type == "unit" or card.type == "field":
 		if valid:
 			_play(card, null)
 	elif valid and t is Unit:

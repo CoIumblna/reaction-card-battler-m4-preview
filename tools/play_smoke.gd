@@ -12,6 +12,7 @@ extends SceneTree
 ##   [3] 结束回合 → 推进到底 → 回到玩家回合且回合数 +1
 ##   [4] 选中自己的单位 → 有高亮（能走或能打）
 ##   [5] 结算面板在工作（对局未结束时不应该弹）
+##   [6] 场地牌能通过拖拽铺到场（每方 4 槽）
 
 var _scene: Control = null
 var _step := 0
@@ -140,6 +141,32 @@ func _process(_delta: float) -> bool:
 			_ok(b2.turn >= t0 + 1 or b2.is_over(), "[3] 连续多个回合能正常推进（%d → %d）" % [t0, b2.turn])
 			_scene.call("_refresh")
 			_step = 4
+		4:
+			# [6] 场地牌：塞一张进手牌，走真实拖拽路径铺到场
+			var b3 = _scene.get("battle")
+			var CardLib = load("res://tools/card_lib.gd")
+			var raw: Dictionary = {}
+			for c in (CardLib.read(CardLib.CARDS_PATH)["cards"] as Array):
+				if str(c.get("type", "")) == "field":
+					raw = c
+					break
+			_ok(not raw.is_empty(), "[6] 卡池里有场地牌")
+			if not raw.is_empty():
+				var fc = load("res://src/core/card.gd").from_dict(raw)
+				b3.hand.append(fc)
+				b3.energy = 10
+				var slot_before: int = (b3.fields.get("player", []) as Array).size()
+				var idx2: int = b3.hand.size() - 1
+				var bv2 = _scene.get("_board_view")
+				var to2: Vector2 = bv2.call("cell_center", "front", 2)
+				_scene.call("_on_card_drag_started", idx2, Vector2(640, 700), MOUSE_BUTTON_LEFT)
+				_scene.call("_on_drag_moved", to2, MOUSE_BUTTON_LEFT)
+				_scene.call("_on_card_drag_released", idx2, to2, MOUSE_BUTTON_LEFT)
+				var slot_after: int = (b3.fields.get("player", []) as Array).size()
+				_ok(slot_after == slot_before + 1, "[6] 拖场地牌 → 场地槽 +1（%d → %d）" % [slot_before, slot_after])
+				_ok(not b3.hand.has(fc), "[6] 场地牌打出后离手")
+			_scene.call("_refresh")
+			_step = 5
 		_:
 			print("---------------------------------------")
 			print("共 %d 项检查，失败 %d 项" % [_checks, _fails.size()])
