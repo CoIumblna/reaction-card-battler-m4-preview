@@ -1256,7 +1256,14 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			# 这里只判「能不能发」（费用 + 槽位），松手时再按位置决定发/关。
 			return _drag_card.cost <= _energy_now()
 		if _drag_card.type == "unit":
-			return line == "player_support" and _drag_card.cost <= _energy_now()
+			# 落点放宽：命中我方支援线（lane 已纵向放宽 30px）之外，
+		# 支援线与手牌区之间的空隙（y 在支援线下沿 ~ HAND_Y）也算部署区 ——
+		# KARDS 的部署判定是「拖到桌面上半区松手即部署」，不打挤在一条带上。
+			if line == "player_support":
+				return _drag_card.cost <= _energy_now()
+			if line == "" and global_pos.y >= BOARD_Y + 3.0 * (152.0 + 12.0) and global_pos.y < HAND_Y:
+				return _drag_card.cost <= _energy_now()
+			return false
 		if _drag_card.type == "field":
 			# 场地牌不指定目标：拖到桌面任意处松手就铺（代价只是能量 + 一个槽）
 			return _drag_card.cost <= _energy_now()

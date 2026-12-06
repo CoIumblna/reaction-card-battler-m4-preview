@@ -34,6 +34,8 @@ signal drag_moved(global_pos: Vector2, button: int)
 signal drag_released(global_pos: Vector2, button: int)
 
 const LANE_LABEL_W := 62.0
+## 命中区在可见底带之外，上下各多出的像素
+const LANE_PAD := 30.0
 ## 拖拽判定阈值：小于这个距离算「点」，大于算「拖」。
 const DRAG_THRESHOLD := 8.0
 ## 阵线底带贴图：直接用 KARDS 的桌布木纹（tools/gen_card_art.py 的同源素材裁出来的）。
@@ -97,8 +99,12 @@ func _build() -> void:
 
 		# ---- 命中区：整条线一块，单位是它的子节点
 		var lane := Control.new()
-		lane.position = Vector2(LANE_LABEL_W, y)
-		lane.size = Vector2(grid.size.x, _layout.SLOT_H)
+		# 命中区纵向放宽：比可见底带上下各多 30px。KARDS 的判定区远比卡面大，
+		# 三条线之间的空隙也算 —— 不然拖到两线之间松手会「莫名失败」（用户原话
+		# 「部署判定区很令人费解，大小比较小」）。pick_at 按 lane 顺序命中，
+		# 相邻线重叠时先到先得，体验上无歧义。
+		lane.position = Vector2(LANE_LABEL_W, y - LANE_PAD)
+		lane.size = Vector2(grid.size.x, _layout.SLOT_H + LANE_PAD * 2.0)
 		lane.custom_minimum_size = lane.size
 		lane.mouse_filter = Control.MOUSE_FILTER_STOP
 		lane.gui_input.connect(_on_lane_input.bind(line_s))
