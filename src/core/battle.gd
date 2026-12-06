@@ -1698,6 +1698,61 @@ func _sweep_dead() -> void:
 			_remove_unit(u)
 			_log("%s退场" % u.display_name)
 
+
+## 这张指令卡的 effect 是否必须指定一个单位目标。
+## 只有 enemy_unit / friendly_unit / ally_unit 三种 scope 需要；其余（self / all_enemy /
+## all_friendly / enemy_hq / friendly_hq / 空）都能无目标结算。
+func _order_needs_target(card: Card) -> bool:
+	if card == null:
+		return false
+	var e := effect_engine.get_effect(card.effect)
+	if e.is_empty():
+		# 老式卡（没有 effect 字段）：damage / shield / heal / buff 都要目标，
+		# 只有 draw / energy 不需要。
+		return not (str(card.kind) in ["draw", "energy"])
+	return str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+
+
+## 无目标指令卡的结算路径（与带目标那条共用 _play_order_effect，只是 extra 里没有 target）。
+func _play_order_no_target(card: Card) -> bool:
+	if card == null:
+		return false
+	_dispatch_enemy_order_hooks()
+	if _fire_counters("enemy", "enemy_order", {"target": null}):
+		energy -= cost_of_order(card, "player")
+		hand.erase(card)
+		_discard_of("player").append(card)
+		_note_discard("player")
+		_log("这张指令被打空了（反制）")
+		_sweep_dead()
+		return true
+	if card.effect != "":
+		if not _play_order_effect(card, null):
+			return false
+		energy -= cost_of_order(card, "player")
+		hand.erase(card)
+		_discard_of("player").append(card)
+		_note_discard("player")
+		charge_event("player", "order_played")
+		_sweep_dead()
+		return true
+	# 老式卡：只有 draw / energy 能无目标
+	match str(card.kind):
+		"draw":
+			_draw_into("player", card.power)
+			_log("%s：抽 %d 张牌" % [card.display_name, card.power])
+		"energy":
+			_gain("player", card.power)
+			_log("%s：本回合能量 +%d" % [card.display_name, card.power])
+		_:
+			return false
+	energy -= cost_of_order(card, "player")
+	hand.erase(card)
+	_discard_of("player").append(card)
+	_note_discard("player")
+	_sweep_dead()
+	return true
+
 ## 这张指令卡现在实际要花多少指挥点（含「顿悟」-1，最低 0）。
 func cost_of_order(card: Card, owner: String = "player") -> int:
 	if card == null:
@@ -1720,7 +1775,13 @@ func play_card(card: Card, target: Unit) -> bool:
 		var laid := _play_field_card(card, "player")
 		_sweep_dead()
 		return laid
+	# 【无目标指令卡】抽牌 / 获得指挥点 / 全场治疗 这类指令根本不需要指定目标。
+	# 原来这里 `if target == null: return false` 一刀切，结果玩家在没有场上单位时
+	# （或者只是没把牌拖到单位身上）**一张抽牌卡都打不出去** —— 拖到桌上空白处
+	# 松手直接静默失败。现在先看这张卡的 effect 需不需要目标，不需要就允许 null。
 	if target == null:
+		if card.type == "order" and not _order_needs_target(card):
+			return _play_order_no_target(card)
 		return false
 	elif card.type == "order":
 		var on_board = board.position_of(target) != []
@@ -2310,9 +2371,24 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 			_log("%s的「%s」生效：%s获得 1 张卡" % [who_name, str(e.get("name", "")), who])
 			return true
 		"reduce_damage", "no_counter", "forbid_move":
-			# 常驻类：由 stat_of / damage_reduction / no_counter / can_move 查询，不在这里结算
-			# forgive：scope 为 all_friendly 的 reduce_damage 是光环，也不在这里打日志
+			# 常驻类：由 stat_of / damage_reduction / no_counter / can_move 查询，不在这里结算。
+			#
+			# 【但指令卡是例外】"本回合受到的伤害 -N" 这种是一次性效果：
+			# 卡打出就要立刻生效，不能指望玩家身上本来就挂着光环。
+			# 判据：e 带 order:true 或 scope 是具体单位（不是 all_friendly 光环）。
+			# 做法：给目标挂 1 回合的临时减伤 buff（status "guard_up"），
+			# effect_engine.damage_reduction 会把它算进去。
 			if kind == "reduce_damage":
+				if bool(e.get("order", false)) or scope in ["friendly_unit", "ally_unit", "self"]:
+					var hold: int = maxi(1, int(e.get("duration", 1)))
+					var holders := _effect_targets(src, scope, extra)
+					for t in holders:
+						if t == null or t.hp <= 0 or t.is_hq:
+							continue
+						t.add_buff(Buff.make("guard_up", hold, maxi(1, value)))
+						_log("%s的「%s」让%s本回合受伤 -%d" % [
+							who_name, str(e.get("name", "")), t.display_name, maxi(1, value)])
+					return not holders.is_empty()
 				return false
 			return false
 		"ramp":

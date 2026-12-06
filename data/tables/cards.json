@@ -6281,7 +6281,7 @@
 			"cost": 2,
 			"element": "fire",
 			"kind": "suppress",
-			"target": "self",
+			"target": "enemy",
 			"power": 1,
 			"count": 2,
 			"desc": "压制 1 个敌方单位。",

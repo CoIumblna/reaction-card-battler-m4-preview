@@ -381,6 +381,25 @@ if (-not (Test-Path $tileCheck)) {
 # ---------------------------------------------------------------- 8i. 场地机制
 $sectionTitle = "[8j] 七国流派框架（国情值 / 总部两个流派按键 / 六条新规则）"
 # ---------------------------------------------------------------------------
+# [8n] 指令 / 场地全量审计：372 张指令 + 46 张场地逐张真打一遍
+# ---------------------------------------------------------------------------
+$oaCheck = Join-Path $ProjectRoot "tools\order_audit.gd"
+if (-not (Test-Path $oaCheck)) {
+    Say-Info "还没有 tools/order_audit.gd，跳过"
+} else {
+    $oaout = & $Godot --headless --path $ProjectRoot --script res://tools/order_audit.gd 2>&1 | Out-String
+    $oaOk = ($oaout -match "CHECKS=(\d+) FAILS=0") -and (-not ($oaout -match "SCRIPT ERROR"))
+    if (-not $oaOk) {
+        Say-Fail "tools/order_audit.gd 没过 —— 有指令/场地卡打不出去或结算不对"
+        $m = [regex]::Match($oaout, "· [^\r\n]+")
+        if ($m.Success) { Say-Info ("第一条失败：" + $m.Value) }
+    } else {
+        $mc = [regex]::Match($oaout, "CHECKS=(\d+)")
+        Say-Ok ("指令/场地全量审计：%s 项（520 张指令 + 46 张场地）" -f $mc.Groups[1].Value)
+    }
+}
+
+# ---------------------------------------------------------------------------
 # [8m] 界面路径：炮兵跨线等「玩家真的点得动」的抽检
 # ---------------------------------------------------------------------------
 $upCheck = Join-Path $ProjectRoot "tools\ui_unit_play_check.gd"

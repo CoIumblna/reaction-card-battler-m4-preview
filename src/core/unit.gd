@@ -144,6 +144,11 @@ func take_damage(amount: int) -> int:
 	if advocate > 0:
 		advocate -= 1
 		return 0
+	# guard_up：一次性减伤 buff（来源是「本回合受伤 -N」这类指令卡/特效）。
+	# 与重嶂并列而不是合并：重嶂是璃月国情的层数，这个东西是普通 buff、会自然到期。
+	for b in buffs:
+		if str(b.kind) == "guard_up":
+			amount = maxi(0, amount - b.stacks)
 	var reduc := bulwark_bonus()
 	if reduc > 0:
 		amount = maxi(0, amount - reduc)
