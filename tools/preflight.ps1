@@ -380,6 +380,61 @@ if (-not (Test-Path $tileCheck)) {
 
 # ---------------------------------------------------------------- 8i. 场地机制
 $sectionTitle = "[8j] 七国流派框架（国情值 / 总部两个流派按键 / 六条新规则）"
+# ---------------------------------------------------------------------------
+# [8m] 界面路径：炮兵跨线等「玩家真的点得动」的抽检
+# ---------------------------------------------------------------------------
+$upCheck = Join-Path $ProjectRoot "tools\ui_unit_play_check.gd"
+if (-not (Test-Path $upCheck)) {
+    Say-Info "还没有 tools/ui_unit_play_check.gd，跳过"
+} else {
+    $upout = & $Godot --headless --path $ProjectRoot --script res://tools/ui_unit_play_check.gd 2>&1 | Out-String
+    $upOk = ($upout -match "FAILS=0") -and (-not ($upout -match "SCRIPT ERROR"))
+    if (-not $upOk) {
+        Say-Fail "tools/ui_unit_play_check.gd 没过 —— 界面点不出单位的移动/攻击"
+        $m = [regex]::Match($upout, "\[FAIL\][^\r\n]+")
+        if ($m.Success) { Say-Info ("第一条：" + $m.Value) }
+    } else {
+        Say-Ok "界面单位操作抽检（炮兵跨线 / 步兵反例 / 空军越线）14 项"
+    }
+}
+
+# ---------------------------------------------------------------------------
+# [8l] 多 seed 对局 fuzz：长局状态卫生（幽灵单位 / NaN / 卡死 / 越界）
+# ---------------------------------------------------------------------------
+$fzCheck = Join-Path $ProjectRoot "tools\fuzz_check.gd"
+if (-not (Test-Path $fzCheck)) {
+    Say-Info "还没有 tools/fuzz_check.gd，跳过"
+} else {
+    $fzout = & $Godot --headless --path $ProjectRoot --script res://tools/fuzz_check.gd -- --games 12 2>&1 | Out-String
+    $fzOk = ($fzout -match "FAILS=0") -and (-not ($fzout -match "SCRIPT ERROR"))
+    if (-not $fzOk) {
+        Say-Fail "tools/fuzz_check.gd 没过 —— 长局里有幽灵单位 / 坏数 / 卡死"
+        $m = [regex]::Match($fzout, "seed\s+\d+\s+FAIL[^\r\n]*")
+        if ($m.Success) { Say-Info ("第一条：" + $m.Value) }
+    } else {
+        Say-Ok "多 seed 对局 fuzz（12 局）全部干净"
+    }
+}
+
+# ---------------------------------------------------------------------------
+# [8k] 单位卡全量审计：172 张单位卡逐张真部署 / 开技能 / 攻击
+# ---------------------------------------------------------------------------
+$uaCheck = Join-Path $ProjectRoot "tools\unit_audit.gd"
+if (-not (Test-Path $uaCheck)) {
+    Say-Info "还没有 tools/unit_audit.gd，跳过"
+} else {
+    $uaout = & $Godot --headless --path $ProjectRoot --script res://tools/unit_audit.gd 2>&1 | Out-String
+    $uaOk = ($uaout -match "CHECKS=(\d+) FAILS=0") -and (-not ($uaout -match "SCRIPT ERROR"))
+    if (-not $uaOk) {
+        Say-Fail "tools/unit_audit.gd 没过 —— 有单位卡的部署/技能/攻击跑不通"
+        $m = [regex]::Match($uaout, "· [^\r\n]+")
+        if ($m.Success) { Say-Info ("第一条失败：" + $m.Value) }
+    } else {
+        $mc = [regex]::Match($uaout, "CHECKS=(\d+)")
+        Say-Ok ("单位卡全量审计：%s 项（172 张单位逐张部署/技能/攻击）" -f $mc.Groups[1].Value)
+    }
+}
+
 $ncCheck = Join-Path $ProjectRoot "tools\nation_check.gd"
 if (-not (Test-Path $ncCheck)) {
     Say-Info "还没有 tools/nation_check.gd，跳过"

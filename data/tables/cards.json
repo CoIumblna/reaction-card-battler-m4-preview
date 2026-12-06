@@ -2376,7 +2376,9 @@
 			"operation_cost": 1,
 			"unit_class": "infantry",
 			"keywords": [
-				"blitz"
+				"blitz",
+				"fury",
+				"smokescreen"
 			],
 			"abilities": [],
 			"count": 2,
@@ -2834,7 +2836,9 @@
 			"defense": 3,
 			"operation_cost": 1,
 			"unit_class": "infantry",
-			"keywords": [],
+			"keywords": [
+				"pincer"
+			],
 			"abilities": [
 				"sk_a008"
 			],
@@ -3154,7 +3158,9 @@
 			"defense": 5,
 			"operation_cost": 1,
 			"unit_class": "infantry",
-			"keywords": [],
+			"keywords": [
+				"veteran"
+			],
 			"abilities": [
 				"sk_a022"
 			],
@@ -3176,7 +3182,9 @@
 			"defense": 4,
 			"operation_cost": 1,
 			"unit_class": "infantry",
-			"keywords": [],
+			"keywords": [
+				"intel"
+			],
 			"abilities": [
 				"sk_a023"
 			],
@@ -3270,7 +3278,9 @@
 			"defense": 5,
 			"operation_cost": 1,
 			"unit_class": "infantry",
-			"keywords": [],
+			"keywords": [
+				"entrench_kw"
+			],
 			"abilities": [
 				"sk_a027"
 			],
@@ -3450,7 +3460,9 @@
 			"defense": 3,
 			"operation_cost": 1,
 			"unit_class": "infantry",
-			"keywords": [],
+			"keywords": [
+				"smokescreen"
+			],
 			"abilities": [
 				"sk_a035"
 			],
@@ -4004,7 +4016,9 @@
 			"defense": 4,
 			"operation_cost": 1,
 			"unit_class": "infantry",
-			"keywords": [],
+			"keywords": [
+				"pierce_smoke"
+			],
 			"abilities": [
 				"sk_a059"
 			],

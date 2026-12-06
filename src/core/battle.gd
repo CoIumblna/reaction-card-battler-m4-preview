@@ -731,7 +731,10 @@ func _units_of(owner: String) -> Array:
 func _ai(owner:String) -> void:#这是初版ai,后续会加入各种流派卡组专用的ai
 	var utmp: Card = null
 	for u in _hand_of(owner):
-		if u.type == "order":
+		# 【必须是 unit】原来只跳过 order，结果场地牌（type=field）和反制牌
+		# （type=counter）会被当单位部署 —— 它们的 defense 是 0，于是棋盘上
+		# 出现 hp=0 的幽灵单位（fuzz 30 seed 抓到 6 次，全是场地卡 id）。
+		if u.type != "unit":
 			continue
 		if u.cost > _energy_of(owner): continue
 		if utmp == null || utmp.cost <= u.cost:
@@ -877,6 +880,8 @@ func ai_step() -> bool:
 			3:
 				did = _ai_order_once(side)
 		if did:
+			# 任何一次 AI 动作都可能通过某条伤害路径打死单位 → 统一清场一次。
+			_sweep_dead()
 			if is_over():
 				_reset_ai_step()
 				return false
@@ -902,7 +907,8 @@ func _ai_end_phase(side: String) -> bool:
 func _ai_deploy_best(owner: String) -> bool:
 	var utmp: Card = null
 	for u in _hand_of(owner):
-		if u.type == "order":
+		# 同上：只有 type=="unit" 才能部署，场地/反制牌走各自的出口。
+		if u.type != "unit":
 			continue
 		if u.cost > _energy_of(owner):
 			continue
@@ -1169,6 +1175,7 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 		_spend(owner, card.cost)
 		_hand_of(owner).erase(card)
 		_discard_of(owner).append(card)
+		_sweep_dead()
 		return true
 	# 老式指令卡（只有 kind/power）：直接按 kind 结算
 	match card.kind:
@@ -1197,6 +1204,7 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 	_spend(owner, card.cost)
 	_hand_of(owner).erase(card)
 	_discard_of(owner).append(card)
+	_sweep_dead()
 	return true
 
 
@@ -1518,6 +1526,7 @@ func use_unit_active(unit: Unit, effect_id: String, target: Unit = null) -> bool
 	if unit.smoke:
 		unit.break_smoke()
 		_log("%s释放技能，烟幕消散" % unit.display_name)
+	_sweep_dead()
 	return true
 
 
@@ -1579,6 +1588,10 @@ func _card_by_id(card_id: String) -> Card:
 
 
 func _deploy_unit(card: Card, owner: String) -> bool:
+	# 兜底：只有单位卡能上场。场地/指令/反制都有各自的出口，
+	# 一旦从别的路径漏进来，会造出 hp=0 的幽灵单位并把棋盘占格。
+	if card == null or card.type != "unit":
+		return false
 	if _energy_of(owner) < card.cost or board.first_empty_unit_slot(_line_of(owner)) == -1:
 		return false
 	_spend(owner,card.cost)
@@ -1663,6 +1676,28 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 	return true
 
 
+
+## 【统一清场】把棋盘上所有 hp<=0 的非总部单位移除。
+##
+## 为什么需要这个「兜底扫描」而不是在每个伤害点各写一遍：
+## 伤害入口有 10 多处（攻击/反击/指令/特效/场地/dot/反应波及/伏击/警戒/献祭…），
+## 每一处都要判断「这次打死了没有 → 派发 on_destroyed → 移除」。
+## 漏一处就会在棋盘上留一个 hp=0 的幽灵格：它还能被选中、还能挡伤害、还占格子，
+## 而且**不会让任何既有测试变红**（fuzz 540 局抓到 8 次，全是某条路径漏了清理）。
+## 现在每个可能致死的外部入口末尾都调一次，作为「不管哪条路打的，死了就得下场」的保证。
+func _sweep_dead() -> void:
+	for line in Board.LINES:
+		# units_in 返回的是副本，可以边遍历边移除
+		for u in board.units_in(line):
+			if u == null or u.is_hq or u.hp > 0:
+				continue
+			_dispatch_effects(u, EffectEngine.TRIGGER_ON_DESTROYED)
+			if u.is_salvage():
+				_draw_into(u.owner, 1)
+				_log("%s的回收生效：抽 1 张牌" % u.display_name)
+			_remove_unit(u)
+			_log("%s退场" % u.display_name)
+
 ## 这张指令卡现在实际要花多少指挥点（含「顿悟」-1，最低 0）。
 func cost_of_order(card: Card, owner: String = "player") -> int:
 	if card == null:
@@ -1678,9 +1713,13 @@ func play_card(card: Card, target: Unit) -> bool:
 		return false
 	# 单位卡不需要目标（部署只需要一个空格位置），指令卡才要。
 	if card.type == "unit":
-		return _deploy_unit(card, "player")
+		var deployed := _deploy_unit(card, "player")
+		_sweep_dead()
+		return deployed
 	if card.type == "field":
-		return _play_field_card(card, "player")
+		var laid := _play_field_card(card, "player")
+		_sweep_dead()
+		return laid
 	if target == null:
 		return false
 	elif card.type == "order":
@@ -2148,7 +2187,8 @@ func _dispatch_overwatch(mover: Unit) -> void:
 		# 不能直接用 _line_span_to —— 那个只认「相邻线」，同线返回 false，
 		# 而警戒最常见的场景恰恰是「对手也推进到前线、和我同一条线」。
 		var d := absi(Board.LINES.find(str(upos[0])) - Board.LINES.find(str(pos[0])))
-		if d > 1 and not u.is_air():
+		# 射程与普通攻击一致：炮兵和空军都能任意线警戒（不然"警戒炮兵"就是死词条）。
+		if d > 1 and not (u.is_air() or u.is_artillery()):
 			continue
 		var hit := compute_damage(2, str(u.element), mover)
 		var dealt := mover.take_damage(int(hit["damage"]))
@@ -2956,10 +2996,13 @@ func _spend(owner:String, n:int) -> void:
 		enemy_energy -= n
 
 func _gain(owner:String, n:int) -> void:
+	# 【必须封顶】KARDS 的 Kredit 上限是 12；之前这里只加不夹，
+	# 靠「多张 ramp 卡叠起来」能攒到 13 以上（fuzz 540 局抓到 1 次），
+	# 于是 UI 的 0~12 假设失效、平衡模拟里玩家能一次性甩出超出设计上限的牌。
 	if owner == "player":
-		energy += n
-	else :
-		enemy_energy += n
+		energy = mini(KREDIT_CAP, energy + n)
+	else:
+		enemy_energy = mini(KREDIT_CAP, enemy_energy + n)
 
 func _hand_of(owner:String) -> Array[Card]:
 	return hand if owner == "player" else enemy_hand
@@ -3085,10 +3128,24 @@ func no_counter(attacker:Unit, target:Unit) -> bool:
 	return false
 
 
+## 射程判定：能不能从 from 线打到 to 线。
+##
+## 【KARDS 规则】三种兵科能"跨线"：
+##   · 空军（战斗机 / 轰炸机）：可以打任意线；
+##   · **炮兵：可以打任意线**（原文 "Artillery can attack enemies on any line"，
+##     即"可以攻击前线和支援战线的敌人"）—— 攻击时不受反击。
+##   · 步兵 / 坦克：只能打**相邻线**（支援线 ⇄ 前线），不能支援线直接打支援线。
+##
+## 2026-12-06 修：原来这里只放行空军，炮兵被当成步兵 ——
+## 支援线的炮兵打不到敌方支援线，等于把炮兵最核心的"远程"特性砍掉了。
+## 用户点名的例子（"炮兵不能跨线射击"）就是这个 bug。
 func _line_span_to(attacker:Unit, from:String, to:String) -> bool:
+	if attacker == null:
+		return false
 	if abs(Board.LINES.find(from)-Board.LINES.find(to)) == 1:
 		return true
-	elif attacker.is_air():
+	# 炮兵与空军可以越线（炮兵是"任何线"，空军也是"任何线"）
+	if attacker.is_air() or attacker.is_artillery():
 		return true
 	return false
 

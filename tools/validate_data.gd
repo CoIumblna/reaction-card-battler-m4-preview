@@ -19,7 +19,8 @@ const KNOWN_CARD_KINDS := ["damage", "shield", "heal", "draw", "buff", "energy",
 ## M4 扩到 17 条（见 data/tables/keywords.json）。重甲带档位写作 "heavy_armor:1"。
 const KNOWN_KEYWORDS := ["blitz", "guard", "smokescreen", "fury", "ambush",
 	"heavy_armor", "shock", "bond", "alpine", "pincer", "intel", "covert",
-	"salvage", "mobilize", "veteran", "overwatch", "entrench_kw"]
+	"salvage", "mobilize", "veteran", "overwatch", "entrench_kw",
+	"pierce_smoke"]
 # 与 docs/adr/004-m3-keywords.md 决定 3 保持一致（5 类兵科；"" = 未标注，M3.4 补）
 const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bomber"]
 # 卡牌可以填的元素：只有 6 个基础元素（+ none 占位）。
