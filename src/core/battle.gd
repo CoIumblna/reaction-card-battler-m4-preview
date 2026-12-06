@@ -1966,6 +1966,12 @@ func _play_order_effect(card: Card, target: Unit) -> bool:
 		if not want_enemy and target.owner != "player":
 			return false
 		extra["target"] = target
+	# 【玩家指定的目标对 also 子效果同样生效】
+	# 组合卡主效果常常是 scope=self（抽牌），目标要给 also 里的 friendly_unit/enemy_unit 用。
+	# 之前只塞进 extra["target"] 且 _fill_target 会自己挑自动目标 —— 玩家指了也白指。
+	# 记在 _player_target，_fill_target 优先取它（合法性在下面按子效果 scope 复核）。
+	if target != null:
+		extra["_player_target"] = target
 	var src := _hq_of("player")
 	var ok := _apply_effect_on_targets(src, e, extra, card.display_name)
 	if not ok:
@@ -2417,6 +2423,15 @@ func _fill_target(src: Unit, scope: String, extra: Dictionary) -> void:
 		return
 	if extra.get("target") is Unit:
 		return
+	# 玩家在 UI 里指的目标优先于自动目标（指向性指令「松手即选中」）。
+	# 只在 owner 与 scope 匹配时采纳，不匹配仍走自动 —— 防止指错阵营的脏数据。
+	var pt = extra.get("_player_target")
+	if pt is Unit:
+		var want_enemy: bool = scope == "enemy_unit"
+		var side_ok: bool = (pt as Unit).owner != src.owner if want_enemy else (pt as Unit).owner == src.owner
+		if side_ok and (pt as Unit).hp > 0:
+			extra["target"] = pt
+			return
 	var t := _auto_target(src, scope)
 	if t != null:
 		extra["target"] = t

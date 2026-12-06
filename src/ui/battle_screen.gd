@@ -1172,6 +1172,30 @@ func _on_drag_started(unit: Unit, global_pos: Vector2, button: int) -> void:
 
 ## 这张指令卡是否需要指向目标（决定拖拽时「卡跟手」还是「卡弹出+箭头跟手」）。
 ## 与 _drag_valid / _order_needs_target_card 保持同一套判据，避免两处不一致。
+## 拖部署卡时计算「让位」提示：线内单位两侧各平移 HINT_SHIFT。
+func _update_deploy_hint(global_pos: Vector2) -> void:
+	if _board_view == null:
+		return
+	var hint: Dictionary = {}
+	if _drag_card != null and _drag_card.type == "unit":
+		var hit: Dictionary = _board_view.call("pick_at", global_pos)
+		var ln: String = str(hit.get("line", ""))
+		if ln == "player_support":
+			var pv: Dictionary = _board_view.call("drop_preview", global_pos, ln)
+			if not pv.is_empty():
+				var idx: int = int(pv.get("index", 0))
+				var rects: Array = pv.get("rects", [])
+				var shifts: Dictionary = {}
+				for i in range(rects.size()):
+					var e: Dictionary = rects[i]
+					var u = e.get("unit")
+					if u is Unit:
+						# 插入点右侧的往右让，左侧的往左让
+						shifts[u] = (1.0 if i >= idx else -1.0) * 10.0
+				hint = {"line": ln, "index": idx, "shifts": shifts}
+	_board_view.call("set_deploy_hint", hint)
+
+
 func _card_is_targeted(card: Card) -> bool:
 	if card == null or card.type != "order":
 		return false
@@ -1194,6 +1218,8 @@ func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
 	# 否则箭头固定在原位、从卡面中间穿过去（看着像卡被划了一刀）。
 	if _drag_kind == "card" and _hand_view != null:
 		var origin = _hand_view.call("dragged_card_bottom")
+		# 部署让位提示：单位卡悬停在支援线上 → 该线单位向两侧让开一点
+		_update_deploy_hint(global_pos)
 		# 拿不到有效起点（没在拖 / 卡已被回收）就不要动 —— 设成 (0,0) 会让
 		# 箭头从屏幕左上角斜着飞过来，比不跟随更难看。
 		if typeof(origin) == TYPE_VECTOR2 and (origin as Vector2) != Vector2.ZERO:
@@ -1294,8 +1320,10 @@ func _can_attack(a: Unit, t: Unit) -> bool:
 
 ## 手牌松手。
 func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> void:
-	_drag_layer.call("end")
-	_drag_layer.visible = false
+	# 【注意顺序】不能无条件 end：部署指向型单位卡后若进入「点目标」等待态，
+	# _play 内部会重新 begin 箭头 —— 这里先 end 会把它立刻掐灭（用户报的
+	# 「指向性部署看不到红箭头，但效果能打出」）。所以 end 提到类型分流之后，
+	# 只在非等待态执行（见函数尾部）。
 	# 先判合法再清状态：_drag_valid() 依赖 _drag_kind / _drag_card，
 	# 清早了它只会返回 false（上一版「拖上去没反应」就是这个顺序写反）。
 	var valid := _drag_valid(global_pos)
@@ -1359,9 +1387,15 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		if str(resp.get("action", "")) == "play_card":
 			_play(resp.get("card", null), resp.get("target", null))
 			play_ctl.call("notify_played")
+	# 指向性部署等待态：箭头保持（_play 里已重新 begin），不能 end。
+	if not battle.has_pending_deploy():
+		_drag_layer.call("end")
+		_drag_layer.visible = false
 	board_ctl.call("cancel")
 	hand_ctl.call("clear_selection")
 	_pin_card(null)
+	if _board_view != null:
+		_board_view.call("set_deploy_hint", {})
 	_refresh()
 
 
@@ -1759,11 +1793,10 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 			# （fx_layer.deploy_nation 里未知国家走通用落点，不会崩）。
 			if not au.is_hq:
 				var nid: String = str(_nation_of(au))
+				# KARDS 手感：下落（卡由大变小落到桌上）打底，国家特效叠加
+				_fx_layer.call("card_drop", pos, UiTheme.element_color(str(au.element)))
 				if nid != "":
 					_fx_layer.call("deploy_nation", Vector2(640, 700), pos, nid,
-						UiTheme.element_color(str(au.element)))
-				else:
-					_fx_layer.call("card_fly", Vector2(640, 700), pos,
 						UiTheme.element_color(str(au.element)))
 			continue
 		var dhp: int = int(bhp.get(au, ahp.get(au, 0))) - int(ahp.get(au, 0))

@@ -149,6 +149,16 @@ func _band_style(line: String, hot: bool = false) -> StyleBox:
 
 ## 哪些单位的主动技能这回合还能放。battle_screen 每帧算好灌进来，
 ## 因为这需要全局能量 + 本回合已用记录，单位自己不知道。
+var _deploy_hint: Dictionary = {}   # {"line": String, "index": int, "shifts": {unit: dx}}
+const HINT_SHIFT := 10.0            # 邻位让位的水平偏移量
+
+
+## 拖部署卡时更新让位提示（null = 清除）。UI 在 drag moved 里调。
+func set_deploy_hint(hint: Dictionary) -> void:
+	_deploy_hint = hint
+	queue_redraw()
+
+
 func set_skill_ready(units: Array) -> void:
 	_skill_ready = units
 
@@ -218,6 +228,11 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		var marks: Array = _layout.action_marks(u)
 		var dim: bool = u.owner == "enemy" and not _can_act(u)
 		t.call("set_unit", u, marks, dim, _skill_ready.has(u))
+		# 部署让位提示：当前拖拽命中的插入位置两侧单位向两侧让开一点
+		if not _deploy_hint.is_empty() and str(_deploy_hint.get("line", "")) == line:
+			var shifts: Dictionary = _deploy_hint.get("shifts", {})
+			var dx: float = float(shifts.get(u, 0.0))
+			t.position = Vector2(t.position.x + dx, t.position.y)
 		t.set("selected", u == _sel)
 		if _attack_set.has(u):
 			t.set("danger", true)
@@ -306,6 +321,27 @@ func drop_index(global_pos: Vector2, line: String) -> int:
 		if local.x < center_x:
 			return i
 	return units.size()
+
+
+## 部署预览：全局坐标在 line 上对应「插入位置 i」与让位矩形表。
+## 返回 {"index": int, "rects": [Rect2...]}（rects 与当前线内单位一一对应，
+## 部署后第 i 张会右移 —— UI 用它画「让位」提示）。非支援线返回空字典。
+func drop_preview(global_pos: Vector2, line: String) -> Dictionary:
+	if not _lanes.has(line):
+		return {}
+	var units: Array = []
+	for u in _ordered_tiles(line):
+		if u is Unit and not u.is_hq:
+			units.append(u)
+	var idx: int = drop_index(global_pos, line)
+	if idx < 0:
+		idx = units.size()
+	# 部署后每个单位的最终位置：前 idx 个不动，第 idx 个起的右移一格。
+	var rects: Array = _layout.centered_rects(line, units.size() + 1)
+	var out: Array = []
+	for i in range(units.size()):
+		out.append({"unit": units[i], "rect": rects[i if i < idx else i + 1]})
+	return {"index": idx, "rects": out}
 
 
 func _ordered_tiles(line: String) -> Array:

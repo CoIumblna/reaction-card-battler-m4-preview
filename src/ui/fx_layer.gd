@@ -332,6 +332,40 @@ func card_fly(from: Vector2, to: Vector2, color: Color) -> void:
 	tw.chain().tween_callback(func() -> void: _ring(to, color, 28.0))
 
 
+## 部署下落：一张与格子同尺寸的卡影从「放大 1.6 倍 + 高 60px」落到落点，
+## 落地瞬间缩到 1.0 并弹一下 —— KARDS 部署的手感（卡牌由大变小落到桌上）。
+func card_drop(to: Vector2, color: Color) -> void:
+	if not _enabled:
+		return
+	var card := Panel.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.size = Vector2(112, 152)
+	card.pivot_offset = Vector2(56, 76)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(color.r, color.g, color.b, 0.42)
+	sb.set_border_width_all(3)
+	sb.border_color = color
+	sb.set_corner_radius_all(8)
+	card.add_theme_stylebox_override("panel", sb)
+	card.position = to - Vector2(56, 76) - Vector2(0, 60)
+	card.scale = Vector2(1.6, 1.6)
+	card.modulate.a = 0.0
+	add_child(card)
+
+	var tw := create_tween()
+	# 淡入 + 下落（由大变小）
+	tw.set_parallel(true)
+	tw.tween_property(card, "modulate:a", 1.0, 0.08)
+	tw.tween_property(card, "scale", Vector2.ONE, 0.22)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(card, "position", to - Vector2(56, 76), 0.22)\
+		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	# 落地：闪一下就散
+	tw.chain().tween_property(card, "modulate:a", 0.0, 0.12).set_delay(0.04)
+	tw.chain().tween_callback(card.queue_free)
+	tw.chain().tween_callback(func() -> void: _ring(to, color, 34.0))
+
+
 ## 移动：从旧格滑到新格的虚线痕。
 func move_trail(from: Vector2, to: Vector2) -> void:
 	if not _enabled:

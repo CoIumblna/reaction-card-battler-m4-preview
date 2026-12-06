@@ -102,6 +102,25 @@ func hide_card() -> void:
 ## 只读 Unit，不碰 core。
 func _update_gained(u: Unit) -> void:
 	var parts: Array[String] = []
+	# 【词条】用户要求：关键词也要在浮窗里展示（亮/暗与战场图标一致）
+	for k in u.keywords:
+		var kid := str(k)
+		var nm := CardLib.keyword_name(kid)
+		var ds := CardLib.keyword_desc(kid.split(":")[0])
+		parts.append(nm if ds == "" else (nm + "：" + ds))
+	# 【主动技能】名字 + 花费 + 是否可用（本回合已用 / 指挥点不够会显示暗态）
+	# readiness 只是锦上添花：列技能名与花费即可，亮暗看战场图标。
+	if not u.abilities.is_empty():
+		var eng := EffectEngine.new()
+		eng.load_from_file()
+		for e in eng.actives_of(u):
+			parts.append(UiText.tf("gained_skill_fmt", [str(e.get("name", "")), int(e.get("cost", 0))]))
+	# 【被动特效】trigger=passive 的常驻加成也列出来
+	if not u.abilities.is_empty():
+		var eng2 := EffectEngine.new()
+		eng2.load_from_file()
+		for e2 in eng2.passives_of(u):
+			parts.append(str(e2.get("name", "")))
 	for b in u.buffs:
 		parts.append(UiText.tf("gained_buff_fmt", [str(StatusTable.new().get_status(str(b.kind)).get("name", str(b.kind))), int(b.stacks), int(b.duration)]))
 	for a in u.auras:

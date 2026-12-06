@@ -48,6 +48,17 @@ func play_card_fly(node, from_pos: Vector2, to_pos: Vector2, amount: int) -> boo
 
 ## 国家特色部署演出：node 为 fx_layer，nation_id 为七国 id，color 用 ui_text 色或元素色兜底。
 ## amount 参数不参与视觉（保留第 4 参以统一批量派发签名）。
+## 部署下落动画（KARDS 手感）。同步返回 bool，关动画 false。
+func play_card_drop(node, to_pos: Vector2, color: Color) -> bool:
+	_last_kind = "card_drop"
+	if node == null or not fx_enabled:
+		_last_text = ""
+		return false
+	node.call("card_drop", to_pos, color)
+	_last_text = "card_drop"
+	return true
+
+
 func play_deploy_nation(node, from_pos: Vector2, to_pos: Vector2,
 		nation_id: String, color: Color) -> bool:
 	if not fx_enabled:
