@@ -53,6 +53,17 @@ def eye(d, cx=C, cy=C):
     d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=(255, 255, 255, 255))
 
 
+def pierce_smoke(d, cx=C, cy=C):
+    """穿烟（云团 + 贯穿箭头）：一眼看出「打穿烟幕」。"""
+    for ox, oy, r in [(-4.5, 2.5, 3.4), (0.5, -1.5, 4.0), (4.5, 2.5, 3.0)]:
+        d.ellipse([cx + ox - r, cy + oy - r, cx + ox + r, cy + oy + r],
+                  fill=(255, 255, 255, 105))
+    # 贯穿的箭头（从左下穿到右上）
+    d.line([(cx - 8, cy + 7), (cx + 6.5, cy - 6.5)], fill=(255, 255, 255, 255), width=W + 1)
+    d.polygon([(cx + 8, cy - 8), (cx + 2.2, cy - 6.2), (cx + 5.8, cy - 2.6)],
+              fill=(255, 255, 255, 255))
+
+
 def smoke(d, cx=C, cy=C):
     """云团（烟幕）。"""
     for i, (ox, oy, r) in enumerate([(-4, 2, 4), (0, -2, 4.6), (4, 2, 4)]):
@@ -206,6 +217,7 @@ KW = {
     'veteran': lambda d: star(d),
     'overwatch': lambda d: target(d),
     'entrench_kw': lambda d: pickaxe(d),
+    'pierce_smoke': lambda d: pierce_smoke(d),
 }
 
 # 状态 / buff id -> 画法

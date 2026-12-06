@@ -32,6 +32,7 @@ const KW_ICON := {
 	"veteran": "veteran",
 	"overwatch": "overwatch",
 	"entrench_kw": "entrench_kw",
+	"pierce_smoke": "pierce_smoke",
 }
 
 ## buff / 状态 id → 图标。卡片上的附着用 "attach"，护盾用 "shield"。
