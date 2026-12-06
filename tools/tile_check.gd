@@ -67,7 +67,7 @@ func _initialize() -> void:
 	_ok(not bool(t4.get("_cost").visible), "总部隐藏行动花费")
 	_ok(str(t4.get("_def").text) == "20", "总部显示血量 20（实际 %s）" % str(t4.get("_def").text))
 
-	# 7) 战场单位显示的是**成品卡面的微缩版**（和手牌同一张图），不是自绘 UI
+	# 7) 战场单位显示的是**战场专用版式**（assets/mini），不是手牌卡的缩略版
 	var u5 := Unit.from_dict({"id": "g001", "name": "安柏", "hp": 4, "max_hp": 4,
 		"attack": 3, "owner": "player", "operation_cost": 1, "element": "fire",
 		"unit_class": "infantry", "keywords": [], "abilities": []})
@@ -78,7 +78,7 @@ func _initialize() -> void:
 	var art: TextureRect = t5.get("_art")
 	_ok(bool(art.visible) and art.texture != null, "战场单位有卡面贴图")
 	var apath: String = (art.texture as Texture2D).resource_path if art.texture != null else ""
-	_ok(apath.contains("cards_full"), "战场卡面取自 assets/cards_full（成品卡微缩版），实际 %s" % apath)
+	_ok(apath.contains("assets/mini"), "战场卡面取自 assets/mini（战场专用版式，不是手牌缩略版），实际 %s" % apath)
 
 	# 8) 元素附着要显示出来
 	var u6 := Unit.from_dict({"id": "g002", "name": "凯亚", "hp": 4, "max_hp": 4,

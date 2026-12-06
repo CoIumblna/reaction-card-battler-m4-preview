@@ -1,41 +1,50 @@
 extends Control
-## 一个单位的显示块（KARDS 战场上的那张「小卡」）。
+## 一个单位的显示块（KARDS **战场上的那张小卡**）。
 ##
-## 【这一版的核心变化：不再自绘 UI，直接显示成品卡面的微缩版】
-## 用户：「场上的卡面展示应当是像这样的微缩版，而不是你自己写的 ui」。
-## 所以这里把 `assets/cards_full/<id>.webp`（400×600，KARDS 卡框 + 立绘 + 名字
-## + 费用 + 攻/防/兵种 + 技能名）整张贴满，只在必要的地方覆盖**动态数值**：
+## 【为什么和手牌的 card_view 是两套版式】
+## KARDS 的手牌卡和场上单位长得**不一样**：
+##   · 手牌卡：费用徽标 + 名字横条 + 卡图 + 兵种 + 攻/防 + 一整块效果文字（要读）
+##   · 场上单位：**只有卡图 + 底部一行「攻击 / 兵种 / 防御」三个方块**，
+##     没有名字条、没有费用徽标、没有文字区（扫一眼阵型即可）
+##
+## 之前这里直接把 400×600 的手牌卡缩到 112×152 贴上去，结果名字和效果文字糊成
+## 一团、攻/防数字还被格子裁掉一半 —— 用户原话：「场上卡面不要偷懒用手牌展示
+## 卡面的微缩版」。所以现在用 `assets/mini/<id>.webp`（224×304，由
+## `tools/gen_mini_art.py` 专门排的战场版式），比例和格子完全一致（0.737），
+## 贴上去不裁不缩放变形。
+##
+## 动态数值仍然由这里覆盖（卡面印的是**原始**攻/防，实际值会变）：
 ##   · 左上行动花费圆牌（黄 = 这回合还能动 / 灰 = 动过了）
-##   · 左下攻击、右下血量（数值会被 buff / 掉血改变，必须盖住卡面印着的原始值）
-##   · 底部血条
-##   · 右侧一列状态图标（词条 / 护盾 / 元素附着 / buff / 主动技能）
-##
-## 卡面自己已经印了「部署花费、攻、防、兵种」，所以这里一个都不要重画 ——
-## 重画就会跟卡面打架，看起来像两套 UI 叠在一起（上一版就是这么糊的）。
+##   · 底部攻 / 防（盖在卡面印数字的位置上）
+##   · 底部血条、元素附着色块、右侧状态图标列
 ##
 ## 只做显示：不接受点击（点击由 board_view 统一处理），
 ## 不认识 Battle / Board，只吃 Unit 和一小撮标记字符串。
 
-## 卡面成品图（400×600，2:3）
-const FULL_DIR := "res://assets/cards_full/"
-## 立绘横条（368×300，上半身特写）—— 成品图缺失时的退路
+## 战场版式的成品图（224×304，比例与格子一致）
+const MINI_DIR := "res://assets/mini/"
+## 老的单张立绘（战场版缺失时的退路，会是方图，尽量别走到）
 const BAND_DIR := "res://assets/cards/"
 
-## 行动花费圆牌直径（按 112px 宽的卡算）
-const COST_BADGE := 18.0
-## 角落数值块
-const STAT_W := 30.0
-const STAT_H := 22.0
+## 行动花费圆牌直径
+const COST_BADGE := 20.0
+## 角落数值块的尺寸
+const STAT_W := 34.0
+const STAT_H := 26.0
 ## 侧面图标
 const ICON := 15.0
 const ICON_GAP := 2.0
 
-## 卡面里各窗口的相对位置（由 tools/gen_card_art.py 的 MOLDS 换算：
-## 卡框 1000×1404，卡面 400×600，所以 dx = x/1000、dy = y/1404）。
-## 攻 (190,952)-(330,1100) / 防 (672,960)-(810,1110) / 费 (26,28)-(178,180)
-const R_ATK := Rect2(0.190, 0.678, 0.140, 0.105)
-const R_DEF := Rect2(0.672, 0.684, 0.138, 0.107)
-const R_COST := Rect2(0.026, 0.020, 0.152, 0.108)
+# ---- 战场版式里各块的位置（归一化到格子尺寸）
+# 生成器 gen_mini_art.py 的算法：W=224 H=304 ART_H=208 pad=6 gap=5 side_w=56
+#   攻块 x 6..62   y 216..296
+#   兵种块 x 67..157
+#   防块 x 162..218
+# 换成比例就是下面这几个常量（改生成器的话这里要跟着改）。
+const R_ATK := Rect2(6.0 / 224.0, 216.0 / 304.0, 56.0 / 224.0, 80.0 / 304.0)
+const R_DEF := Rect2(162.0 / 224.0, 216.0 / 304.0, 56.0 / 224.0, 80.0 / 304.0)
+## 卡图区（0..ART_H），覆盖层只应该摆在这一块里
+const R_ART := Rect2(0.0, 0.0, 1.0, 208.0 / 304.0)
 
 var unit: Unit = null
 ## 被选中 / 是攻击目标 —— 由 board_view 用 set() 写入
@@ -58,25 +67,26 @@ var _side: VBoxContainer        # 右侧图标列
 var _icons: Array = []
 var _chips: Array = []
 var _tips: Array = []
-var _aura_row: HBoxContainer    # 元素附着色块（单独一行，比通用图标更直观）
+var _aura_row: HBoxContainer    # 元素附着色块
+var _mark_moved: Label          # 「已移动」角标
+var _mark_attacked: Label       # 「已攻击」角标
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 
-	# 卡面自己带卡框，这里只留一个很淡的描边给「选中/可攻击」用。
 	_flat = StyleBoxFlat.new()
-	_flat.set_corner_radius_all(2)
+	_flat.set_corner_radius_all(3)
 	_flat.set_border_width_all(1)
 	_flat.bg_color = Color(0.06, 0.055, 0.05, 1.0)
 	_flat.border_color = Color(0.09, 0.08, 0.07, 1.0)
-	_flat.shadow_color = Color(0, 0, 0, 0.55)
-	_flat.shadow_size = 5
-	_flat.shadow_offset = Vector2(0, 2)
+	_flat.shadow_color = Color(0, 0, 0, 0.6)
+	_flat.shadow_size = 6
+	_flat.shadow_offset = Vector2(0, 3)
 	add_theme_stylebox_override("panel", _flat)
 
-	# ---- 成品卡面铺满（这是整块的主视觉）
+	# ---- 战场版式卡面铺满（整块的主视觉，比例和格子一致所以不会裁）
 	_art = TextureRect.new()
 	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -101,23 +111,23 @@ func _init() -> void:
 	_art_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_ph.add_child(_art_hint)
 
-	# ---- 底部血条
+	# ---- 底部血条（压在卡面最下沿）
 	_hp_bg = ColorRect.new()
 	_hp_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_hp_bg.offset_top = -2
+	_hp_bg.offset_top = -3
 	_hp_bg.offset_bottom = 0
-	_hp_bg.color = Color(0, 0, 0, 0.62)
+	_hp_bg.color = Color(0, 0, 0, 0.68)
 	_hp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hp_bg)
 	_hp_bar = ColorRect.new()
 	_hp_bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_hp_bar.offset_top = -2
+	_hp_bar.offset_top = -3
 	_hp_bar.offset_bottom = 0
 	_hp_bar.color = UiTheme.OK
 	_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hp_bar)
 
-	# ---- 左上行动花费
+	# ---- 左上行动花费（叠在卡图右上角）
 	_cost = PanelContainer.new()
 	_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cost)
@@ -127,7 +137,7 @@ func _init() -> void:
 	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cost.add_child(_cost_label)
 
-	# ---- 左下攻击 / 右下血量（盖住卡面印的原始值）
+	# ---- 底部攻 / 防（盖住卡面印的原始值）
 	_atk_box = PanelContainer.new()
 	_atk = _corner_stat(_atk_box, true)
 	_def_box = PanelContainer.new()
@@ -141,10 +151,10 @@ func _init() -> void:
 	for i in range(6):
 		var chip := PanelContainer.new()
 		var csb := StyleBoxFlat.new()
-		csb.bg_color = Color(0.03, 0.03, 0.04, 0.72)
+		csb.bg_color = Color(0.03, 0.03, 0.04, 0.74)
 		csb.set_corner_radius_all(3)
 		csb.set_border_width_all(1)
-		csb.border_color = Color(1, 1, 1, 0.16)
+		csb.border_color = Color(1, 1, 1, 0.18)
 		csb.set_content_margin_all(1)
 		chip.add_theme_stylebox_override("panel", csb)
 		chip.custom_minimum_size = Vector2(ICON, ICON)
@@ -160,11 +170,36 @@ func _init() -> void:
 		_icons.append(t)
 		_chips.append(chip)
 
-	# ---- 元素附着色块（底部居中偏上，一眼看出身上挂了什么元素）
+	# ---- 元素附着色块
 	_aura_row = HBoxContainer.new()
 	_aura_row.add_theme_constant_override("separation", 2)
 	_aura_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_aura_row)
+
+	# ---- 行动标记（已移动 / 已攻击），卡图区内左下角两个小方块
+	_mark_moved = _mark_badge("移", Color(0.42, 0.56, 0.82))
+	_mark_attacked = _mark_badge("攻", Color(0.86, 0.36, 0.30))
+
+
+## 行动标记小方块
+func _mark_badge(text: String, tint: Color) -> Label:
+	var l := UiTheme.label(text, UiTheme.FONT_SM, Color(1, 1, 1, 0.92))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(tint.r * 0.55, tint.g * 0.55, tint.b * 0.55, 0.92)
+	sb.set_corner_radius_all(3)
+	sb.set_border_width_all(1)
+	sb.border_color = Color(tint.r, tint.g, tint.b, 0.9)
+	sb.content_margin_left = 3
+	sb.content_margin_right = 3
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	l.add_theme_stylebox_override("normal", sb)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.visible = false
+	add_child(l)
+	return l
 
 
 ## 一个「深色圆角块 + 数字」的角落数值
@@ -172,8 +207,8 @@ func _corner_stat(box: PanelContainer, left: bool) -> Label:
 	var tint := UiTheme.ERR if left else UiTheme.OK
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.03, 0.04, 0.86)
-	sb.set_corner_radius_all(3)
+	sb.bg_color = Color(0.03, 0.03, 0.04, 0.88)
+	sb.set_corner_radius_all(4)
 	sb.set_border_width_all(1)
 	sb.border_color = tint
 	sb.content_margin_left = 2
@@ -196,11 +231,11 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = t
 	if u == null:
 		return
 
-	# 卡面：优先成品卡面（微缩版 = 和手牌同一张卡，只是小）
+	# 卡面：战场版式（没有就用立绘横条占位）
 	var tex: Texture2D = null
-	var full := FULL_DIR + str(u.id) + ".webp"
-	if ResourceLoader.exists(full):
-		var r0 := load(full)
+	var mini := MINI_DIR + str(u.id) + ".webp"
+	if ResourceLoader.exists(mini):
+		var r0 := load(mini)
 		if r0 is Texture2D:
 			tex = r0
 	if tex == null:
@@ -215,19 +250,18 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = t
 	if tex == null:
 		_art_hint.text = str(u.display_name).substr(0, 1)
 
-	# 敌方单位压暗一点，一眼分清敌我（KARDS 也靠明度区分）
-	_art.modulate = Color(0.78, 0.78, 0.80) if dimmed else Color.WHITE
+	# 敌方单位压暗一点，一眼分清敌我
+	_art.modulate = Color(0.76, 0.76, 0.79) if dimmed else Color.WHITE
 
 	# 行动花费：黄 = 还能做任意行动（移动**或**攻击），灰 = 两个都不行。
-	# 不能只看 has_moved：坦克移动后仍可攻击，那时必须是黄的。
 	var can_act: bool = u.can_move() or u.can_attack()
 	_cost.visible = not u.is_hq
 	_cost_label.text = str(int(u.operation_cost))
 	var csb := StyleBoxFlat.new()
-	csb.bg_color = Color(1.0, 0.82, 0.18) if can_act else Color(0.84, 0.84, 0.82)
+	csb.bg_color = Color(1.0, 0.82, 0.18) if can_act else Color(0.82, 0.82, 0.80)
 	csb.set_corner_radius_all(int(COST_BADGE / 2))
 	csb.set_border_width_all(1)
-	csb.border_color = Color(0, 0, 0, 0.62)
+	csb.border_color = Color(0, 0, 0, 0.66)
 	csb.set_content_margin_all(0)
 	_cost.add_theme_stylebox_override("panel", csb)
 	_cost_label.add_theme_color_override("font_color",
@@ -256,6 +290,10 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = t
 	_hp_bar.anchor_right = ratio
 	_hp_bar.color = UiTheme.OK if ratio > 0.5 else (UiTheme.WARN if ratio > 0.25 else UiTheme.ERR)
 
+	# 行动标记
+	_mark_moved.visible = marks.has("moved")
+	_mark_attacked.visible = marks.has("attacked")
+
 	_draw_aura_row(u)
 	_draw_side_icons(u, skill_ready)
 	_apply_frame(u)
@@ -271,7 +309,7 @@ func _base_attack(u: Unit) -> int:
 	return u.attack
 
 
-## 边框三态：可攻击目标 = 红；选中 = 金；其余 = 极淡（卡面自己有框）
+## 边框三态：可攻击目标 = 红；选中 = 金；其余 = 极淡
 func _apply_frame(u: Unit) -> void:
 	if u == null:
 		return
@@ -286,7 +324,7 @@ func _apply_frame(u: Unit) -> void:
 		_flat.set_border_width_all(1)
 
 
-## 元素附着：底部一排元素色小方块（每槽一个），比通用「附着」图标直观得多。
+## 元素附着：底部一排元素色小方块（每槽一个）
 func _draw_aura_row(u: Unit) -> void:
 	for c in _aura_row.get_children():
 		c.queue_free()
@@ -296,7 +334,9 @@ func _draw_aura_row(u: Unit) -> void:
 	_aura_row.visible = true
 	for a in u.auras:
 		var el := str(a.get("element", ""))
-		var dot := PanelContainer.new()
+		if el == "" or el == "none":
+			continue
+		var dot := Panel.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = UiTheme.element_color(el)
 		sb.set_corner_radius_all(2)
@@ -356,58 +396,43 @@ func _draw_side_icons(u: Unit, skill_ready: bool = true) -> void:
 		node.modulate = Color(1, 1, 1, 1) if bool(e[1]) else Color(0.55, 0.55, 0.55, 0.5)
 		_tips.append(str(e[2]))
 
-	tooltip_text = "" if _tips.is_empty() else "\n".join(_tips)
+	tooltip_text = "" if _tips.is_empty() else "\\n".join(_tips)
 
 
-## 卡面在当前格子里的**实际绘制矩形**（STRETCH_KEEP_ASPECT_COVERED 下，
-## 图会被放大到刚好铺满、超出部分被裁掉）。覆盖层必须按这个矩形换算，
-## 直接用格子尺寸会算偏 —— 卡面是 400×600（0.667），格子是 112×152（0.737），
-## 两者比例不同，卡面实际被横向铺满、纵向裁掉一小截。
-func _art_rect() -> Rect2:
-	var w: float = size.x
-	var h: float = size.y
-	if w <= 1.0 or h <= 1.0:
-		return Rect2()
-	var tw: float = float(CardView.CARD_W) * 2.0   # 400
-	var th: float = float(CardView.CARD_H) * 2.0   # 600
-	var sc: float = maxf(w / tw, h / th)
-	var dw: float = tw * sc
-	var dh: float = th * sc
-	return Rect2((w - dw) * 0.5, (h - dh) * 0.5, dw, dh)
-
-
-## 按卡面里各窗口的相对位置摆覆盖层（尺寸一帧后才准，所以要能重复调）。
+## 按战场版式的比例摆覆盖层（尺寸一帧后才准，所以要能重复调）。
+##
+## 战场版式和格子同比例（224:304 = 112:152），所以**不存在拉伸**，
+## 直接按归一化坐标乘格子尺寸即可，不需要像上一版那样先算卡面的实际绘制矩形。
 func _layout_overlays() -> void:
 	var w: float = size.x
 	var h: float = size.y
 	if w <= 1.0 or h <= 1.0:
 		return
-	var ar := _art_rect()
 
-	# 行动花费：压在卡面印着部署花费的那块上方一点（部署花费留原样，不盖）
-	var cw: float = R_COST.size.x * w
-	_cost.custom_minimum_size = Vector2(minf(COST_BADGE, cw), minf(COST_BADGE, cw))
-	_cost.size = _cost.custom_minimum_size
+	# 行动花费：卡图区右上角
+	_cost.custom_minimum_size = Vector2(COST_BADGE, COST_BADGE)
+	_cost.size = Vector2(COST_BADGE, COST_BADGE)
 	_cost.position = Vector2(w - COST_BADGE - 3.0, 3.0)
 
-	# 攻 / 血：正好压在卡面印数字的位置上（盖住原始值）
+	# 攻 / 防：正好压在卡面印数字的位置上（盖住原始值）
 	_atk_box.custom_minimum_size = Vector2(STAT_W, STAT_H)
 	_atk_box.size = Vector2(STAT_W, STAT_H)
-	_atk_box.position = Vector2(
-		ar.position.x + R_ATK.position.x * ar.size.x,
-		ar.position.y + R_ATK.position.y * ar.size.y)
+	_atk_box.position = Vector2(R_ATK.position.x * w, R_ATK.position.y * h)
 
 	_def_box.custom_minimum_size = Vector2(STAT_W, STAT_H)
 	_def_box.size = Vector2(STAT_W, STAT_H)
-	_def_box.position = Vector2(
-		ar.position.x + (R_DEF.position.x + R_DEF.size.x) * ar.size.x - STAT_W,
-		ar.position.y + R_DEF.position.y * ar.size.y)
+	_def_box.position = Vector2(R_DEF.position.x * w, R_DEF.position.y * h)
 
-	# 右侧图标列贴着右边缘、从花费牌下面开始
-	_side.position = Vector2(maxf(0.0, w - ICON - 2.0), COST_BADGE + 5.0)
+	# 右侧图标列贴着卡图区右边缘
+	_side.position = Vector2(maxf(0.0, w - ICON - 3.0), COST_BADGE + 6.0)
 
-	# 元素色块贴着底部左侧（避开左下攻击块）
-	_aura_row.position = Vector2(STAT_W + 6.0, h - 11.0)
+	# 元素附着色块贴着卡图区底部左侧（避开行动标记）
+	_aura_row.position = Vector2(6.0, R_ART.size.y * h - 13.0)
+
+	# 行动标记：卡图区左下角，纵向并排
+	var my: float = R_ART.size.y * h - 20.0
+	_mark_moved.position = Vector2(5.0, my - 17.0)
+	_mark_attacked.position = Vector2(5.0, my)
 
 
 func _process(_delta: float) -> void:
