@@ -137,6 +137,10 @@
     "cast_by_player": "我方打出",
     "cast_by_enemy": "敌方打出",
     "deploy_pick_target": "「%s」已部署，请点选目标释放特效",
-    "deploy_invalid_target": "这里不是合法目标，请点红色箭头指向的单位"
+    "deploy_invalid_target": "这里不是合法目标，请点红色箭头指向的单位",
+    "tile_smoke": "烟幕中",
+    "tile_gained": "已获得特效",
+    "gained_buff_fmt": "%s×%d（剩%d回合）",
+    "gained_aura_fmt": "%s附着 %.1f"
   }
 }

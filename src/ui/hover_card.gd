@@ -15,6 +15,8 @@ const MARGIN := 14.0
 
 var _view: CardView
 var _card_id: String = ""
+var _gained: Label          # 运行时获得的特效列表（buff / status / aura），KARDS 左键查看
+var _gained_box: PanelContainer
 ## 供 battle_screen 用 set() 记录「当前悬停的是哪张手牌 / 哪个单位」
 var _hover_unit: Unit = null
 var _hover_index: int = -1
@@ -26,6 +28,25 @@ func _init() -> void:
 	_view = CardView.new()
 	_view.scale = Vector2.ONE * ZOOM
 	add_child(_view)
+
+	# 运行时获得特效浮窗：放大卡下方一块深色面板，列出当前 buffs / auras。
+	# KARDS 左键点单位就是这个 —— 看的不是卡面印的，是它此刻实际挂着的。
+	_gained_box = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.05, 0.06, 0.95)
+	sb.set_corner_radius_all(6)
+	sb.set_border_width_all(1)
+	sb.border_color = UiTheme.ACCENT
+	sb.set_content_margin_all(8)
+	_gained_box.add_theme_stylebox_override("panel", sb)
+	_gained_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gained_box.visible = false
+	add_child(_gained_box)
+	_gained = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
+	_gained.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_gained.custom_minimum_size = Vector2(CardView.CARD_W * ZOOM - 20.0, 0)
+	_gained.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gained_box.add_child(_gained)
 
 
 func _build_if_needed() -> void:
@@ -54,6 +75,7 @@ func show_unit(u: Unit) -> void:
 	if u == null or u.is_hq:
 		hide_card()
 		return
+	_update_gained(u)
 	_card_id = str(u.id)
 	var d: Dictionary = {}
 	var info = load("res://src/ui/card_info.gd").new()
@@ -72,6 +94,31 @@ func show_unit(u: Unit) -> void:
 
 func hide_card() -> void:
 	visible = false
+	if _gained_box != null:
+		_gained_box.visible = false
+
+
+## 汇总单位此刻「额外获得」的特效：buffs（状态表）+ auras（元素附着）+ 临时护盾。
+## 只读 Unit，不碰 core。
+func _update_gained(u: Unit) -> void:
+	var parts: Array[String] = []
+	for b in u.buffs:
+		parts.append(UiText.tf("gained_buff_fmt", [str(StatusTable.new().get_status(str(b.kind)).get("name", str(b.kind))), int(b.stacks), int(b.duration)]))
+	for a in u.auras:
+		var el := str(a.get("element", ""))
+		if el == "" or el == "none":
+			continue
+		parts.append(UiText.tf("gained_aura_fmt", [Element.display_name(el), float(a.get("amount", 0.0))]))
+	if u.shield > 0:
+		parts.append(UiText.tf("tile_shield", [u.shield]))
+	var smoke: bool = bool(u.get("smoke"))
+	if smoke:
+		parts.append(UiText.t("tile_smoke"))
+	if parts.is_empty():
+		_gained_box.visible = false
+		return
+	_gained.text = UiText.t("tile_gained") + "：" + "；".join(parts)
+	_gained_box.visible = true
 
 
 ## 摆在屏幕右侧固定一列，纵向跟着鼠标走。
@@ -84,9 +131,19 @@ func place_near(mouse: Vector2, area: Vector2) -> void:
 	var x: float = maxf(MARGIN, area.x - w - MARGIN)
 	var y: float = clampf(mouse.y - h * 0.5, MARGIN, maxf(MARGIN, area.y - h - MARGIN))
 	position = Vector2(x, y)
+	_layout_gained(w, h)
 
 
 ## 兼容旧调用点（固定在屏幕右侧顶端）。
 func place_at_right(vp: Vector2, top_y: float) -> void:
 	var w: float = CardView.CARD_W * ZOOM
 	position = Vector2(maxf(MARGIN, vp.x - w - MARGIN), top_y)
+	_layout_gained(w, CardView.CARD_H * ZOOM)
+
+
+## 把「已获得特效」面板贴在放大卡正下方（同宽）。
+func _layout_gained(w: float, h: float) -> void:
+	if _gained_box == null or not _gained_box.visible:
+		return
+	_gained_box.position = Vector2(0.0, h + 6.0)
+	_gained_box.size = Vector2(w, 0.0)

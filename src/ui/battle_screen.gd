@@ -1744,6 +1744,8 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 	var bsh: Dictionary = before.get("shield", {})
 	var ahp: Dictionary = after.get("hp", {})
 	var ash: Dictionary = after.get("shield", {})
+	var batk: Dictionary = before.get("attack", {})
+	var aatk: Dictionary = after.get("attack", {})
 
 	# ---- 按「单位身份」对账，不按格子下标。
 	# 战线现在是居中排布、没有固定格子，用坐落下标取坐标会把数字飘到错的地方。
@@ -1770,6 +1772,11 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 		var dsh: int = int(ash.get(au, 0)) - int(bsh.get(au, 0))
 		if dsh > 0:
 			_fx_layer.call("shield", pos, dsh)
+		# KARDS 数字颜色规范：降低 = 红，升高 = 绿（用户 m32575）。
+		# 血量：dhp>0 是掉血 → 红；攻击：batk>aatk 是被削 → 红，aatk>batk 是 buff → 绿。
+		var datk: int = int(aatk.get(au, batk.get(au, 0))) - int(batk.get(au, 0))
+		if datk != 0:
+			_fx_layer.call("stat_change", pos, datk)
 
 	# ---- 阵亡：旧快照里有、新快照里没有
 	for bu in before_units:
@@ -1811,6 +1818,7 @@ func _fx_state() -> Dictionary:
 	var sheet := battle.snapshot()
 	var hp: Dictionary = {}
 	var sh: Dictionary = {}
+	var atk: Dictionary = {}
 	var lines: Dictionary = sheet.get("lines", {})
 	for line in lines.keys():
 		var arr: Array = lines[line]
@@ -1818,10 +1826,13 @@ func _fx_state() -> Dictionary:
 			if x is Unit:
 				hp[x] = int((x as Unit).hp)
 				sh[x] = int((x as Unit).shield)
+				# KARDS：攻击力变化也要飘字（buff 绿 / debuff 红）。
+				atk[x] = int((x as Unit).attack)
 	return {
 		"lines": lines,
 		"hp": hp,
 		"shield": sh,
+		"attack": atk,
 		"log_lines": (sheet.get("log_lines", []) as Array).duplicate(),
 	}
 

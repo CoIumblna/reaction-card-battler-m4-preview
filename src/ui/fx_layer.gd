@@ -254,6 +254,16 @@ func damage(pos: Vector2, amount: int, color: Color = Color(1, 0.42, 0.34)) -> v
 		_float_text(pos, "-%d" % amount, color, amount >= 5)
 
 
+## 攻击力变化飘字（KARDS 规范：降低红 / 升高绿）。
+func stat_change(pos: Vector2, delta: int) -> void:
+	if not _enabled or delta == 0:
+		return
+	if delta > 0:
+		_float_text(pos, "+%d" % delta, UiTheme.OK)
+	else:
+		_float_text(pos, "%d" % delta, Color(1.0, 0.36, 0.30))
+
+
 ## 治疗：绿色飘字 + 微弱绿环。
 func heal(pos: Vector2, amount: int) -> void:
 	if not _enabled:
