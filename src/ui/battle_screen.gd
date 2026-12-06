@@ -1718,6 +1718,23 @@ func _to_fx(p: Vector2) -> Vector2:
 
 ## 两份快照对账，把「血量掉了多少 / 谁死了 / 谁新上场 / 触发了什么反应」变成动画。
 ## 全部按 sheet 里的数据算，不读任何 core 内部状态。
+## 某单位的国家 id（从 snapshot 的 nation 包反查）。
+## snapshot["nation"] = {"player": {...}, "enemy": {...}}；包里是牌组主国，不是单位字段 ——
+## 但部署动画按「谁部署的」分组就够用：玩家侧用玩家主国，敌方侧用敌方主国。
+func _nation_of(u: Unit) -> String:
+	if u == null:
+		return ""
+	var sheet: Dictionary = battle.snapshot() if battle != null else {}
+	var np = sheet.get("nation", {})
+	if typeof(np) != TYPE_DICTIONARY:
+		return ""
+	var side = "player" if u.owner == "player" else "enemy"
+	var d = (np as Dictionary).get(side, {})
+	if typeof(d) != TYPE_DICTIONARY:
+		return ""
+	return str((d as Dictionary).get("id", ""))
+
+
 func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void:
 	if _fx_layer == null or not bool(fx.call("is_enabled")):
 		return
@@ -1736,10 +1753,16 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 	for au in after_units:
 		var pos: Vector2 = _unit_fx_pos(au, al)
 		if not before_units.has(au):
-			# 新上场的单位：从手牌区飞过来
+			# 新上场的单位：从手牌区飞过来；按国家给专属部署动画
+			# （fx_layer.deploy_nation 里未知国家走通用落点，不会崩）。
 			if not au.is_hq:
-				_fx_layer.call("card_fly", Vector2(640, 700), pos,
-					UiTheme.element_color(str(au.element)))
+				var nid: String = str(_nation_of(au))
+				if nid != "":
+					_fx_layer.call("deploy_nation", Vector2(640, 700), pos, nid,
+						UiTheme.element_color(str(au.element)))
+				else:
+					_fx_layer.call("card_fly", Vector2(640, 700), pos,
+						UiTheme.element_color(str(au.element)))
 			continue
 		var dhp: int = int(bhp.get(au, ahp.get(au, 0))) - int(ahp.get(au, 0))
 		if dhp > 0:
