@@ -87,11 +87,30 @@ func place(unit: Unit, line: String, index: int) -> bool:
 	if LINES.find(line) == -1 or not in_board(index) or unit_at(line,index) != null:
 		return false
 	slots[line][index] = unit
-	_push_order(line, unit)
+	# 【顺序 = 座位顺序，不再「追加到末尾」】
+	# 以前这里是 append，于是：中间有单位阵亡留下空洞，新单位填进那个洞，
+	# 显示却排到最右边 —— 用户看到的就是「同一阵线单位顺序被交换」。
+	# 更明显的例子是「逼退回支援阵线」：它落回第一个空座位，
+	# 但显示跳到了最右端。现在直接把顺序表按座位重建，
+	# 存储顺序就是场上展示顺序（用户要求的那条）。
+	_rebuild_order(line)
 	return true
 
 
+## 按座位顺序重建该线的显示顺序（跳过空格与总部）。
+## 座位只有 5 个，O(n) 重建比维护「插入位置」简单得多，也不会漏掉任何路径。
+func _rebuild_order(line: String) -> void:
+	if not order.has(line):
+		order[line] = []
+	var out: Array = []
+	for u in slots[line]:
+		if u != null and not u.is_hq:
+			out.append(u)
+	order[line] = out
+
+
 ## 把单位追加到该线的显示顺序末尾（已存在就不重复加）。
+## 保留给「不关心座位、只想排到最后」的场景；常规入列请走 place()。
 func _push_order(line: String, unit: Unit) -> void:
 	if not order.has(line):
 		order[line] = []
@@ -144,8 +163,10 @@ func move(from_line: String,from_index: int,to_line: String,to_index: int) -> bo
 	slots[to_line][to_index] = moved
 	slots[from_line][from_index] = null
 	if from_line != to_line:
-		_drop_order(from_line, moved)
-		_push_order(to_line, moved)
+		# 同样按座位重建两侧：单位移动后落在哪个座位，就显示在那个位置。
+		# 原来 drop + append 会把它甩到该线最右端（推进/逼退都受影响）。
+		_rebuild_order(from_line)
+		_rebuild_order(to_line)
 	# 这是「带外」位移（测试里用来清场 / 退回支援线），不是一次行动，所以清掉移动标记。
 	# 正常的推进走 Battle.move_unit()，它自己不调这里以外的路径，行为不受影响。
 	moved.has_moved = false
@@ -157,7 +178,7 @@ func remove(unit: Unit) -> bool:
 	if tar.is_empty():
 		return false
 	slots[tar[0]][tar[1]] = null
-	_drop_order(str(tar[0]), unit)
+	_rebuild_order(str(tar[0]))
 	return true
 
 
