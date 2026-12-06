@@ -91,8 +91,10 @@ func _initialize() -> void:
 	if fxscr != null:
 		var fx = fxscr.new()
 		fx.call("set_enabled", false)
-		for m in ["play_deploy_nation", "play_special_damage", "play_combo",
-				"play_hq_hit", "play_card_draw"]:
+		var rn = fx.call("play_deploy_nation", _lay, from, to, "mondstadt", c)
+		_ok(typeof(rn) == TYPE_BOOL and not bool(rn),
+			"[11] fx.play_deploy_nation() 关动画时同步返回 false")
+		for m in ["play_special_damage", "play_combo", "play_hq_hit", "play_card_draw"]:
 			var r = fx.call(m, _lay, from, to, 3)
 			_ok(typeof(r) == TYPE_BOOL and not bool(r),
 				"[11] fx.%s() 关动画时同步返回 false" % m)
@@ -157,4 +159,6 @@ func _finish() -> void:
 		quit(1)
 
 
-const EXPECTED_CHECKS := 42
+## 1(mouse) + 1(has deploy) + 7×2( nations) + 2(unknown) + 4×3(extras)
+## + 1(switch) + 5(fx disabled) + 1(fx enabled) = 37
+const EXPECTED_CHECKS := 37

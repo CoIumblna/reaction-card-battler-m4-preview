@@ -1,6 +1,0 @@
-feat(round10a): 攻血变更数字对齐 KARDS + 已获得特效浮窗
-
-- 攻击力变更特效：_fx_state 加 attack diff，fx_layer 新增 stat_change（升高绿 +N / 降低红 N），与血量飘字同路径
-- 左键查看单位：hover_card 新增「已获得特效」面板 —— buffs（状态名×层数+剩余回合）+ 元素附着 + 护盾 + 烟幕，空则隐藏；ui_text 加 4 个文案键
-- 修 unit_tile/hover_card 两处中文字面量（ui_check [3]），全部改 UiText 格式串
-- 验证：ui_fx 12/12、deploy_target_check 10/10、ui_deploy_target_check 7/7、battle_m2/combat/order/aura_v3 回归 0 script error、ui_check 5 项 PASS
