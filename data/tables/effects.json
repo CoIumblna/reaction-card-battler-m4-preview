@@ -4298,14 +4298,14 @@
     {
       "id": "ord_o009",
       "name": "下落斩",
-      "desc": "对敌方总部造成 4 点伤害。",
+      "desc": "对敌方总部造成 6 点伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_hq",
       "kind": "damage",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 4
+      "value": 6
     },
     {
       "id": "ord_o010",
@@ -4335,14 +4335,14 @@
     {
       "id": "ord_o012",
       "name": "甜甜花酿鸡",
-      "desc": "恢复一个友军单位 3 点生命。",
+      "desc": "为 1 个友军单位恢复 6 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3
+      "value": 6
     },
     {
       "id": "ord_o013",
@@ -4359,14 +4359,14 @@
     {
       "id": "ord_o014",
       "name": "松茸酿肉卷",
-      "desc": "全体友军恢复 2 点生命。",
+      "desc": "全体友军恢复 4 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 4
     },
     {
       "id": "ord_o015",
@@ -4384,26 +4384,26 @@
     {
       "id": "ord_o016",
       "name": "莲花酥",
-      "desc": "给一个友军单位 4 点护盾。",
+      "desc": "为 1 个友军单位添加 8 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 4
+      "value": 8
     },
     {
       "id": "ord_o017",
       "name": "黄油蟹蟹",
-      "desc": "全体友军获得 2 点护盾。",
+      "desc": "全体友军获得 3 点护盾。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 3
     },
     {
       "id": "ord_o018",
@@ -4420,38 +4420,38 @@
     {
       "id": "ord_o019",
       "name": "元素共鸣：坚定之岩",
-      "desc": "给一个友军单位 3 点护盾。",
+      "desc": "为 1 个友军单位添加 8 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3
+      "value": 8
     },
     {
       "id": "ord_o020",
       "name": "元素共鸣：愈疗之水",
-      "desc": "全体友军恢复 2 点生命。",
+      "desc": "全体友军恢复 4 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 4
     },
     {
       "id": "ord_o021",
       "name": "运筹帷幄",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 3 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 3
     },
     {
       "id": "ord_o022",
@@ -4480,7 +4480,7 @@
     {
       "id": "ord_o024",
       "name": "星天之兆",
-      "desc": "本回合获得 1 点指挥点。",
+      "desc": "本回合获得 2 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4516,7 +4516,7 @@
     {
       "id": "ord_o027",
       "name": "元素共鸣：交织之冰",
-      "desc": "获得 1 点指挥点。",
+      "desc": "本回合获得 2 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4528,7 +4528,7 @@
     {
       "id": "ord_o028",
       "name": "元素共鸣：交织之雷",
-      "desc": "获得 1 点指挥点。",
+      "desc": "本回合获得 2 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4552,7 +4552,7 @@
     {
       "id": "ord_o030",
       "name": "元素共鸣：交织之水",
-      "desc": "获得 1 点指挥点。",
+      "desc": "本回合获得 2 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4620,20 +4620,20 @@
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
+      "value": 5,
       "stat": "attack"
     },
     {
       "id": "ord_o036",
       "name": "仙跳墙",
-      "desc": "一个友军单位攻击力 +4。",
+      "desc": "使 1 个友军单位攻击力 +6。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 4,
+      "value": 6,
       "stat": "attack"
     },
     {
@@ -4652,14 +4652,14 @@
     {
       "id": "ord_o038",
       "name": "唐杜尔烤鸡",
-      "desc": "全体友军攻击力 +2。",
+      "desc": "全体友军攻击力 +3。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2,
+      "value": 3,
       "stat": "attack"
     },
     {
@@ -4686,7 +4686,7 @@
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
+      "value": 5,
       "stat": "attack"
     },
     {
@@ -4699,7 +4699,7 @@
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
+      "value": 5,
       "stat": "attack"
     },
     {
@@ -5020,7 +5020,7 @@
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
+      "value": 5,
       "stat": "attack"
     },
     {
@@ -12058,6 +12058,6074 @@
       "src": "本项目（至冬情报网）",
       "cost": 2,
       "once_per_turn": true
+    },
+    {
+      "id": "hc1",
+      "name": "「唇啊，为我纺出歌与吟哦」",
+      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc2",
+      "name": "「因为无人能夺去我们歌唱的自由」",
+      "desc": "恢复 1 个友军 5 点生命，并使它攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc3",
+      "name": "「曾如孤风阻隔黑灾蔓延…」",
+      "desc": "恢复 1 个友军 4 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc4",
+      "name": "「沃陆之邦」",
+      "desc": "恢复 1 个友军 5 点生命，本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc5",
+      "name": "「魔女M的祝福」",
+      "desc": "恢复 1 个友军 4 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc6",
+      "name": "万世流涌大典",
+      "desc": "恢复 1 个友军 5 点生命，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc7",
+      "name": "严霜棱晶",
+      "desc": "恢复 1 个友军 5 点生命，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc8",
+      "name": "予行恶者以惩惧",
+      "desc": "对 1 个敌方单位造成 3 点伤害，并恢复 1 个友军 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc9",
+      "name": "亡水溢流",
+      "desc": "恢复 1 个友军 4 点生命，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc10",
+      "name": "以有趣相关为要义",
+      "desc": "恢复 1 个友军 5 点生命，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc11",
+      "name": "储之千日，用之一刻",
+      "desc": "恢复 1 个友军 4 点生命，并重新蓄势（行动次数恢复）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc12",
+      "name": "元素幻变：蒸发祝佑",
+      "desc": "恢复 1 个友军 5 点生命，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc13",
+      "name": "光辉的季节",
+      "desc": "恢复 1 个友军 4 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc14",
+      "name": "公义的酬报",
+      "desc": "恢复 1 个友军 5 点生命，并给敌方总部 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc15",
+      "name": "冒险家头带",
+      "desc": "恢复 1 个友军 5 点生命，并召回它（收回手牌）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "recall",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc16",
+      "name": "冒险憧憬",
+      "desc": "恢复 1 个友军 4 点生命，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc17",
+      "name": "冰雅刺剑",
+      "desc": "恢复 1 个友军 5 点生命，并使它攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 2,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc18",
+      "name": "冷血之剑",
+      "desc": "恢复 1 个友军 5 点生命，并给友方总部恢复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc19",
+      "name": "割舍软弱之心",
+      "desc": "恢复 1 个友军 5 点生命，并立案一个敌方单位（被定罪时多受 3 伤）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc20",
+      "name": "古海孑遗的权柄",
+      "desc": "恢复 1 个友军 5 点生命，并对敌方总部造成 3 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 3,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc21",
+      "name": "咚咚嘭嘭",
+      "desc": "恢复 1 个友军 4 点生命，并给它 3 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 3,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc22",
+      "name": "唤雷的头冠",
+      "desc": "恢复 1 个友军 5 点生命，并把夜魂传给它（+1 攻，阵亡遗魂火）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc23",
+      "name": "圣火竞技场",
+      "desc": "恢复 1 个友军 5 点生命，并为它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc24",
+      "name": "地脉异常·应激反应",
+      "desc": "恢复 1 个友军 4 点生命，并压制一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc25",
+      "name": "天步真原",
+      "desc": "恢复 1 个友军 5 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc26",
+      "name": "天空之傲",
+      "desc": "恢复 1 个友军 5 点生命，并使它获得重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc27",
+      "name": "失冕的宝冠",
+      "desc": "恢复 1 个友军 4 点生命，并复活我方最近阵亡的单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "resurrect",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc28",
+      "name": "奇瑰之汤",
+      "desc": "恢复 1 个友军 5 点生命，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc29",
+      "name": "如雷的盛怒",
+      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc30",
+      "name": "少女易逝的芳颜",
+      "desc": "恢复 1 个友军 5 点生命，并召回它（收回手牌）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "recall",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc31",
+      "name": "崇诚之真",
+      "desc": "恢复 1 个友军 5 点生命，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc32",
+      "name": "幸运儿银冠",
+      "desc": "恢复 1 个友军 4 点生命，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc33",
+      "name": "异想零落的圆舞",
+      "desc": "恢复 1 个友军 5 点生命，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc34",
+      "name": "彩特琳德",
+      "desc": "恢复 1 个友军 5 点生命，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc35",
+      "name": "循环整流引擎",
+      "desc": "恢复 1 个友军 5 点生命，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc36",
+      "name": "忘玄",
+      "desc": "恢复 1 个友军 4 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc37",
+      "name": "悉数讨回",
+      "desc": "恢复 1 个友军 5 点生命，并给友方总部恢复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc38",
+      "name": "愿一切欢睦陪伴你",
+      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc39",
+      "name": "慈惠仁心",
+      "desc": "恢复 1 个友军 5 点生命，并使它攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 2,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc40",
+      "name": "我界",
+      "desc": "恢复 1 个友军 5 点生命，并把夜魂传给它。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc41",
+      "name": "所有的仇与债皆由我偿…",
+      "desc": "恢复 1 个友军 5 点生命，并对敌方总部造成 3 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 3,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc42",
+      "name": "教官的帽子",
+      "desc": "恢复 1 个友军 4 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc43",
+      "name": "旅行剑",
+      "desc": "恢复 1 个友军 5 点生命，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc44",
+      "name": "昔时之歌",
+      "desc": "恢复 1 个友军 5 点生命，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc45",
+      "name": "昔时浮想之思",
+      "desc": "恢复 1 个友军 4 点生命，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc46",
+      "name": "暗流涌动",
+      "desc": "恢复 1 个友军 5 点生命，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc47",
+      "name": "梅洛彼得堡",
+      "desc": "恢复 1 个友军 4 点生命，并复活我方最近阵亡的单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "resurrect",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc48",
+      "name": "汲能棱晶",
+      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc49",
+      "name": "沉玉茶露",
+      "desc": "恢复 1 个友军 5 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc50",
+      "name": "流火焦灼",
+      "desc": "恢复 1 个友军 5 点生命，并使它攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 2,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc51",
+      "name": "海染砗磲",
+      "desc": "恢复 1 个友军 5 点生命，并为它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc52",
+      "name": "海祇之冠",
+      "desc": "恢复 1 个友军 5 点生命，并给友方总部恢复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc53",
+      "name": "温敷战术包扎",
+      "desc": "恢复 1 个友军 4 点生命，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc54",
+      "name": "游医的方巾",
+      "desc": "恢复 1 个友军 4 点生命，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc55",
+      "name": "炽烈的炎之魔女",
+      "desc": "恢复 1 个友军 5 点生命，并对敌方总部造成 3 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 3,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc56",
+      "name": "烤蘑菇披萨",
+      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc57",
+      "name": "烬火重燃",
+      "desc": "恢复 1 个友军 5 点生命，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc58",
+      "name": "焦灼的魔女帽",
+      "desc": "恢复 1 个友军 5 点生命，并把夜魂传给它。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc59",
+      "name": "珊瑚宫",
+      "desc": "恢复 1 个友军 4 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc60",
+      "name": "白缨枪",
+      "desc": "恢复 1 个友军 5 点生命，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc61",
+      "name": "紫晶的花冠",
+      "desc": "恢复 1 个友军 5 点生命，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc62",
+      "name": "纯水流华",
+      "desc": "恢复 1 个友军 5 点生命，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc63",
+      "name": "缤纷马卡龙",
+      "desc": "恢复 1 个友军 4 点生命，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc64",
+      "name": "茉洁香迹",
+      "desc": "恢复 1 个友军 5 点生命，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc65",
+      "name": "荒泷第一",
+      "desc": "恢复 1 个友军 5 点生命，并为它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc66",
+      "name": "蒲公英的国土",
+      "desc": "恢复 1 个友军 5 点生命，并给友方总部恢复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "hc67",
+      "name": "虹彩缤纷的甜点茶话",
+      "desc": "恢复 1 个友军 4 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc68",
+      "name": "角斗士的终幕礼",
+      "desc": "恢复 1 个友军 5 点生命，并使它攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 2,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc69",
+      "name": "诡谲恶浪",
+      "desc": "恢复 1 个友军 5 点生命，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc70",
+      "name": "谐律异想断章",
+      "desc": "恢复 1 个友军 5 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc71",
+      "name": "赦免宣告",
+      "desc": "恢复 1 个友军 5 点生命，并立案一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc72",
+      "name": "转盘特调",
+      "desc": "恢复 1 个友军 4 点生命，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc73",
+      "name": "通明庇佑",
+      "desc": "恢复 1 个友军 5 点生命，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc74",
+      "name": "重光临晨",
+      "desc": "恢复 1 个友军 5 点生命，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc75",
+      "name": "重帘留香",
+      "desc": "恢复 1 个友军 5 点生命，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc76",
+      "name": "金流监督",
+      "desc": "恢复 1 个友军 5 点生命，并复活我方最近阵亡的单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "resurrect",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "hc77",
+      "name": "静水流涌之辉",
+      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "hc78",
+      "name": "风鹰剑",
+      "desc": "恢复 1 个友军 5 点生命，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc1",
+      "name": "「悬木人」",
+      "desc": "为 1 个友军单位添加 6 点护盾，并使它攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack"
+        }
+      ]
+    },
+    {
+      "id": "sc2",
+      "name": "「沃陆之邦」的训教",
+      "desc": "为 1 个友军单位添加 6 点护盾，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "sc3",
+      "name": "「烟谜主」",
+      "desc": "为 1 个友军单位添加 6 点护盾，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc4",
+      "name": "「看到那小子挣钱…」",
+      "desc": "为 1 个友军单位添加 5 点护盾，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc5",
+      "name": "「诸君听我颂，共举爱之杯！」",
+      "desc": "为 1 个友军单位添加 6 点护盾，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc6",
+      "name": "万千的愿望",
+      "desc": "为 1 个友军单位添加 6 点护盾，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc7",
+      "name": "冰风迷途的勇士",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc8",
+      "name": "匿叶龙",
+      "desc": "为 1 个友军单位添加 5 点护盾，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc9",
+      "name": "千岩牢固",
+      "desc": "为 1 个友军单位添加 6 点护盾，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc10",
+      "name": "千岩长枪",
+      "desc": "为 1 个友军单位添加 6 点护盾，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc11",
+      "name": "升华赞歌",
+      "desc": "为 1 个友军单位添加 6 点护盾，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc12",
+      "name": "原木刀",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc13",
+      "name": "四风原典",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它加夜魂（+1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc14",
+      "name": "图莱杜拉的回忆",
+      "desc": "为 1 个友军单位添加 5 点护盾，并恢复它 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "sc15",
+      "name": "在地为化",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "sc16",
+      "name": "地脉异常·嚣张气焰",
+      "desc": "为 1 个友军单位添加 6 点护盾，并立案一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc17",
+      "name": "地脉异常·阵雨",
+      "desc": "为 1 个友军单位添加 5 点护盾，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc18",
+      "name": "天空之卷",
+      "desc": "为 1 个友军单位添加 6 点护盾，并召回它（收回手牌）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "recall",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc19",
+      "name": "天蛇船",
+      "desc": "为 1 个友军单位添加 6 点护盾，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc20",
+      "name": "将帅兜鍪",
+      "desc": "为 1 个友军单位添加 6 点护盾，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc21",
+      "name": "弥生七月",
+      "desc": "为 1 个友军单位添加 6 点护盾，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "sc22",
+      "name": "拉娜",
+      "desc": "为 1 个友军单位添加 5 点护盾，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc23",
+      "name": "旭东",
+      "desc": "为 1 个友军单位添加 6 点护盾，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc24",
+      "name": "未竟的遐思",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc25",
+      "name": "机巧符术·巍然不动",
+      "desc": "为 1 个友军单位添加 6 点护盾，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc26",
+      "name": "桓那兰那",
+      "desc": "为 1 个友军单位添加 6 点护盾，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc27",
+      "name": "死域的侵蚀",
+      "desc": "为 1 个友军单位添加 6 点护盾，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc28",
+      "name": "汐印石",
+      "desc": "为 1 个友军单位添加 5 点护盾，并恢复它 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "sc29",
+      "name": "派蒙",
+      "desc": "为 1 个友军单位添加 6 点护盾，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc30",
+      "name": "流变的绘形",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc31",
+      "name": "浪船",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "sc32",
+      "name": "熔火铁甲",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它加夜魂（+1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc33",
+      "name": "特佩利舞台",
+      "desc": "为 1 个友军单位添加 5 点护盾，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc34",
+      "name": "猫爪冰摇",
+      "desc": "为 1 个友军单位添加 6 点护盾，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc35",
+      "name": "王下近侍",
+      "desc": "为 1 个友军单位添加 6 点护盾，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc36",
+      "name": "祭礼残章",
+      "desc": "为 1 个友军单位添加 6 点护盾，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc37",
+      "name": "红土之逆",
+      "desc": "为 1 个友军单位添加 6 点护盾，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "sc38",
+      "name": "老章",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc39",
+      "name": "舞袂翩兮扬玉霓",
+      "desc": "为 1 个友军单位添加 5 点护盾，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc40",
+      "name": "苇海信标",
+      "desc": "为 1 个友军单位添加 6 点护盾，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc41",
+      "name": "苦痛奉还",
+      "desc": "为 1 个友军单位添加 6 点护盾，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc42",
+      "name": "虺雷之姿",
+      "desc": "为 1 个友军单位添加 6 点护盾，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "sc43",
+      "name": "西尔弗和迈勒斯",
+      "desc": "为 1 个友军单位添加 6 点护盾，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc44",
+      "name": "贯虹之槊",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc45",
+      "name": "钟剑",
+      "desc": "为 1 个友军单位添加 6 点护盾，并给它加夜魂（+1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sc46",
+      "name": "阿伽娅",
+      "desc": "为 1 个友军单位添加 5 点护盾，并恢复它 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "sc47",
+      "name": "阿圆",
+      "desc": "为 1 个友军单位添加 6 点护盾，并立案一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "sc48",
+      "name": "风龙废墟",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "sc49",
+      "name": "黄金剧团的奖赏",
+      "desc": "为 1 个友军单位添加 6 点护盾，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc1",
+      "name": "「曾如磐石抵挡黑水奔流…」",
+      "desc": "使 1 个友军单位攻击力 +4，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc2",
+      "name": "不动玄石之相",
+      "desc": "使 1 个友军单位攻击力 +4，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc3",
+      "name": "不灭月华",
+      "desc": "使 1 个友军单位攻击力 +4，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc4",
+      "name": "代行裁判",
+      "desc": "使 1 个友军单位攻击力 +4，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc5",
+      "name": "依随的策援",
+      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc6",
+      "name": "奇想天开捕物帐",
+      "desc": "使 1 个友军单位攻击力 +4，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc7",
+      "name": "如影流露的冷刃",
+      "desc": "使 1 个友军单位攻击力 +4，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc8",
+      "name": "孢子增殖",
+      "desc": "使 1 个友军单位攻击力 +4，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc9",
+      "name": "完场喝彩",
+      "desc": "使 1 个友军单位攻击力 +4，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc10",
+      "name": "嵴锋龙",
+      "desc": "使 1 个友军单位攻击力 +4，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc11",
+      "name": "异色猎刀鳐",
+      "desc": "使 1 个友军单位攻击力 +4，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc12",
+      "name": "无常之面",
+      "desc": "使 1 个友军单位攻击力 +4，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc13",
+      "name": "暝视龙",
+      "desc": "使 1 个友军单位攻击力 +4，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc14",
+      "name": "森林王器",
+      "desc": "使 1 个友军单位攻击力 +4，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc15",
+      "name": "毁裂风涡",
+      "desc": "使 1 个友军单位攻击力 +4，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc16",
+      "name": "水仙之梦",
+      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc17",
+      "name": "深林的记忆",
+      "desc": "使 1 个友军单位攻击力 +4，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "bc18",
+      "name": "猜先有方",
+      "desc": "使 1 个友军单位攻击力 +4，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc19",
+      "name": "祭礼大剑",
+      "desc": "使 1 个友军单位攻击力 +4，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc20",
+      "name": "终末嗟叹之诗",
+      "desc": "使 1 个友军单位攻击力 +4，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc21",
+      "name": "绪风之拥",
+      "desc": "使 1 个友军单位攻击力 +4，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc22",
+      "name": "翠绿之影",
+      "desc": "使 1 个友军单位攻击力 +4，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc23",
+      "name": "翠绿的猎人之冠",
+      "desc": "使 1 个友军单位攻击力 +4，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc24",
+      "name": "落羽的裁择",
+      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc25",
+      "name": "角斗士的凯旋",
+      "desc": "使 1 个友军单位攻击力 +4，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc26",
+      "name": "重铸：岩盔",
+      "desc": "使 1 个友军单位攻击力 +4，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc27",
+      "name": "霹雳连霄",
+      "desc": "使 1 个友军单位攻击力 +4，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc28",
+      "name": "鸦羽弓",
+      "desc": "使 1 个友军单位攻击力 +4，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc29",
+      "name": "「究极霸王超级魔剑」",
+      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc30",
+      "name": "丛山锻火驰行",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc31",
+      "name": "千夜浮梦",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc32",
+      "name": "和璞鸢",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc33",
+      "name": "天空之刃",
+      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc34",
+      "name": "寒天宣命祝词",
+      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc35",
+      "name": "抵天雷罚",
+      "desc": "使 1 个友军单位攻击力 +3，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc36",
+      "name": "星天的花雨",
+      "desc": "使 1 个友军单位攻击力 +3，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc37",
+      "name": "月桂的宝冠",
+      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc38",
+      "name": "沉沦之心",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc39",
+      "name": "知是留云僊",
+      "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc40",
+      "name": "砰砰礼物",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc41",
+      "name": "祭礼弓",
+      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc42",
+      "name": "突角龙",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc43",
+      "name": "缠忆君影梦相见",
+      "desc": "使 1 个友军单位攻击力 +3，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "bc44",
+      "name": "膨膨兽",
+      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc45",
+      "name": "诸圣的礼冠",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc46",
+      "name": "酒渍船帽",
+      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc47",
+      "name": "重力场域",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc48",
+      "name": "镜锢之笼",
+      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc49",
+      "name": "「人之名」解放",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc50",
+      "name": "僚佐的才巧",
+      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc51",
+      "name": "吐纳真定",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc52",
+      "name": "地狱里摇摆",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc53",
+      "name": "天才之为构造之责任",
+      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc54",
+      "name": "天空之翼",
+      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc55",
+      "name": "天空之脊",
+      "desc": "使 1 个友军单位攻击力 +3，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc56",
+      "name": "恶龙的单片镜",
+      "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc57",
+      "name": "悠古的磐岩",
+      "desc": "使 1 个友军单位攻击力 +3，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc58",
+      "name": "暗巷的黠慧",
+      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc59",
+      "name": "机巧神通",
+      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc60",
+      "name": "沉没的预言",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc61",
+      "name": "沿途百景会心",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc62",
+      "name": "狼的末路",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc63",
+      "name": "白铁大剑",
+      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc64",
+      "name": "破冰踏雪的回音",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc65",
+      "name": "破夜的明焰",
+      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc66",
+      "name": "神篱之御荫",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc67",
+      "name": "祭礼剑",
+      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc68",
+      "name": "脉冲的魔女",
+      "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc69",
+      "name": "苍雷奔涌",
+      "desc": "使 1 个友军单位攻击力 +3，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc70",
+      "name": "若水",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc71",
+      "name": "血之灶火",
+      "desc": "使 1 个友军单位攻击力 +3，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc72",
+      "name": "被浸染的缨盔",
+      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc73",
+      "name": "裁叶萃光",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc74",
+      "name": "贯月矢",
+      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc75",
+      "name": "赌徒的耳环",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc76",
+      "name": "轻盈水沫",
+      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc77",
+      "name": "辰砂往生录",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc78",
+      "name": "镜华风姿",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc79",
+      "name": "降魔·护法夜叉",
+      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc80",
+      "name": "魔导绪论",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc81",
+      "name": "鳍游龙",
+      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc82",
+      "name": "黄金剧团",
+      "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc83",
+      "name": "重攻击",
+      "desc": "使 1 个友军单位攻击力 +5。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc84",
+      "name": "元素共鸣：粉碎之冰",
+      "desc": "使 1 个友军单位攻击力 +5。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc85",
+      "name": "元素共鸣：热诚之火",
+      "desc": "使 1 个友军单位攻击力 +5。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc86",
+      "name": "宝石闪闪",
+      "desc": "使 1 个友军单位攻击力 +5。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "dc1",
+      "name": "「魔女的课业」",
+      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc2",
+      "name": "为「死」而战",
+      "desc": "抽 2 张牌，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "dc3",
+      "name": "乐园遗落之花",
+      "desc": "抽 2 张牌，并给友方总部恢复 2 点生命。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 2,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "dc4",
+      "name": "亡草蔽日",
+      "desc": "抽 2 张牌，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "dc5",
+      "name": "亡雷凝蓄",
+      "desc": "抽 2 张牌，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc6",
+      "name": "便携动力锯",
+      "desc": "抽 2 张牌，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "dc7",
+      "name": "决胜于逆转之时",
+      "desc": "抽 2 张牌，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc8",
+      "name": "勘探钻机",
+      "desc": "抽 2 张牌，并给 1 个友军单位 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc9",
+      "name": "塞塔蕾",
+      "desc": "抽 2 张牌，并立案一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc10",
+      "name": "夜域赐礼·团结炉心",
+      "desc": "抽 2 张牌，并使 1 个友军单位进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc11",
+      "name": "夜域赐礼·索报皆偿",
+      "desc": "抽 2 张牌，并重新蓄势（1 个友军单位恢复行动）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc12",
+      "name": "层岩巨渊",
+      "desc": "抽 2 张牌，并复活我方最近阵亡的单位。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "resurrect",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "dc13",
+      "name": "归芒携信",
+      "desc": "抽 2 张牌，并本回合它受伤 -1（1 个友军单位）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc14",
+      "name": "很棒，哥们。",
+      "desc": "抽 2 张牌，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "dc15",
+      "name": "悲号回唱",
+      "desc": "抽 2 张牌，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc16",
+      "name": "最终解释权",
+      "desc": "抽 2 张牌，并给友方总部 3 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 3,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "dc17",
+      "name": "来歆余响",
+      "desc": "抽 2 张牌，并召回 1 个友军单位（收回手牌）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "recall",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc18",
+      "name": "梦晓与决意之刻",
+      "desc": "抽 2 张牌，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc19",
+      "name": "正理",
+      "desc": "抽 2 张牌，并给它重嶂 1 层（1 个友军单位）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc20",
+      "name": "沙王的投影",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc21",
+      "name": "流明石触媒",
+      "desc": "抽 2 张牌，并给它添加辩护（1 个友军单位，抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc22",
+      "name": "浮溯之珏",
+      "desc": "抽 2 张牌，并给它加夜魂（1 个友军单位，+1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc23",
+      "name": "灵光明烁之心",
+      "desc": "抽 2 张牌，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "dc24",
+      "name": "犬奔·疾如风",
+      "desc": "抽 2 张牌，并给它 2 点护盾（1 个友军单位）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc25",
+      "name": "白手套和渔夫",
+      "desc": "抽 2 张牌，并恢复 1 个友军单位 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "heal",
+          "value": 3,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc26",
+      "name": "老兵的容颜",
+      "desc": "抽 2 张牌，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc27",
+      "name": "船坞长剑",
+      "desc": "抽 2 张牌，并对敌方总部造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "dc28",
+      "name": "逐影猎人",
+      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc29",
+      "name": "饕噬尽吞",
+      "desc": "抽 2 张牌，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "dc30",
+      "name": "饰金之梦",
+      "desc": "抽 2 张牌，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "dc31",
+      "name": "草与智慧",
+      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack",
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "kc1",
+      "name": "「邪龙」的苏醒",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并压制它。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc2",
+      "name": "交叉火力",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc3",
+      "name": "以极限之名",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并给它立案（多受 3 伤）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc4",
+      "name": "健身的成果",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc5",
+      "name": "元素共鸣：蔓生之草",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并封印它 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc6",
+      "name": "元素幻变：超导祝佑",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并对同阵线其它敌人造成 1 点穿透伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "splash",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc7",
+      "name": "元素幻变：超载祝佑",
+      "desc": "对 1 个敌方单位造成 3 点伤害，并压制它。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc8",
+      "name": "冰萤寒光",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并给它立案。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc9",
+      "name": "唯此一心",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc10",
+      "name": "噬星魔鸦",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc11",
+      "name": "天才的改造法",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并封印它 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc12",
+      "name": "异兽侵蚀",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并对敌方总部造成 1 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "kc13",
+      "name": "心识蕴藏之种",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并压制它。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc14",
+      "name": "机关铸成之链",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并给它立案。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc15",
+      "name": "林雾间的行迹",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc16",
+      "name": "梦迹一风",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并封印它 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc17",
+      "name": "深渊之灾·凝水盛放",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并对同阵线其它敌人造成 1 点穿透伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "splash",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc18",
+      "name": "湮远",
+      "desc": "对 1 个敌方单位造成 3 点伤害，并压制它。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc19",
+      "name": "火花魔法",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc20",
+      "name": "灵蛇旋嘶",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并给它立案。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc21",
+      "name": "炸鱼薯条",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc22",
+      "name": "白灵果派",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc23",
+      "name": "祀珑在昔，灵锦歆诚",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并压制它。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc24",
+      "name": "自体自身之塔",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并封印它 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc25",
+      "name": "衍溢的汐潮",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并对同阵线其它敌人造成 1 点穿透伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "splash",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc26",
+      "name": "诸武精通",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并给它立案。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc27",
+      "name": "那夏镇",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc28",
+      "name": "长野原龙势流星群",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并压制它。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc29",
+      "name": "雷萤浮闪",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc30",
+      "name": "飞叶迴斜",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并封印它 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc31",
+      "name": "龙伙伴的聚餐",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc32",
+      "name": "龙龙饼干",
+      "desc": "对 1 个敌方单位造成 4 点伤害，并给它立案。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc33",
+      "name": "火球",
+      "desc": "造成 5 点火元素伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc34",
+      "name": "水刃",
+      "desc": "造成 5 点水元素伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kc35",
+      "name": "雷击",
+      "desc": "造成 5 点雷元素伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kc36",
+      "name": "北地烟熏鸡",
+      "desc": "对 1 个敌方单位造成 5 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "rc1",
+      "name": "元素共鸣：交织之火",
+      "desc": "本回合获得 1 点指挥点，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "ramp",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": {
+        "kind": "draw",
+        "value": 1,
+        "scope": "self"
+      }
+    },
+    {
+      "id": "rc2",
+      "name": "元素共鸣：交织之风",
+      "desc": "本回合获得 2 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "ramp",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "rc3",
+      "name": "元素共鸣：交织之草",
+      "desc": "本回合获得 2 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "ramp",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": {
+        "kind": "heal",
+        "value": 2,
+        "scope": "friendly_hq"
+      }
+    },
+    {
+      "id": "rc4",
+      "name": "元素共鸣：交织之岩",
+      "desc": "本回合获得 2 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "ramp",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "kx1",
+      "name": "斩首行动",
+      "desc": "消灭 1 个攻击力 ≤3 的敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "execute",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3
+    },
+    {
+      "id": "kx2",
+      "name": "清理残敌",
+      "desc": "消灭 1 个攻击力 ≤4 的敌方单位，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "execute",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kb1",
+      "name": "强制转移",
+      "desc": "把 1 个敌方单位逼退回它的支援阵线；若无法退，则退回手牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "bounce",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kb2",
+      "name": "战线崩溃",
+      "desc": "把 1 个敌方单位逼退，并对它造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "bounce",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "km1",
+      "name": "情报突袭",
+      "desc": "弃掉对手牌库顶 3 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "mill",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3
+    },
+    {
+      "id": "km2",
+      "name": "坚壁清野",
+      "desc": "弃掉对手牌库顶 2 张牌，我方抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "mill",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kd1",
+      "name": "封锁补给线",
+      "desc": "对手下回合不抽牌。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "deny_draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kd2",
+      "name": "焦土政策",
+      "desc": "对手下回合不抽牌，并弃掉对手牌库顶 2 张牌。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "deny_draw",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "mill",
+          "value": 2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ks1",
+      "name": "炮火覆盖",
+      "desc": "压制 1 个敌方单位（下回合不能行动），并对它造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "ka1",
+      "name": "火力齐射",
+      "desc": "对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "ka2",
+      "name": "地毯轰炸",
+      "desc": "对所有敌方单位造成 2 点伤害，并压制它们。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "kf1",
+      "name": "全线突击",
+      "desc": "所有友军单位攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack"
+    },
+    {
+      "id": "kf2",
+      "name": "总动员",
+      "desc": "所有友军单位攻击力 +1、护盾 +1，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1
+        },
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kh1",
+      "name": "战地医院",
+      "desc": "为我方总部恢复 5 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_hq",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5
+    },
+    {
+      "id": "kh2",
+      "name": "加固指挥部",
+      "desc": "为我方总部添加 5 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_hq",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5
+    },
+    {
+      "id": "kh3",
+      "name": "本土防线",
+      "desc": "为我方总部恢复 4 点生命，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_hq",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ksu1",
+      "name": "空降突袭",
+      "desc": "召唤 1 个 2/3 的空降兵。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "summon",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "unit": {
+        "id": "token_para",
+        "name": "空降兵",
+        "attack": 2,
+        "hp": 3
+      }
+    },
+    {
+      "id": "ksu2",
+      "name": "预备役动员",
+      "desc": "召唤 1 个 3/3 的预备役，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "summon",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "unit": {
+        "id": "token_reserve",
+        "name": "预备役",
+        "attack": 3,
+        "hp": 3
+      },
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "kt1",
+      "name": "战时征调",
+      "desc": "从牌库中抽出 1 张单位卡加入手牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "tutor_type",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "card_type": "unit"
+    },
+    {
+      "id": "kt2",
+      "name": "参谋作业",
+      "desc": "从牌库中抽出 1 张单位卡加入手牌，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "tutor_type",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "card_type": "unit",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ksa1",
+      "name": "壮士断腕",
+      "desc": "献祭 1 个友军单位，抽 2 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "sacrifice",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kr1",
+      "name": "紧急掩体",
+      "desc": "1 个友军单位本回合受到的伤害 -2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "reduce_damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "duration": 1
+    },
+    {
+      "id": "kr2",
+      "name": "战壕死守",
+      "desc": "1 个友军单位本回合受到的伤害 -3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "reduce_damage",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "duration": 1,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "kv1",
+      "name": "军事法庭",
+      "desc": "立案 1 个敌方单位，并对它造成 4 点伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "verdict",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "kip1",
+      "name": "间谍活动",
+      "desc": "观看对手手牌中的 2 张，弃掉其中费用最高的 1 张。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "intel_pick",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "ksw1",
+      "name": "调整部署",
+      "desc": "弃掉 1 张手牌，再抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "swap_hand",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kin1",
+      "name": "灵光乍现",
+      "desc": "本回合指令费用 -1，下次虚空调取必出稀有。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "insight",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kfm1",
+      "name": "围困",
+      "desc": "1 个敌方单位本回合不能移动。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "forbid_move",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kfm1b",
+      "name": "围困",
+      "desc": "压制 1 个敌方单位，并给它立案。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "ksm1",
+      "name": "雾中奔袭",
+      "desc": "1 个友军单位进入烟幕，并使它攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "smoke",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack"
+        }
+      ]
+    },
+    {
+      "id": "kse1",
+      "name": "冻结命令",
+      "desc": "封印 1 个敌方单位 2 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "kse2",
+      "name": "瘫痪打击",
+      "desc": "封印 1 个敌方单位 1 回合，并对它造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "kre1",
+      "name": "重返前线",
+      "desc": "复活我方最近阵亡的 1 个单位。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "resurrect",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kre2",
+      "name": "亡者归队",
+      "desc": "复活我方最近阵亡的 1 个单位，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "resurrect",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "kmv1",
+      "name": "锁定目标",
+      "desc": "立案 1 个敌方单位，并对它造成 3 点伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "verdict",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "kth1",
+      "name": "孤注一掷",
+      "desc": "弃掉 1 张手牌，从牌库抽出费用最高的卡加入手牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "tutor_high",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kak1",
+      "name": "虚空调取",
+      "desc": "弃掉 1 张手牌，从知识池随机获得 1 张卡。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "akasha",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "kra1",
+      "name": "再接再厉",
+      "desc": "1 个友军单位重新蓄势（恢复行动次数），并使它攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "reset_action",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "value": 1,
+          "stat": "attack"
+        }
+      ]
+    },
+    {
+      "id": "kbu1",
+      "name": "固若金汤",
+      "desc": "给 1 个友军单位重嶂 2 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "bulwark",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "kad1",
+      "name": "铁壁辩护",
+      "desc": "给 1 个友军单位添加辩护 2（抵挡 2 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "advocate",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "kni1",
+      "name": "夜魂灌注",
+      "desc": "把 2 点夜魂传给 1 个友军单位（+2 攻，阵亡遗魂火）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "nightsoul",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2
+    },
+    {
+      "id": "khd1",
+      "name": "两线作战",
+      "desc": "为我方总部恢复 4 点生命，并对敌方总部造成 3 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_hq",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 4,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 3,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "ksm2",
+      "name": "烟幕突进",
+      "desc": "所有友军单位进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "smoke",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 1
+    },
+    {
+      "id": "khe1",
+      "name": "救伤车队列",
+      "desc": "所有友军单位恢复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3
     }
   ]
 }
