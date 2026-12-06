@@ -1102,6 +1102,20 @@ func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
 	_drag_layer.call("update_to", global_pos, _drag_valid(global_pos))
 
 
+
+## 这张指令卡需不需要指定单位目标（界面用它决定「拖到空白处松手能不能打出去」）。
+## 与 core 的 Battle._order_needs_target 是同一套规则，这里只是包一层：
+## UI 不能直接调 core 的私有方法，也不想把规则抄第二遍。
+func _order_needs_target_card(card: Card) -> bool:
+	if card == null:
+		return false
+	if str(card.effect) == "":
+		return not (str(card.kind) in ["draw", "energy"])
+	var e := battle.effect_engine.get_effect(card.effect)
+	if e.is_empty():
+		return true
+	return str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+
 ## 落点合法性：唯一判据。红箭头 = 能落，灰箭头 = 松手也没事发生。
 func _drag_valid(global_pos: Vector2) -> bool:
 	var hit: Dictionary = _board_view.call("pick_at", global_pos)
@@ -1127,6 +1141,10 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			if sc in ["enemy_unit", "friendly_unit", "ally_unit"]:
 				return _scope_ok(sc, tu, "player")
 			return true
+		# 老式指令卡（没有 effect）：draw / energy 不需要目标，拖到哪儿都合法；
+		# damage / shield / heal / buff 必须拖到单位上。
+		if str(_drag_card.kind) in ["draw", "energy"]:
+			return _drag_card.cost <= _energy_now()
 		# 老式指令卡：只需有个敌方单位
 		return tu != null and tu.owner != "player"
 
@@ -1221,6 +1239,15 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 			# 场地牌没有落点，靠左侧展示栏告诉玩家「已经铺上了」。
 			if card.type == "field":
 				_show_cast(card)
+	elif card.type == "order" and valid and not (t is Unit) and not _order_needs_target_card(card):
+		# 【无目标指令】抽牌 / 获得指挥点 / 全场治疗 这类卡拖到桌面空白处松手即可。
+		# 之前这里只认「拖到单位上」，于是这类卡在界面上**永远打不出去**
+		# （core 修好了、UI 仍然卡着 —— 两层各有一道门）。
+		_play(card, null)
+		hand_ctl.call("clear_selection")
+		_pin_card(null)
+		_refresh()
+		return
 	elif valid and t is Unit:
 		var sheet := _sheet_with_targets(battle.snapshot())
 		var resp: Dictionary = play_ctl.call("click_target", sheet, t)

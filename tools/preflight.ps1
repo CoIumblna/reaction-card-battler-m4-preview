@@ -381,6 +381,24 @@ if (-not (Test-Path $tileCheck)) {
 # ---------------------------------------------------------------- 8i. 场地机制
 $sectionTitle = "[8j] 七国流派框架（国情值 / 总部两个流派按键 / 六条新规则）"
 # ---------------------------------------------------------------------------
+# [8o] 界面：无目标指令卡能不能真的打出去（拖到桌面空白处松手）
+# ---------------------------------------------------------------------------
+$uoCheck = Join-Path $ProjectRoot "tools\ui_order_check.gd"
+if (-not (Test-Path $uoCheck)) {
+    Say-Info "还没有 tools/ui_order_check.gd，跳过"
+} else {
+    $uoout = & $Godot --headless --path $ProjectRoot --script res://tools/ui_order_check.gd 2>&1 | Out-String
+    $uoOk = ($uoout -match "FAILS=0") -and (-not ($uoout -match "SCRIPT ERROR"))
+    if (-not $uoOk) {
+        Say-Fail "tools/ui_order_check.gd 没过 —— 无目标指令卡在界面上打不出去"
+        $m = [regex]::Match($uoout, "\[FAIL\][^\r\n]+")
+        if ($m.Success) { Say-Info ("第一条：" + $m.Value) }
+    } else {
+        Say-Ok "界面无目标指令卡抽检（拖到空白处松手能打出去 + 需要目标的反例）8 项"
+    }
+}
+
+# ---------------------------------------------------------------------------
 # [8n] 指令 / 场地全量审计：372 张指令 + 46 张场地逐张真打一遍
 # ---------------------------------------------------------------------------
 $oaCheck = Join-Path $ProjectRoot "tools\order_audit.gd"
