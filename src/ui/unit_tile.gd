@@ -414,13 +414,18 @@ func _layout_overlays() -> void:
 	_cost.size = Vector2(COST_BADGE, COST_BADGE)
 	_cost.position = Vector2(w - COST_BADGE - 3.0, 3.0)
 
-	# 攻 / 防：正好压在卡面印数字的位置上（盖住原始值）
-	_atk_box.custom_minimum_size = Vector2(STAT_W, STAT_H)
-	_atk_box.size = Vector2(STAT_W, STAT_H)
+	# 攻 / 防：**必须严丝合缝盖住卡面印的那两个数字块**。
+	# 之前这里用的是固定 STAT_W×STAT_H(34×26)，而卡面印的块按 224×304 是
+	# 56×80 —— 换算到 112 宽的格子上只有 28×40。两个尺寸不一致，
+	# 覆盖框比印的块窄一圈，卡面原来的「20」从边上露出来，
+	# 看起来就是防御力写了两遍（用户截图里那个重影）。
+	# 所以这里一律用 R_ATK / R_DEF 的**宽高**，不再用固定常量。
+	_atk_box.custom_minimum_size = Vector2(R_ATK.size.x * w, R_ATK.size.y * h)
+	_atk_box.size = _atk_box.custom_minimum_size
 	_atk_box.position = Vector2(R_ATK.position.x * w, R_ATK.position.y * h)
 
-	_def_box.custom_minimum_size = Vector2(STAT_W, STAT_H)
-	_def_box.size = Vector2(STAT_W, STAT_H)
+	_def_box.custom_minimum_size = Vector2(R_DEF.size.x * w, R_DEF.size.y * h)
+	_def_box.size = _def_box.custom_minimum_size
 	_def_box.position = Vector2(R_DEF.position.x * w, R_DEF.position.y * h)
 
 	# 右侧图标列贴着卡图区右边缘
