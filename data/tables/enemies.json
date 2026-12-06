@@ -1,10 +1,10 @@
 ﻿{
- "_note": "敌人 / 关卡表。hp = 敌方总部防御力，attack = 敌方总部攻击力（总部也能攻击）。deck = 该关卡使用哪套牌组，hq = 该关卡的总部卡 id（必须是 nation 的专属总部），nation = 该关卡的主国（决定牌组与总部的国家归属，KARDS 式国家限制）。",
+ "_note": "敌人 / 关卡表。hp = 敌方总部防御力，attack = 敌方总部攻击力（总部也能攻击）。deck = 该关卡使用哪套牌组，hq = 该关卡的总部卡 id（必须是 nation 的专属总部），nation = 该关卡的主国（决定牌组与总部的国家归属，KARDS 式国家限制）。 难度靠牌组与免疫体现，血量只做小幅区分（20/22/24），不让玩家开局就欠一截。",
  "enemies": [
   {
    "id": "slime",
    "name": "史莱姆",
-   "hp": 24,
+   "hp": 20,
    "attack": 4,
    "immunities": [],
    "deck": "res://data/decks/enemy_deck.json",
@@ -30,7 +30,7 @@
   {
    "id": "golem",
    "name": "岩傀儡",
-   "hp": 34,
+   "hp": 24,
    "attack": 6,
    "immunities": [
     "geo"
