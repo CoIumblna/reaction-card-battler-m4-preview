@@ -73,9 +73,16 @@ const LOG_W := 252.0
 const HAND_Y := 548.0
 const HAND_H := 252.0
 ## 指令卡展示窗（KARDS 打出指令时会在画面左侧把那张卡竖起来给人看）
-const CAST_X := 22.0
-const CAST_Y := 132.0
-const CAST_W := 150.0
+## 指令卡展示窗。左栏 = 0..BOARD_X，被三块占用：
+##   敌方场地(62..154) / 展示窗(160..456) / 我方场地(462..540)
+## 之前展示窗 y=132 且只有裸 Control，说明文字直接溢出到棋盘上、还压住场地栏。
+const CAST_X := 6.0
+const CAST_Y := 160.0
+const CAST_W := 176.0
+## 卡在窗内缩到 148 宽（176 留左右各 14 的边），高度 148*1.5=222
+## 窗高 = 标题26 + 卡222 + 间距6 + 说明62 + 底边8 = 324
+const CAST_CARD_W := 148.0
+const CAST_H := 324.0
 const CAST_SECONDS := 1.8
 var _end_btn: Button
 var _mulligan_btn: Button
@@ -365,10 +372,19 @@ func _build() -> void:
 	# ---- 指令卡展示窗：画面左侧竖一张卡 + 效果文字（KARDS 打指令时的样子）
 	_cast_panel = Control.new()
 	_cast_panel.position = Vector2(CAST_X, CAST_Y)
-	_cast_panel.size = Vector2(CAST_W, 262)
+	_cast_panel.size = Vector2(CAST_W, CAST_H)
+	_cast_panel.custom_minimum_size = Vector2(CAST_W, CAST_H)
 	_cast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.visible = false
 	add_child(_cast_panel)
+
+	# 背景单独一层：容器（PanelContainer）会强制子节点铺满，绝对定位会失效，
+	# 所以用 Control 承载、Panel 只做底。
+	var cast_bg := Panel.new()
+	cast_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cast_bg.add_theme_stylebox_override("panel", UiTheme.paper_box(Color(1, 1, 1, 1), 6))
+	cast_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast_panel.add_child(cast_bg)
 
 	_cast_title = UiTheme.label("", UiTheme.FONT_MD, UiTheme.ACCENT)
 	_cast_title.position = Vector2(0, 0)
@@ -378,14 +394,14 @@ func _build() -> void:
 	_cast_panel.add_child(_cast_title)
 
 	_cast_card = CardView.new()
-	_cast_card.position = Vector2(0, 26)
-	_cast_card.scale = Vector2.ONE * (CAST_W / float(CardView.CARD_W))
+	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 26)
+	_cast_card.scale = Vector2.ONE * (CAST_CARD_W / float(CardView.CARD_W))
 	_cast_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_card)
 
 	_cast_text = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
-	_cast_text.position = Vector2(0, 26.0 + CAST_W / float(CardView.CARD_W) * float(CardView.CARD_H) + 6.0)
-	_cast_text.size = Vector2(CAST_W, 48)
+	_cast_text.position = Vector2(8, 26.0 + CAST_CARD_W * 1.5 + 6.0)
+	_cast_text.size = Vector2(CAST_W - 16.0, 58)
 	_cast_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_cast_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_text)
@@ -423,18 +439,26 @@ func _build() -> void:
 
 	# ---- 场地栏：贴在棋盘左边缘，各自一条（敌上我下）----
 	_field_enemy = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_field_enemy.position = Vector2(8.0, BOARD_Y + 8.0)
-	_field_enemy.size = Vector2(BOARD_X - 16.0, 110.0)
+	_field_enemy.position = Vector2(6.0, 62.0)
+	_field_enemy.size = Vector2(CAST_W, 92.0)
 	_field_enemy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_field_enemy)
 	_field_player = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_field_player.position = Vector2(8.0, BOARD_Y + 230.0)
-	_field_player.size = Vector2(BOARD_X - 16.0, 110.0)
+	_field_player.position = Vector2(6.0, 464.0)
+	_field_player.size = Vector2(CAST_W, 76.0)
 	_field_player.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_field_player)
 	add_child(_hint)
 
 	# ---- 手牌
+	# ---- 拖拽箭头层（KARDS 的红色箭头）。
+	# 【必须在手牌之前 add_child】Godot 同层按树序绘制：后加的盖在上面。
+	# 箭头要在手牌卡**下面** —— 拖动时卡浮在最上，箭头从卡底伸向落点。
+	# 之前它加在手牌之后，箭头整天压在卡面上，看着像卡被划了一刀。
+	_drag_layer = load("res://src/ui/drag_layer.gd").new()
+	add_child(_drag_layer)
+	_drag_layer.visible = false
+
 	_hand_view = load("res://src/ui/hand_view.gd").new()
 	_hand_view.position = Vector2(0, HAND_Y)
 	_hand_view.size = Vector2(1280, HAND_H)
@@ -458,11 +482,6 @@ func _build() -> void:
 	add_child(_pile)
 	_pile.visible = false
 	_pile.card_picked.connect(_on_pile_card_picked)
-
-	# ---- 拖拽箭头层（KARDS 的红色箭头）。整层不吃鼠标，盖在棋盘与手牌之上。
-	_drag_layer = load("res://src/ui/drag_layer.gd").new()
-	add_child(_drag_layer)
-	_drag_layer.visible = false
 
 	# ---- 悬停放大卡（鼠标停在哪张牌上就浮出来，不抢左键语义）
 	_hover = load("res://src/ui/hover_card.gd").new()
@@ -1060,8 +1079,12 @@ func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> voi
 	_drag_kind = "card"
 	_drag_card = card
 	_drag_unit = null
-	_drag_layer.call("begin", global_pos, false)
-	_drag_layer.visible = true
+	# 【手牌拖拽不画红箭头】卡本身就跟着鼠标走，光标永远在卡中央，
+	# 箭头起点终点会同时落在卡上 —— 画出来就是一根穿卡而过的红线。
+	# KARDS 也是这个分工：手牌拖拽靠「卡跟手 + 落点高亮」，
+	# 红箭头只用于「单位移动 / 攻击」（施动者原地不动，箭头才有意义）。
+	_drag_layer.visible = false
+	_refresh()
 
 
 ## 场上单位开始拖：左键 = 移动/攻击，右键 = 技能。
@@ -1099,6 +1122,14 @@ func _on_drag_started(unit: Unit, global_pos: Vector2, button: int) -> void:
 func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
 	if _drag_layer == null or not _drag_layer.visible:
 		return
+	# 手牌拖拽：卡跟着鼠标走了，箭头起点也要跟着挪到卡的当前下沿，
+	# 否则箭头固定在原位、从卡面中间穿过去（看着像卡被划了一刀）。
+	if _drag_kind == "card" and _hand_view != null:
+		var origin = _hand_view.call("dragged_card_bottom")
+		# 拿不到有效起点（没在拖 / 卡已被回收）就不要动 —— 设成 (0,0) 会让
+		# 箭头从屏幕左上角斜着飞过来，比不跟随更难看。
+		if typeof(origin) == TYPE_VECTOR2 and (origin as Vector2) != Vector2.ZERO:
+			_drag_layer.call("set_from", origin)
 	_drag_layer.call("update_to", global_pos, _drag_valid(global_pos))
 
 

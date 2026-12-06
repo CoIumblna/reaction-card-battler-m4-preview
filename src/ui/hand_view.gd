@@ -139,6 +139,15 @@ func refresh(sheet: Dictionary, selected: int = -1, picked: Array = []) -> void:
 		_base_y.append(base_y)
 		_base_deg.append(deg)
 
+		# 【拖动中的卡不受重排管辖】它的位置由 _follow_mouse() 每帧决定。
+		# 不跳过的话，拖拽期间任何一次 _refresh()（出牌后、AI 行动后、悬停进出）
+		# 都会把它瞬间拽回手牌槽位，手感就是「卡闪烁、没跟手」。
+		if i == _drag_index:
+			v.size = Vector2(CardView.CARD_W, CardView.CARD_H)
+			v.custom_minimum_size = Vector2(CardView.CARD_W, CardView.CARD_H)
+			v.pivot_offset = Vector2(CardView.CARD_W * 0.5, CardView.CARD_H)
+			continue
+
 		v.size = Vector2(CardView.CARD_W, CardView.CARD_H)
 		v.custom_minimum_size = Vector2(CardView.CARD_W, CardView.CARD_H)
 		# 绕底边中心旋转：像卡片立在一个支点上往前倒/后仰
@@ -187,6 +196,10 @@ func _apply_hover_only() -> void:
 		var v: CardView = _cards[i]
 		if not is_instance_valid(v):
 			continue
+		if i == _drag_index:
+			# 拖拽中：位置归 _follow_mouse()，这里只管层级。
+			v.z_index = 60
+			continue
 		var deg: float = float(_base_deg[i])
 		var y: float = float(_base_y[i])
 		var s: float = float(_base_scale[i])
@@ -211,7 +224,17 @@ func _apply_hover_only() -> void:
 			v.scale = target_scale
 			v.position = Vector2(v.position.x, y)
 		v.rotation_degrees = deg
-		v.z_index = 20 if i == _hover else (10 if i == _selected else 0)
+		# 【拖拽中的那张必须留在最上层】_refresh() 会重跑这里，
+		# 之前无条件写 20/10/0，把 _lift_for_drag() 设的 60 抹掉 ——
+		# 结果拖动时卡被后画的手牌盖住，看起来像「卡没跟手」。
+		if i == _drag_index:
+			v.z_index = 60
+		elif i == _hover:
+			v.z_index = 20
+		elif i == _selected:
+			v.z_index = 10
+		else:
+			v.z_index = 0
 
 
 func _on_card_input(event: InputEvent, index: int) -> void:
@@ -239,7 +262,10 @@ func _process(_delta: float) -> void:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if _drag_index < 0 and (_press_pos - gp).length() > DRAG_THRESHOLD:
 			_drag_index = _press_index
-			card_drag_started.emit(_press_index, gp, MOUSE_BUTTON_LEFT)
+			# 【起点给卡的底边中点，而不是鼠标按下的点】
+			# 箭头如果从卡面内部出发，就会垂直穿过卡图（看着像卡被划了一刀）。
+			# KARDS 的箭头是从卡底伸出去的，所以这里换算一次。
+			card_drag_started.emit(_press_index, _card_bottom_global(_press_index), MOUSE_BUTTON_LEFT)
 			_lift_for_drag(_drag_index)
 		if _drag_index >= 0:
 			_drag_pos = gp
@@ -256,6 +282,21 @@ func _process(_delta: float) -> void:
 		card_drag_released.emit(idx, gp, MOUSE_BUTTON_LEFT)
 	else:
 		card_clicked.emit(idx)
+
+
+## 某张手牌**可见矩形的底边中点**（全局坐标）—— 拖拽箭头从这里出发。
+## 卡是按 scale 缩着画的，可见顶边 = position.y + CARD_H*(1-scale)，
+## 所以底边 = 那个值 + CARD_H*scale。
+func _card_bottom_global(index: int) -> Vector2:
+	if index < 0 or index >= _cards.size():
+		return Vector2.ZERO
+	var v: CardView = _cards[index]
+	if not is_instance_valid(v):
+		return Vector2.ZERO
+	var s: float = v.scale.y
+	var top_y: float = v.position.y + CardView.CARD_H * (1.0 - s)
+	var cx: float = v.position.x + CardView.CARD_W * 0.5
+	return Vector2(cx, top_y + CardView.CARD_H * s) + global_position
 
 
 ## 开始拖：把这张卡从手牌里「拎起来」—— 放大、摆正、压在最上层。
@@ -301,6 +342,12 @@ func _release_from_drag(index: int) -> void:
 		v.scale = Vector2.ONE * float(_base_scale[index])
 	if index < _base_y.size():
 		v.position = Vector2(v.position.x, float(_base_y[index]))
+
+
+## 被拖那张卡的**当前**底边中点（全局坐标）。卡会跟着鼠标走，所以这个值每帧都变，
+## 拖拽箭头要用它当起点，否则箭头会穿过卡面。
+func dragged_card_bottom() -> Vector2:
+	return _card_bottom_global(_drag_index)
 
 
 ## 当前正在拖的手牌下标（-1 = 没在拖）

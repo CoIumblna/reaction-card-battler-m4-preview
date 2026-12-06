@@ -30,6 +30,17 @@ var _tint: Color = ARROW_COLOR
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# 层级：压过棋盘和手牌，但**低于被拖动的那张卡**（hand_view 里给它 60）。
+	# 用 z_index 而不是调整 add_child 顺序：树序只能整体压过 hand_view，
+	# 那样箭头会盖住正在拖的卡（看着像卡被划了一刀）。
+	# 层级：比正在拖的那张卡（hand_view 给 60）更高，箭头头部才不会被卡盖住。
+	# 起点已经改成卡的下沿（见 hand_view._card_bottom_global），不会穿过卡面。
+	z_index = 70
+	# 【必须显式铺满】set_anchors_preset 只写 anchors/offsets，
+	# 而 _ready 跑的时候父节点可能还没定尺寸，size 会停在 (0,0)。
+	# 之后 anchors 不会自动把它拉回来 —— 箭头照画，但全被裁在 0x0 里看不见。
+	# （踩过：箭头层 visible=true、is_active=true、draw 也在跑，就是屏幕上没东西。）
+	set_deferred("size", get_parent_area_size())
 
 
 func begin(from: Vector2, skill: bool = false) -> void:
@@ -40,6 +51,14 @@ func begin(from: Vector2, skill: bool = false) -> void:
 	_valid = true
 	_pulse = 0.0
 	visible = true
+	queue_redraw()
+
+
+## 拖动中实时更新起点（手牌拖拽时，卡跟着鼠标走，箭头也得从卡底跟着走）。
+func set_from(from: Vector2) -> void:
+	if not _active:
+		return
+	_from = from
 	queue_redraw()
 
 

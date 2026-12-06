@@ -3,7 +3,7 @@ extends SceneTree
 
 var checks: int = 0
 var fails: int = 0
-const EXPECTED_CHECKS := 7
+const EXPECTED_CHECKS := 8
 var _scene = null
 
 func _initialize() -> void:
@@ -44,12 +44,23 @@ func _initialize() -> void:
 	_scene.call("_show_cast", card)
 	await process_frame
 	_ok(bool(panel.visible), "[4] 展示后可见")
+	# 【别用 get_child(0)】展示窗的第一层子节点是背景 Panel，
+	# 标题是 _cast_title。按成员取，别按子节点顺序猜。
+	var title = _scene.get("_cast_title")
 	var shown := ""
-	if panel.get_child_count() > 0:
-		var t = panel.get_child(0)
-		if t is Label:
-			shown = str((t as Label).text)
+	if title is Label:
+		shown = str((title as Label).text)
 	_ok(shown == str(card.display_name), "[5] 标题是卡名（%s）" % shown)
+
+	# [5b] 说明文字必须落在窗口范围内 —— 之前窗高只给 262，
+	# 文字溢到棋盘上去了（用户截图报的「字压到棋盘」）。
+	var txt = _scene.get("_cast_text")
+	var fits := false
+	if txt is Control:
+		var t := txt as Control
+		var bottom: float = t.position.y + t.size.y
+		fits = bottom <= float(panel.size.y) + 0.5 and t.position.y >= 0.0
+	_ok(fits, "[5b] 说明文字在展示窗内（不溢出到棋盘）")
 
 	# [6] 走真实路径：把这张指令卡塞进敌方弃牌堆，refresh 应当自动把它竖起来
 	panel.visible = false

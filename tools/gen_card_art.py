@@ -293,6 +293,26 @@ def _paste_fit(base, ic, box, inset=0.06):
     base.alpha_composite(ic, (x0 + (bw - nw) // 2, y0 + (bh - nh) // 2))
 
 
+def _card_face_text(card):
+    """卡面上要写的那一两行字 = 「词条 + 一句核心效果」。
+
+    为什么取 desc 的第一句而不是技能名：
+      技能名（「重华叠霜」）对玩家是零信息的，他要的是「打 5 点」。
+      desc 本来就是「部署：对 1 个敌方单位造成 5 点伤害。」这种写法，
+      取到第一个句号正好是一句话，长度可控。
+    """
+    desc = str(card.get('desc', '')).strip()
+    if not desc:
+        return ''
+    # 去掉多余空格（数据里用两个空格分隔多段效果）
+    desc = ' '.join(desc.split())
+    for sep in ('。', '；'):
+        k = desc.find(sep)
+        if k > 0:
+            return desc[:k + 1]
+    return desc
+
+
 def _skill_names(card):
     """卡上 abilities 的技能中文名（只取名字，不带效果说明）。"""
     out = []
@@ -375,8 +395,13 @@ def compose(card, art):
     tx0, ty0, tx1, ty1 = tb
     maxw = tx1 - tx0
     cury = ty0
-    f_title = font(17)
-    f_body = font(15)
+    # 【字号】用户反馈「卡面简介字体太小看不清」。
+    # 文字窗在 400px 宽的卡上约 113px 高；19/20 号字行高 25/26，能放 4 行，
+    # 足够写完「词条 + 一句核心效果」。
+    f_title = font(19)
+    f_body = font(19)
+    LINE_T = 25
+    LINE_B = 25
 
     if not nb and nm:
         nlines = _wrap(d, nm, font(22), maxw)
@@ -392,32 +417,23 @@ def compose(card, art):
     if kws:
         line = '  '.join(kws)
         for ln in _wrap(d, line, f_title, maxw):
-            if cury + 23 > ty1:
+            if cury + LINE_T > ty1:
                 break
             tw = d.textlength(ln, font=f_title)
             d.text((tx0 + (maxw - tw) / 2.0, cury), ln, font=f_title, fill=INK_SOFT)
-            cury += 23
+            cury += LINE_T
         cury += 2
 
-    # 技能：只列名字（不带整段说明）。没有技能就退回第一句效果。
-    names = _skill_names(card)
-    if names:
-        for ln in _wrap(d, '技能：' + '、'.join(names), f_body, maxw):
-            if cury + 21 > ty1:
+    # 【卡面只写核心效果】用户：「卡牌上的简介只写主要内容（词条，技能简述）」
+    # 之前写的是「技能：重华叠霜、云开星落」—— 只有名字，玩家看不出这张牌强在哪。
+    # 现在写 desc 的第一句（= 真正的机制），2~3 行就完，细节去点开的详情里看。
+    body = _card_face_text(card)
+    if body:
+        for ln in _wrap(d, body, f_body, maxw):
+            if cury + LINE_B > ty1:
                 break
             d.text((tx0, cury), ln, font=f_body, fill=INK)
-            cury += 21
-    else:
-        desc = str(card.get('desc', '')).strip()
-        for sep in ('。', '；'):
-            if sep in desc:
-                desc = desc.split(sep)[0] + sep
-                break
-        for ln in _wrap(d, desc, f_body, maxw):
-            if cury + 21 > ty1:
-                break
-            d.text((tx0, cury), ln, font=f_body, fill=INK)
-            cury += 21
+            cury += LINE_B
 
     # ---- 国家徽章：右上角（KARDS 的阵营角标位置）。压在卡图上，带一圈暗底保证可读。
     nb_icon = _nation_icon(str(card.get('nation', '')))
