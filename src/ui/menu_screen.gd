@@ -81,6 +81,12 @@ func _build() -> void:
 		get_tree().change_scene_to_file("res://scenes/settings.tscn"))
 	col.add_child(sg)
 
+	var ws := Button.new()
+	ws.text = UiText.t("menu_workshop")
+	ws.custom_minimum_size = Vector2(150, 48)
+	ws.pressed.connect(_on_workshop)
+	col.add_child(ws)
+
 	var q := Button.new()
 	q.text = UiText.t("menu_quit")
 	q.custom_minimum_size = Vector2(150, 48)
@@ -90,6 +96,13 @@ func _build() -> void:
 
 
 ## 牌组面板：一套牌组一行（名字 + 总部 + 张数）
+## 打开卡牌制作器（tools/unit_maker.tscn，独立场景）。
+## 与主程序同一套 UiTheme（unit_maker 自己也用 UiTheme），画风天然统一。
+## 用 change_scene 而不是 OS.execute：同一窗口、能直接返回，路径不依赖打包方式。
+func _on_workshop() -> void:
+	get_tree().change_scene_to_file("res://scenes/workshop.tscn")
+
+
 func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
 	var panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()

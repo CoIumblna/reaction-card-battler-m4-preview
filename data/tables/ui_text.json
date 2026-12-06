@@ -142,6 +142,9 @@
     "tile_gained": "已获得特效",
     "gained_buff_fmt": "%s×%d（剩%d回合）",
     "gained_aura_fmt": "%s附着 %.1f",
-    "gained_skill_fmt": "%s（主动，%d 点）"
+    "gained_skill_fmt": "%s（主动，%d 点）",
+    "menu_workshop": "卡牌工坊",
+    "menu_workshop_hint": "打开卡牌制作器（独立窗口，改完回车刷新数据）",
+    "menu_back": "返回主菜单"
   }
 }
