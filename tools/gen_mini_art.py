@@ -36,6 +36,23 @@ ART_H = 208          # 卡图区高度
 BAR_H = H - ART_H    # 底部三块区
 WARD = 3             # 边框粗细
 
+# ---- 底部块布局（**两套**，unit_tile.gd 里的 R_* 常量必须与此同源）
+# 普通单位：三块「攻击 / 兵种 / 防御」，各 56 宽。
+PAD = 6
+GAP = 5
+SIDE_W = 56
+# 总部：**只有两块**「国家徽记 / 防御」。
+# 为什么不用「— 」占位：总部没有攻击力，画一根横线在视觉上就是一根突兀的白条，
+# 玩家第一眼会以为是渲染错误（用户就是这么报的）。KARDS 的总部卡本来也
+# 不摆攻击力那一格，而是整个左半区放国家/阵营徽记。
+HQ_PAD = 6
+HQ_GAP = 5
+HQ_EMBLEM_W = 104
+HQ_DEF_W = 103
+# 换算成 0..1 的归一化矩形，给 unit_tile 用（见下面的打印/注释）
+HQ_R_EMBLEM = (HQ_PAD, ART_H + 8, HQ_EMBLEM_W, 80)
+HQ_R_DEF = (HQ_PAD + HQ_EMBLEM_W + HQ_GAP, ART_H + 8, HQ_DEF_W, 80)
+
 # 与 ui_theme 同步的暗色金属配色（战场卡不跟国家配色走，统一深灰）
 EDGE = (22, 19, 16, 255)
 EDGE_LIGHT = (96, 84, 66, 255)
@@ -148,47 +165,74 @@ def compose(card):
     d.rectangle((0, ART_H, W, H), fill=BAR_BG)
     d.line((0, ART_H, W, ART_H), fill=EDGE_LIGHT, width=2)
 
-    pad = 6
-    gap = 5
-    usable = W - pad * 2 - gap * 2
-    side_w = int(usable * 0.28)
-    mid_w = usable - side_w * 2
-    bx0 = pad
+    is_hq = str(card.get('type')) == 'hq'
     by0 = ART_H + 8
     by1 = H - 8
     bh = by1 - by0
 
-    # 攻（左）/ 防（右）：深色圆角块 + 大数字。总部没有攻击力，左块写「—」。
-    is_hq = str(card.get('type')) == 'hq'
-    _block(d, (bx0, by0, bx0 + side_w, by1))
-    _block(d, (bx0 + side_w + gap + mid_w + gap, by0, W - pad, by1))
-    f = font(int(bh * 0.72))
-    if f:
-        atk_txt = '—' if is_hq else str(int(card.get('attack', 0)))
-        for txt, cx in ((atk_txt, bx0 + side_w // 2),
-                        (str(int(card.get('defense', 0))),
-                         bx0 + side_w + gap + mid_w + gap + side_w // 2)):
-            bb = d.textbbox((0, 0), txt, font=f)
-            tw, th = bb[2] - bb[0], bb[3] - bb[1]
-            d.text((cx - tw // 2 - bb[0], by0 + (bh - th) // 2 - bb[1]),
-                   txt, font=f, fill=(240, 232, 214, 255))
-
-    # 兵种图标（中）
-    mid_box = (bx0 + side_w + gap, by0, bx0 + side_w + gap + mid_w, by1)
-    _block(d, mid_box)
-    mid_icon = None
     if is_hq:
+        # ---- 总部：两块「国家徽记 / 防御」，没有攻击力那一格
+        ex0 = HQ_R_EMBLEM[0]
+        ex1 = ex0 + HQ_EMBLEM_W
+        dx0 = HQ_R_DEF[0]
+        dx1 = dx0 + HQ_DEF_W
+        _block(d, (ex0, by0, ex1, by1))
+        _block(d, (dx0, by0, dx1, by1))
+        # 左块：国家徽记（没有就用「总」字兜底）
+        emblem = None
         nat = str(card.get('nation', ''))
         if nat:
             np_ = os.path.join(ROOT, 'assets', 'ui', 'nation', nat + '.png')
             if os.path.exists(np_):
-                mid_icon = Image.open(np_).convert('RGBA')
-    if mid_icon is None:
-        mid_icon = _type_icon(str(card.get('unit_class', 'infantry')))
-    _paste_fit(base, mid_icon, mid_box, inset=0.16)
+                emblem = Image.open(np_).convert('RGBA')
+        if emblem is not None:
+            _paste_fit(base, emblem, (ex0, by0, ex1, by1), inset=0.12)
+        else:
+            f2 = font(int(bh * 0.62))
+            if f2:
+                d.text((ex0 + (ex1 - ex0) // 2 - 12, by0 + bh // 2 - 18),
+                       '总', font=f2, fill=(236, 214, 158, 255))
+        # 右块：防御数字（总部唯一的数值）
+        f = font(int(bh * 0.72))
+        if f:
+            txt = str(int(card.get('defense', 0)))
+            cx = dx0 + HQ_DEF_W // 2
+            bb = d.textbbox((0, 0), txt, font=f)
+            tw, th = bb[2] - bb[0], bb[3] - bb[1]
+            d.text((cx - tw // 2 - bb[0], by0 + (bh - th) // 2 - bb[1]),
+                   txt, font=f, fill=(240, 232, 214, 255))
+        # 顶部一条金边：总部是「据点」，和普通单位拉开档次
+        d.rectangle((0, 0, W - 1, H - 1), outline=(168, 138, 78, 255), width=WARD + 1)
+    else:
+        pad = PAD
+        gap = GAP
+        usable = W - pad * 2 - gap * 2
+        side_w = SIDE_W
+        mid_w = usable - side_w * 2
+        bx0 = pad
 
-    # 外框：一圈 2px 亮边，让卡在深色桌面上"浮"起来
-    d.rectangle((0, 0, W - 1, H - 1), outline=(120, 104, 78, 255), width=WARD)
+        # 攻（左）/ 防（右）：深色圆角块 + 大数字
+        _block(d, (bx0, by0, bx0 + side_w, by1))
+        _block(d, (bx0 + side_w + gap + mid_w + gap, by0, W - pad, by1))
+        f = font(int(bh * 0.72))
+        if f:
+            for txt, cx in ((str(int(card.get('attack', 0))), bx0 + side_w // 2),
+                            (str(int(card.get('defense', 0))),
+                             bx0 + side_w + gap + mid_w + gap + side_w // 2)):
+                bb = d.textbbox((0, 0), txt, font=f)
+                tw, th = bb[2] - bb[0], bb[3] - bb[1]
+                d.text((cx - tw // 2 - bb[0], by0 + (bh - th) // 2 - bb[1]),
+                       txt, font=f, fill=(240, 232, 214, 255))
+
+        # 兵种图标（中）
+        mid_box = (bx0 + side_w + gap, by0, bx0 + side_w + gap + mid_w, by1)
+        _block(d, mid_box)
+        _paste_fit(base, _type_icon(str(card.get('unit_class', 'infantry'))),
+                   mid_box, inset=0.16)
+
+    # 外框：一圈 2px 亮边，让卡在深色桌面上"浮"起来（总部上面已画金边）
+    if not is_hq:
+        d.rectangle((0, 0, W - 1, H - 1), outline=(120, 104, 78, 255), width=WARD)
 
     # 轻微内阴影会让整体更厚，但 PIL 里代价高，这里用一条顶部高光代替
     d.line((0, 0, W, 0), fill=(150, 132, 100, 255), width=1)

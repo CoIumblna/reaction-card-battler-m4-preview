@@ -43,6 +43,12 @@ const ICON_GAP := 2.0
 # 换成比例就是下面这几个常量（改生成器的话这里要跟着改）。
 const R_ATK := Rect2(6.0 / 224.0, 216.0 / 304.0, 56.0 / 224.0, 80.0 / 304.0)
 const R_DEF := Rect2(162.0 / 224.0, 216.0 / 304.0, 56.0 / 224.0, 80.0 / 304.0)
+
+# 总部是**两格**版式（国家徽记 104 宽 / 防御 103 宽），和单位的三格不同。
+# 数值必须与 gen_mini_art.py 的 HQ_R_EMBLEM / HQ_R_DEF 一致，
+# 否则覆盖框会和卡面印的块错位（防御力看起来像写了两遍）。
+const R_HQ_EMBLEM := Rect2(6.0 / 224.0, 216.0 / 304.0, 104.0 / 224.0, 80.0 / 304.0)
+const R_HQ_DEF := Rect2(115.0 / 224.0, 216.0 / 304.0, 103.0 / 224.0, 80.0 / 304.0)
 ## 卡图区（0..ART_H），覆盖层只应该摆在这一块里
 const R_ART := Rect2(0.0, 0.0, 1.0, 208.0 / 304.0)
 
@@ -207,7 +213,10 @@ func _corner_stat(box: PanelContainer, left: bool) -> Label:
 	var tint := UiTheme.ERR if left else UiTheme.OK
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.03, 0.04, 0.88)
+	# 【必须不透明】卡面（gen_mini_art）已经把原始攻/防印在图上了，
+	# 这层是盖在它上面的动态值。用 0.88 半透明时底层数字会透出来，
+	# 看起来就是「同一个数字写了两遍还错位」（用户截图里的重影）。
+	sb.bg_color = Color(0.03, 0.03, 0.04, 1.0)
 	sb.set_corner_radius_all(4)
 	sb.set_border_width_all(1)
 	sb.border_color = tint
@@ -424,9 +433,23 @@ func _layout_overlays() -> void:
 	_atk_box.size = _atk_box.custom_minimum_size
 	_atk_box.position = Vector2(R_ATK.position.x * w, R_ATK.position.y * h)
 
-	_def_box.custom_minimum_size = Vector2(R_DEF.size.x * w, R_DEF.size.y * h)
-	_def_box.size = _def_box.custom_minimum_size
-	_def_box.position = Vector2(R_DEF.position.x * w, R_DEF.position.y * h)
+	# 总部是两格版式：左块是国家徽记（卡面已画好，不再叠东西），
+	# 右块才是防御力，而且比单位那块宽一倍。
+	var is_hq: bool = unit != null and unit.is_hq
+	if is_hq:
+		_def_box.custom_minimum_size = Vector2(R_HQ_DEF.size.x * w, R_HQ_DEF.size.y * h)
+		_def_box.size = _def_box.custom_minimum_size
+		_def_box.position = Vector2(R_HQ_DEF.position.x * w, R_HQ_DEF.position.y * h)
+	else:
+		_def_box.custom_minimum_size = Vector2(R_DEF.size.x * w, R_DEF.size.y * h)
+		_def_box.size = _def_box.custom_minimum_size
+		_def_box.position = Vector2(R_DEF.position.x * w, R_DEF.position.y * h)
+
+	# 数字字号跟着块高走：卡面印的是 0.72×块高 的大字，
+	# 覆盖层如果还用固定的 FONT_MD(15)，会和底下的印字一大一小对不上。
+	var fsz: int = int(clampf(_def_box.size.y * 0.62, 11.0, 64.0))
+	_atk.add_theme_font_size_override("font_size", fsz)
+	_def.add_theme_font_size_override("font_size", fsz)
 
 	# 右侧图标列贴着卡图区右边缘
 	_side.position = Vector2(maxf(0.0, w - ICON - 3.0), COST_BADGE + 6.0)
