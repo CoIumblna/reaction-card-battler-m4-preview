@@ -381,6 +381,25 @@ if (-not (Test-Path $tileCheck)) {
 # ---------------------------------------------------------------- 8i. 场地机制
 $sectionTitle = "[8j] 七国流派框架（国情值 / 总部两个流派按键 / 六条新规则）"
 # ---------------------------------------------------------------------------
+# [8p] 界面长局抽检：走 UI 回调连打 10 回合（覆盖短冒烟摸不到的后期状态）
+# ---------------------------------------------------------------------------
+$ulpCheck = Join-Path $ProjectRoot "tools\ui_long_play.gd"
+if (-not (Test-Path $ulpCheck)) {
+    Say-Info "还没有 tools/ui_long_play.gd，跳过"
+} else {
+    $ulpout = & $Godot --headless --path $ProjectRoot --script res://tools/ui_long_play.gd -- --turns 10 2>&1 | Out-String
+    $ulpOk = ($ulpout -match "CHECKS=(\d+) FAILS=0") -and (-not ($ulpout -match "SCRIPT ERROR"))
+    if (-not $ulpOk) {
+        Say-Fail "tools/ui_long_play.gd 没过 —— 长局出现卡死 / 幽灵单位 / 状态越界"
+        $m = [regex]::Match($ulpout, "\[FAIL\][^\r\n]+")
+        if ($m.Success) { Say-Info ("第一条：" + $m.Value) }
+    } else {
+        $mc = [regex]::Match($ulpout, "CHECKS=(\d+)")
+        Say-Ok ("界面长局抽检：%s 项（走 UI 回调连打 10 回合）" -f $mc.Groups[1].Value)
+    }
+}
+
+# ---------------------------------------------------------------------------
 # [8o] 界面：无目标指令卡能不能真的打出去（拖到桌面空白处松手）
 # ---------------------------------------------------------------------------
 $uoCheck = Join-Path $ProjectRoot "tools\ui_order_check.gd"
