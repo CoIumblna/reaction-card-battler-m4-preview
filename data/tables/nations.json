@@ -16,7 +16,7 @@
 				},
 				{
 					"event": "move_front",
-					"value": 2
+					"value": 3
 				},
 				{
 					"event": "recall",
@@ -92,7 +92,7 @@
 					"threshold": 3,
 					"clear": true,
 					"name": "重嶂",
-					"desc": "给一个友军 1 层重嶂（受伤 -1、攻击 +1）。",
+					"desc": "给一个友军 1 层重嶂（受伤 -1）。",
 					"effect": {
 						"kind": "bulwark",
 						"scope": "friendly_unit",
@@ -103,7 +103,7 @@
 					"threshold": 6,
 					"clear": true,
 					"name": "千岩不移",
-					"desc": "全体友军获得 1 层重嶂。",
+					"desc": "全体友军获得 1 层重嶂（受伤 -1）。",
 					"effect": {
 						"kind": "bulwark",
 						"value": 1,
@@ -136,10 +136,10 @@
 					"threshold": 3,
 					"clear": true,
 					"name": "雷罚·壹",
-					"desc": "对一个敌方单位造成 2 点伤害。",
+					"desc": "对一个敌方单位造成 1 点伤害。",
 					"effect": {
 						"kind": "damage",
-						"value": 2,
+						"value": 1,
 						"scope": "enemy_unit"
 					}
 				},

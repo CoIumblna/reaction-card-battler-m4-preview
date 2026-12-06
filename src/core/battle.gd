@@ -1860,8 +1860,10 @@ func stat_of(unit:Unit, stat:String) -> int:
 		res += _field_stat_bonus(unit.owner, stat)
 	# 常态特效的属性加成（§45.4.2：加在既有 buff 循环之后，defense 仍按上面的 0 起算）
 	res += effect_engine.stat_bonus(board, unit, stat)
-	# 重嶂（璃月专属）：每层攻击 +1、受伤 -1（受伤那半在 Unit.take_damage 里）。
-	if stat == "attack":
+	# 重嶂（璃月专属）：受伤 -1（那半在 Unit.take_damage 里）。
+	# 「攻击 +1」那半实测把璃月顶到 60%+ 平均胜率 —— 减伤本身就换来「多站一回合、多打一次」，
+	# 再叠攻击等于同一层资源算两遍。只留减伤。
+	if stat == "attack" and false:
 		res += unit.bulwark_bonus()
 	# 至冬「制式装备」：全军同兵科加成（走槽而不是走单个单位）。
 	# 体系作战（同兵科 ≥2 → +1/+1）是至冬专属国情，别国不白给。
@@ -3124,13 +3126,22 @@ func _ai_attack_targets(owner:String) -> Array[Unit]:
 		for u2 in units_on_board(owner):
 			if u2 != null and u2.hp > 0 and not u2.has_attacked:
 				reach += maxi(0, stat_of(u2, "attack"))
-		var my_n := units_on_board(owner).size()
-		var foe_n := units_on_board(_opposite(owner)).size()
+		# 只数**非总部**单位：总部白占一个名额，会把「对面就剩 1 个兵」
+		# 算成「对面有 2 个单位」→ 快攻永远不冲脸（实测蒙德 28% 平均胜率）。
+		var my_n := 0
+		for u3 in units_on_board(owner):
+			if u3 != null and not u3.is_hq:
+				my_n += 1
+		var foe_n := 0
+		for u3 in units_on_board(_opposite(owner)):
+			if u3 != null and not u3.is_hq:
+				foe_n += 1
 		var max_hp := maxi(1, ehq.max_hp)
 		var push := reach >= ehq.hp \
 			or fst.is_empty() and sec.is_empty() \
 			or my_n >= foe_n + 2 \
-			or float(ehq.hp) <= 0.4 * float(max_hp)
+			or float(ehq.hp) <= 0.4 * float(max_hp) \
+			or foe_n <= 1
 		out.erase(ehq)
 		if push:
 			out.insert(0, ehq)

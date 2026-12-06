@@ -1884,11 +1884,20 @@ func _run_selftest() -> void:
 	_st(CardLib.deck_total(d0["cards"] as Array) == CardLib.DECK_SIZE,
 		"载入的牌组正好 %d 张（实际 %d）" % [CardLib.DECK_SIZE, CardLib.deck_total(d0["cards"] as Array)])
 	_st(not _save_btn.disabled, "合法牌组 → 校验通过")
-	# 总张数改成 38 → 必须被拦
+	# 总张数改成 38 → 必须被拦。
+	# 【不能只看第一行】牌组生成器会按费用曲线/守卫保底挑卡，
+	# 第一行经常正好是 1 张（limit 1 的稀有卡），减 1 会变成 0 张被表单自己拦掉，
+	# 断言就静默跳过、覆盖数少 2 项（实测 112 ≠ 114 就是这么来的）。
 	var rows := _deck_rows.get_children()
 	if rows.size() > 0:
-		var first_row := rows[0]
-		var cnt_spin: SpinBox = first_row.get_children()[1]
+		var cnt_spin: SpinBox = null
+		for r in rows:
+			var sp: SpinBox = r.get_children()[1]
+			if int(sp.value) > 1:
+				cnt_spin = sp
+				break
+		if cnt_spin == null:
+			cnt_spin = rows[0].get_children()[1]
 		var old_cnt := int(cnt_spin.value)
 		if old_cnt > 1:
 			cnt_spin.value = old_cnt - 1

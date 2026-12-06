@@ -157,14 +157,15 @@ func take_damage(amount: int) -> int:
 		shield = 0
 		hp -= amount
 		hp = max(0,hp)
-		# 【璃月·契约】累计受伤 3 点 → 1 层重嶂（最多 2 层）。
+		# 【璃月·契约】累计受伤 4 点 → 1 层重嶂（上限 1 层）。
+		# 门槛 3→4：3 点时璃月对全国家平均 58.6%，是全七国最高的一个。
 		# 放在这里而不是 battle 的 6 个伤害入口，是因为「受了多少伤」只有这里知道真值
 		# （护盾吸收、辩护抵消、重嶂减免都已经算过，进不来就不会误记）。
 		# 总部不吃重嶂（HQ 没有 bulwark 语义），所以跳过 is_hq。
 		if bulwark_enabled and not is_hq and bulwark < 1:
 			damage_taken += amount
 			bulwark_progress += amount
-			while bulwark_progress >= 3 and bulwark < 2:
+			while bulwark_progress >= 4 and bulwark < 2:
 				bulwark_progress -= 3
 				bulwark += 1
 				bulwark_gained = true

@@ -10,9 +10,11 @@
 			"element": "wind",
 			"defense": 20,
 			"abilities": [
-				"hq_mondstadt"
+				"hq_mondstadt",
+				"nat_mondstadt_a",
+				"nat_mondstadt_b"
 			],
-			"desc": "20 点防御。主动技能（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。"
+			"desc": "20 点防御。招牌技能（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。"
 		},
 		{
 			"id": "hq_nat_liyue",
@@ -20,11 +22,13 @@
 			"type": "hq",
 			"nation": "liyue",
 			"element": "geo",
-			"defense": 24,
+			"defense": 20,
 			"abilities": [
-				"hq_liyue"
+				"hq_liyue",
+				"nat_liyue_a",
+				"nat_liyue_b"
 			],
-			"desc": "24 点防御，全总部最厚。被动：我方回合开始时获得 1 点指挥点。"
+			"desc": "20 点防御。被动：我方每 2 个回合开始时获得 1 点指挥点。"
 		},
 		{
 			"id": "hq_nat_inazuma",
@@ -32,11 +36,13 @@
 			"type": "hq",
 			"nation": "inazuma",
 			"element": "lightning",
-			"defense": 18,
+			"defense": 20,
 			"abilities": [
-				"hq_inazuma"
+				"hq_inazuma",
+				"nat_inazuma_a",
+				"nat_inazuma_b"
 			],
-			"desc": "18 点防御，偏进攻。主动技能（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。"
+			"desc": "20 点防御。招牌技能（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。"
 		},
 		{
 			"id": "hq_nat_sumeru",
@@ -46,9 +52,11 @@
 			"element": "geo",
 			"defense": 20,
 			"abilities": [
-				"hq_sumeru"
+				"hq_sumeru",
+				"nat_sumeru_a",
+				"nat_sumeru_b"
 			],
-			"desc": "20 点防御。主动技能（2 点，每回合一次）：抽 1 张牌。"
+			"desc": "20 点防御。招牌技能（0 点，每回合一次）：抽 1 张牌。"
 		},
 		{
 			"id": "hq_nat_fontaine",
@@ -56,11 +64,13 @@
 			"type": "hq",
 			"nation": "fontaine",
 			"element": "water",
-			"defense": 22,
+			"defense": 20,
 			"abilities": [
-				"hq_fontaine"
+				"hq_fontaine",
+				"nat_fontaine_a",
+				"nat_fontaine_b"
 			],
-			"desc": "22 点防御。主动技能（2 点，每回合一次）：恢复全体友军 2 点生命。"
+			"desc": "20 点防御。招牌技能（1 点，每回合一次）：恢复全体友军 1 点生命。"
 		},
 		{
 			"id": "hq_nat_natlan",
@@ -70,9 +80,11 @@
 			"element": "fire",
 			"defense": 20,
 			"abilities": [
-				"hq_natlan"
+				"hq_natlan",
+				"nat_natlan_a",
+				"nat_natlan_b"
 			],
-			"desc": "20 点防御。被动：我方回合开始时，一个友军单位攻击力 +1。"
+			"desc": "20 点防御。被动：我方每 2 个回合开始时，一个友军单位攻击力 +1。"
 		},
 		{
 			"id": "hq_nat_snezhnaya",
@@ -80,11 +92,13 @@
 			"type": "hq",
 			"nation": "snezhnaya",
 			"element": "ice",
-			"defense": 24,
+			"defense": 20,
 			"abilities": [
-				"hq_snezhnaya"
+				"hq_snezhnaya",
+				"nat_snezhnaya_a",
+				"nat_snezhnaya_b"
 			],
-			"desc": "24 点防御。主动技能（2 点，每回合一次）：压制 1 个敌方单位 1 回合。"
+			"desc": "20 点防御。招牌技能（1 点，每回合一次）：压制 1 个敌方单位 1 回合。"
 		},
 		{
 			"id": "hq_default",
