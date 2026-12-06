@@ -2217,7 +2217,7 @@ func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:
 	if unit.smoke:
 		unit.break_smoke()
 		_log("%s移动，烟幕消散" % unit.display_name)
-	_log("%s移动到%s %d"%[unit.display_name,to_line,to_index])
+	_log("%s移动到%s" % [unit.display_name, _line_label(to_line)])
 	charge_event(unit.owner, "move_front")
 	# 移动进前线 → 派发 on_enter_front（§45.4.2）
 	if to_line == "front":
@@ -2259,6 +2259,19 @@ func _dispatch_overwatch(mover: Unit) -> void:
 			_remove_unit(mover)
 			return
 
+
+
+## 战线 id → 战报里用的中文名。
+## 战报是给玩家看的，「丘丘岩盔王移动到front 0」这种半中半英的日志读起来像 bug。
+func _line_label(line: String) -> String:
+	match line:
+		"enemy_support":
+			return "敌方支援阵线"
+		"front":
+			return "前线"
+		"player_support":
+			return "我方支援阵线"
+	return line
 
 ## 派发「移动进前线」触发式特效。
 ## 注意只有**移动**算，从手牌部部署到支援线不算（豹式坦克的改动就是为这个）。
@@ -2334,6 +2347,10 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, capti
 			se["scope"] = str(e.get("scope", ""))
 		if not se.has("id"):
 			se["id"] = str(e.get("id", ""))
+		# 追加项通常只写 kind/value，没有 name —— 但战报模板是「%s的「%s」生效」，
+		# 少一个 name 就会打出「黑蛇骑士的「」生效」这种半截话（截图里看到过）。
+		if not se.has("name"):
+			se["name"] = str(e.get("name", ""))
 		var sub_extra: Dictionary = extra.duplicate()
 		_fill_target(src, str(se.get("scope", "")), sub_extra)
 		_apply_one_effect(src, se, sub_extra, caption)
