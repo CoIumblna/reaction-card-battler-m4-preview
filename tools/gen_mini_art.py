@@ -97,7 +97,12 @@ def _art_of(cid, name):
 
 
 def _crop_upper(im, ratio):
-    """从原图裁出上半身（KARDS 卡图基本都是人物/载具特写）。"""
+    """从原图裁出上半身（兜底路径；正常走的是 gen_card_art.crop_upper）。
+
+    和 gen_card_art.crop_upper 保持一致：必须严格锚定顶部（top=0），
+    绝不能从图片中间往下裁，否则会把贴着顶边的角色头部削掉
+    （用户报过的 bug：「把角色头都截没了」）。
+    """
     w, h = im.size
     if w / float(h) > ratio:
         nw = int(h * ratio)

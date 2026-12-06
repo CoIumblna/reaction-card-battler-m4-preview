@@ -30,6 +30,7 @@ var _stats: Label
 var _desc: Label
 var _rarity: Label         # 稀有度 + 同名上限
 var _rules: Label          # 词条 + 技能名（中文）
+var _story: Label          # 背景故事（侧栏展示）
 var _src: Label
 var _link_btn: Button
 
@@ -124,6 +125,12 @@ func _build() -> void:
 	_rules.custom_minimum_size = Vector2(280, 0)
 	col.add_child(_rules)
 
+	# 背景故事：与规则文字分开，用更暗的字色，一眼看出「这是设定，不是数值」。
+	_story = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_story.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_story.custom_minimum_size = Vector2(280, 0)
+	col.add_child(_story)
+
 	_src = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_src.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	col.add_child(_src)
@@ -192,6 +199,11 @@ func show_card(card_id: String) -> void:
 			an.append(CardLib.effect_name(str(a)) if CardLib.effect_name(str(a)) != str(a) else str(a))
 		bits.append(UiText.t("battle_detail_abilities") + "：" + "、".join(an))
 	_rules.text = "\n".join(bits)
+
+	# 背景故事：没有就隐藏，不占位置
+	var story: String = str(d.get("story", ""))
+	_story.text = (UiText.t("card_story") + "：" + story) if story != "" else ""
+	_story.visible = story != ""
 
 	var has_src := bool(_info.call("has_source", d))
 	_link_btn.visible = has_src

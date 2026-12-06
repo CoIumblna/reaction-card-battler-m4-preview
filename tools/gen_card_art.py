@@ -163,13 +163,25 @@ def portrait_of(name, cid=''):
 
 
 def crop_upper(im, ratio):
-    """按目标比例裁「上半身」：锚定顶部，宁可少裁脚也不动头。"""
+    """裁「上半身」，严格锚定图片顶部 —— 角色头部必须完整保留。
+
+    历史 bug（用户原话）：「你的七圣召唤卡图截取的是中间部分，把角色头都截没了，
+    你要要么截取整张完整卡面，要么就截取上半身」。
+    七圣召唤卡面原图 420x720，人物头部在上部，有的角色（如迪卢克）额头/头发
+    几乎贴到 y=0。此前实现虽已改成锚顶，但仍从 h*0.02（14px）开始裁，
+    对贴顶角色会削掉头发/额头 —— 属于旧 bug 回归。
+    这里把 top 固定为 0：宁可多留一点头顶空白，也绝不切头。
+
+    策略：
+      · 竖图（want_h <= h）：从 y=0 往下裁 want_h 高，即完整上半身；
+      · 横图（want_h > h）：按高度适配、左右居中，整张高度都保留，头不会丢。
+    """
     w, h = im.size
     want_h = int(round(w / float(ratio)))
     if want_h <= h:
-        top = int(h * 0.02)
-        top = min(top, h - want_h)
-        return im.crop((0, top, w, top + want_h))
+        # 关键：top 必须是 0。不能用 h*0.02 之类的偏移，
+        # 否则贴着顶边的角色头部会被削掉（用户报的就是这个 bug）。
+        return im.crop((0, 0, w, want_h))
     want_w = int(round(h * ratio))
     left = (w - want_w) // 2
     return im.crop((left, 0, left + want_w, h))
@@ -294,23 +306,31 @@ def _paste_fit(base, ic, box, inset=0.06):
 
 
 def _card_face_text(card):
-    """卡面上要写的那一两行字 = 「词条 + 一句核心效果」。
+    """卡面简介只写「主要内容」：一句核心机制，字号大。
 
-    为什么取 desc 的第一句而不是技能名：
-      技能名（「重华叠霜」）对玩家是零信息的，他要的是「打 5 点」。
-      desc 本来就是「部署：对 1 个敌方单位造成 5 点伤害。」这种写法，
-      取到第一个句号正好是一句话，长度可控。
+    用户原话（m29082）：「场上卡面不要偷懒用手牌展示卡面的微缩版」
+    以及后续「卡面简介只写主要内容（词条，技能简述），点击查看的详细介绍」
+    「现在简介偏长、字体偏小」。所以：
+      · 只取第一小句（到逗号/句号/分号），不写整段；
+      · 硬截断到 16 个汉字以内（400px 宽卡面放大字号后一行放得下）；
+      · 韩文式「部署：」「主动：」这些前缀保留（KARDS 规范）。
+    完整的技能链 / 背景故事去「点击看大图」的详情侧栏里看。
     """
     desc = str(card.get('desc', '')).strip()
     if not desc:
         return ''
-    # 去掉多余空格（数据里用两个空格分隔多段效果）
     desc = ' '.join(desc.split())
-    for sep in ('。', '；'):
+    # 取第一个语义停顿（逗号也切，因为很多 desc 是「部署：造成X，并……」）
+    cut = len(desc)
+    for sep in ('，', '。', '；', ',', ';'):
         k = desc.find(sep)
-        if k > 0:
-            return desc[:k + 1]
-    return desc
+        if 0 < k < cut:
+            cut = k + (1 if sep in ('。', '；') else 0)
+    first = desc[:cut]
+    # 再硬限长，保证一行内读完
+    if len(first) > 16:
+        first = first[:15] + '…'
+    return first
 
 
 def _skill_names(card):
@@ -399,9 +419,9 @@ def compose(card, art):
     # 文字窗在 400px 宽的卡上约 113px 高；19/20 号字行高 25/26，能放 4 行，
     # 足够写完「词条 + 一句核心效果」。
     f_title = font(19)
-    f_body = font(19)
+    f_body = font(24)
     LINE_T = 25
-    LINE_B = 25
+    LINE_B = 30
 
     if not nb and nm:
         nlines = _wrap(d, nm, font(22), maxw)

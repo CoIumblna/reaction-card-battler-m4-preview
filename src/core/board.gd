@@ -120,6 +120,46 @@ func _push_order(line: String, unit: Unit) -> void:
 	lst.append(unit)
 
 
+## 把单位插入到某条线的「显示位置 pos」（0 = 最左/最前）。
+## 显示顺序 = 座位顺序（见 _rebuild_order），所以这里要么找空座位，
+## 要么把 pos 及其右侧的单位整体右移一格 —— 这样新兵就真的落在玩家松手的那个位置，
+## 而不是永远跑去第一个空格（用户明确要求「拖到 AB 中间就部署到 AB 中间」）。
+## 支援线的 0 号格是 HQ，永不参与移动；满员时返回 false，调用方回落普通部署。
+func insert_at(unit: Unit, line: String, pos: int) -> bool:
+	if LINES.find(line) == -1 or unit == null:
+		return false
+	var seats: Array[int] = []
+	for i in range(SLOT_COUNT):
+		var u: Unit = slots[line][i]
+		if u != null and not u.is_hq:
+			seats.append(i)
+	var n: int = seats.size()
+	var k: int = clampi(pos, 0, n)
+	var first_seat: int = 1 if (line != "front") else 0
+	var target: int = -1
+	if k < n:
+		var s_k: int = seats[k]
+		var lo: int = first_seat if k == 0 else seats[k - 1] + 1
+		if lo <= s_k - 1:
+			target = lo
+		else:
+			# 没有空隙：把第 k 个及其右侧的单位整体右移一格
+			if seats[n - 1] + 1 >= SLOT_COUNT:
+				return false
+			for j in range(n - 1, k - 1, -1):
+				slots[line][seats[j] + 1] = slots[line][seats[j]]
+				slots[line][seats[j]] = null
+			target = s_k
+	else:
+		var lo2: int = first_seat if n == 0 else seats[n - 1] + 1
+		if lo2 >= SLOT_COUNT:
+			return false
+		target = lo2
+	slots[line][target] = unit
+	_rebuild_order(line)
+	return true
+
+
 func first_empty_unit_slot(line: String) -> int:
 	if LINES.find(line) == -1:
 		return -1

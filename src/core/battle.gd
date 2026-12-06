@@ -1557,6 +1557,7 @@ func active_skills_of(unit: Unit) -> Array:
 			"cost": cost,
 			"ready": ready,
 			"reason": reason,
+			"scope": str(e.get("scope", "")),
 			"needs_target": str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"],
 		})
 	return out
@@ -1587,7 +1588,7 @@ func _card_by_id(card_id: String) -> Card:
 
 
 
-func _deploy_unit(card: Card, owner: String) -> bool:
+func _deploy_unit(card: Card, owner: String, at_pos: int = -1) -> bool:
 	# 兜底：只有单位卡能上场。场地/指令/反制都有各自的出口，
 	# 一旦从别的路径漏进来，会造出 hp=0 的幽灵单位并把棋盘占格。
 	if card == null or card.type != "unit":
@@ -1629,8 +1630,13 @@ func _deploy_unit(card: Card, owner: String) -> bool:
 			_log("%s的情报：对手牌库已空" % nu.display_name)
 		else:
 			_log("%s的情报：对手牌库顶是 %s" % [nu.display_name, "、".join(peek)])
-	var slot := board.first_empty_unit_slot(_line_of(owner))
-	board.place(nu,_line_of(owner),slot)
+	# 落点：UI 拖到两个单位中间时传 at_pos（该线的显示下标），
+	# 用 insert_at 把新兵插到那里；否则（AI 部署 / 无落点）仍填第一个空格。
+	if at_pos >= 0 and board.insert_at(nu, _line_of(owner), at_pos):
+		pass
+	else:
+		var slot := board.first_empty_unit_slot(_line_of(owner))
+		board.place(nu,_line_of(owner),slot)
 	_hand_of(owner).erase(card)
 	# 反制牌：对手部署单位 / 部署高费大件。
 	# 「原始胎海」要的是「费用 ≥ 6」的大件，所以先判 high 再判普通，
@@ -1763,12 +1769,12 @@ func cost_of_order(card: Card, owner: String = "player") -> int:
 	return c
 
 
-func play_card(card: Card, target: Unit) -> bool:
+func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 	if card == null or cost_of_order(card, "player") > energy:
 		return false
 	# 单位卡不需要目标（部署只需要一个空格位置），指令卡才要。
 	if card.type == "unit":
-		var deployed := _deploy_unit(card, "player")
+		var deployed := _deploy_unit(card, "player", at_pos)
 		_sweep_dead()
 		return deployed
 	if card.type == "field":

@@ -930,3 +930,58 @@ ui_drag_unit_check    12/12（手动跑，非 headless）
 run_tests.bat         33 file(s) ALL GREEN
 preflight             31 项 PASS
 ```
+
+
+---
+
+## 第八轮（2026-12-06）：技能释放修复 + 卡图/数据质量 + 三处 KARDS 交互
+
+### 1. 「某些角色技能不能释放」——真 bug 已修
+`core.active_skills_of()` 返回的字典里只有 `needs_target` 布尔，**没有 `scope` 字段**，
+而 UI 的 `_on_unit_right_clicked()` 却读 `sk.get("scope","")` → 永远拿到空串 →
+把所有技能当「无目标」→ 对 83 个 `enemy_unit` 技能传 `target=null` → core 拒绝。
+修法：core 返回值补 `"scope": str(e.get("scope",""))`。
+新增 `tools/skill_activation_check.gd`（8 项）：扫描全部主动技能的 scope/needs_target
+一致性 + 端到端验证「需目标技能传 null 被拒、传合法目标可释放」。
+
+### 2. 卡图截头 bug（回归）
+`crop_upper()` 的 `top = int(h*0.02)` 对额头贴着 y=0 的角色（迪卢克等）会削掉头顶。
+改成 `top = 0` 严格锚定顶部，重生成 743 张成品卡面 + 171 张战场 mini，全部头部完整。
+
+### 3. 卡面简介「只写主要内容 + 字大」
+`_card_face_text()` 改为只取第一小句（到逗号/句号）+ 硬限 16 字；正文字号 19→24。
+完整技能链与背景故事移到「点击看大图」的详情侧栏。
+
+### 4. 卡牌详情侧栏加「背景故事」
+`card_info.gd` 透传 `story` 字段，`card_detail.gd` 加 `_story` 标签（暗色，与规则区分）。
+743 张卡全部补 `story`（701 张来自七圣 wiki 原文，其余按类别写）。
+
+### 5. 数据质量（按角色故事转译）
+- type 修正 9 张：场地支援牌被错做成单位 → 改 `field`。
+- unit_class 修正 27 张：弓手/法器→artillery、双手剑→infantry、按故事覆盖 2 张。
+- desc KARDS 化 203 张：「部署：」「主动：消耗N点指挥点…」「被动：」句式。
+- 主动→被动 23 个技能（用户要求「不必人人有主动技能」）。
+- 无国籍 `nation=none` 32 张（派蒙/元素共鸣/基础战术等，只选未被牌组引用者）。
+
+### 6. 三处 KARDS 交互
+- **指向型指令拖拽**：卡从手牌「弹出一点」后**保持不动**，改由红/灰箭头跟随鼠标
+  指向合法/非法目标（`hand_view.pin_drag_anchored()` + `battle_screen._card_is_targeted()`）。
+  单位/无目标指令仍保持「卡跟手、不画箭头」。
+- **部署落点 = 拖动位置**：`board.insert_at()` 把新兵插到玩家松手的显示位置
+  （插到 AB 中间就落在 AB 中间），`_deploy_unit(card, owner, at_pos)` / `play_card(..., at_pos)`
+  透传；UI 用 `board_view.drop_index()` 由落点算显示下标。满员回落第一个空格。
+- **指令展示窗双方醒目条**：加「我方打出 / 敌方打出」红蓝底条，展示时长 1.8→2.6 秒，
+  窗高 324→344 保证说明文字不溢出。
+
+### 验证
+```
+validate_data        0 错 0 警 PASS       skill_activation_check   8/8
+cast_check           8/8                  ui_check                 5 项 PASS
+preflight            31 项 PASS           balance_sim 100 局        45.0% / 12.8 回合
+32 个主套测试        0 script error       截图 logs/shot_round8.png  头部完整/文字清晰
+```
+
+## 本轮修复记录索引（供检索）
+`scope 字段缺失 → 技能不能释放` / `crop_upper top=0.02 → 截头` / `story 侧栏` /
+`_card_face_text 16 字 + 字号 24` / `pin_drag_anchored 指向型拖拽` /
+`board.insert_at 落点部署` / `cast_by_player/enemy 醒目条`

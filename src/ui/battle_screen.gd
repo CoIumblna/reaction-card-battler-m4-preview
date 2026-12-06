@@ -55,6 +55,7 @@ var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
 var _cast_panel: Control
 var _cast_card: Control
 var _cast_title: Label
+var _cast_side: Label       # 「我方打出 / 敌方打出」醒目条
 var _cast_text: Label
 var _cast_timer: float = 0.0
 var _last_p_discard: int = -1
@@ -82,8 +83,8 @@ const CAST_W := 176.0
 ## 卡在窗内缩到 148 宽（176 留左右各 14 的边），高度 148*1.5=222
 ## 窗高 = 标题26 + 卡222 + 间距6 + 说明62 + 底边8 = 324
 const CAST_CARD_W := 148.0
-const CAST_H := 324.0
-const CAST_SECONDS := 1.8
+const CAST_H := 344.0
+const CAST_SECONDS := 2.6
 var _end_btn: Button
 var _mulligan_btn: Button
 ## 国家流派：顶栏的国情点数条 + 总部两个流派按键。
@@ -393,14 +394,23 @@ func _build() -> void:
 	_cast_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_title)
 
+	# 「我方打出 / 敌方打出」醒目条：KARDS 里双方指令都会在画面侧边竖起来，
+	# 必须一眼看出是谁打的。放在标题下、卡面上方，底色区分敌我。
+	_cast_side = UiTheme.label("", UiTheme.FONT_SM, Color.WHITE)
+	_cast_side.position = Vector2(0, 22)
+	_cast_side.size = Vector2(CAST_W, 20)
+	_cast_side.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cast_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast_panel.add_child(_cast_side)
+
 	_cast_card = CardView.new()
-	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 26)
+	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 44)
 	_cast_card.scale = Vector2.ONE * (CAST_CARD_W / float(CardView.CARD_W))
 	_cast_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_card)
 
 	_cast_text = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
-	_cast_text.position = Vector2(8, 26.0 + CAST_CARD_W * 1.5 + 6.0)
+	_cast_text.position = Vector2(8, 44.0 + CAST_CARD_W * 1.5 + 6.0)
 	_cast_text.size = Vector2(CAST_W - 16.0, 58)
 	_cast_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_cast_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -972,21 +982,24 @@ func _check_cast(sheet: Dictionary) -> void:
 	if _last_e_discard < 0:
 		_last_e_discard = ec.size()
 	var shown: Card = null
+	var side: String = ""
 	if pc.size() > _last_p_discard:
 		shown = pc[pc.size() - 1]
+		side = "player"
 	if ec.size() > _last_e_discard:
 		shown = ec[ec.size() - 1]
+		side = "enemy"
 	_last_p_discard = pc.size()
 	_last_e_discard = ec.size()
 	if shown == null or _cast_panel == null:
 		return
 	if str(shown.type) != "order":
 		return
-	_show_cast(shown)
+	_show_cast(shown, side)
 
 
 ## 把一张指令卡竖到左侧展示 CAST_SECONDS 秒。
-func _show_cast(card: Card) -> void:
+func _show_cast(card: Card, side: String = "") -> void:
 	if _cast_panel == null or card == null:
 		return
 	_cast_card.call("set_card", {
@@ -998,6 +1011,11 @@ func _show_cast(card: Card) -> void:
 		"abilities": card.abilities, "operation_cost": card.operation_cost,
 	})
 	_cast_title.text = str(card.display_name)
+	_cast_side.text = U("cast_by_enemy") if side == "enemy" else U("cast_by_player")
+	var csb := StyleBoxFlat.new()
+	csb.bg_color = Color(0.55, 0.16, 0.14, 0.95) if side == "enemy" else Color(0.14, 0.38, 0.55, 0.95)
+	csb.set_corner_radius_all(3)
+	_cast_side.add_theme_stylebox_override("normal", csb)
 	_cast_text.text = str(card.desc)
 	_cast_panel.visible = true
 	_cast_timer = CAST_SECONDS
@@ -1079,11 +1097,17 @@ func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> voi
 	_drag_kind = "card"
 	_drag_card = card
 	_drag_unit = null
-	# 【手牌拖拽不画红箭头】卡本身就跟着鼠标走，光标永远在卡中央，
-	# 箭头起点终点会同时落在卡上 —— 画出来就是一根穿卡而过的红线。
-	# KARDS 也是这个分工：手牌拖拽靠「卡跟手 + 落点高亮」，
-	# 红箭头只用于「单位移动 / 攻击」（施动者原地不动，箭头才有意义）。
-	_drag_layer.visible = false
+	# 【两种手感，按 KARDS 分】
+	#   · 单位/无目标指令/场地/反制：卡完整跟鼠标走，不画箭头（光标恒在卡中央，
+	#     箭头起点终点重合只会变成一根穿卡红线）。
+	#   · **指向型指令**：卡从手牌里稍微弹出后**保持不动**，改由红/灰箭头跟随鼠标
+	#     指向合法/非法目标（用户明确要求）。箭头起点是这张卡的下沿。
+	if card.type == "order" and _card_is_targeted(card):
+		_drag_layer.call("begin", global_pos, false)
+		_hand_view.call("pin_drag_anchored", index)
+		_drag_layer.visible = true
+	else:
+		_drag_layer.visible = false
 	_refresh()
 
 
@@ -1117,6 +1141,17 @@ func _on_drag_started(unit: Unit, global_pos: Vector2, button: int) -> void:
 		_drag_layer.call("begin", global_pos, false)
 		_refresh()
 	_drag_layer.visible = true
+
+
+## 这张指令卡是否需要指向目标（决定拖拽时「卡跟手」还是「卡弹出+箭头跟手」）。
+## 与 _drag_valid / _order_needs_target_card 保持同一套判据，避免两处不一致。
+func _card_is_targeted(card: Card) -> bool:
+	if card == null or card.type != "order":
+		return false
+	if card.effect != "":
+		var e := battle.effect_engine.get_effect(card.effect)
+		return str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+	return str(card.target) == "enemy" or str(card.kind) in ["damage", "shield", "heal", "buff"]
 
 
 func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
@@ -1266,7 +1301,13 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		return
 	if card.type == "unit" or card.type == "field":
 		if valid:
-			_play(card, null)
+			var drop_pos: int = -1
+			if card.type == "unit":
+				var hit2: Dictionary = _board_view.call("pick_at", global_pos)
+				var ln2: String = str(hit2.get("line", ""))
+				if ln2 == "player_support":
+					drop_pos = int(_board_view.call("drop_index", global_pos, ln2))
+			_play(card, null, drop_pos)
 			# 场地牌没有落点，靠左侧展示栏告诉玩家「已经铺上了」。
 			if card.type == "field":
 				_show_cast(card)
@@ -1569,13 +1610,13 @@ func _on_restart() -> void:
 # 所有动作都是这个顺序：**先拍 before → 让 core 改数据 → 拍 after → 拿两份对账出动画**。
 # 动画永远在数据落地之后，所以被打断/关掉也不会留下半截状态。
 
-func _play(card: Card, target: Unit) -> void:
+func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 	if card == null:
 		return
 	_pin_card(null)   # 牌已经出去了，牌效预览随之收起
 	var before := _fx_state()
 	if card.type == "unit":
-		battle.play_card(card, battle.player)
+		battle.play_card(card, battle.player, at_pos)
 	else:
 		battle.play_card(card, target)
 	_animate(before, _fx_state(), target)

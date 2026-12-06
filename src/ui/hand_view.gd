@@ -58,6 +58,9 @@ var _press_index: int = -1
 var _press_pos: Vector2 = Vector2.ZERO
 var _drag_index: int = -1
 var _drag_pos: Vector2 = Vector2.ZERO
+## 指向型指令：卡从手牌里「弹出一点」后保持不动，只让箭头跟随鼠标。
+## 由 battle_screen 在 card_drag_started 之后回设（因为只有它知道卡是不是指向型）。
+var _drag_anchored: bool = false
 ## 上次 refresh 算好的「基准」几何。悬停进出时只在这上面加减，
 ## 不做「先乘 1.06 再除回来」这种会累积漂移的反推。
 var _base_scale: Array = []
@@ -258,6 +261,7 @@ func _on_card_input(event: InputEvent, index: int) -> void:
 	_press_index = index
 	_press_pos = mb.global_position
 	_drag_index = -1
+	_drag_anchored = false
 
 
 ## 松手与拖动都在这里轮询（松手可能发生在 hand_view 之外，靠事件流拿不到）
@@ -324,6 +328,8 @@ func _lift_for_drag(index: int) -> void:
 
 ## 拖动中：卡的中心跟着鼠标走（坐标换算到本容器的局部空间）。
 func _follow_mouse(index: int, global_pos: Vector2) -> void:
+	if _drag_anchored:
+		return
 	if index < 0 or index >= _cards.size():
 		return
 	var v: CardView = _cards[index]
@@ -339,6 +345,7 @@ func _follow_mouse(index: int, global_pos: Vector2) -> void:
 
 ## 松手（无论成不成功）：把卡放回手牌里的样子，几何由下一次 refresh 重算。
 func _release_from_drag(index: int) -> void:
+	_drag_anchored = false
 	if index < 0 or index >= _cards.size():
 		return
 	var v: CardView = _cards[index]
@@ -371,3 +378,17 @@ func selected() -> int:
 ## 当前悬停下标（-1 = 没有）。给自检脚本断言用。
 func hovered() -> int:
 	return _hover
+
+
+## battle_screen 调：指向型指令卡 drag 开始后把它「钉」在手牌上方一点，不再跟鼠标。
+func pin_drag_anchored(index: int) -> void:
+	if index < 0 or index >= _cards.size():
+		return
+	_drag_anchored = true
+	var v: CardView = _cards[index]
+	# 只弹出一点点（KARDS：卡面稍微抬起，箭头从卡底指向目标），不跟手。
+	v.z_index = 60
+	v.scale = Vector2.ONE * DRAG_SCALE_REL
+	v.rotation_degrees = 0.0
+	if index < _base_y.size():
+		v.position = Vector2(v.position.x, float(_base_y[index]) - 26.0)

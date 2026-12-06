@@ -183,8 +183,8 @@ func _init() -> void:
 	add_child(_aura_row)
 
 	# ---- 行动标记（已移动 / 已攻击），卡图区内左下角两个小方块
-	_mark_moved = _mark_badge("移", Color(0.42, 0.56, 0.82))
-	_mark_attacked = _mark_badge("攻", Color(0.86, 0.36, 0.30))
+	_mark_moved = _mark_badge(UiText.t("mark_moved_short"), Color(0.42, 0.56, 0.82))
+	_mark_attacked = _mark_badge(UiText.t("mark_attacked_short"), Color(0.86, 0.36, 0.30))
 
 
 ## 行动标记小方块

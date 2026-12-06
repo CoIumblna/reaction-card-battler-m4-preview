@@ -286,6 +286,36 @@ func pick_at(global_pos: Vector2) -> Dictionary:
 	return {"line": "", "unit": null}
 
 
+## 全局坐标落在该线第几个「显示位置」（0 = 最左）。
+## 依据中心点比较：新卡会插到第一个中心点在自己右边的单位之前。
+## 用 row_rects（HQ + 单位整排居中）的真实矩形，所以和场上看到的顺序完全一致。
+func drop_index(global_pos: Vector2, line: String) -> int:
+	if not _lanes.has(line):
+		return -1
+	var lane: Control = _lanes[line]
+	var local: Vector2 = global_pos - lane.global_position
+	var units: Array = []
+	for u in _ordered_tiles(line):
+		if u is Unit and not u.is_hq:
+			units.append(u)
+	var rects: Array = _layout.centered_rects(line, units.size())
+	var support: bool = _layout.is_support(line)
+	for i in range(units.size()):
+		var r: Rect2 = rects[i]
+		var center_x: float = r.position.x + r.size.x * 0.5
+		if local.x < center_x:
+			return i
+	return units.size()
+
+
+func _ordered_tiles(line: String) -> Array:
+	var arr: Array = []
+	for u in _tiles.get(line, []):
+		if u is Control and u.visible and u.get("unit") is Unit:
+			arr.append(u.get("unit"))
+	return arr
+
+
 ## 唯一一条输入路径：左右键共用。区别只有「松手时派发给哪个语义」。
 func _on_lane_input(event: InputEvent, line: String) -> void:
 	if event is InputEventMouseMotion:

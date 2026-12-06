@@ -1,6 +1,6 @@
 {
   "_note": "界面文案表。src/ui/*.gd 里不许出现中文字面量（tools/ui_check.ps1 [3] 会扫），所有要显示的中文都从这里读。加文案 = 改本文件，不用改代码。",
-  "schema_version": 9,
+  "schema_version": 10,
   "texts": {
     "battle_ai_thinking": "对手行动中……",
     "battle_back": "返回主菜单",
@@ -130,6 +130,11 @@
     "battle_akasha_pool": "知识池",
     "pile_akasha": "知识池（公开）",
     "recall_done": "%s 已回手（再次部署会重新触发部署特效）",
-    "battle_equip_short": "[装]"
+    "battle_equip_short": "[装]",
+    "card_story": "背景故事",
+    "mark_moved_short": "移",
+    "mark_attacked_short": "攻",
+    "cast_by_player": "我方打出",
+    "cast_by_enemy": "敌方打出"
   }
 }
