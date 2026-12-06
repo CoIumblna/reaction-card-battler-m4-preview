@@ -46,8 +46,14 @@ var _picked: Array = []
 var _hover := -1
 ## 按下待判定：按下时不动手，等松手时再决定是「点」还是「拖」
 const DRAG_THRESHOLD := 10.0
-## 拖动时临时放大的倍数（KARDS 拖牌会略微放大）
-const DRAG_SCALE := 1.18
+## 拖动时的缩放：**直接铺到「手牌卡标准宽」的相对大小之上再放大一点**。
+## 手牌里每张卡按 HAND_CARD_W(146) 缩着画（≈0.73），拖动时如果只乘 1.18
+## 得到 0.86 —— 还是比手牌看着小，用户原话「像没从手牌里拿出来」。
+## KARDS 拖出去的那张是接近满尺寸的，所以这里按「卡片本真尺寸」的比例放大：
+## 146/200 = 0.73 的手牌态 → 拖拽态取 0.95（接近 400×600 的原始大小，
+## 又不至于顶到屏幕边上）。
+const DRAG_SCALE_REL := 0.95    # 相对 CardView.CARD_W 的绝对缩放
+const HOVER_SCALE_STEP := 1.06  # 悬停放大的倍数（相对手牌态）
 var _press_index: int = -1
 var _press_pos: Vector2 = Vector2.ZERO
 var _drag_index: int = -1
@@ -208,7 +214,7 @@ func _apply_hover_only() -> void:
 		if i == _hover:
 			# 悬停的那张抬得最高，并且放大一点（KARDS 的手感）
 			y -= HOVER_LIFT
-			s *= 1.06
+			s *= HOVER_SCALE_STEP
 		# 悬停抬起用 Tween 补间，手感才像「卡被拎起来」；
 		# 其它情况（首次布局、选中变化）直接到位，避免开场二十张卡一起缓动。
 		var target_scale := Vector2.ONE * s
@@ -311,7 +317,9 @@ func _lift_for_drag(index: int) -> void:
 	v.rotation_degrees = 0.0
 	if v.has_meta("tween") and is_instance_valid(v.get_meta("tween")):
 		(v.get_meta("tween") as Tween).kill()
-	v.scale = Vector2.ONE * (DRAG_SCALE * (float(_base_scale[index]) if index < _base_scale.size() else 1.0))
+	# 【绝对缩放，不乘手牌基准】手牌基准是 0.73，再乘 1.18 只有 0.86，
+	# 拖出去反而比手牌里看着小（用户报的「像没拎起来」）。
+	v.scale = Vector2.ONE * DRAG_SCALE_REL
 
 
 ## 拖动中：卡的中心跟着鼠标走（坐标换算到本容器的局部空间）。
