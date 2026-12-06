@@ -44,6 +44,40 @@ func play_card_fly(node, from_pos: Vector2, to_pos: Vector2, amount: int) -> boo
 	return _begin(node, "card_fly", from_pos, to_pos, amount)
 
 
+## ---- 增强特效入口（全部同步返回 bool，开关关闭时一律 false） ----
+
+## 国家特色部署演出：node 为 fx_layer，nation_id 为七国 id，color 用 ui_text 色或元素色兜底。
+## amount 参数不参与视觉（保留第 4 参以统一批量派发签名）。
+func play_deploy_nation(node, from_pos: Vector2, to_pos: Vector2,
+		nation_id: String, color: Color) -> bool:
+	if not fx_enabled:
+		return false
+	_last_kind = "deploy_nation"
+	_last_text = nation_id
+	_busy = true
+	return true
+
+
+## 致命一击：amount 为暴击伤害，node 为 fx_layer。
+func play_special_damage(node, from_pos: Vector2, to_pos: Vector2, amount: int) -> bool:
+	return _begin(node, "special_damage", to_pos, to_pos, amount)
+
+
+## 连击：amount 为连击数。
+func play_combo(node, from_pos: Vector2, to_pos: Vector2, amount: int) -> bool:
+	return _begin(node, "combo", to_pos, to_pos, amount)
+
+
+## 总部受击：amount 为受到的伤害，可忽略。
+func play_hq_hit(node, from_pos: Vector2, to_pos: Vector2, amount: int) -> bool:
+	return _begin(node, "hq_hit", to_pos, to_pos, amount)
+
+
+## 抽牌：from_pos 为牌库区，to_pos 为手牌区。
+func play_card_draw(node, from_pos: Vector2, to_pos: Vector2, amount: int) -> bool:
+	return _begin(node, "card_draw", from_pos, to_pos, amount)
+
+
 ## 回合横幅只用到文案；多出来的三个参数是为了让调用方统一按
 ## 「(node, from, to, amount)」的形式批量派发，不写分支。
 ## text 故意不标 String：批量调用时会传 null，标了类型会抛转换错误。

@@ -1566,6 +1566,13 @@ func active_skills_of(unit: Unit) -> Array:
 ## 按 id 从卡表造一张卡（add_card 类特效用）。找不到返回 null。
 var _card_cache: Dictionary = {}
 
+## 【指向性部署】UI 可以把「玩家侧部署特效」设为延迟结算：单位先上场，
+## 特效等玩家点选目标后再结算（用户定稿：部署效果不随机，像指向性指令一样选目标）。
+## 默认空字符串 = 不延迟，AI 与所有既有测试走原来的自动目标链路，一行都不受影响。
+var defer_deploy_for: String = ""
+## 待结算的部署特效：{"unit": Unit, "effects": Array[Dictionary]}
+var pending_deploy: Dictionary = {}
+
 
 func _card_by_id(card_id: String) -> Card:
 	if card_id == "":
@@ -1678,9 +1685,86 @@ func _deploy_unit(card: Card, owner: String, at_pos: int = -1) -> bool:
 			_log("%s的体系作战成形（%s 编成完成）" % [
 				"我方" if owner == "player" else "敌方", nu.unit_class])
 			charge_event(owner, "doctrine")
-	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
+	# 【指向性部署】玩家侧可以延迟结算：先上场，等 UI 点选目标后再放特效。
+	# 只对「确实有单体目标 scope」的部署特效延迟；自目标/全体效果照旧立刻结算，
+	# 否则玩家会被迫点一个根本不存在的目标。
+	var deferred: Array = []
+	if owner == defer_deploy_for:
+		for e in effect_engine.effects_with_trigger(nu, EffectEngine.TRIGGER_ON_DEPLOY):
+			if str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]:
+				deferred.append(e)
+	if not deferred.is_empty():
+		pending_deploy = {"unit": nu, "effects": deferred}
+		for e in effect_engine.effects_with_trigger(nu, EffectEngine.TRIGGER_ON_DEPLOY):
+			if not deferred.has(e):
+				_apply_effect_on_targets(nu, e, {})
+		_log("%s已部署，请选择「%s」的目标" % [nu.display_name, str(deferred[0].get("name", "部署特效"))])
+	else:
+		_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
 	return true
 
+
+
+## 当前是否有「等玩家点目标」的部署特效。
+func has_pending_deploy() -> bool:
+	return not pending_deploy.is_empty() and pending_deploy.get("unit") is Unit
+
+
+## 待选目标的合法集合（纯读，给 UI 画红/灰箭头用）。
+func pending_deploy_targets() -> Array[Unit]:
+	var out: Array[Unit] = []
+	if not has_pending_deploy():
+		return out
+	var src: Unit = pending_deploy["unit"]
+	var effs: Array = pending_deploy.get("effects", [])
+	if effs.is_empty():
+		return out
+	var scope: String = str((effs[0] as Dictionary).get("scope", ""))
+	var want_enemy: bool = scope == "enemy_unit"
+	for u in units_on_board(_opposite(src.owner) if want_enemy else src.owner):
+		if u == null or u.hp <= 0 or u.is_hq:
+			continue
+		out.append(u)
+	return out
+
+
+## 玩家点选目标 → 结算刚才那批部署特效。目标非法时返回 false（UI 保持等待）。
+func resolve_deploy_target(target: Unit) -> bool:
+	if not has_pending_deploy():
+		return false
+	if target == null or target.hp <= 0:
+		return false
+	var legal: Array = pending_deploy_targets()
+	if not legal.has(target):
+		return false
+	var src: Unit = pending_deploy["unit"]
+	var effs: Array = pending_deploy.get("effects", [])
+	var extra: Dictionary = {"target": target}
+	for e in effs:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var fired: bool = _apply_effect_on_targets(src, e, extra, src.display_name)
+		if fired:
+			effect_engine.mark_fired_once(src, e)
+	pending_deploy = {}
+	_sweep_dead()
+	return true
+
+
+## 取消选择：用自动目标结算，保证效果不丢（AI 与旧行为一致）。
+func cancel_pending_deploy() -> void:
+	if not has_pending_deploy():
+		return
+	var src: Unit = pending_deploy["unit"]
+	var effs: Array = pending_deploy.get("effects", [])
+	for e in effs:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var fired: bool = _apply_effect_on_targets(src, e, {})
+		if fired:
+			effect_engine.mark_fired_once(src, e)
+	pending_deploy = {}
+	_sweep_dead()
 
 
 ## 【统一清场】把棋盘上所有 hp<=0 的非总部单位移除。

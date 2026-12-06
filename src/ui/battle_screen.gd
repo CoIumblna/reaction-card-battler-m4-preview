@@ -50,6 +50,8 @@ var _pile: Control           # 牌堆查看器浮层
 var _akasha_label: Button = null
 var _hover: Control          # 悬停放大卡（KARDS 的鼠标悬停看大图）
 var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
+## 指向性部署：单位已上场、等玩家点目标再结算部署特效（像指向性指令一样的第二段）。
+var _deploy_pending: bool = false
 
 # ---- 指令卡展示（双方都展示，用户要求「双方指令触发的时候都要像 kards 一样在侧面展示卡牌及效果」）
 var _cast_panel: Control
@@ -179,6 +181,9 @@ func _new_battle(seed_value: int = 1) -> void:
 	battle = Battle.new()
 	var foes: Array[Unit] = [foe]
 	battle.setup(me, foes, deck, table, seed_value, phq, ehq, enemy_deck)
+	# 【指向性部署】玩家侧部署特效改为「先上场，再点目标」；AI 仍用自动目标。
+	battle.defer_deploy_for = "player"
+	_deploy_pending = false
 	# 国家流派：主国来自牌组文件的 nation 字段（构筑器保证总和 39 张）。
 	# 敌方没有 nation 字段时回落到它总部卡上标的国家。
 	var p_nation := DataLoader.load_deck_nation(player_deck_path)
@@ -834,10 +839,32 @@ func _hq_skill_of(hq: Unit) -> Dictionary:
 
 
 
+## 指向性部署：玩家点中目标 → 结算部署特效 → 收起箭头。
+func _resolve_deploy_pick(target: Unit) -> void:
+	if not _deploy_pending or battle == null:
+		return
+	var before := _fx_state()
+	var ok: bool = battle.resolve_deploy_target(target)
+	if ok:
+		_deploy_pending = false
+		_drag_kind = ""
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+		_animate(before, _fx_state(), target)
+		_hint.text = ""
+	else:
+		_hint.text = U("deploy_invalid_target")
+	_refresh()
+
+
 ## 点场上单位（左键原地松开、没拖动）：
 ##   · 先看是不是要点选/攻击（旧的点选手感保留，拖拽是主路径）
 ##   · 没有选中态时 = 选中它（右侧浮出介绍，这是「点击查看」而不是悬停）
 func _on_unit_clicked(u: Unit) -> void:
+	# 指向性部署：等玩家点目标（优先级最高，不触发选中/看详情）
+	if _deploy_pending:
+		_resolve_deploy_pick(u)
+		return
 	if _await_style != "":
 		_consume_await_style(u)
 		return
@@ -1157,6 +1184,12 @@ func _card_is_targeted(card: Card) -> bool:
 func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
 	if _drag_layer == null or not _drag_layer.visible:
 		return
+	if _deploy_pending:
+		var hit: Dictionary = _board_view.call("pick_at", global_pos)
+		var t = hit.get("unit")
+		var legal: Array = battle.pending_deploy_targets()
+		_drag_layer.call("update_to", global_pos, (t is Unit) and legal.has(t))
+		return
 	# 手牌拖拽：卡跟着鼠标走了，箭头起点也要跟着挪到卡的当前下沿，
 	# 否则箭头固定在原位、从卡面中间穿过去（看着像卡被划了一刀）。
 	if _drag_kind == "card" and _hand_view != null:
@@ -1415,6 +1448,16 @@ func _nation_id() -> String:
 
 
 func _on_blank_clicked() -> void:
+	if _deploy_pending:
+		# 点空地 = 用自动目标结算（等价于「取消但效果不丢」），和 core 的旧行为一致。
+		var before := _fx_state()
+		battle.cancel_pending_deploy()
+		_deploy_pending = false
+		_drag_kind = ""
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+		_animate(before, _fx_state())
+	_refresh()
 	board_ctl.call("cancel")
 	play_ctl.call("cancel")
 	hand_ctl.call("clear_selection")
@@ -1620,6 +1663,24 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 	else:
 		battle.play_card(card, target)
 	_animate(before, _fx_state(), target)
+	# 指向性部署第二段：若 core 留下待选目标，进入「点目标」状态，画箭头等点击。
+	if battle.has_pending_deploy():
+		# 没有合法目标（敌方空场）时不能卡在等待态：立刻用自动目标结算。
+		if (battle.pending_deploy_targets() as Array).is_empty():
+			battle.cancel_pending_deploy()
+			_refresh()
+			return
+		_deploy_pending = true
+		_drag_kind = "deploy_target"
+		var src: Unit = (battle.pending_deploy as Dictionary).get("unit")
+		var ef: Array = (battle.pending_deploy as Dictionary).get("effects", [])
+		var nm: String = str((ef[0] as Dictionary).get("name", "")) if not ef.is_empty() else ""
+		_hint.text = U("deploy_pick_target") % nm
+		if src != null:
+			var p: Vector2 = _board_view.call("unit_center", src, (battle.snapshot().get("lines", {}) as Dictionary))
+			if p != Vector2.ZERO:
+				_drag_layer.call("begin", p, false)
+				_drag_layer.visible = true
 
 
 func _move(u: Unit, line: String, index: int) -> void:
