@@ -51,6 +51,10 @@ var _akasha_label: Button = null
 var _hover: Control          # 悬停放大卡（KARDS 的鼠标悬停看大图）
 var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
 ## 指向性部署：单位已上场、等玩家点目标再结算部署特效（像指向性指令一样的第二段）。
+## 卡牌落地动画时长（秒）。与 fx_layer.card_drop 的下落 tween 时长对齐：
+## 国家部署特效要等它走完再放，否则两段演出糊在一起。
+const CARD_LAND_TIME := 0.26
+
 var _deploy_pending: bool = false
 
 # ---- 指令卡展示（双方都展示，用户要求「双方指令触发的时候都要像 kards 一样在侧面展示卡牌及效果」）
@@ -364,6 +368,10 @@ func _build() -> void:
 	# ---- 棋盘
 	_board_view = load("res://src/ui/board_view.gd").new()
 	_board_view.position = Vector2(BOARD_X, BOARD_Y)
+	# 分层：board_view 不认识 Battle，把「实际攻击力查询」以 Callable 注入。
+	_board_view.set("_atk_of", Callable(self, "_stat_attack_of"))
+	# 阵线底带向左出血到画面左沿（board_view 本身在 BOARD_X，局部 -BOARD_X 即屏幕 0）
+	_board_view.set("_band_bleed", BOARD_X)
 	add_child(_board_view)
 	_board_view.lane_clicked.connect(_on_lane_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
@@ -793,9 +801,16 @@ func _on_card_clicked(index: int) -> void:
 	if _pinned_card == card:
 		_pin_card(null)
 		hand_ctl.call("clear_selection")
+		play_ctl.call("cancel")
 	else:
 		hand_ctl.call("click_card", index)
 		_pin_card(card)
+		# 指向性指令：点一下也进入「待点目标」态（KARDS 两种手感都支持：
+		# 拖到目标上松手，或者点牌再点目标）。只喂合法目标非空的牌。
+		if _card_is_targeted(card):
+			play_ctl.call("click_card", _sheet_with_targets(sheet), card)
+		else:
+			play_ctl.call("cancel")
 	_refresh()
 
 
@@ -890,7 +905,14 @@ func _on_unit_clicked(u: Unit) -> void:
 	board_ctl.call("select", sheet, u)
 	# 左键点单位 = 看详情（用户要求：介绍只在点击时出现，不要悬停弹窗）
 	if u != null and not u.is_hq:
+		# 点击详情也要带上「已获得特效」—— 以前只有 hover_card 会算，
+		# 而详情浮层是另一套（card_detail），用户点开看不到贴膜。
 		_detail.call("show_card", str(u.id))
+		_detail.call("show_gained", u)
+		# 详情打开时收起悬停浮窗，两块别叠在一起
+		if _hover != null:
+			_hover.set("_hover_unit", null)
+			_hover.call("hide_card")
 	_refresh()
 
 
@@ -1085,8 +1107,19 @@ func _on_card_hovered(_index: int) -> void:
 		_hover.call("hide_card")
 
 
-func _on_unit_hovered(_u: Unit) -> void:
-	pass
+## 悬停场上单位 → 打开「贴膜浮窗」（buffs / 元素附着 / 护盾 / 词条 / 主动技能）。
+## 之前这里是空实现，而 refresh() 里读的是 _hover._hover_unit —— 从来没人写过它，
+## 所以浮窗永远不出现（用户报的「贴膜浮窗显示没有做」）。
+## 用户同时要求「介绍只在点击时出现」，所以悬停只给**贴膜信息**，不给背景故事。
+func _on_unit_hovered(u: Unit) -> void:
+	if _hover == null or u == null or u.is_hq:
+		return
+	if _pinned_card != null:
+		return
+	_hover.set("_hover_unit", u)
+	_hover.set("_hover_index", -1)
+	_hover.call("show_unit", u)
+	_hover.call("place_near", _mouse_global(), size)
 
 
 func _on_card_unhovered() -> void:
@@ -1094,6 +1127,9 @@ func _on_card_unhovered() -> void:
 		return
 	if _pinned_card != null:
 		return
+	# 清掉「正在悬停的单位」，否则 refresh() 会一直拿旧单位重画浮窗
+	_hover.set("_hover_unit", null)
+	_hover.set("_hover_index", -1)
 	_hover.call("hide_card")
 
 
@@ -1130,6 +1166,11 @@ func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> voi
 	#   · **指向型指令**：卡从手牌里稍微弹出后**保持不动**，改由红/灰箭头跟随鼠标
 	#     指向合法/非法目标（用户明确要求）。箭头起点是这张卡的下沿。
 	if card.type == "order" and _card_is_targeted(card):
+		# 【必须喂给 controller】play_controller 的合法目标表来自 sheet 的
+		# legal_targets；不 click_card 一次，它的 selected_card 恒 null，
+		# 后面松手时的 click_target() 只会返回 {"action":"none"} ——
+		# 这就是「指向性指令永远选不中目标」的真因（测试直接调 _play 绕过了它）。
+		play_ctl.call("click_card", _sheet_with_targets(sheet), card)
 		_drag_layer.call("begin", global_pos, false)
 		_hand_view.call("pin_drag_anchored", index)
 		_drag_layer.visible = true
@@ -1180,7 +1221,8 @@ func _update_deploy_hint(global_pos: Vector2) -> void:
 	if _drag_card != null and _drag_card.type == "unit":
 		var hit: Dictionary = _board_view.call("pick_at", global_pos)
 		var ln: String = str(hit.get("line", ""))
-		if ln == "player_support":
+		# 让位提示按「玩家看到的线」给（拖到前线就在前线让位，虽然实际落到支援线）
+		if ln == "player_support" or ln == "front":
 			var pv: Dictionary = _board_view.call("drop_preview", global_pos, ln)
 			if not pv.is_empty():
 				var idx: int = int(pv.get("index", 0))
@@ -1256,12 +1298,18 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			# 这里只判「能不能发」（费用 + 槽位），松手时再按位置决定发/关。
 			return _drag_card.cost <= _energy_now()
 		if _drag_card.type == "unit":
-			# 落点放宽：命中我方支援线（lane 已纵向放宽 30px）之外，
-		# 支援线与手牌区之间的空隙（y 在支援线下沿 ~ HAND_Y）也算部署区 ——
-		# KARDS 的部署判定是「拖到桌面上半区松手即部署」，不打挤在一条带上。
-			if line == "player_support":
+			# 【落点几乎全屏合法】单位卡拖到棋盘任意一条线松手都算部署，
+			# 实际落位统一进我方支援线（KARDS 也是「拖到桌面下半区即部署」）。
+			# 之前只认 player_support 一条带子，拖到最显眼的前线反而判非法，
+			# 用户体感就是「拖上去了没反应」。
+			# 【敌方线不算合法落点】单位只能部署在自己半场。
+			# round13 为了放宽「判定区太小」把 enemy_support 也放行了，
+			# 结果拖到自己一半之外的敌方线上松手也会部署 —— 视觉上像「越界投放」。
+			# 前线（front）保留：它是可争夺的中间带，玩家拖到中间线部署符合直觉。
+			if line in ["player_support", "front"]:
 				return _drag_card.cost <= _energy_now()
-			if line == "" and global_pos.y >= BOARD_Y + 3.0 * (152.0 + 12.0) and global_pos.y < HAND_Y:
+			# 线之间的空隙 / 支援线与手牌区之间的空隙也算
+			if line == "" and global_pos.y >= BOARD_Y * 0.5 and global_pos.y < HAND_Y:
 				return _drag_card.cost <= _energy_now()
 			return false
 		if _drag_card.type == "field":
@@ -1371,10 +1419,12 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		if valid:
 			var drop_pos: int = -1
 			if card.type == "unit":
-				var hit2: Dictionary = _board_view.call("pick_at", global_pos)
-				var ln2: String = str(hit2.get("line", ""))
-				if ln2 == "player_support":
-					drop_pos = int(_board_view.call("drop_index", global_pos, ln2))
+				# 不管松手在哪条线，插位都按我方支援线的横向位置算 ——
+				# 玩家拖到前线中部时，单位会插到支援线中间，符合直觉。
+				var ln2 := "player_support"
+				var di: int = int(_board_view.call("drop_index", global_pos, ln2))
+				if di >= 0:
+					drop_pos = di
 			_play(card, null, drop_pos)
 			# 场地牌没有落点，靠左侧展示栏告诉玩家「已经铺上了」。
 			if card.type == "field":
@@ -1391,9 +1441,18 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 	elif valid and t is Unit:
 		var sheet := _sheet_with_targets(battle.snapshot())
 		var resp: Dictionary = play_ctl.call("click_target", sheet, t)
+		var played := false
 		if str(resp.get("action", "")) == "play_card":
 			_play(resp.get("card", null), resp.get("target", null))
 			play_ctl.call("notify_played")
+			played = true
+		if not played:
+			# 兜底：controller 状态没同步上时，直接按 core 的合法集合判 ——
+			# 松手在合法目标上就该出牌，不能因为 UI 状态机漏了一步而静默失败。
+			var legal: Array = battle.legal_targets(card)
+			if legal.has(t):
+				_play(card, t)
+				play_ctl.call("notify_played")
 	# 指向性部署等待态：箭头保持（_play 里已重新 begin），不能 end。
 	if not battle.has_pending_deploy():
 		_drag_layer.call("end")
@@ -1717,11 +1776,19 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 		var ef: Array = (battle.pending_deploy as Dictionary).get("effects", [])
 		var nm: String = str((ef[0] as Dictionary).get("name", "")) if not ef.is_empty() else ""
 		_hint.text = U("deploy_pick_target") % nm
+		# 【必须先把新单位排进 board_view 再取坐标】
+		# unit_center() 查的是 board_view 内部的显示顺序表，只有 refresh() 之后
+		# 才有这个单位；早一步取会拿到 Vector2.ZERO，箭头就不会 begin ——
+		# 用户报的「指向性部署看不到红色箭头，但效果能打出」正是这个。
+		_refresh()
+		var src_pos := Vector2(640.0, 400.0)
 		if src != null:
-			var p: Vector2 = _board_view.call("unit_center", src, (battle.snapshot().get("lines", {}) as Dictionary))
+			var p: Vector2 = _board_view.call("unit_center", src,
+				(battle.snapshot().get("lines", {}) as Dictionary))
 			if p != Vector2.ZERO:
-				_drag_layer.call("begin", p, false)
-				_drag_layer.visible = true
+				src_pos = p
+		_drag_layer.call("begin", src_pos, false)
+		_drag_layer.visible = true
 
 
 func _move(u: Unit, line: String, index: int) -> void:
@@ -1800,18 +1867,26 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 			# （fx_layer.deploy_nation 里未知国家走通用落点，不会崩）。
 			if not au.is_hq:
 				var nid: String = str(_nation_of(au))
-				# KARDS 手感：下落（卡由大变小落到桌上）打底，国家特效叠加
+				# KARDS 手感：先「卡由大变小落到桌上」，落定后再放国家特效。
+				# 两段是串行演出（用户 m32923：「先落地再释放特效」），
+				# CARD_LAND_TIME 必须与 fx_layer.card_drop 的下落时长一致。
 				_fx_layer.call("card_drop", pos, UiTheme.element_color(str(au.element)))
 				if nid != "":
 					_fx_layer.call("deploy_nation", Vector2(640, 700), pos, nid,
-						UiTheme.element_color(str(au.element)))
+						UiTheme.element_color(str(au.element)), CARD_LAND_TIME)
 			continue
 		var dhp: int = int(bhp.get(au, ahp.get(au, 0))) - int(ahp.get(au, 0))
 		if dhp > 0:
 			_fx_layer.call("damage", pos, dhp)
+		elif dhp < 0:
+			# 回血 / 上限提升也要飘绿字（原来只处理掉血，治疗完全没提示）
+			_fx_layer.call("heal", pos, -dhp)
 		var dsh: int = int(ash.get(au, 0)) - int(bsh.get(au, 0))
 		if dsh > 0:
 			_fx_layer.call("shield", pos, dsh)
+		elif dsh < 0:
+			# 护盾被打破：飘灰蓝字，不叫「伤害」（那部分不是掉血）
+			_fx_layer.call("shield_break", pos, -dsh)
 		# KARDS 数字颜色规范：降低 = 红，升高 = 绿（用户 m32575）。
 		# 血量：dhp>0 是掉血 → 红；攻击：batk>aatk 是被削 → 红，aatk>batk 是 buff → 绿。
 		var datk: int = int(aatk.get(au, batk.get(au, 0))) - int(batk.get(au, 0))
@@ -1867,7 +1942,9 @@ func _fx_state() -> Dictionary:
 				hp[x] = int((x as Unit).hp)
 				sh[x] = int((x as Unit).shield)
 				# KARDS：攻击力变化也要飘字（buff 绿 / debuff 红）。
-				atk[x] = int((x as Unit).attack)
+				# 必须用 stat_of 的实际值，不能用 u.attack —— 否则卡面写着的数
+				# 和飘出来的差值不是同一个坐标系（用户报的「攻击力显示和实际不符」）。
+				atk[x] = _stat_attack_of(x as Unit)
 	return {
 		"lines": lines,
 		"hp": hp,
@@ -1889,6 +1966,18 @@ func _units_in(lines: Dictionary) -> Array:
 
 
 ## 单位在演出层坐标系里的中心；取不到就退回棋盘中心（宁可能偏，也不要不显示）。
+## 单位此刻的**实际攻击力**（含 buff / 光环 / 常态特效 / 国家加成）。
+## board_view 通过注入的 Callable 调它来显示数值 —— 显示与结算必须同源。
+func _stat_attack_of(u: Unit) -> int:
+	if battle == null or u == null:
+		return 0
+	return int(battle.stat_of(u, "attack"))
+
+
+func _mouse_global() -> Vector2:
+	return get_global_mouse_position() if is_inside_tree() else Vector2(640, 400)
+
+
 func _unit_fx_pos(u: Unit, lines: Dictionary) -> Vector2:
 	var p: Vector2 = _board_view.call("unit_center", u, lines)
 	if p == Vector2.ZERO:

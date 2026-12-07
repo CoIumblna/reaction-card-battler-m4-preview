@@ -30,6 +30,7 @@ var _stats: Label
 var _desc: Label
 var _rarity: Label         # 稀有度 + 同名上限
 var _rules: Label          # 词条 + 技能名（中文）
+var _gained: Label         # 已获得特效（buffs / 元素附着 / 护盾），只有点了场上单位才有
 var _story: Label          # 背景故事（侧栏展示）
 var _src: Label
 var _link_btn: Button
@@ -125,6 +126,13 @@ func _build() -> void:
 	_rules.custom_minimum_size = Vector2(280, 0)
 	col.add_child(_rules)
 
+	# 「已获得特效」：只有从战场上点开单位时才有内容，看卡时整块隐藏。
+	_gained = UiTheme.label("", UiTheme.FONT_SM, UiTheme.ACCENT)
+	_gained.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_gained.custom_minimum_size = Vector2(280, 0)
+	_gained.visible = false
+	col.add_child(_gained)
+
 	# 背景故事：与规则文字分开，用更暗的字色，一眼看出「这是设定，不是数值」。
 	_story = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_story.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
@@ -205,6 +213,11 @@ func show_card(card_id: String) -> void:
 	_story.text = (UiText.t("card_story") + "：" + story) if story != "" else ""
 	_story.visible = story != ""
 
+	# 每次打开先清掉「已获得特效」，避免看到上一张卡的残留（B 卡显示 A 卡的 buff）
+	if _gained != null:
+		_gained.text = ""
+		_gained.visible = false
+
 	var has_src := bool(_info.call("has_source", d))
 	_link_btn.visible = has_src
 	_link_btn.set_meta("url", str(d.get("url", "")))
@@ -242,3 +255,47 @@ func _on_open_source() -> void:
 		return
 	# OS.shell_open 在无头/无浏览器环境会失败，但游戏里是有桌面的。
 	OS.shell_open(url)
+
+
+## 在详情里追加「该单位此刻已获得的特效」：状态 buff、元素附着、护盾。
+## 与 hover_card._update_gained 同一套口径，但这里是独立实现 ——
+## 两个浮层互不依赖，改一个不会连带另一个跑偏。
+func show_gained(u: Unit) -> void:
+	if _gained == null:
+		return
+	if u == null:
+		_gained.text = ""
+		_gained.visible = false
+		return
+	var parts: Array[String] = []
+	# 状态 buff（贴膜）：走状态表拿中文名
+	var st = load("res://src/core/status_table.gd").new()
+	if st != null and st.call("load_from_file", "res://data/tables/statuses.json"):
+		for b in u.buffs:
+			var d: Dictionary = st.call("get_status", str(b.kind))
+			var nm := str(d.get("name", b.kind))
+			var dur := int(b.duration)
+			var seg := nm
+			if int(b.stacks) > 1:
+				seg += " x%d" % int(b.stacks)
+			if dur > 0:
+				seg += UiText.tf("buff_remain_fmt", [dur])
+			parts.append(seg)
+	# 元素附着
+	for a in u.auras:
+		if typeof(a) != TYPE_DICTIONARY:
+			continue
+		var aid := str((a as Dictionary).get("element", ""))
+		if aid == "":
+			continue
+		var amt := float((a as Dictionary).get("amount", 0.0))
+		parts.append("%s %.1fU" % [UiText.t("element_" + aid) if UiText.t("element_" + aid) != "element_" + aid else aid, amt])
+	# 护盾
+	if u.shield > 0:
+		parts.append(UiText.tf("gained_shield", [int(u.shield)]))
+	if parts.is_empty():
+		_gained.text = ""
+		_gained.visible = false
+		return
+	_gained.text = UiText.t("gained_title") + "：" + "、".join(parts)
+	_gained.visible = true

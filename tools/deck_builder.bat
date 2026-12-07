@@ -6,7 +6,7 @@ set "PROJ=%~dp0.."
 if defined GODOT (
   set "EXE=%GODOT%"
 ) else (
-  set "EXE=%~dp0..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+  set "EXE=%~dp0..\..\..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 )
 if not exist "%EXE%" (
   echo [ERROR] Godot not found: %EXE%

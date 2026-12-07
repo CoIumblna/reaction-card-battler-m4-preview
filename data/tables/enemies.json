@@ -27,19 +27,6 @@
    "level": "进阶",
    "nation": "natlan"
   },
-  {
-   "id": "golem",
-   "name": "岩傀儡",
-   "hp": 24,
-   "attack": 6,
-   "immunities": [
-    "geo"
-   ],
-   "deck": "res://data/decks/enemy_geo_deck.json",
-   "hq": "hq_nat_liyue",
-   "desc": "免疫岩元素，铁壁牌组。它不好打，但它也不快。",
-   "level": "挑战",
-   "nation": "liyue"
-  }
+  { "id": "golem", "name": "岩傀儡", "hp": 24, "attack": 6, "immunities": ["geo"] }
  ]
 }

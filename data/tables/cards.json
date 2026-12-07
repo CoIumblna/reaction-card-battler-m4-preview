@@ -41,11 +41,11 @@
         "shock"
       ],
       "abilities": [
-        "sk_g002",
-        "sk_g002_a"
+        "lk_g002_0",
+        "lk_g002_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 3 点冰元素伤害。 凛冽轮舞（主动）：消耗2点指挥点，对 1 个敌方单位造成 1 点伤害，并召唤 寒冰之棱（2/2）。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合（下回合不能行动）。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：霜袭）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%87%AF%E4%BA%9A",
       "nation": "mondstadt",
@@ -67,11 +67,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g003",
-        "sk_g003_a"
+        "lk_g003_0",
+        "lk_g003_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 2 点伤害并压制它。 蔷薇的雷光（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并召唤 蔷薇雷光（2/2），并使自身攻击力 +1。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。 蔷薇的秘术（主动）：消耗2点指挥点，主动（2 费，每回合一次）：封印 1 个敌方单位 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：苍雷）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B8%BD%E8%8E%8E",
       "nation": "mondstadt",
@@ -171,11 +171,11 @@
         "alpine"
       ],
       "abilities": [
-        "sk_g007",
-        "sk_g007_a"
+        "lk_g007_0",
+        "lk_g007_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。 风神之诗（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并召唤 暴风之眼（1/3）。",
+      "desc": "部署：将 1 个友军单位的攻击元素改为风元素（影响元素反应）。 高天之歌（主动）：消耗1点指挥点，主动（1 费，每回合一次）：移除 1 个敌方单位的全部增益与元素附着。",
       "src": "七圣召唤·角色牌（原生命 12 / 技能：风神之诗）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B8%A9%E8%BF%AA",
       "nation": "mondstadt",
@@ -275,11 +275,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g011",
-        "sk_g011_a"
+        "lk_g011_0",
+        "lk_g011_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 2 点穿透伤害。 至夜幻现（主动）：消耗3点指挥点，对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 2 点穿透伤害。",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。 断罪的判决（主动）：消耗1点指挥点，主动（1 费，每回合一次）：立案 1 个敌方单位并压制它 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：至夜幻现）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%8F%B2%E8%B0%A2%E5%B0%94",
       "nation": "mondstadt",
@@ -325,11 +325,11 @@
         "covert"
       ],
       "abilities": [
-        "sk_g013",
-        "sk_g013_a"
+        "lk_g013_0",
+        "lk_g013_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 4 点伤害。 星命定轨（主动）：消耗2点指挥点，对 1 个敌方单位造成 4 点伤害。",
+      "desc": "部署：复制对手上一张打出的指令卡，以 0 费放入我方手牌。 占星的余暇（主动）：消耗1点指挥点，主动（1 费，每回合一次）：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：星命定轨）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%8E%AB%E5%A8%9C",
       "nation": "mondstadt",
@@ -429,11 +429,11 @@
         "heavy_armor:1"
       ],
       "abilities": [
-        "sk_g017",
-        "sk_g017_a"
+        "lk_g017_0",
+        "lk_g017_1"
       ],
       "count": 1,
-      "desc": "该单位阵亡时，对所有敌方单位造成 4 点伤害。 凝浪之光剑（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并召唤 光降之剑（3/2）。",
+      "desc": "阵亡时：阵亡时，对所有敌方单位造成 3 点伤害。 凝浪之光剑（主动）：消耗2点指挥点，主动（2 费，每回合一次）：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：凝浪之光剑）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%BC%98%E8%8F%88",
       "nation": "mondstadt",
@@ -555,11 +555,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g022",
-        "sk_g022_a"
+        "lk_g022_0",
+        "lk_g022_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 6 点伤害。 天权崩玉（主动）：消耗3点指挥点，对 1 个敌方单位造成 6 点伤害。",
+      "desc": "部署：为 1 个友军单位提供 3 点护盾。 天权崩玉（主动）：消耗2点指挥点，主动（2 费，每回合一次）：消灭 1 个攻击力不高于 3 的敌方单位。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：天权崩玉）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%87%9D%E5%85%89",
       "nation": "liyue",
@@ -579,11 +579,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_g023",
-        "sk_g023_a"
+        "lk_g023_0",
+        "lk_g023_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 5 点伤害。 云开星落（主动）：消耗3点指挥点，对 1 个敌方单位造成 7 点伤害。",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。 云开星落（主动）：消耗1点指挥点，主动（1 费，每回合一次）：压制 1 个敌方单位 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：云开星落）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%87%8D%E4%BA%91",
       "nation": "liyue",
@@ -605,11 +605,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_g024",
-        "sk_g024_a"
+        "lk_g024_0",
+        "lk_g024_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 2 点伤害。 天街巡游（主动）：消耗3点指挥点，对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 3 点穿透伤害。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。 天街巡游（主动）：消耗2点指挥点，主动（2 费，每回合一次）：使 1 个友军单位重新蓄势（恢复行动次数），攻击力 +1。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：天街巡游）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%88%BB%E6%99%B4",
       "nation": "liyue",
@@ -657,11 +657,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g026",
-        "sk_g026_a"
+        "lk_g026_0",
+        "lk_g026_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。 降众天华（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并召唤 冰灵珠（1/3）。",
+      "desc": "部署：对所有敌方单位造成 2 点穿透伤害。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合。",
       "src": "七圣召唤·角色牌（原生命 12 / 技能：降众天华）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%94%98%E9%9B%A8",
       "nation": "liyue",
@@ -863,11 +863,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_g034",
-        "sk_g034_a"
+        "lk_g034_0",
+        "lk_g034_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害。 璨焰金猊舞（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并使自身攻击力 +1。",
+      "desc": "部署：使 1 个友军单位攻击力 +2。 蹈火之舞（主动）：消耗2点指挥点，主动（2 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：瑞兽登高楼）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%98%89%E6%98%8E",
       "nation": "liyue",
@@ -939,11 +939,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_g037",
-        "sk_g037_a"
+        "lk_g037_0",
+        "lk_g037_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害并压制它。 神里流·霜灭（主动）：消耗3点指挥点，对 1 个敌方单位造成 4 点伤害，并召唤 霜见雪关扉（1/2）。",
+      "desc": "部署：将 1 个友军单位的攻击元素改为冰元素（影响元素反应）。 神里流·冰华（主动）：消耗2点指挥点，主动（2 费，每回合一次）：对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：霜灭）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%A5%9E%E9%87%8C%E7%BB%AB%E5%8D%8E",
       "nation": "inazuma",
@@ -1041,11 +1041,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g041",
-        "sk_g041_a"
+        "lk_g041_0",
+        "lk_g041_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 2 点伤害。 大密法·天狐显真（主动）：消耗2点指挥点，对 1 个敌方单位造成 4 点伤害。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。 大密法·天狐显真（主动）：消耗2点指挥点，主动（2 费，每回合一次）：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：大密法·天狐显真）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%AB%E9%87%8D%E7%A5%9E%E5%AD%90",
       "nation": "inazuma",
@@ -1275,11 +1275,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g050",
-        "sk_g050_a"
+        "lk_g050_0",
+        "lk_g050_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害。 煌煌千道镇式（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并召唤 天狗咒雷·雷（1/2）。",
+      "desc": "部署：我方全体单位攻击力 +1。 天狗咒雷（主动）：消耗2点指挥点，主动（2 费，每回合一次）：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：天狗咒雷）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B9%9D%E6%9D%A1%E8%A3%9F%E7%BD%97",
       "nation": "inazuma",
@@ -1301,11 +1301,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g051",
-        "sk_g051_a"
+        "lk_g051_0",
+        "lk_g051_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。 造生缠藤箭（主动）：消耗3点指挥点，对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
+      "desc": "部署：立案 1 个敌方单位，并对它造成 3 点伤害（无视护盾）。 巡林的采撷（主动）：消耗1点指挥点，主动（1 费，每回合一次）：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：造生缠藤箭）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%8F%90%E7%BA%B3%E9%87%8C",
       "nation": "sumeru",
@@ -1585,11 +1585,11 @@
         "alpine"
       ],
       "abilities": [
-        "sk_g062",
-        "sk_g062_a"
+        "lk_g062_0",
+        "lk_g062_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 5 点伤害。 狂言·式乐五番（主动）：消耗3点指挥点，对 1 个敌方单位造成 7 点伤害，并使自身攻击力 +1。",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。 如风般消逝（主动）：消耗2点指挥点，主动（2 费，每回合一次）：将 1 个敌方单位退回其支援阵线。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：狂言·式乐五番）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B5%81%E6%B5%AA%E8%80%85",
       "nation": "inazuma",
@@ -1689,11 +1689,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g066",
-        "sk_g066_a"
+        "lk_g066_0",
+        "lk_g066_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。 潮水啊，我已归来（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 11 / 技能：潮水啊，我已归来）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%82%A3%E7%BB%B4%E8%8E%B1%E7%89%B9",
       "nation": "fontaine",
@@ -1791,11 +1791,11 @@
         "heavy_armor:1"
       ],
       "abilities": [
-        "sk_g070",
-        "sk_g070_a"
+        "lk_g070_0",
+        "lk_g070_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点伤害。 如霰澄天的鸣礼（主动）：消耗2点指挥点，对 1 个敌方单位造成 1 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并召唤 金花礼炮（1/2）。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。 阵亡时：阵亡时，为 1 个友军单位提供 3 点护盾。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：如霰澄天的鸣礼）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%A8%9C%E7%BB%B4%E5%A8%85",
       "nation": "fontaine",
@@ -1817,11 +1817,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g071",
-        "sk_g071_a"
+        "lk_g071_0",
+        "lk_g071_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 4 点伤害。 圆阵掷弹爆轰术（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害。",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。 拘捕令（主动）：消耗2点指挥点，主动（2 费，每回合一次）：封印 1 个敌方单位 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：圆阵掷弹爆轰术）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%A4%8F%E6%B2%83%E8%95%BE",
       "nation": "fontaine",
@@ -1921,11 +1921,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g075",
-        "sk_g075_a"
+        "lk_g075_0",
+        "lk_g075_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害。 香氛演绎（主动）：消耗2点指挥点，对 1 个敌方单位造成 1 点伤害，并召唤 柔灯之匣·三（1/2）。",
+      "desc": "部署：压制 1 个敌方单位 1 回合。 我方回合开始时：我方回合开始时，全体友军回复 1 点生命。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：柔灯之匣）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%89%BE%E6%A2%85%E8%8E%89%E5%9F%83",
       "nation": "fontaine",
@@ -1973,11 +1973,11 @@
         "covert"
       ],
       "abilities": [
-        "sk_g077",
-        "sk_g077_a"
+        "lk_g077_0",
+        "lk_g077_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 4 点伤害。 向伟大圣龙致意（主动）：消耗2点指挥点，对 1 个敌方单位造成 1 点伤害。",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。 悬木之契（主动）：消耗2点指挥点，主动（2 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：向伟大圣龙致意）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%9F%BA%E5%B0%BC%E5%A5%87",
       "nation": "natlan",
@@ -2025,11 +2025,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g079",
-        "sk_g079_a"
+        "lk_g079_0",
+        "lk_g079_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点伤害。 索魂命袭（主动）：消耗2点指挥点，对 1 个敌方单位造成 1 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并抽 3 张牌。",
+      "desc": "部署：立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。 巡宇的调整（主动）：消耗1点指挥点，主动（1 费，每回合一次）：弃 1 张手牌，再抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：煻风追影）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%81%B0%E6%96%AF%E5%8D%A1",
       "nation": "natlan",
@@ -2051,10 +2051,11 @@
         "heavy_armor:1"
       ],
       "abilities": [
-        "sk_g080"
+        "lk_g080_0",
+        "lk_g080_1"
       ],
       "count": 1,
-      "desc": "该单位攻击后，对 1 个敌方单位造成 3 点伤害。",
+      "desc": "攻击后：攻击后，对所有敌方单位造成 2 点伤害。 阵亡时：阵亡时，对所有敌方单位造成 4 点伤害。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：燔天之时）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%8E%9B%E8%96%87%E5%8D%A1",
       "nation": "natlan",
@@ -2128,11 +2129,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_g083",
-        "sk_g083_a"
+        "lk_g083_0",
+        "lk_g083_1"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 5 点伤害。 极恶技·尽灭闪（主动）：消耗3点指挥点，对 1 个敌方单位造成 5 点伤害，并使自身攻击力 +1。",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。 魔王武装·断流（主动）：消耗2点指挥点，主动（2 费，每回合一次）：自身攻击力 +2。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：极恶技·尽灭闪）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%BE%BE%E8%BE%BE%E5%88%A9%E4%BA%9A",
       "nation": "snezhnaya",
@@ -2180,11 +2181,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g085",
-        "sk_g085_a"
+        "lk_g085_0",
+        "lk_g085_1"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 2 点伤害。 她的乡愁（主动）：消耗2点指挥点，对 1 个敌方单位造成 3 点伤害，并召唤 月之领域（1/3）。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 我方回合开始时：我方回合开始时，全体友军回复 1 点生命。",
       "src": "七圣召唤·角色牌（原生命 10 / 技能：夜与晨曦的叙事诗）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%93%A5%E4%BC%A6%E6%AF%94%E5%A8%85",
       "nation": "snezhnaya",
@@ -2203,7 +2204,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [],
-      "abilities": [],
+      "abilities": [
+        "lk_footman_0"
+      ],
       "count": 2,
       "desc": "最基础的步兵。没有特效，便宜好用。",
       "src": "基础卡池",
@@ -2226,9 +2229,11 @@
       "keywords": [
         "overwatch"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_archer_0"
+      ],
       "count": 2,
-      "desc": "警戒：敌方单位进入它的射程时，立刻对其造成 2 点伤害。",
+      "desc": "攻击后：攻击后，被攻击的敌方单位被压制 1 回合。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2248,10 +2253,10 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_fire_mage"
+        "lk_fire_mage_0"
       ],
       "count": 2,
-      "desc": "主动：消耗1点指挥点，对 1 个敌方单位造成 2 点伤害。每回合限一次。",
+      "desc": "火球术（主动）：消耗1点指挥点，主动（1 费，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2272,9 +2277,11 @@
       "keywords": [
         "heavy_armor:1"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_tank_0"
+      ],
       "count": 2,
-      "desc": "重甲 1：受到的伤害减 1。坦克移动后仍可攻击。",
+      "desc": "部署：相邻的友军单位受到的伤害减 1。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2294,10 +2301,10 @@
       "unit_class": "bomber",
       "keywords": [],
       "abilities": [
-        "sk_bomber"
+        "lk_bomber_0"
       ],
       "count": 2,
-      "desc": "空军：无视护卫与射程，不受反击，会被战斗机拦截。部署：对所有敌方单位造成 1 点伤害。",
+      "desc": "部署：对所有敌方单位造成 2 点伤害。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2318,9 +2325,11 @@
       "keywords": [
         "blitz"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_fighter_0"
+      ],
       "count": 2,
-      "desc": "闪击：进场当回合即可行动。可拦截敌方轰炸机。",
+      "desc": "部署：消灭 1 个攻击力不高于 2 的敌方单位。",
       "src": "基础卡池",
       "url": "",
       "limit": 3,
@@ -2339,9 +2348,11 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [],
-      "abilities": [],
+      "abilities": [
+        "lk_artillery_0"
+      ],
       "count": 2,
-      "desc": "炮兵：无视护卫，攻击时不受反击。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2362,9 +2373,11 @@
       "keywords": [
         "guard"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_guarder_0"
+      ],
       "count": 2,
-      "desc": "护卫：相邻友军受攻击时，攻击者必须先打它。",
+      "desc": "被动：受到的所有伤害减 1。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2385,9 +2398,11 @@
       "keywords": [
         "alpine"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_wind_mage_0"
+      ],
       "count": 2,
-      "desc": "山地：身处前线时攻击力 +2。",
+      "desc": "部署：将 1 个友军单位的攻击元素改为风元素（影响元素反应）。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2408,9 +2423,11 @@
       "keywords": [
         "blitz"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_water_blade_0"
+      ],
       "count": 2,
-      "desc": "闪击：进场当回合即可行动。",
+      "desc": "受击后：受击后，自身回复 1 点生命。",
       "src": "基础卡池",
       "url": "",
       "limit": 4,
@@ -2430,10 +2447,10 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_fire_tree"
+        "lk_fire_tree_0"
       ],
       "count": 1,
-      "desc": "部署：对所有敌方单位造成 1 点伤害。",
+      "desc": "部署：对所有敌方单位造成 3 点伤害。",
       "src": "基础卡池",
       "url": "",
       "limit": 1,
@@ -2454,9 +2471,12 @@
       "keywords": [
         "heavy_armor:2"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_ret_0",
+        "lk_ret_1"
+      ],
       "count": 1,
-      "desc": "重甲 2：受到的伤害减 2。坦克移动后仍可攻击。",
+      "desc": "部署：对手弃掉牌库顶 3 张牌。 被动：该单位在场时，敌方单位必须优先攻击它。",
       "src": "基础卡池",
       "url": "",
       "limit": 1,
@@ -2479,9 +2499,12 @@
         "fury",
         "smokescreen"
       ],
-      "abilities": [],
+      "abilities": [
+        "lk_dog_0",
+        "lk_dog_1"
+      ],
       "count": 2,
-      "desc": "闪击：进场当回合即可行动。",
+      "desc": "攻击后：攻击后，对 1 个敌方单位造成 1 点伤害，并按实际伤害回复自身生命。 被动：该单位攻击时不触发反击。",
       "src": "基础卡池",
       "url": "",
       "limit": 2,
@@ -2743,10 +2766,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a001"
+        "lk_a001_0",
+        "lk_a001_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 阵亡时：阵亡时，对所有敌方单位造成 2 点伤害。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E3%80%8C%E5%A5%B3%E5%A3%AB%E3%80%8D",
       "nation": "snezhnaya",
@@ -2766,10 +2790,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a002"
+        "lk_a002_0",
+        "lk_a002_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "被动：该单位在场时，敌方单位必须优先攻击它。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B8%98%E4%B8%98%E5%B2%A9%E7%9B%94%E7%8E%8B",
       "nation": "mondstadt",
@@ -2791,10 +2816,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_a003"
+        "lk_a003_0",
+        "lk_a003_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。 受击后：受击后，自身回复 1 点生命。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B8%98%E4%B8%98%E6%B0%B4%E8%A1%8C%E6%B8%B8%E4%BE%A0",
       "nation": "mondstadt",
@@ -2816,10 +2842,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a004"
+        "lk_a004_0",
+        "lk_a004_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，获得 2 点指挥点，抽 2 张牌",
+      "desc": "部署：消灭 1 个攻击力不高于 3 的敌方单位。 被动：该单位攻击时不触发反击。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B8%9D%E6%9F%AF%E5%85%8B",
       "nation": "snezhnaya",
@@ -2839,10 +2866,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a005"
+        "lk_a005_0",
+        "lk_a005_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：使 1 个友军单位攻击力 +2。 我方回合开始时：我方回合开始时，全体友军回复 1 点生命。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%BC%8A%E5%AE%89%E7%8F%8A",
       "nation": "natlan",
@@ -2864,10 +2892,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_a006"
+        "lk_a006_0",
+        "lk_a006_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：为 1 个友军单位回复 3 点生命。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%BC%8A%E6%B3%95",
       "nation": "natlan",
@@ -2915,10 +2944,11 @@
         "pincer"
       ],
       "abilities": [
-        "sk_a008"
+        "lk_a008_0",
+        "lk_a008_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 8）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8D%83%E5%B9%B4%E7%8F%8D%E7%8F%A0%E9%AA%8F%E9%BA%9F",
       "nation": "inazuma",
@@ -2938,10 +2968,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a009"
+        "lk_a009_0",
+        "lk_a009_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：为 1 个友军单位提供 2 点护盾。 部署：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8D%A1%E7%BB%B4",
       "nation": "sumeru",
@@ -2964,10 +2995,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_a010"
+        "lk_a010_0",
+        "lk_a010_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，召唤 1 个 1/2 的召唤物",
+      "desc": "部署：给 1 个友军单位添加辩护 2（抵挡 2 次伤害）。 部署：获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8D%A1%E9%BD%90%E5%A8%9C",
       "nation": "natlan",
@@ -2987,10 +3019,11 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_a011"
+        "lk_a011_0",
+        "lk_a011_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。 攻击后：攻击后，对所有敌方单位造成 1 点伤害。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8F%AF%E8%8E%89",
       "nation": "mondstadt",
@@ -3010,10 +3043,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a012"
+        "lk_a012_0",
+        "lk_a012_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。 我方回合开始时：我方回合开始时，全体友军回复 1 点生命。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8F%B6%E6%B4%9B%E4%BA%9A",
       "nation": "snezhnaya",
@@ -3035,10 +3069,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a013"
+        "lk_a013_0",
+        "lk_a013_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。 部署：对手弃掉牌库顶 3 张牌。",
       "src": "七圣召唤·角色牌（原生命 6）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%90%9E%E6%98%9F%E4%B9%8B%E9%B2%B8",
       "nation": "fontaine",
@@ -3058,10 +3093,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a014"
+        "lk_a014_0",
+        "lk_a014_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害，并按实际伤害回复自身生命。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%9C%A3%E9%AA%B8%E6%AF%92%E8%9D%8E",
       "nation": "sumeru",
@@ -3081,10 +3117,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a015"
+        "lk_a015_0",
+        "lk_a015_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，抽 1 张牌",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 我方回合开始时：我方回合开始时，自身回复 2 点生命。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%9C%A3%E9%AA%B8%E7%89%99%E5%85%BD",
       "nation": "sumeru",
@@ -3104,10 +3141,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a016"
+        "lk_a016_0",
+        "lk_a016_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 受击后：受击后，自身获得 2 点护盾。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%9C%A3%E9%AA%B8%E8%A7%92%E9%B3%84",
       "nation": "sumeru",
@@ -3127,10 +3165,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a017"
+        "lk_a017_0",
+        "lk_a017_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害，抽 1 张牌",
+      "desc": "部署：将 1 个敌方单位退回其支援阵线。 部署：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%9C%A3%E9%AA%B8%E9%A3%9E%E8%9B%87",
       "nation": "sumeru",
@@ -3152,10 +3191,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a018"
+        "lk_a018_0",
+        "lk_a018_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：我方全体单位回复 2 点生命。 我方回合开始时：我方回合开始时，为 1 个友军单位提供 1 点护盾。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%A1%94%E5%88%A9%E9%9B%85",
       "nation": "mondstadt",
@@ -3175,10 +3215,11 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_a019"
+        "lk_a019_0",
+        "lk_a019_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：观看对手手牌 2 张，弃掉其中费用最高的 1 张。 湮沙的问罪（主动）：消耗2点指挥点，主动（2 费，每回合一次）：立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%A5%88%E8%8A%99%E5%B0%94",
       "nation": "none",
@@ -3201,10 +3242,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a020"
+        "lk_a020_0",
+        "lk_a020_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：1 个敌方单位本回合不能移动。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%AE%9E%E9%AA%8C%E6%80%A7%E5%9C%BA%E5%8A%9B%E5%8F%91%E7%94%9F%E8%A3%85%E7%BD%AE",
       "nation": "fontaine",
@@ -3226,10 +3268,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a021"
+        "lk_a021_0",
+        "lk_a021_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：将 1 个友军单位的攻击元素改为冰元素（影响元素反应）。 部署：压制 1 个敌方单位 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%84%9A%E4%BA%BA%E4%BC%97%C2%B7%E5%86%B0%E8%90%A4%E6%9C%AF%E5%A3%AB",
       "nation": "snezhnaya",
@@ -3251,10 +3294,11 @@
         "veteran"
       ],
       "abilities": [
-        "sk_a022"
+        "lk_a022_0",
+        "lk_a022_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 攻击后：攻击后，对被攻击的敌方单位立案。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%84%9A%E4%BA%BA%E4%BC%97%C2%B7%E7%81%AB%E4%B9%8B%E5%80%BA%E5%8A%A1%E5%A4%84%E7%90%86%E4%BA%BA",
       "nation": "snezhnaya",
@@ -3276,10 +3320,11 @@
         "intel"
       ],
       "abilities": [
-        "sk_a023"
+        "lk_a023_0",
+        "lk_a023_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：复制对手上一张打出的指令卡，以 0 费放入我方手牌。 受击后：该单位本回合受到的下一次伤害，原样反弹给攻击者。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%84%9A%E4%BA%BA%E4%BC%97%C2%B7%E8%97%8F%E9%95%9C%E4%BB%95%E5%A5%B3",
       "nation": "snezhnaya",
@@ -3326,10 +3371,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a025"
+        "lk_a025_0",
+        "lk_a025_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：压制 1 个敌方单位 1 回合。 攻击后：攻击后，敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%84%9A%E4%BA%BA%E4%BC%97%C2%B7%E9%9C%9C%E5%BD%B9%E4%BA%BA",
       "nation": "snezhnaya",
@@ -3351,10 +3397,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a026"
+        "lk_a026_0",
+        "lk_a026_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对所有敌方单位造成 1 点伤害。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 8）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%97%A0%E7%9B%B8%E4%B9%8B%E5%86%B0",
       "nation": "snezhnaya",
@@ -3376,10 +3423,11 @@
         "entrench_kw"
       ],
       "abilities": [
-        "sk_a027"
+        "lk_a027_0",
+        "lk_a027_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。 部署：将 1 个敌方单位退回其支援阵线。",
       "src": "七圣召唤·角色牌（原生命 8）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%97%A0%E7%9B%B8%E4%B9%8B%E6%B0%B4",
       "nation": "fontaine",
@@ -3399,10 +3447,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a028"
+        "lk_a028_0",
+        "lk_a028_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。 部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 8）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%97%A0%E7%9B%B8%E4%B9%8B%E9%9B%B7",
       "nation": "inazuma",
@@ -3422,10 +3471,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a029"
+        "lk_a029_0",
+        "lk_a029_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "阵亡时：阵亡时，对所有敌方单位造成 2 点伤害。 我方回合开始时：我方回合开始时，获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%9D%9C%E6%9E%97",
       "nation": "mondstadt",
@@ -3445,10 +3495,11 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_a030"
+        "lk_a030_0",
+        "lk_a030_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：压制 1 个敌方单位 2 回合。 部署：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%A2%A6%E8%A7%81%E6%9C%88%E7%91%9E%E5%B8%8C",
       "nation": "inazuma",
@@ -3470,10 +3521,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a031"
+        "lk_a031_0",
+        "lk_a031_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。 受击后：受击后，自身回复 2 点生命。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B0%B4%E5%BD%A2%E5%B9%BB%E4%BA%BA",
       "nation": "fontaine",
@@ -3493,10 +3545,11 @@
       "unit_class": "tank",
       "keywords": [],
       "abilities": [
-        "sk_a032"
+        "lk_a032_0",
+        "lk_a032_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "被动：该单位在场时，敌方单位必须优先攻击它。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B3%95%E5%B0%94%E4%BC%BD",
       "nation": "mondstadt",
@@ -3516,10 +3569,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a033"
+        "lk_a033_0",
+        "lk_a033_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 阵亡时：阵亡时，对手弃掉牌库顶 2 张牌。",
       "src": "七圣召唤·角色牌（原生命 6）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B7%B1%E6%B8%8A%E4%BD%BF%E5%BE%92%C2%B7%E6%BF%80%E6%B5%81",
       "nation": "snezhnaya",
@@ -3541,10 +3595,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a034"
+        "lk_a034_0",
+        "lk_a034_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。 部署：对所有敌方单位造成 1 点伤害。",
       "src": "七圣召唤·角色牌（原生命 6）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B7%B1%E6%B8%8A%E5%92%8F%E8%80%85%C2%B7%E6%B8%8A%E7%81%AB",
       "nation": "snezhnaya",
@@ -3566,10 +3621,11 @@
         "smokescreen"
       ],
       "abilities": [
-        "sk_a035"
+        "lk_a035_0",
+        "lk_a035_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。 被动：该单位攻击时不触发反击。",
       "src": "七圣召唤·角色牌（原生命 6）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B7%B1%E6%B8%8A%E5%92%8F%E8%80%85%C2%B7%E7%B4%AB%E7%94%B5",
       "nation": "snezhnaya",
@@ -3591,10 +3647,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a036"
+        "lk_a036_0",
+        "lk_a036_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：封印 1 个敌方单位 1 回合。 部署：本回合指令费用 -1，下次虚空调取必出稀有。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%81%B5%E8%A7%89%E9%9A%90%E4%BF%AE%E7%9A%84%E8%BF%B7%E8%80%85",
       "nation": "natlan",
@@ -3614,10 +3671,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a037"
+        "lk_a037_0",
+        "lk_a037_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：为 1 个友军单位回复 2 点生命。 部署：压制 1 个敌方单位 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%88%B1%E5%8F%AF%E8%8F%B2",
       "nation": "fontaine",
@@ -3637,10 +3695,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a038"
+        "lk_a038_0",
+        "lk_a038_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：抽 1 张牌。 奇思妙想（主动）：消耗2点指挥点，主动（2 费，每回合一次）：将 1 张步兵加入手牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%88%B1%E8%AF%BA",
       "nation": "snezhnaya",
@@ -3660,10 +3719,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a039"
+        "lk_a039_0",
+        "lk_a039_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：我方全体单位获得 2 点护盾。 攻击后：攻击后，对所有敌方单位造成 1 点伤害。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%89%B9%E7%93%A6%E6%9E%97",
       "nation": "mondstadt",
@@ -3683,10 +3743,11 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_a040"
+        "lk_a040_0",
+        "lk_a040_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：使 1 个友军单位攻击力 +2。 受击后：受击后，自身攻击力 +1。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%93%A6%E9%9B%B7%E8%8E%8E",
       "nation": "natlan",
@@ -3756,10 +3817,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a043"
+        "lk_a043_0",
+        "lk_a043_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "阵亡时：阵亡时，全体友军回复 2 点生命。 被动：该单位在场时，敌方单位必须优先攻击它。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%BF%A0%E7%BF%8E%E6%81%90%E8%95%88",
       "nation": "sumeru",
@@ -3779,10 +3841,11 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_a044"
+        "lk_a044_0",
+        "lk_a044_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：我方全体单位回复 1 点生命。 部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%8F%88%E4%B9%8C%E7%8E%9B",
       "nation": "snezhnaya",
@@ -3804,10 +3867,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a045"
+        "lk_a045_0",
+        "lk_a045_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：该单位进入烟幕（下一次攻击不触发反击）。 阵亡时：阵亡时，立案 1 个敌方单位并造成 2 点伤害（无视护盾）。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%8F%B2%E6%9E%97%E6%96%AF",
       "nation": "snezhnaya",
@@ -3829,10 +3893,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a046"
+        "lk_a046_0",
+        "lk_a046_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对手弃掉牌库顶 3 张牌。 部署：偷走 1 个敌方单位的 1 个增益，转移给自身。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%9A%80%E7%81%AD%E7%9A%84%E6%BA%90%E7%84%B0%E4%B9%8B%E4%B8%BB",
       "nation": "natlan",
@@ -3852,10 +3917,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a047"
+        "lk_a047_0",
+        "lk_a047_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，抽 1 张牌",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。 部署：偷走 1 个敌方单位的 1 个增益，转移给自身。",
       "src": "七圣召唤·角色牌（原生命 8）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%B4%AA%E9%A3%9F%E5%8C%BF%E5%8F%B6%E9%BE%99%E5%B1%B1%E7%8E%8B",
       "nation": "sumeru",
@@ -3877,10 +3943,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a048"
+        "lk_a048_0",
+        "lk_a048_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，获得 2 点指挥点",
+      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。 部署：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%B5%9B%E7%B4%A2%E6%96%AF",
       "nation": "sumeru",
@@ -3903,10 +3970,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a049"
+        "lk_a049_0",
+        "lk_a049_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，为 1 个友军单位 2 点护盾",
+      "desc": "部署：为 1 个友军单位提供 3 点护盾。 部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%BE%9B%E7%84%B1",
       "nation": "liyue",
@@ -3928,10 +3996,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a050"
+        "lk_a050_0",
+        "lk_a050_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "阵亡时：阵亡时，对所有敌方单位造成 2 点伤害。 我方回合开始时：我方回合开始时，自身攻击力 +2。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%87%91%E7%84%B0%E7%BB%92%E7%BF%BC%E9%BE%99%E6%9A%B4%E5%90%9B",
       "nation": "natlan",
@@ -3953,10 +4022,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a051"
+        "lk_a051_0",
+        "lk_a051_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "部署：我方全体单位获得 3 点护盾。 被动：该单位在场时，敌方单位必须优先攻击它。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%92%9F%E7%A6%BB",
       "nation": "liyue",
@@ -3979,10 +4049,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a052"
+        "lk_a052_0",
+        "lk_a052_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 1 点伤害",
+      "desc": "攻击后：攻击后，自身攻击力 +1。 被动：受到的所有伤害减 1。",
       "src": "七圣召唤·角色牌（原生命 5）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%93%81%E7%94%B2%E7%86%94%E7%81%AB%E5%B8%9D%E7%9A%87",
       "nation": "natlan",
@@ -4004,10 +4075,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_a053"
+        "lk_a053_0",
+        "lk_a053_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：使 1 个友军单位重新蓄势，攻击力 +1。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%95%80%E9%87%91%E6%97%85%E5%9B%A2%C2%B7%E5%8F%B6%E8%BD%AE%E8%88%9E%E8%80%85",
       "nation": "sumeru",
@@ -4029,10 +4101,11 @@
         "blitz"
       ],
       "abilities": [
-        "sk_a054"
+        "lk_a054_0",
+        "lk_a054_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：从牌库抽出 1 张单位卡加入手牌。 部署：抽 1 张牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%95%80%E9%87%91%E6%97%85%E5%9B%A2%C2%B7%E7%82%BD%E6%B2%99%E5%8F%99%E4%BA%8B%E4%BA%BA",
       "nation": "sumeru",
@@ -4052,10 +4125,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a055"
+        "lk_a055_0",
+        "lk_a055_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害，抽 1 张牌",
+      "desc": "部署：为 1 个友军单位回复 3 点生命。 阵亡时：阵亡时，全体友军获得 2 点护盾。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%98%BF%E4%BD%A9%E6%99%AE%E7%9A%84%E7%BB%BF%E6%B4%B2%E5%AE%88%E6%9C%9B%E8%80%85",
       "nation": "sumeru",
@@ -4075,10 +4149,11 @@
       "unit_class": "artillery",
       "keywords": [],
       "abilities": [
-        "sk_a056"
+        "lk_a056_0",
+        "lk_a056_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：观看对手手牌 2 张，弃掉其中费用最高的 1 张。 攘影（主动）：消耗1点指挥点，主动（1 费，每回合一次）：将 1 个敌方单位退回其支援阵线。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%9B%85%E7%8F%82%E8%BE%BE",
       "nation": "snezhnaya",
@@ -4098,10 +4173,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a057"
+        "lk_a057_0",
+        "lk_a057_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。 阵亡时：阵亡时，对所有敌方单位造成 2 点伤害。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%9B%B7%E9%9F%B3%E6%9D%83%E7%8E%B0",
       "nation": "inazuma",
@@ -4121,10 +4197,11 @@
       "unit_class": "infantry",
       "keywords": [],
       "abilities": [
-        "sk_a058"
+        "lk_a058_0",
+        "lk_a058_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "攻击后：攻击后，对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。 夜叉的代价（主动）：消耗1点指挥点，主动（1 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%AD%88",
       "nation": "liyue",
@@ -4171,10 +4248,11 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_a060"
+        "lk_a060_0",
+        "lk_a060_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 2 点伤害",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。 部署：我方全体单位攻击力 +1。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%BB%84%E9%87%91%E7%8E%8B%E5%85%BD",
       "nation": "liyue",
@@ -4196,10 +4274,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a061"
+        "lk_a061_0",
+        "lk_a061_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害",
+      "desc": "部署：消灭 1 个攻击力不高于 3 的敌方单位。 攻击后：攻击后，被攻击的敌方单位被封印 1 回合。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%BB%91%E8%9B%87%E9%AA%91%E5%A3%AB%C2%B7%E6%91%A7%E5%B2%A9%E4%B9%8B%E9%92%BA",
       "nation": "liyue",
@@ -4221,10 +4300,11 @@
         "guard"
       ],
       "abilities": [
-        "sk_a062"
+        "lk_a062_0",
+        "lk_a062_1"
       ],
       "count": 1,
-      "desc": "对 1 个敌方单位造成 3 点伤害，抽 1 张牌",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。 被动：该单位攻击时不触发反击。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%BB%91%E8%9B%87%E9%AA%91%E5%A3%AB%C2%B7%E6%96%A9%E9%A3%8E%E4%B9%8B%E5%89%91",
       "nation": "mondstadt",
@@ -4679,7 +4759,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%98%9F%E5%A4%A9%E4%B9%8B%E5%85%86",
       "effect": "ord_o024",
@@ -4736,7 +4816,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%83%E7%B4%A0%E5%85%B1%E9%B8%A3%EF%BC%9A%E4%BA%A4%E7%BB%87%E4%B9%8B%E5%86%B0",
       "effect": "ord_o027",
@@ -4755,7 +4835,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%83%E7%B4%A0%E5%85%B1%E9%B8%A3%EF%BC%9A%E4%BA%A4%E7%BB%87%E4%B9%8B%E9%9B%B7",
       "effect": "ord_o028",
@@ -4793,7 +4873,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%83%E7%B4%A0%E5%85%B1%E9%B8%A3%EF%BC%9A%E4%BA%A4%E7%BB%87%E4%B9%8B%E6%B0%B4",
       "effect": "ord_o030",
@@ -4812,7 +4892,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%83%E7%B4%A0%E5%85%B1%E9%B8%A3%EF%BC%9A%E4%BA%A4%E7%BB%87%E4%B9%8B%E8%8D%89",
       "effect": "rc3",
@@ -4888,7 +4968,7 @@
       "target": "self",
       "power": 5,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%87%8D%E6%94%BB%E5%87%BB",
       "effect": "bc83",
@@ -4983,7 +5063,7 @@
       "target": "self",
       "power": 5,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%83%E7%B4%A0%E5%85%B1%E9%B8%A3%EF%BC%9A%E7%B2%89%E7%A2%8E%E4%B9%8B%E5%86%B0",
       "effect": "bc84",
@@ -5002,7 +5082,7 @@
       "target": "self",
       "power": 5,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%85%83%E7%B4%A0%E5%85%B1%E9%B8%A3%EF%BC%9A%E7%83%AD%E8%AF%9A%E4%B9%8B%E7%81%AB",
       "effect": "bc85",
@@ -5382,7 +5462,7 @@
       "target": "enemy",
       "power": 5,
       "count": 2,
-      "desc": "对 1 个敌方单位造成 5 点伤害。",
+      "desc": "对 1 个敌方单位造成 4 点伤害。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8C%97%E5%9C%B0%E7%83%9F%E7%86%8F%E9%B8%A1",
       "effect": "kc36",
@@ -5458,7 +5538,7 @@
       "target": "self",
       "power": 5,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%AE%9D%E7%9F%B3%E9%97%AA%E9%97%AA",
       "effect": "bc86",

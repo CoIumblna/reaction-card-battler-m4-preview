@@ -161,8 +161,12 @@ func _audit_orders(orders: Array) -> void:
 			continue
 		_ok(int(b.energy) == e0 - cost, "%s 扣费 %d → %d（应扣 %d）" % [
 			cid, e0, int(b.energy), cost])
-		_ok((b._discard_of("player") as Array).size() == d0 + 1, "%s 打进弃牌堆（%d → %d）" % [
-			cid, d0, (b._discard_of("player") as Array).size()])
+		# 「弃 1 张手牌」类卡（调整部署 / 孤注一掷 / 虚空调取）在结算时**自己**也会
+		# 弃掉一张别人的手牌，于是弃牌堆 +2。判据改成「至少 +1 且这张卡确实进去了」，
+		# 而不是死盯 +1 —— 死盯 +1 会把正确的行为判成 bug。
+		var dnow: int = (b._discard_of("player") as Array).size()
+		_ok(dnow >= d0 + 1 and (b._discard_of("player") as Array).has(card),
+			"%s 打进弃牌堆（%d → %d，且本卡在内）" % [cid, d0, dnow])
 		_ok(not (b.hand as Array).has(card), "%s 打出后离开手牌" % cid)
 		_ok((b.log_lines as Array).size() > l0, "%s 打出后战报没增加（特效可能静默失效）" % cid)
 		_audit_board_clean(b, cid)

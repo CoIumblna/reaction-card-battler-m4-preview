@@ -76,6 +76,7 @@ func _arr(v) -> Array:
 
 func _self_delta(c: Dictionary) -> Dictionary:
 	var atk := 0
+	var atk_maybe := 0
 	var ramp := 0
 	for a in _arr(c.get("abilities")):
 		var e: Dictionary = _effects.get(str(a), {})
@@ -88,12 +89,21 @@ func _self_delta(c: Dictionary) -> Dictionary:
 			var d: Dictionary = pe
 			var sc := str(d.get("scope", ""))
 			var k := str(d.get("kind", ""))
+			# 【口径】scope=self / all_friendly 一定加到自己；
+			# friendly_unit / ally_unit 是「挑一个友军」，自动目标可能挑到**自己**
+			# （自己也是友军、而且常常是伤得最重的那个），所以算「可能加成」。
 			if k == "stat_mod" and str(d.get("stat", "")) == "attack" \
 					and (sc == "self" or sc == "all_friendly"):
 				atk += int(d.get("value", 0))
+			elif k == "stat_mod" and str(d.get("stat", "")) == "attack" \
+					and (sc == "friendly_unit" or sc == "ally_unit"):
+				atk_maybe += int(d.get("value", 0))
 			elif k == "ramp" and (sc == "self" or sc == ""):
 				ramp += int(d.get("value", 0))
-	return {"attack": atk, "ramp": ramp}
+			elif k == "siphon" and sc != "self":
+				# 抽能：敌方 -N、我方 +N，净回补 N 点。
+				ramp += int(d.get("value", 0))
+	return {"attack": atk, "attack_maybe": atk_maybe, "ramp": ramp}
 
 
 
@@ -231,8 +241,11 @@ func _audit_deploy() -> void:
 			_ok(false, "%s 部署后在场上找不到它" % cid)
 			continue
 		var expect_atk: int = int(card.attack) + int(dl["attack"])
-		_ok(placed.attack == expect_atk, "%s 场上攻击力 %d ≠ 预期 %d（卡面 %d + 部署加成 %d）" % [
-			cid, placed.attack, expect_atk, int(card.attack), int(dl["attack"])])
+		var atk_hi: int = expect_atk + int(dl.get("attack_maybe", 0))
+		_ok(placed.attack >= expect_atk and placed.attack <= atk_hi,
+			"%s 场上攻击力 %d 不在预期区间 %d..%d（卡面 %d + 必得 %d + 可能 %d）" % [
+				cid, placed.attack, expect_atk, atk_hi, int(card.attack),
+				int(dl["attack"]), int(dl.get("attack_maybe", 0))])
 		# 有 on_deploy 特效就必须真的结算（战报变长）
 		var has_deploy := false
 		for a in _arr(c.get("abilities")):
@@ -299,6 +312,9 @@ func _audit_active() -> void:
 				# 技能本身可能带 ramp（获得指挥点），扣费断言要把那部分加回来。
 				var gain := 0
 				if str(e.get("kind", "")) == "ramp":
+					gain += int(e.get("value", 0))
+				if str(e.get("kind", "")) == "siphon":
+					# 抽能：敌方 -N、我方 +N → 我方净 +N，扣费断言要把这 N 加回来。
 					gain += int(e.get("value", 0))
 				for sub in _arr(e.get("also")):
 					var sd: Dictionary = sub

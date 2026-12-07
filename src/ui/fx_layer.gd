@@ -272,6 +272,13 @@ func heal(pos: Vector2, amount: int) -> void:
 	_float_text(pos, "+%d" % amount, UiTheme.OK)
 
 
+## 护盾被打破：灰蓝色飘字（不带冲击环，避免和「受到伤害」混在一起）。
+func shield_break(pos: Vector2, amount: int) -> void:
+	if not _enabled or amount <= 0:
+		return
+	_float_text(pos, "-%d" % amount, Color(0.62, 0.74, 0.88))
+
+
 ## 护盾：蓝色飘字。
 func shield(pos: Vector2, amount: int) -> void:
 	if not _enabled:
@@ -438,8 +445,16 @@ func skill(pos: Vector2, color: Color) -> void:
 ## 带国家特色的部署演出：一条「指向性指令」从 from 射向 to，落点按七国各有一套视觉。
 ## 效果完全由玩家指定的 from/to 决定 —— 与随机数无关；颜色可用 nation 色兜底。
 ## 所有节点 Tween 自驱、播完 queue_free；_enabled=false 时什么也不做。
-func deploy_nation(from: Vector2, to: Vector2, nation_id: String, color: Color) -> void:
+## land_delay > 0 时先等落地动画（card_drop 约 0.26s）走完再放国家特效：
+## 用户要求「先落地、再释放特效」，两段演出是串行关系而不是同时起跑。
+func deploy_nation(from: Vector2, to: Vector2, nation_id: String, color: Color,
+		land_delay: float = 0.0) -> void:
 	if not _enabled:
+		return
+	if land_delay > 0.0:
+		var wait := create_tween()
+		wait.tween_interval(land_delay)
+		wait.tween_callback(func() -> void: deploy_nation(from, to, nation_id, color, 0.0))
 		return
 	var nid := nation_id.strip_edges().to_lower()
 	# ---- 共通：一条从手牌区指向落点的「指令射线」，强调这是玩家指向的目标

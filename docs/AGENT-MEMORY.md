@@ -1,5 +1,16 @@
 # AGENT-MEMORY（lead 的工作记忆文档）
 
+## ⚠️ 第一条铁律：任何识图操作都必须用 `vision` 工具
+
+**只要需要「看」一张图——截图、卡面、参考图、UI 对齐、色彩、文字是否被裁——一律调
+`vision` 工具，不许用肉眼猜、不许用像素统计代替、不许凭坐标推算。**
+`vision(image=<绝对路径>, question=<中文具体问题>)`。
+- 需要精确像素对齐时：先用 PIL 在图上叠标尺/描线另存，再把叠好的图交给 `vision` 看。
+- `read_image` 只能给你一张图，**不能替你判断**；判断一律走 `vision`。
+- `vision` 的判读要写进结论并说明「我看到了什么」，不许只写「已确认」。
+- 若 `vision` 与像素统计冲突，以 `vision` 的视觉结论为准，再用像素统计解释原因。
+
+
 > 用途：上下文压缩容易失真，本文件是 lead 的持久记忆。**每次开始任务先读本文件**。
 > 工程：`C:\Users\LD\Desktop\资料\whk\test\M4-preview`（副本，GitHub: CoIumblna/reaction-card-battler-m4-preview）
 > 主工作区 `C:\Users\LD\Desktop\资料\whk\reaction-card-battler` **保持不动**（用户定死）。
@@ -30,3 +41,73 @@
 - 特效：fx_layer.gd（deploy_nation/special_damage/combo/hq_hit/card_draw/stat_change）；fx.gd play_* 入口；_animate 在 battle_screen。
 - 浮窗：hover_card.gd `_gained`；card_detail.gd `_story`；card_info.gd 透传 story。
 - 数据：cards.json 743 / effects.json 1226 / ui_text.json 文案键（新文案一律加这里）。
+
+## 2026-12-08 本轮（第十五轮）已完成的事
+
+### 一、特效派发缺口（dispatch-auditor 审计的 13 条，全部修完）
+`src/core/battle.gd` 关键改动（都是「数据写了但代码没接」级别的 bug）：
+1. `_dispatch_effects(src, trigger, extra, allow_dead = false)` 新增第 4 参：`on_destroyed`
+   的 8 个调用点全部传 `true`，否则 `if src.hp <= 0: return` 会把整条死亡触发链掐死。
+2. 新增 `_effect_damage(t, value, element, src, e_name, who_name) -> int` —— 特效/指令伤害
+   的唯一结算口。**减伤三件套（effect_engine / 重甲 / 场地）与 attack_unit:3026 必须同步**，
+   元素伤害会 `_apply_aura`，会派发 `on_damaged`，`_damaged_depth` 上限 8 防递归。
+3. `_field_fire` 补 `summon` / `tutor_type` 分支 + 末尾 `_fire_also_field`（also 递归，深度 2）。
+4. `_apply_effect_on_targets` 的 also 兼容 Dictionary（rc1/rc3 原来被静默丢弃）。
+5. `_settle_passive_also(u)`：passive 特效的 also 在进场时结算（14 张卡）。stat_mod 除外
+   —— 它改由 `effect_engine.stat_bonus` 当常驻光环算（否则回手/复活会重复叠加）。
+6. `_dispatch_turn_start` 的 scope 白名单改成通用 `_effect_targets`（8 scope 全覆盖）。
+7. `no_counter` / `forbid_move` 从「恒 false 的死分支」改成真实现（挂 buff，Unit 侧查询）。
+8. `_dispatch_effects` 的 allow_dead 只在 on_destroyed 用，其它触发依然要求活着。
+
+### 二、12 种新特效机制（原神背景故事驱动，`docs/新特效设计.md`）
+`taunt` 守域 / `drain` 汲取 / `element_shift` 元素染色 / `aura_drain` 元素汲取 /
+`chain` 连锁 / `mirror` 镜像复制 / `steal_buff` 夺取 / `purge` 净化 / `siphon` 抽能 /
+`reflect` 镜反 / `push_back` 爆裂击退 / `blood_pact` 血契。
+- 三处枚举必须同步：`tools/validate_data.gd:EFFECT_KINDS`、`tools/card_lib.gd:EFFECT_KINDS`
+  与 `EFFECT_KIND_NAMES`、`src/core/battle.gd:_apply_one_effect`。
+- `Unit` 新增字段 `taunt` / `reflect` / `reflect_used`，`has_taunt()`、`no_counter_once()`。
+- taunt 的**唯一强制点**在 `attack_unit`（越过守域单位打别人 → return false）；
+  AI 在 `_ai_attack_targets` 里优先返回守域单位，否则会空转。
+- mirror 需要 `_last_order_card`（每打一张指令卡记一份原型字典）。
+
+### 三、95 张单位卡重做（179 条特效）
+`tools/` 下的 apply 脚本已删，数据已落地。剩余纯 `damage` 单位卡只有 4 张
+（玛薇卡 / 火法师 / 轰炸机 / 爆炎树 —— lore 上本来就只有火力）。
+
+### 四、卡面数字对齐
+`cards.json` 的 `desc` 改成「按触发时机排序 + 数字与实际 value 一致」。
+**注意**：卡面文字来自 `cards.json` 的 desc，不是 `effects.json` 的 desc —— 改数值时两处都要动。
+
+### 五、牌桌对齐
+- `board_view.gd` 新增 `_band_bleed`（battle_screen 注入 BOARD_X）与 `_band_width()`：
+  阵线底带与命中区都横贯整个视口（原来只有 608 宽的 grid，两边留白）。
+- `_tile_x_off()` 把单位从「棋盘坐标系」居中进加宽后的 lane。
+- `LANE_PAD` 从 30 降到 6（必须 ≤ GAP/2，否则相邻线命中区重叠、拖前线会被判成敌线）。
+
+### 六、UI 判定与文案
+- `card_detail.gd` 的中文字面量搬进 `ui_text.json:buff_remain_fmt`（ui_check [3] 会拦）。
+- 部署合法线收窄为 `player_support` / `front`（敌方线不再算落点）。
+- `play_game.bat` 改用**窗口版** exe（不带 `_console`），路径改为 4 层上级；
+  所有 `.bat` 必须 CRLF + 纯 ASCII。
+
+### 七、指令卡结算的两个真 bug
+1. **价钱必须在结算前锁死**：insight 类卡会把本回合折扣 +1，而扣费用 `cost_of_order` 现算，
+   结果这张卡给自己打折（2 费只扣 1）。`play_card` / `_play_order_for` / `_play_order_no_target`
+   三处都改成先算 `_pay` 再结算。
+2. **「弃 1 张手牌」类卡会把自己弃掉**：`_playing_card` 标记 + `_discard_cheapest` 跳过它。
+3. 阵营校验以 `effect.scope` 为准，`card.target` 只作老卡兜底（ao037 这类两段式卡曾被永久拦住）。
+4. `_resurrect_one` / `_tutor_high_cost` 的「墓地空 / 手牌空 / 支援线满」属于合法但无事发生，
+   必须 `return true`（否则卡打不出去）。
+
+### 八、审计口径（重要，别把正确的行为判成 bug）
+- `tools/order_audit.gd`：「弃牌堆 +1」改成「≥+1 且本卡在内」（弃手牌类卡会 +2）。
+- `tools/unit_audit.gd`：`friendly_unit` scope 的 stat_mod 算「可能加成」区间；
+  `siphon` 的净回补要加进扣费断言。
+- `tools/target_check.gd`：重云 g023 已从「部署打 3」改成「部署净化」，回归改用 g060 迪希雅。
+- `tools/dragdrop_check.gd` / `drag_check.gd`：只挑**伤害类**指向卡（压制/净化类不掉血，会假红）。
+- `tools/effect_dispatch_check.gd`：优菈从 sk_g017 改成 lk_g017_0（全体 3 伤）。
+
+### 九、环境（不变）
+`$env:GODOT='C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'`
+（每个新 pwsh 进程必设）。`ui_check.ps1` 必须有 `$env:GODOT` 否则直接 exit 0 假通过。
+`preflight.ps1` 跑一次约 5 分钟，用 `run_in_background`。

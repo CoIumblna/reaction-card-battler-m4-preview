@@ -227,7 +227,7 @@
     {
       "id": "hq_inazuma",
       "name": "雷霆一击",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
+      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。",
       "trigger": "active",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -240,7 +240,7 @@
     {
       "id": "hq_sumeru",
       "name": "智慧之赐",
-      "desc": "主动（1 点，每回合一次）：抽 1 张牌。",
+      "desc": "主动（0 点，每回合一次）：抽 1 张牌。",
       "trigger": "active",
       "scope": "self",
       "kind": "draw",
@@ -253,7 +253,7 @@
     {
       "id": "hq_fontaine",
       "name": "审判之愈",
-      "desc": "主动（1 点，每回合一次）：恢复全体友军 2 点生命。",
+      "desc": "主动（1 点，每回合一次）：恢复全体友军 1 点生命。",
       "trigger": "active",
       "scope": "all_friendly",
       "kind": "heal",
@@ -279,7 +279,7 @@
     {
       "id": "hq_snezhnaya",
       "name": "凛冬压制",
-      "desc": "主动（2 点，每回合一次）：压制 1 个敌方单位 1 回合。",
+      "desc": "主动（1 点，每回合一次）：压制 1 个敌方单位 1 回合。",
       "trigger": "active",
       "scope": "enemy_unit",
       "kind": "suppress",
@@ -946,100 +946,6 @@
       ]
     },
     {
-      "id": "sk_g002",
-      "name": "霜袭",
-      "desc": "部署：对 1 个敌方单位造成 3 点冰元素伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g002",
-      "src": "七圣召唤·原技能转译",
-      "value": 3,
-      "element": "ice"
-    },
-    {
-      "id": "sk_g002_a",
-      "name": "凛冽轮舞",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 寒冰之棱（2/2）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 1,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g002",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "寒冰之棱",
-          "unit": {
-            "id": "token_spike",
-            "name": "寒冰之棱",
-            "attack": 2,
-            "hp": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "sk_g003",
-      "name": "苍雷",
-      "desc": "部署：对 1 个敌方单位造成 2 点伤害并压制它。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g003",
-      "src": "七圣召唤·原技能转译",
-      "value": 2,
-      "element": "lightning",
-      "extra": "suppress"
-    },
-    {
-      "id": "sk_g003_a",
-      "name": "蔷薇的雷光",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 蔷薇雷光（2/2），并使自身攻击力 +1。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g003",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "蔷薇雷光",
-          "unit": {
-            "id": "token_thorn",
-            "name": "蔷薇雷光",
-            "attack": 2,
-            "hp": 2
-          }
-        },
-        {
-          "kind": "stat_mod",
-          "stat": "attack",
-          "scope": "self",
-          "value": 1,
-          "name": "强化"
-        }
-      ]
-    },
-    {
       "id": "sk_g004",
       "name": "闪耀奇迹",
       "desc": "部署：全体友军恢复 3 点生命。",
@@ -1139,48 +1045,6 @@
           "scope": "self",
           "value": 1,
           "name": "强化"
-        }
-      ]
-    },
-    {
-      "id": "sk_g007",
-      "name": "高天之歌",
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g007",
-      "src": "七圣召唤·原技能转译",
-      "value": 1
-    },
-    {
-      "id": "sk_g007_a",
-      "name": "风神之诗",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 暴风之眼（1/3）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g007",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "暴风之眼",
-          "unit": {
-            "id": "token_eye",
-            "name": "暴风之眼",
-            "attack": 1,
-            "hp": 3
-          }
         }
       ]
     },
@@ -1291,41 +1155,6 @@
       ]
     },
     {
-      "id": "sk_g011",
-      "name": "夜巡影翼",
-      "desc": "部署：对所有敌方单位造成 2 点穿透伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g011",
-      "src": "七圣召唤·原技能转译",
-      "value": 2
-    },
-    {
-      "id": "sk_g011_a",
-      "name": "至夜幻现",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 2 点穿透伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 4,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g011",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 2,
-          "name": "穿透"
-        }
-      ]
-    },
-    {
       "id": "sk_g012",
       "name": "风灵作成",
       "desc": "部署：全体友军攻击力 +1。",
@@ -1367,34 +1196,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "sk_g013",
-      "name": "水中幻愿",
-      "desc": "部署：对 1 个敌方单位造成 4 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g013",
-      "src": "七圣召唤·原技能转译",
-      "value": 4
-    },
-    {
-      "id": "sk_g013_a",
-      "name": "星命定轨",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 4,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g013",
-      "src": "七圣召唤·元素爆发转译"
     },
     {
       "id": "sk_g014",
@@ -1510,48 +1311,6 @@
         }
       ],
       "stat": "attack"
-    },
-    {
-      "id": "sk_g017",
-      "name": "冰潮的涡旋",
-      "desc": "该单位阵亡时，对所有敌方单位造成 4 点伤害。",
-      "trigger": "on_destroyed",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g017",
-      "src": "七圣召唤·原技能转译",
-      "value": 4
-    },
-    {
-      "id": "sk_g017_a",
-      "name": "凝浪之光剑",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 光降之剑（3/2）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g017",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "光降之剑",
-          "unit": {
-            "id": "token_sword",
-            "name": "光降之剑",
-            "attack": 3,
-            "hp": 2
-          }
-        }
-      ]
     },
     {
       "id": "sk_g018",
@@ -1687,97 +1446,6 @@
       ]
     },
     {
-      "id": "sk_g022",
-      "name": "璇玑屏",
-      "desc": "部署：对 1 个敌方单位造成 6 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g022",
-      "src": "七圣召唤·原技能转译",
-      "value": 6
-    },
-    {
-      "id": "sk_g022_a",
-      "name": "天权崩玉",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 6 点伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 6,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g022",
-      "src": "七圣召唤·元素爆发转译"
-    },
-    {
-      "id": "sk_g023",
-      "name": "重华叠霜",
-      "desc": "部署：对 1 个敌方单位造成 5 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g023",
-      "src": "七圣召唤·原技能转译",
-      "value": 5
-    },
-    {
-      "id": "sk_g023_a",
-      "name": "云开星落",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 7 点伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 7,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g023",
-      "src": "七圣召唤·元素爆发转译"
-    },
-    {
-      "id": "sk_g024",
-      "name": "星斗归位",
-      "desc": "部署：对所有敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g024",
-      "src": "七圣召唤·原技能转译",
-      "value": 2
-    },
-    {
-      "id": "sk_g024_a",
-      "name": "天街巡游",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 3 点穿透伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 4,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g024",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 3,
-          "name": "穿透"
-        }
-      ]
-    },
-    {
       "id": "sk_g025",
       "name": "仙法·寒病鬼差",
       "desc": "我方回合开始时，总部恢复 2 点防御。",
@@ -1802,53 +1470,6 @@
       "unique": true,
       "owner": "g025",
       "src": "M4 转译质量提升·角色故事化被动（原：主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害。）"
-    },
-    {
-      "id": "sk_g026",
-      "name": "山泽麟迹",
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g026",
-      "src": "七圣召唤·原技能转译",
-      "value": 1
-    },
-    {
-      "id": "sk_g026_a",
-      "name": "降众天华",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并召唤 冰灵珠（1/3）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g026",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 1,
-          "name": "穿透"
-        },
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "冰灵珠",
-          "unit": {
-            "id": "token_frost",
-            "name": "冰灵珠",
-            "attack": 1,
-            "hp": 3
-          }
-        }
-      ]
     },
     {
       "id": "sk_g027",
@@ -2079,43 +1700,6 @@
       "src": "M4 转译质量提升·角色故事化被动（原：主动（2 点，每回合一次）：给 1 个友军 2 点护盾。）"
     },
     {
-      "id": "sk_g034",
-      "name": "瑞兽登高楼",
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g034",
-      "src": "七圣召唤·原技能转译",
-      "value": 3
-    },
-    {
-      "id": "sk_g034_a",
-      "name": "璨焰金猊舞",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并使自身攻击力 +1。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g034",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "stat_mod",
-          "stat": "attack",
-          "scope": "self",
-          "value": 1,
-          "name": "强化"
-        }
-      ]
-    },
-    {
       "id": "sk_g035",
       "name": "朝起鹤云",
       "desc": "部署：全体友军攻击力 +1。",
@@ -2177,50 +1761,6 @@
           "scope": "friendly_unit",
           "value": 2,
           "name": "护盾"
-        }
-      ]
-    },
-    {
-      "id": "sk_g037",
-      "name": "霜灭",
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害并压制它。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g037",
-      "src": "七圣召唤·原技能转译",
-      "value": 3,
-      "element": "ice",
-      "extra": "suppress"
-    },
-    {
-      "id": "sk_g037_a",
-      "name": "神里流·霜灭",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并召唤 霜见雪关扉（1/2）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 4,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g037",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "霜见雪关扉",
-          "unit": {
-            "id": "token_summon",
-            "name": "霜见雪关扉",
-            "attack": 1,
-            "hp": 2
-          }
         }
       ]
     },
@@ -2316,34 +1856,6 @@
           "name": "强化"
         }
       ]
-    },
-    {
-      "id": "sk_g041",
-      "name": "野干役咒·杀生樱",
-      "desc": "部署：对所有敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g041",
-      "src": "七圣召唤·原技能转译",
-      "value": 2
-    },
-    {
-      "id": "sk_g041_a",
-      "name": "大密法·天狐显真",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 4,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g041",
-      "src": "七圣召唤·元素爆发转译"
     },
     {
       "id": "sk_g042",
@@ -2654,83 +2166,6 @@
             "attack": 1,
             "hp": 2
           }
-        }
-      ]
-    },
-    {
-      "id": "sk_g050",
-      "name": "天狗咒雷",
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g050",
-      "src": "七圣召唤·原技能转译",
-      "value": 3
-    },
-    {
-      "id": "sk_g050_a",
-      "name": "煌煌千道镇式",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并召唤 天狗咒雷·雷（1/2）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g050",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "天狗咒雷·雷砾",
-          "unit": {
-            "id": "token_summon",
-            "name": "天狗咒雷·雷",
-            "attack": 1,
-            "hp": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "sk_g051",
-      "name": "识果种雷",
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g051",
-      "src": "七圣召唤·原技能转译",
-      "value": 1
-    },
-    {
-      "id": "sk_g051_a",
-      "name": "造生缠藤箭",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 4 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 4,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g051",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 1,
-          "name": "穿透"
         }
       ]
     },
@@ -3091,43 +2526,6 @@
       ]
     },
     {
-      "id": "sk_g062",
-      "name": "羽画·风姿华歌",
-      "desc": "部署：对 1 个敌方单位造成 5 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g062",
-      "src": "七圣召唤·原技能转译",
-      "value": 5
-    },
-    {
-      "id": "sk_g062_a",
-      "name": "狂言·式乐五番",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 7 点伤害，并使自身攻击力 +1。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 7,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g062",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "stat_mod",
-          "stat": "attack",
-          "scope": "self",
-          "value": 1,
-          "name": "强化"
-        }
-      ]
-    },
-    {
       "id": "sk_g063",
       "name": "眩惑光戏法",
       "desc": "部署：召唤 1 个 2/2 的怪笑猫猫帽。",
@@ -3252,41 +2650,6 @@
       ]
     },
     {
-      "id": "sk_g066",
-      "name": "泪水啊，我必偿还",
-      "desc": "部署：对所有敌方单位造成 1 点穿透伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g066",
-      "src": "七圣召唤·原技能转译",
-      "value": 1
-    },
-    {
-      "id": "sk_g066_a",
-      "name": "潮水啊，我已归来",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g066",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 1,
-          "name": "穿透"
-        }
-      ]
-    },
-    {
       "id": "sk_g067",
       "name": "冰牙突驰",
       "desc": "该单位攻击力 +2。",
@@ -3406,81 +2769,6 @@
       "stat": "attack"
     },
     {
-      "id": "sk_g070",
-      "name": "典仪式晶火",
-      "desc": "部署：对所有敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g070",
-      "src": "七圣召唤·原技能转译",
-      "value": 1
-    },
-    {
-      "id": "sk_g070_a",
-      "name": "如霰澄天的鸣礼",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并召唤 金花礼炮（1/2）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 1,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g070",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 1,
-          "name": "穿透"
-        },
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "金花礼炮",
-          "unit": {
-            "id": "token_summon",
-            "name": "金花礼炮",
-            "attack": 1,
-            "hp": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "sk_g071",
-      "name": "近迫式急促拦射",
-      "desc": "部署：对 1 个敌方单位造成 4 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g071",
-      "src": "七圣召唤·原技能转译",
-      "value": 4
-    },
-    {
-      "id": "sk_g071_a",
-      "name": "圆阵掷弹爆轰术",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 2,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g071",
-      "src": "七圣召唤·元素爆发转译"
-    },
-    {
       "id": "sk_g072",
       "name": "羽袖一触",
       "desc": "部署：召唤 1 个 2/2 的袖。",
@@ -3577,48 +2865,6 @@
       "src": "M4 转译质量提升·角色故事化被动（原：主动（2 点，每回合一次）：对 1 个敌方单位造成 2 点伤害。）"
     },
     {
-      "id": "sk_g075",
-      "name": "柔灯之匣",
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g075",
-      "src": "七圣召唤·原技能转译",
-      "value": 3
-    },
-    {
-      "id": "sk_g075_a",
-      "name": "香氛演绎",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并召唤 柔灯之匣·三（1/2）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 1,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g075",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "柔灯之匣·三阶",
-          "unit": {
-            "id": "token_summon",
-            "name": "柔灯之匣·三",
-            "attack": 1,
-            "hp": 2
-          }
-        }
-      ]
-    },
-    {
       "id": "sk_g076",
       "name": "踏鲨破浪",
       "desc": "部署：召唤 1 个 3/2 的鲨鲨飞弹。",
@@ -3667,34 +2913,6 @@
       ]
     },
     {
-      "id": "sk_g077",
-      "name": "悬猎·游骋高狩",
-      "desc": "部署：对 1 个敌方单位造成 4 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g077",
-      "src": "七圣召唤·原技能转译",
-      "value": 4
-    },
-    {
-      "id": "sk_g077_a",
-      "name": "向伟大圣龙致意",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 1,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g077",
-      "src": "七圣召唤·元素爆发转译"
-    },
-    {
       "id": "sk_g078",
       "name": "音火锻淬",
       "desc": "部署：相邻友军获得 3 点护盾。",
@@ -3733,60 +2951,6 @@
           "name": "抽牌"
         }
       ]
-    },
-    {
-      "id": "sk_g079",
-      "name": "煻风追影",
-      "desc": "部署：对所有敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g079",
-      "src": "七圣召唤·原技能转译",
-      "value": 1
-    },
-    {
-      "id": "sk_g079_a",
-      "name": "索魂命袭",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 1 点伤害，并对同阵线的其它敌方单位造成 1 点穿透伤害，并抽 3 张牌。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 1,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g079",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "splash",
-          "value": 1,
-          "name": "穿透"
-        },
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 3,
-          "name": "抽牌"
-        }
-      ]
-    },
-    {
-      "id": "sk_g080",
-      "name": "燔天之时",
-      "desc": "该单位攻击后，对一个敌方单位造成 3 点伤害。",
-      "trigger": "on_attack",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g080",
-      "src": "七圣召唤·原技能转译",
-      "value": 3
     },
     {
       "id": "sk_g081",
@@ -3863,43 +3027,6 @@
       "stat": "attack"
     },
     {
-      "id": "sk_g083",
-      "name": "魔王武装·狂澜",
-      "desc": "部署：对 1 个敌方单位造成 5 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g083",
-      "src": "七圣召唤·原技能转译",
-      "value": 5
-    },
-    {
-      "id": "sk_g083_a",
-      "name": "极恶技·尽灭闪",
-      "desc": "主动（3 点，每回合一次）：对 1 个敌方单位造成 5 点伤害，并使自身攻击力 +1。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 5,
-      "cost": 3,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g083",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "stat_mod",
-          "stat": "attack",
-          "scope": "self",
-          "value": 1,
-          "name": "强化"
-        }
-      ]
-    },
-    {
       "id": "sk_g084",
       "name": "万相化灰",
       "desc": "该单位受到伤害后恢复 2 点生命。",
@@ -3934,89 +3061,6 @@
           "name": "治疗"
         }
       ]
-    },
-    {
-      "id": "sk_g085",
-      "name": "夜与晨曦的叙事诗",
-      "desc": "部署：对所有敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "unique": true,
-      "owner": "g085",
-      "src": "七圣召唤·原技能转译",
-      "value": 2
-    },
-    {
-      "id": "sk_g085_a",
-      "name": "她的乡愁",
-      "desc": "主动（2 点，每回合一次）：对 1 个敌方单位造成 3 点伤害，并召唤 月之领域（1/3）。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "value": 3,
-      "cost": 2,
-      "once_per_turn": true,
-      "implemented": true,
-      "unique": true,
-      "owner": "g085",
-      "src": "七圣召唤·元素爆发转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "name": "月之领域",
-          "unit": {
-            "id": "token_moon",
-            "name": "月之领域",
-            "attack": 1,
-            "hp": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "sk_fire_mage",
-      "name": "精确射击·火法师",
-      "desc": "主动（1 点）：对 1 个敌方单位造成 2 点伤害。每回合一次。",
-      "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "cost": 1,
-      "once_per_turn": true,
-      "src": "本项目",
-      "unique": true,
-      "owner": "fire_mage"
-    },
-    {
-      "id": "sk_bomber",
-      "name": "炮火准备·轰炸机",
-      "desc": "部署：对所有敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "本项目",
-      "unique": true,
-      "owner": "bomber"
-    },
-    {
-      "id": "sk_fire_tree",
-      "name": "炮火准备·爆炎树",
-      "desc": "部署：对所有敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "all_enemy",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "本项目",
-      "unique": true,
-      "owner": "fire_tree"
     },
     {
       "id": "sk_s001",
@@ -4480,7 +3524,7 @@
     {
       "id": "ord_o024",
       "name": "星天之兆",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4516,7 +3560,7 @@
     {
       "id": "ord_o027",
       "name": "元素共鸣：交织之冰",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4528,7 +3572,7 @@
     {
       "id": "ord_o028",
       "name": "元素共鸣：交织之雷",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4552,7 +3596,7 @@
     {
       "id": "ord_o030",
       "name": "元素共鸣：交织之水",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -4613,7 +3657,7 @@
     {
       "id": "ord_o035",
       "name": "重攻击",
-      "desc": "一个友军单位攻击力 +3。",
+      "desc": "一个友军单位攻击力 +5。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -4679,7 +3723,7 @@
     {
       "id": "ord_o040",
       "name": "元素共鸣：粉碎之冰",
-      "desc": "一个友军单位攻击力 +3。",
+      "desc": "一个友军单位攻击力 +5。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -4692,7 +3736,7 @@
     {
       "id": "ord_o041",
       "name": "元素共鸣：热诚之火",
-      "desc": "一个友军单位攻击力 +3。",
+      "desc": "一个友军单位攻击力 +5。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -4753,7 +3797,7 @@
     {
       "id": "ord_o046",
       "name": "清扫时间",
-      "desc": "对手弃掉牌库顶 2 张牌。",
+      "desc": "对手弃掉牌库顶 3 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "mill",
@@ -4765,7 +3809,7 @@
     {
       "id": "ord_o047",
       "name": "切断补给",
-      "desc": "对手弃掉牌库顶 3 张牌。",
+      "desc": "对手弃掉牌库顶 4 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "mill",
@@ -5013,7 +4057,7 @@
     {
       "id": "ord_o065",
       "name": "宝石闪闪",
-      "desc": "一个友军单位攻击力 +3。",
+      "desc": "一个友军单位攻击力 +5。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -5213,17 +4257,6 @@
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译"
-    },
-    {
-      "id": "sk_a001",
-      "name": "凛冽之刺",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao004",
@@ -5548,28 +4581,6 @@
       "stat": "defense"
     },
     {
-      "id": "sk_a002",
-      "name": "Movo Lawa",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a003",
-      "name": "狂澜镰击",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao030",
       "name": "丛山锻火驰行",
       "desc": "使 1 个友军单位攻击力 +2。",
@@ -5580,29 +4591,6 @@
       "value": 2,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
-    },
-    {
-      "id": "sk_a004",
-      "name": "极恶技·闪",
-      "desc": "对 1 个敌方单位造成 2 点伤害，获得 2 点指挥点，抽 2 张牌。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "ramp",
-          "scope": "self",
-          "value": 2
-        },
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 2
-        }
-      ]
     },
     {
       "id": "ord_ao031",
@@ -5803,28 +4791,6 @@
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译"
-    },
-    {
-      "id": "sk_a005",
-      "name": "电掣雷驰",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a006",
-      "name": "空天疾护",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "sk_a007",
@@ -6330,17 +5296,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a008",
-      "name": "霰舞鱼群",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao089",
       "name": "升华赞歌",
       "desc": "给 1 个友军 4 点护盾。",
@@ -6361,41 +5316,6 @@
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·装备牌自动转译"
-    },
-    {
-      "id": "sk_a009",
-      "name": "画则巧施",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a010",
-      "name": "出击，冲天转转！",
-      "desc": "对 1 个敌方单位造成 2 点伤害，召唤 1 个 1/2 的召唤物。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "summon",
-          "scope": "self",
-          "value": 1,
-          "unit": {
-            "id": "token_auto",
-            "name": "召唤物",
-            "attack": 1,
-            "hp": 2
-          }
-        }
-      ]
     },
     {
       "id": "ord_ao091",
@@ -6442,28 +5362,6 @@
       "src": "七圣召唤·事件牌自动转译"
     },
     {
-      "id": "sk_a011",
-      "name": "蹦蹦炸弹",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a012",
-      "name": "衔莺破晓",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao095",
       "name": "吐纳真定",
       "desc": "使 1 个友军单位攻击力 +1。",
@@ -6474,17 +5372,6 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
-    },
-    {
-      "id": "sk_a013",
-      "name": "迸落星雨",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao096",
@@ -6651,64 +5538,6 @@
       "src": "七圣召唤·支援牌自动转译"
     },
     {
-      "id": "sk_a014",
-      "name": "蝎尾锥刺",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a015",
-      "name": "掠能绿波",
-      "desc": "对 1 个敌方单位造成 2 点伤害，抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "sk_a016",
-      "name": "鳄齿锐波",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a017",
-      "name": "盘绕风引",
-      "desc": "对 1 个敌方单位造成 3 点伤害，抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
       "id": "ord_ao109",
       "name": "在地为化",
       "desc": "给 1 个友军 4 点护盾。",
@@ -6852,17 +5681,6 @@
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译"
-    },
-    {
-      "id": "sk_a018",
-      "name": "圣浸的礼典",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao121",
@@ -7097,17 +5915,6 @@
       "src": "七圣召唤·事件牌自动转译"
     },
     {
-      "id": "sk_a019",
-      "name": "弈术·千夜一舞",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao140",
       "name": "如影流露的冷刃",
       "desc": "使 1 个友军单位攻击力 +3。",
@@ -7204,17 +6011,6 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
-    },
-    {
-      "id": "sk_a020",
-      "name": "重力应用程式·点状抵消",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao148",
@@ -7588,39 +6384,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a021",
-      "name": "雾虚摇唤",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a022",
-      "name": "伺机而动",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a023",
-      "name": "潋波绽破",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "sk_a024",
       "name": "雾虚之召",
       "desc": "召唤 1 个 1/2 的召唤物。",
@@ -7636,17 +6399,6 @@
         "attack": 1,
         "hp": 2
       }
-    },
-    {
-      "id": "sk_a025",
-      "name": "霜刃截击",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao180",
@@ -7876,39 +6628,6 @@
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "defense"
-    },
-    {
-      "id": "sk_a026",
-      "name": "圆舞冰环",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a027",
-      "name": "涌动洪流",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a028",
-      "name": "猜拳三连击",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao200",
@@ -8199,17 +6918,6 @@
       "src": "七圣召唤·支援牌自动转译"
     },
     {
-      "id": "sk_a029",
-      "name": "二元式·聚分熔炼",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao223",
       "name": "来歆余响",
       "desc": "抽 1 张牌。",
@@ -8263,17 +6971,6 @@
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·装备牌自动转译"
-    },
-    {
-      "id": "sk_a030",
-      "name": "秋沙歌枕巡礼",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao228",
@@ -8389,17 +7086,6 @@
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "defense"
-    },
-    {
-      "id": "sk_a031",
-      "name": "汛波",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao237",
@@ -8519,17 +7205,6 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
-    },
-    {
-      "id": "sk_a032",
-      "name": "烈风终坠",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao247",
@@ -8676,39 +7351,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a033",
-      "name": "洄涡锋刃",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a034",
-      "name": "炽烈箴言",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a035",
-      "name": "秘渊虚霆",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao260",
       "name": "混元熵增论",
       "desc": "召唤 1 个 1/2 的召唤物。",
@@ -8849,17 +7491,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a036",
-      "name": "千变的浮彩",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao271",
       "name": "炊金馔玉",
       "desc": "召唤 1 个 1/2 的召唤物。",
@@ -8965,28 +7596,6 @@
       "src": "七圣召唤·事件牌自动转译"
     },
     {
-      "id": "sk_a037",
-      "name": "低温烹饪",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a038",
-      "name": "妙思捕手",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao280",
       "name": "特佩利舞台",
       "desc": "给 1 个友军 4 点护盾。",
@@ -8996,17 +7605,6 @@
       "implemented": true,
       "value": 4,
       "src": "七圣召唤·支援牌自动转译"
-    },
-    {
-      "id": "sk_a039",
-      "name": "暴风轰击",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao281",
@@ -9142,17 +7740,6 @@
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译"
-    },
-    {
-      "id": "sk_a040",
-      "name": "夜虹逐跃",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao292",
@@ -9725,17 +8312,6 @@
       "stat": "defense"
     },
     {
-      "id": "sk_a043",
-      "name": "不稳定孢子云",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao336",
       "name": "老兵的容颜",
       "desc": "抽 1 张牌。",
@@ -9951,28 +8527,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a044",
-      "name": "圣言述咏·终宵永眠",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a045",
-      "name": "古律·孤灯遗秘",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao354",
       "name": "落染五色",
       "desc": "召唤 1 个 1/2 的召唤物。",
@@ -10072,17 +8626,6 @@
       "implemented": true,
       "value": 4,
       "src": "七圣召唤·装备牌自动转译"
-    },
-    {
-      "id": "sk_a046",
-      "name": "蚀灭火羽",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao362",
@@ -10244,24 +8787,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a047",
-      "name": "喷吐草实",
-      "desc": "对 1 个敌方单位造成 2 点伤害，抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
       "id": "ord_ao376",
       "name": "贯月矢",
       "desc": "使 1 个友军单位攻击力 +1。",
@@ -10295,24 +8820,6 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
-    },
-    {
-      "id": "sk_a048",
-      "name": "古仪·鸣砂掣雷",
-      "desc": "对 1 个敌方单位造成 2 点伤害，获得 2 点指挥点。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "ramp",
-          "scope": "self",
-          "value": 2
-        }
-      ]
     },
     {
       "id": "ord_ao379",
@@ -10369,24 +8876,6 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
-    },
-    {
-      "id": "sk_a049",
-      "name": "热情拂扫",
-      "desc": "对 1 个敌方单位造成 2 点伤害，给 1 个友军 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "shield",
-          "scope": "friendly_unit",
-          "value": 2
-        }
-      ]
     },
     {
       "id": "ord_ao384",
@@ -10570,17 +9059,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a050",
-      "name": "升腾炽风",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao399",
       "name": "钟剑",
       "desc": "给 1 个友军 4 点护盾。",
@@ -10590,28 +9068,6 @@
       "implemented": true,
       "value": 4,
       "src": "七圣召唤·装备牌自动转译"
-    },
-    {
-      "id": "sk_a051",
-      "name": "地心",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a052",
-      "name": "烈焰燃绽",
-      "desc": "对 1 个敌方单位造成 1 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 1,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao400",
@@ -10629,28 +9085,6 @@
         "attack": 1,
         "hp": 3
       }
-    },
-    {
-      "id": "sk_a053",
-      "name": "蔓延旋舞",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a054",
-      "name": "炎晶迸击",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao401",
@@ -10716,24 +9150,6 @@
       "src": "七圣召唤·支援牌自动转译"
     },
     {
-      "id": "sk_a055",
-      "name": "生命流束",
-      "desc": "对 1 个敌方单位造成 2 点伤害，抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
       "id": "ord_ao406",
       "name": "阿圆",
       "desc": "给 1 个友军 4 点护盾。",
@@ -10768,17 +9184,6 @@
       "stat": "attack"
     },
     {
-      "id": "sk_a056",
-      "name": "奇策·财富分配方案",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "ord_ao409",
       "name": "雷萤浮闪",
       "desc": "对 1 个敌方单位造成 3 点伤害。",
@@ -10788,17 +9193,6 @@
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译"
-    },
-    {
-      "id": "sk_a057",
-      "name": "雷墙倾轧",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
     },
     {
       "id": "ord_ao410",
@@ -10976,17 +9370,6 @@
       "src": "七圣召唤·装备牌自动转译"
     },
     {
-      "id": "sk_a058",
-      "name": "风轮两立",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
       "id": "sk_a059",
       "name": "孤风刀势",
       "desc": "召唤 1 个 1/2 的召唤物。",
@@ -11116,46 +9499,6 @@
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译"
-    },
-    {
-      "id": "sk_a060",
-      "name": "兽境轰召",
-      "desc": "对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 2,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a061",
-      "name": "斧盾震击",
-      "desc": "对 1 个敌方单位造成 3 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译"
-    },
-    {
-      "id": "sk_a062",
-      "name": "低位撩斩",
-      "desc": "对 1 个敌方单位造成 3 点伤害，抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "damage",
-      "implemented": true,
-      "value": 3,
-      "src": "七圣召唤·元素战技自动转译",
-      "also": [
-        {
-          "kind": "draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
     },
     {
       "id": "ord_ao433",
@@ -16066,7 +14409,7 @@
     {
       "id": "bc83",
       "name": "重攻击",
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -16085,7 +14428,7 @@
     {
       "id": "bc84",
       "name": "元素共鸣：粉碎之冰",
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -16104,7 +14447,7 @@
     {
       "id": "bc85",
       "name": "元素共鸣：热诚之火",
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -16124,7 +14467,7 @@
     {
       "id": "bc86",
       "name": "宝石闪闪",
-      "desc": "使 1 个友军单位攻击力 +5。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -17324,7 +15667,7 @@
     {
       "id": "kc33",
       "name": "火球",
-      "desc": "造成 5 点火元素伤害。",
+      "desc": "造成 4 点火元素伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -17342,7 +15685,7 @@
     {
       "id": "kc34",
       "name": "水刃",
-      "desc": "造成 5 点水元素伤害。",
+      "desc": "造成 4 点水元素伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -17361,7 +15704,7 @@
     {
       "id": "kc35",
       "name": "雷击",
-      "desc": "造成 5 点雷元素伤害。",
+      "desc": "造成 4 点雷元素伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -17379,7 +15722,7 @@
     {
       "id": "kc36",
       "name": "北地烟熏鸡",
-      "desc": "对 1 个敌方单位造成 5 点伤害。",
+      "desc": "对 1 个敌方单位造成 4 点伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -17426,7 +15769,7 @@
     {
       "id": "rc3",
       "name": "元素共鸣：交织之草",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -18126,6 +16469,2393 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 3
+    },
+    {
+      "id": "lk_g002_0",
+      "name": "霜袭",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g002",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g002_1",
+      "name": "寒锋压制",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合（下回合不能行动）。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g002",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g003_0",
+      "name": "蔷薇的雷光",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g003",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g003_1",
+      "name": "蔷薇的秘术",
+      "desc": "主动（2 费，每回合一次）：封印 1 个敌方单位 1 回合。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g003",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g007_0",
+      "name": "风色诗篇",
+      "desc": "将 1 个友军单位的攻击元素改为风元素（影响元素反应）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "element_shift",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g007",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "element": "wind"
+    },
+    {
+      "id": "lk_g007_1",
+      "name": "高天之歌",
+      "desc": "主动（1 费，每回合一次）：移除 1 个敌方单位的全部增益与元素附着。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "purge",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g007",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g011_0",
+      "name": "至夜幻现·奥兹",
+      "desc": "对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g011",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g011_1",
+      "name": "断罪的判决",
+      "desc": "主动（1 费，每回合一次）：立案 1 个敌方单位并压制它 1 回合。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g011",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g013_0",
+      "name": "虚实流动·水镜",
+      "desc": "复制对手上一张打出的指令卡，以 0 费放入我方手牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "mirror",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g013",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g013_1",
+      "name": "占星的余暇",
+      "desc": "主动（1 费，每回合一次）：抽 1 张牌。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g013",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g017_0",
+      "name": "光降之剑的崩落",
+      "desc": "阵亡时，对所有敌方单位造成 3 点伤害。",
+      "trigger": "on_destroyed",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g017",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g017_1",
+      "name": "凝浪之光剑",
+      "desc": "主动（2 费，每回合一次）：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g017",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g022_0",
+      "name": "璇玑屏",
+      "desc": "部署：为 1 个友军单位提供 3 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g022",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g022_1",
+      "name": "天权崩玉",
+      "desc": "主动（2 费，每回合一次）：消灭 1 个攻击力不高于 3 的敌方单位。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "execute",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g022",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g023_0",
+      "name": "驱邪缚魅",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "purge",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g023",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g023_1",
+      "name": "云开星落",
+      "desc": "主动（1 费，每回合一次）：压制 1 个敌方单位 1 回合。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g023",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g024_0",
+      "name": "星斗归位",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g024",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g024_1",
+      "name": "天街巡游",
+      "desc": "主动（2 费，每回合一次）：使 1 个友军单位重新蓄势（恢复行动次数），攻击力 +1。",
+      "trigger": "active",
+      "scope": "friendly_unit",
+      "kind": "reset_action",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g024",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g026_0",
+      "name": "降众天华",
+      "desc": "部署：对所有敌方单位造成 2 点穿透伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g026",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g026_1",
+      "name": "霜华矢",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g026",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g034_0",
+      "name": "醒狮·金猊舞",
+      "desc": "部署：使 1 个友军单位攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g034",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_g034_1",
+      "name": "蹈火之舞",
+      "desc": "主动（2 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
+      "trigger": "active",
+      "scope": "friendly_unit",
+      "kind": "blood_pact",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g034",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g037_0",
+      "name": "神里流·霜灭",
+      "desc": "部署：将 1 个友军单位的攻击元素改为冰元素（影响元素反应）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "element_shift",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g037",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "element": "ice"
+    },
+    {
+      "id": "lk_g037_1",
+      "name": "神里流·冰华",
+      "desc": "主动（2 费，每回合一次）：对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g037",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g041_0",
+      "name": "野干役咒·杀生樱",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g041",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g041_1",
+      "name": "大密法·天狐显真",
+      "desc": "主动（2 费，每回合一次）：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g041",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g050_0",
+      "name": "大义之举",
+      "desc": "部署：我方全体单位攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g050",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_g050_1",
+      "name": "天狗咒雷",
+      "desc": "主动（2 费，每回合一次）：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g050",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g051_0",
+      "name": "造生缠藤箭",
+      "desc": "部署：立案 1 个敌方单位，并对它造成 3 点伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g051",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g051_1",
+      "name": "巡林的采撷",
+      "desc": "主动（1 费，每回合一次）：抽 1 张牌。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g051",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g062_0",
+      "name": "狂言·式乐五番",
+      "desc": "对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g062",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g062_1",
+      "name": "如风般消逝",
+      "desc": "主动（2 费，每回合一次）：将 1 个敌方单位退回其支援阵线。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "bounce",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g062",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g066_0",
+      "name": "潮水啊，我已归来",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "aura_drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g066",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g066_1",
+      "name": "古龙大权",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g066",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g070_0",
+      "name": "金花礼炮",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g070",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g070_1",
+      "name": "刺玫会的庇护",
+      "desc": "阵亡时，为 1 个友军单位提供 3 点护盾。",
+      "trigger": "on_destroyed",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g070",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g071_0",
+      "name": "扣押违禁品",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "purge",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g071",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g071_1",
+      "name": "拘捕令",
+      "desc": "主动（2 费，每回合一次）：封印 1 个敌方单位 1 回合。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g071",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g075_0",
+      "name": "香氛缭绕",
+      "desc": "部署：压制 1 个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g075",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g075_1",
+      "name": "柔灯之匣",
+      "desc": "我方回合开始时，全体友军回复 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g075",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g077_0",
+      "name": "回火之狩",
+      "desc": "对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g077",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g077_1",
+      "name": "悬木之契",
+      "desc": "主动（2 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
+      "trigger": "active",
+      "scope": "friendly_unit",
+      "kind": "blood_pact",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g077",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g079_0",
+      "name": "索魂命袭",
+      "desc": "部署：立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g079",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g079_1",
+      "name": "巡宇的调整",
+      "desc": "主动（1 费，每回合一次）：弃 1 张手牌，再抽 1 张牌。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "swap_hand",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g079",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g080_0",
+      "name": "焚夜以炎",
+      "desc": "攻击后，对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_attack",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g080",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g080_1",
+      "name": "再临之火",
+      "desc": "阵亡时，对所有敌方单位造成 4 点伤害。",
+      "trigger": "on_destroyed",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 4,
+      "implemented": true,
+      "unique": true,
+      "owner": "g080",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g083_0",
+      "name": "极恶技·尽灭闪",
+      "desc": "对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "g083",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g083_1",
+      "name": "魔王武装·断流",
+      "desc": "主动（2 费，每回合一次）：自身攻击力 +2。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "stat_mod",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g083",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_g085_0",
+      "name": "月之领域",
+      "desc": "我方回合开始时，全体友军回复 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "g085",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_g085_1",
+      "name": "空月的牵引",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "g085",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_fire_mage_0",
+      "name": "火球术",
+      "desc": "主动（1 费，每回合一次）：对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "fire_mage",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_bomber_0",
+      "name": "地毯式轰炸",
+      "desc": "部署：对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "bomber",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_fire_tree_0",
+      "name": "烈焰之花",
+      "desc": "部署：对所有敌方单位造成 3 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "fire_tree",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a001_0",
+      "name": "烈焰之翼",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a001",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a001_1",
+      "name": "焚尽的火海",
+      "desc": "阵亡时，对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_destroyed",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a001",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a002_0",
+      "name": "王的领域",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "taunt",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a002",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a002_1",
+      "name": "岩盔",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a002",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a003_0",
+      "name": "激流冲击",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a003",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a003_1",
+      "name": "水行者的韧性",
+      "desc": "受击后，自身回复 1 点生命。",
+      "trigger": "on_damaged",
+      "scope": "self",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a003",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a004_0",
+      "name": "暗星的覆灭",
+      "desc": "部署：消灭 1 个攻击力不高于 3 的敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "execute",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a004",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a004_1",
+      "name": "虚渊的阴影",
+      "desc": "该单位攻击时不触发反击。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "implemented": true,
+      "unique": true,
+      "owner": "a004",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a005_0",
+      "name": "熔石健体",
+      "desc": "我方回合开始时，全体友军回复 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a005",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a005_1",
+      "name": "百炼成钢",
+      "desc": "部署：使 1 个友军单位攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a005",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_a006_0",
+      "name": "急救",
+      "desc": "部署：为 1 个友军单位回复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a006",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a006_1",
+      "name": "急袭",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a006",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a008_0",
+      "name": "珍珠的辉光",
+      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a008",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a008_1",
+      "name": "珍珠甲壳",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a008",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a009_0",
+      "name": "天穹之镜",
+      "desc": "部署：为 1 个友军单位提供 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a009",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a009_1",
+      "name": "妙论的构思",
+      "desc": "部署：抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a009",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a010_0",
+      "name": "宝石的护佑",
+      "desc": "部署：给 1 个友军单位添加辩护 2（抵挡 2 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "advocate",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a010",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a010_1",
+      "name": "矿脉的馈赠",
+      "desc": "部署：获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "ramp",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a010",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a011_0",
+      "name": "蹦蹦炸弹",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a011",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a011_1",
+      "name": "轰轰火花",
+      "desc": "攻击后，对所有敌方单位造成 1 点伤害。",
+      "trigger": "on_attack",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a011",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a012_0",
+      "name": "驱散魇夜",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "purge",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a012",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a012_1",
+      "name": "明昼",
+      "desc": "我方回合开始时，全体友军回复 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a012",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a013_0",
+      "name": "吞噬星海",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "aura_drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a013",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a013_1",
+      "name": "深秘的吞噬",
+      "desc": "部署：对手弃掉牌库顶 3 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "mill",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a013",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a014_0",
+      "name": "亡骸遗毒",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a014",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a014_1",
+      "name": "毒针",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a014",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a015_0",
+      "name": "噬咬",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a015",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a015_1",
+      "name": "蔓草的再生",
+      "desc": "我方回合开始时，自身回复 2 点生命。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "heal",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a015",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a016_0",
+      "name": "咬碎",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a016",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a016_1",
+      "name": "水甲的凝成",
+      "desc": "受击后，自身获得 2 点护盾。",
+      "trigger": "on_damaged",
+      "scope": "self",
+      "kind": "shield",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a016",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a017_0",
+      "name": "狂风卷起",
+      "desc": "部署：将 1 个敌方单位退回其支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "bounce",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a017",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a017_1",
+      "name": "翱翔",
+      "desc": "部署：抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a017",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a018_0",
+      "name": "圣歌的抚慰",
+      "desc": "部署：我方全体单位回复 2 点生命。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a018",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a018_1",
+      "name": "祝祭的庇护",
+      "desc": "我方回合开始时，为 1 个友军单位提供 1 点护盾。",
+      "trigger": "turn_start",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a018",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a019_0",
+      "name": "秘闻求解",
+      "desc": "部署：观看对手手牌 2 张，弃掉其中费用最高的 1 张。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "intel_pick",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a019",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a019_1",
+      "name": "湮沙的问罪",
+      "desc": "主动（2 费，每回合一次）：立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a019",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_a020_0",
+      "name": "重力锁定",
+      "desc": "部署：1 个敌方单位本回合不能移动。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "forbid_move",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a020",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a020_1",
+      "name": "力场护壁",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a020",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a021_0",
+      "name": "冰萤附身",
+      "desc": "部署：将 1 个友军单位的攻击元素改为冰元素（影响元素反应）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "element_shift",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a021",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "element": "ice"
+    },
+    {
+      "id": "lk_a021_1",
+      "name": "霜封",
+      "desc": "部署：压制 1 个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a021",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a022_0",
+      "name": "清算之刃",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a022",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a022_1",
+      "name": "死债不可免",
+      "desc": "攻击后，对被攻击的敌方单位立案。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a022",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a023_0",
+      "name": "潋光的水镜",
+      "desc": "复制对手上一张打出的指令卡，以 0 费放入我方手牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "mirror",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a023",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a023_1",
+      "name": "镜中的倒影",
+      "desc": "该单位本回合受到的下一次伤害，原样反弹给攻击者。",
+      "trigger": "on_damaged",
+      "scope": "self",
+      "kind": "reflect",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a023",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a025_0",
+      "name": "霜鼓震击",
+      "desc": "部署：压制 1 个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a025",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a025_1",
+      "name": "寒霜的节拍",
+      "desc": "攻击后，敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a025",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a026_0",
+      "name": "碎冰环",
+      "desc": "部署：对所有敌方单位造成 1 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a026",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a026_1",
+      "name": "冰元素护壳",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a026",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a027_0",
+      "name": "排异本能",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "aura_drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a027",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a027_1",
+      "name": "无情的驱逐",
+      "desc": "部署：将 1 个敌方单位退回其支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "bounce",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a027",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a028_0",
+      "name": "雷元素的共鸣",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a028",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a028_1",
+      "name": "汲取",
+      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a028",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a029_0",
+      "name": "不熄灭的火",
+      "desc": "阵亡时，对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_destroyed",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a029",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a029_1",
+      "name": "星间的余烬",
+      "desc": "我方回合开始时，获得 1 点指挥点。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "ramp",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a029",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a030_0",
+      "name": "缱绻的梦",
+      "desc": "部署：压制 1 个敌方单位 2 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a030",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a030_1",
+      "name": "月明",
+      "desc": "部署：抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a030",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a031_0",
+      "name": "水的重聚",
+      "desc": "受击后，自身回复 2 点生命。",
+      "trigger": "on_damaged",
+      "scope": "self",
+      "kind": "heal",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a031",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a031_1",
+      "name": "吞并",
+      "desc": "部署：抽走 1 个敌方单位的全部元素附着，每抽走 1 槽自身获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "aura_drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a031",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a032_0",
+      "name": "阵前而立",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "taunt",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a032",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a032_1",
+      "name": "凡铁之盾",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a032",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a033_0",
+      "name": "湮灭的激流",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a033",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a033_1",
+      "name": "深渊的侵蚀",
+      "desc": "阵亡时，对手弃掉牌库顶 2 张牌。",
+      "trigger": "on_destroyed",
+      "scope": "self",
+      "kind": "mill",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a033",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a034_0",
+      "name": "箴言的焚烧",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "purge",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a034",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a034_1",
+      "name": "渊火燎原",
+      "desc": "部署：对所有敌方单位造成 1 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a034",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a035_0",
+      "name": "侵蚀之智",
+      "desc": "对 1 个敌方单位造成 2 点伤害；若它有元素附着，同元素的其它敌方单位各受 1 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a035",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a035_1",
+      "name": "渊薮的低语",
+      "desc": "该单位攻击时不触发反击。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "implemented": true,
+      "unique": true,
+      "owner": "a035",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a036_0",
+      "name": "灵觉的封锁",
+      "desc": "部署：封印 1 个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a036",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a036_1",
+      "name": "灵觉",
+      "desc": "部署：本回合指令费用 -1，下次虚空调取必出稀有。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "insight",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a036",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a037_0",
+      "name": "霜焙的甜点",
+      "desc": "部署：为 1 个友军单位回复 2 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a037",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a037_1",
+      "name": "霜糖冻结",
+      "desc": "部署：压制 1 个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a037",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a038_0",
+      "name": "图纸",
+      "desc": "部署：抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a038",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a038_1",
+      "name": "奇思妙想",
+      "desc": "主动（2 费，每回合一次）：将 1 张步兵加入手牌。",
+      "trigger": "active",
+      "scope": "self",
+      "kind": "add_card",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a038",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 2,
+      "once_per_turn": true,
+      "card_id": "footman"
+    },
+    {
+      "id": "lk_a039_0",
+      "name": "东风之护",
+      "desc": "部署：我方全体单位获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a039",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a039_1",
+      "name": "龙之吐息",
+      "desc": "攻击后，对所有敌方单位造成 1 点伤害。",
+      "trigger": "on_attack",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a039",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a040_0",
+      "name": "锐进",
+      "desc": "部署：使 1 个友军单位攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a040",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_a040_1",
+      "name": "豪勇",
+      "desc": "受击后，自身攻击力 +1。",
+      "trigger": "on_damaged",
+      "scope": "self",
+      "kind": "stat_mod",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a040",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_a043_0",
+      "name": "蕈王的领土",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "taunt",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a043",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a043_1",
+      "name": "孢子的散播",
+      "desc": "阵亡时，全体友军回复 2 点生命。",
+      "trigger": "on_destroyed",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a043",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a044_0",
+      "name": "永月的祀歌",
+      "desc": "部署：我方全体单位回复 1 点生命。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a044",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a044_1",
+      "name": "碎月之祈",
+      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a044",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a045_0",
+      "name": "引向深邃之暗",
+      "desc": "阵亡时，立案 1 个敌方单位并造成 2 点伤害（无视护盾）。",
+      "trigger": "on_destroyed",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a045",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a045_1",
+      "name": "陌影",
+      "desc": "部署：该单位进入烟幕（下一次攻击不触发反击）。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "smoke",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a045",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a046_0",
+      "name": "侵蚀回忆",
+      "desc": "部署：对手弃掉牌库顶 3 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mill",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a046",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a046_1",
+      "name": "凝聚诸力",
+      "desc": "部署：偷走 1 个敌方单位的 1 个增益，转移给自身。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "steal_buff",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a046",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a047_0",
+      "name": "贪食",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a047",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a047_1",
+      "name": "夺取养分",
+      "desc": "部署：偷走 1 个敌方单位的 1 个增益，转移给自身。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "steal_buff",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a047",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a048_0",
+      "name": "慧心",
+      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "siphon",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a048",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a048_1",
+      "name": "慧业",
+      "desc": "部署：抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a048",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a049_0",
+      "name": "摇滚的大合唱",
+      "desc": "部署：为 1 个友军单位提供 3 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "shield",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a049",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a049_1",
+      "name": "音浪冲击",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a049",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a050_0",
+      "name": "伟力的溢流",
+      "desc": "我方回合开始时，自身攻击力 +2。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "stat_mod",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a050",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_a050_1",
+      "name": "超然形体的崩解",
+      "desc": "阵亡时，对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_destroyed",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a050",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a051_0",
+      "name": "帝君的威仪",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "taunt",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a051",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a051_1",
+      "name": "玉璋护盾",
+      "desc": "部署：我方全体单位获得 3 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a051",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a052_0",
+      "name": "铁甲",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a052",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a052_1",
+      "name": "熔火甲壳",
+      "desc": "攻击后，自身攻击力 +1。",
+      "trigger": "on_attack",
+      "scope": "self",
+      "kind": "stat_mod",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a052",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_a053_0",
+      "name": "旋舞的节拍",
+      "desc": "部署：使 1 个友军单位重新蓄势，攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "reset_action",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a053",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a053_1",
+      "name": "旋刃压制",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a053",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a054_0",
+      "name": "讲述的故事",
+      "desc": "部署：从牌库抽出 1 张单位卡加入手牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "tutor_type",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a054",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a054_1",
+      "name": "秘史的片段",
+      "desc": "部署：抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a054",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a055_0",
+      "name": "绿洲的滋养",
+      "desc": "部署：为 1 个友军单位回复 3 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a055",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a055_1",
+      "name": "最后的绿洲",
+      "desc": "阵亡时，全体友军获得 2 点护盾。",
+      "trigger": "on_destroyed",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a055",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a056_0",
+      "name": "秘闻的收集",
+      "desc": "部署：观看对手手牌 2 张，弃掉其中费用最高的 1 张。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "intel_pick",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a056",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a056_1",
+      "name": "攘影",
+      "desc": "主动（1 费，每回合一次）：将 1 个敌方单位退回其支援阵线。",
+      "trigger": "active",
+      "scope": "enemy_unit",
+      "kind": "bounce",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a056",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_a057_0",
+      "name": "弥留的雷鸣",
+      "desc": "对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a057",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a057_1",
+      "name": "不断的雷鸣",
+      "desc": "阵亡时，对所有敌方单位造成 2 点伤害。",
+      "trigger": "on_destroyed",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a057",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a058_0",
+      "name": "夜叉的代价",
+      "desc": "主动（1 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
+      "trigger": "active",
+      "scope": "friendly_unit",
+      "kind": "blood_pact",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a058",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "cost": 1,
+      "once_per_turn": true
+    },
+    {
+      "id": "lk_a058_1",
+      "name": "靖妖傩舞",
+      "desc": "攻击后，对 1 个敌方单位造成 3 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a058",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a060_0",
+      "name": "溶解空间",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "a060",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a060_1",
+      "name": "狼群之主",
+      "desc": "部署：我方全体单位攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a060",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "stat": "attack"
+    },
+    {
+      "id": "lk_a061_0",
+      "name": "至真之术·摧岩",
+      "desc": "部署：消灭 1 个攻击力不高于 3 的敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "execute",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a061",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a061_1",
+      "name": "钺锋的封锁",
+      "desc": "攻击后，被攻击的敌方单位被封印 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "seal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "a061",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a062_0",
+      "name": "斩风",
+      "desc": "对 1 个敌方单位造成 3 点伤害；若它有元素附着，同元素的其它敌方单位各受 2 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "chain",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "a062",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_a062_1",
+      "name": "末光之剑",
+      "desc": "该单位攻击时不触发反击。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "implemented": true,
+      "unique": true,
+      "owner": "a062",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_footman_0",
+      "name": "列阵",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "taunt",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "footman",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_archer_0",
+      "name": "定点射击",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "archer",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_tank_0",
+      "name": "装甲掩护",
+      "desc": "部署：相邻的友军单位受到的伤害减 1。",
+      "trigger": "on_deploy",
+      "scope": "adjacent_friendly",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "tank",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_fighter_0",
+      "name": "制空拦截",
+      "desc": "部署：消灭 1 个攻击力不高于 2 的敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "execute",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "fighter",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_artillery_0",
+      "name": "火力覆盖",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "push_back",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "artillery",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_guarder_0",
+      "name": "坚守",
+      "desc": "受到的所有伤害减 1。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "guarder",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_wind_mage_0",
+      "name": "风之附魔",
+      "desc": "部署：将 1 个友军单位的攻击元素改为风元素（影响元素反应）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "element_shift",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "wind_mage",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "element": "wind"
+    },
+    {
+      "id": "lk_water_blade_0",
+      "name": "水的重聚",
+      "desc": "受击后，自身回复 1 点生命。",
+      "trigger": "on_damaged",
+      "scope": "self",
+      "kind": "heal",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "water_blade",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_ret_0",
+      "name": "古岩龙祖",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "taunt",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "ret",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_ret_1",
+      "name": "震响的记忆",
+      "desc": "部署：对手弃掉牌库顶 3 张牌。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mill",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "ret",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_dog_0",
+      "name": "撕咬",
+      "desc": "攻击后，对 1 个敌方单位造成 1 点伤害，并按实际伤害回复自身生命。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "drain",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "dog",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+    },
+    {
+      "id": "lk_dog_1",
+      "name": "忍犬的烟幕",
+      "desc": "该单位攻击时不触发反击。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "no_counter",
+      "value": 0,
+      "implemented": true,
+      "unique": true,
+      "owner": "dog",
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     }
   ]
 }

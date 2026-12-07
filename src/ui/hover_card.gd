@@ -121,8 +121,16 @@ func _update_gained(u: Unit) -> void:
 		eng2.load_from_file()
 		for e2 in eng2.passives_of(u):
 			parts.append(str(e2.get("name", "")))
-	for b in u.buffs:
-		parts.append(UiText.tf("gained_buff_fmt", [str(StatusTable.new().get_status(str(b.kind)).get("name", str(b.kind))), int(b.stacks), int(b.duration)]))
+	# 状态表只加载一次：之前每次循环都 new 一个 StatusTable + 读文件，
+	# 而且**根本没调 load_from_file**，于是 get_status() 恒返回 {}，
+	# 浮窗里显示的是原始 id（"burn×1（剩2回合）" 而不是「燃烧」）。
+	if not u.buffs.is_empty():
+		var st := StatusTable.new()
+		st.load_from_file("res://data/tables/statuses.json")
+		for b in u.buffs:
+			var sd: Dictionary = st.get_status(str(b.kind))
+			var sname := str(sd.get("name", str(b.kind)))
+			parts.append(UiText.tf("gained_buff_fmt", [sname, int(b.stacks), int(b.duration)]))
 	for a in u.auras:
 		var el := str(a.get("element", ""))
 		if el == "" or el == "none":

@@ -28,7 +28,7 @@ set "LOCALAPPDATA=%GODOT_USER_ROOT%\Local"
 set "APPDATA=%GODOT_USER_ROOT%\Roaming"
 
 set "GODOT_BIN=%GODOT%"
-if "%GODOT_BIN%"=="" set "GODOT_BIN=G:\constraction\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+if "%GODOT_BIN%"=="" set "GODOT_BIN=C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 
 if not exist "%GODOT_BIN%" (
     echo [ERROR] Godot executable not found: %GODOT_BIN%

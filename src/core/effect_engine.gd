@@ -116,13 +116,27 @@ func stat_bonus(board, unit, stat: String) -> int:
 	for line in Board.LINES:
 		for src in board.units_in(line):
 			for e in passives_of(src):
-				if str(e.get("kind", "")) != "stat_mod":
-					continue
-				if str(e.get("stat", "")) != stat:
-					continue
-				if not _applies(board, src, e, unit):
-					continue
-				total += int(e.get("value", 0))
+				# 一条 passive 可以是「主效果 + 追加效果」两段（如「受伤 -2」同时「攻击 +1」）。
+				# 追加段里的 stat_mod 也是**常驻光环**，必须在查询里算，不能只在进场时加一次
+				# （进场加一次的话，单位被打死复活、被回手再登场都会叠加）。
+				var parts: Array = [e]
+				var al = e.get("also", [])
+				if typeof(al) == TYPE_ARRAY:
+					for sub in al:
+						parts.append(sub)
+				elif typeof(al) == TYPE_DICTIONARY:
+					parts.append(al)
+				for pe in parts:
+					if typeof(pe) != TYPE_DICTIONARY:
+						continue
+					var pd: Dictionary = pe
+					if str(pd.get("kind", "")) != "stat_mod":
+						continue
+					if str(pd.get("stat", "")) != stat:
+						continue
+					if not _applies(board, src, pd, unit):
+						continue
+					total += int(pd.get("value", 0))
 	return total
 
 

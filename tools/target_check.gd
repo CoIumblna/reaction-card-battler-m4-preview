@@ -12,15 +12,19 @@ func _init() -> void:
 	var hqs: Dictionary = {}
 	var hq_path := "res://data/tables/hqs.json"
 
-	# ---- 1) 重云部署：只应打掉 1 个敌方单位 ----
+	# ---- 1) 迪希雅部署：只应打掉 1 个敌方单位 ----
+	# 【为什么从重云换成迪希雅】重云 g023 在 2026-12-08 的「原神背景故事重构」里
+	# 从「部署打 3」改成了「部署净化 + 主动压制」（更贴合驱邪缚魅的设定），
+	# 不再是单目标伤害。这条回归测的是「单体 scope 别退化成全体」，
+	# 所以改用当前仍带单目标伤害的 g060 迪希雅（部署：对 1 个敌方单位造成 3 点）。
 	var b := Battle.new()
 	var me := _unit("p", 40, 2, "player", "")
 	var foes: Array[Unit] = [_unit("e1", 10, 2, "enemy", ""), _unit("e2", 10, 2, "enemy", ""), _unit("e3", 10, 2, "enemy", "")]
 	var deck: Array[Card] = []
 	for i in range(2):
 		var c := Card.new()
-		c.id = "g023"; c.display_name = "重云"; c.type = "unit"; c.cost = 0
-		c.attack = 4; c.defense = 4; c.abilities = ["sk_g023"]
+		c.id = "g060"; c.display_name = "迪希雅"; c.type = "unit"; c.cost = 0
+		c.attack = 4; c.defense = 4; c.abilities = ["sk_g060"]
 		deck.append(c)
 	b.setup(me, foes, deck, table, 7)
 	b.board.setup()
@@ -33,16 +37,16 @@ func _init() -> void:
 	for u in foes:
 		before.append(u.hp)
 	var ok := b.play_card(deck[0], null)
-	_check(ok, "重云部署成功")
+	_check(ok, "迪希雅部署成功")
 	var hurt := 0
 	for i in range(foes.size()):
 		if foes[i].hp < before[i]:
 			hurt += 1
-	_check(hurt == 1, "重云部署只打 1 个（实际 %d 个）" % hurt)
+	_check(hurt == 1, "迪希雅部署只打 1 个（实际 %d 个）" % hurt)
 	var total := 0
 	for i in range(foes.size()):
 		total += before[i] - foes[i].hp
-	_check(total == 5, "重云部署总伤害 = 5（实际 %d）" % total)
+	_check(total == 3, "迪希雅部署总伤害 = 3（实际 %d）" % total)
 
 	# ---- 2) 部署 suppress 也只作用 1 个 ----
 	var b2 := Battle.new()

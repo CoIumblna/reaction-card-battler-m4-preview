@@ -34,8 +34,11 @@ signal drag_moved(global_pos: Vector2, button: int)
 signal drag_released(global_pos: Vector2, button: int)
 
 const LANE_LABEL_W := 62.0
-## 命中区在可见底带之外，上下各多出的像素
-const LANE_PAD := 30.0
+## 命中区在可见底带之外，上下各多出的像素。
+## 必须 <= GAP/2（=6），否则相邻两条线会重叠：
+## pick_at 按线序命中，重叠部分会被上面那条线吃掉，
+## 于是「拖到前线上沿 18px」被判成敌方支援线。
+const LANE_PAD := 6.0
 ## 拖拽判定阈值：小于这个距离算「点」，大于算「拖」。
 const DRAG_THRESHOLD := 8.0
 ## 阵线底带贴图：直接用 KARDS 的桌布木纹（tools/gen_card_art.py 的同源素材裁出来的）。
@@ -57,6 +60,25 @@ var _attack_set: Array = []       # 可攻击的目标
 var _hover: Unit = null
 ## 按下中（还没判定是点还是拖）：一个状态机同时服务左右键
 var _press_unit: Unit = null
+## 注入「实际攻击力查询」（Callable，签名 (Unit) -> int）。
+## board_view 不认识 Battle，由 battle_screen 在构建时注入 battle.stat_of 的包装。
+var _atk_of: Callable = Callable()
+## 桌面底带向左右「出血」的像素数（battle_screen 注入 BOARD_X）。
+## KARDS 的阵线是**横贯整张桌子**的一条木纹带，不是中间一小截。
+## 之前底带宽度 = grid 宽（608），两边留着大片空桌面，看着就像「条带浮在桌布上」。
+var _band_bleed: float = 0.0
+## 底带总宽（= 出血 + 棋盘 + 出血）。用视口宽算，窗口变了也贴边。
+func _band_width() -> float:
+	var vw: float = 1280.0
+	if is_inside_tree():
+		var vp := get_viewport()
+		if vp != null:
+			vw = vp.get_visible_rect().size.x
+	return maxf(vw, grid_w())
+
+func grid_w() -> float:
+	return (_layout.grid_rect() as Rect2).size.x
+
 var _press_pos: Vector2 = Vector2.ZERO
 var _press_line: String = ""
 var _press_button: int = 0
@@ -79,8 +101,9 @@ func _build() -> void:
 
 		# ---- 底带：前线最亮（KARDS 的前线是最显眼的一条）
 		var band := PanelContainer.new()
-		band.position = Vector2(LANE_LABEL_W, y)
-		band.size = Vector2(grid.size.x, _layout.SLOT_H)
+		# 底带横贯整张桌子：左边界从 0 再往左出血，右边界贴到视口右沿。
+		band.position = Vector2(-_band_bleed, y)
+		band.size = Vector2(_band_width(), _layout.SLOT_H)
 		band.custom_minimum_size = band.size
 		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		band.add_theme_stylebox_override("panel", _band_style(line_s))
@@ -103,8 +126,10 @@ func _build() -> void:
 		# 三条线之间的空隙也算 —— 不然拖到两线之间松手会「莫名失败」（用户原话
 		# 「部署判定区很令人费解，大小比较小」）。pick_at 按 lane 顺序命中，
 		# 相邻线重叠时先到先得，体验上无歧义。
-		lane.position = Vector2(LANE_LABEL_W, y - LANE_PAD)
-		lane.size = Vector2(grid.size.x, _layout.SLOT_H + LANE_PAD * 2.0)
+		# 命中区与底带**同宽同高**（用户要求：判定区要和实际贴图一样大）。
+		# 之前命中区只有 grid 宽 608，而底带视觉上横贯全桌，右半边看着能放其实是空的。
+		lane.position = Vector2(-_band_bleed, y - LANE_PAD)
+		lane.size = Vector2(_band_width(), _layout.SLOT_H + LANE_PAD * 2.0)
 		lane.custom_minimum_size = lane.size
 		lane.mouse_filter = Control.MOUSE_FILTER_STOP
 		lane.gui_input.connect(_on_lane_input.bind(line_s))
@@ -117,6 +142,13 @@ func _build() -> void:
 
 	custom_minimum_size = _layout.grid_rect().size + Vector2(LANE_LABEL_W, 0.0)
 	size = custom_minimum_size
+
+
+## 单位牌在 lane 里的 x 偏移。
+## lane 现在从 -_band_bleed 起，而 board_layout 的矩形是从 0 起的「棋盘坐标系」，
+## 所以要把棋盘整体居中到 lane 里：offset = (lane宽 - 棋盘宽)/2。
+func _tile_x_off() -> float:
+	return maxf(0.0, (_band_width() - (_layout.grid_rect() as Rect2).size.x) * 0.5)
 
 
 func _band_style(line: String, hot: bool = false) -> StyleBox:
@@ -228,17 +260,25 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		t.visible = true
 		# 只取 x：lane 自己已经摆在那条线的 y 上了，rect.y 里的行偏移不能再加一次，
 		# 否则第 3 条线（我方支援）的单位会被推到棋盘下沿之外、被手牌盖住 = 「放上场看不见」。
-		t.position = Vector2(r.position.x, 0.0)
+		# lane 为了放大命中区向上多伸了 LANE_PAD，子节点坐标是相对 lane 的，
+		# 所以这里必须补回 LANE_PAD，否则整排单位会比底带**高出 30px**
+		# （用户报的「卡牌单位整体偏上、和桌布背景没对齐」就是这个）。
+		t.position = Vector2(r.position.x + _tile_x_off(), LANE_PAD)
 		t.size = r.size
 		t.custom_minimum_size = r.size
 		var marks: Array = _layout.action_marks(u)
 		var dim: bool = u.owner == "enemy" and not _can_act(u)
 		t.call("set_unit", u, marks, dim, _skill_ready.has(u))
+		# 实际攻击力（含全部加成）由 battle 算，UI 只负责显示 ——
+		# 不在这里调 stat_of，是为了守住分层：board_view 不认识 Battle，
+		# board_view 的 _atk_of 由 battle_screen 注入。
+		if _atk_of.is_valid():
+			t.set("display_attack", int(_atk_of.call(u)))
 		# 部署让位提示：当前拖拽命中的插入位置两侧单位向两侧让开一点
 		if not _deploy_hint.is_empty() and str(_deploy_hint.get("line", "")) == line:
 			var shifts: Dictionary = _deploy_hint.get("shifts", {})
 			var dx: float = float(shifts.get(u, 0.0))
-			t.position = Vector2(t.position.x + dx, t.position.y)
+			t.position = Vector2(t.position.x + dx, t.position.y)  # y 已含 LANE_PAD
 		t.set("selected", u == _sel)
 		if _attack_set.has(u):
 			t.set("danger", true)
@@ -253,10 +293,12 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		var ht: Control = pool[count]
 		var hr: Rect2 = _layout.hq_rect(line, count)
 		ht.visible = true
-		ht.position = Vector2(hr.position.x, 0.0)
+		ht.position = Vector2(hr.position.x + _tile_x_off(), LANE_PAD)
 		ht.size = hr.size
 		ht.custom_minimum_size = hr.size
 		ht.call("set_unit", hq, [], false)
+		if _atk_of.is_valid():
+			ht.set("display_attack", int(_atk_of.call(hq)))
 		ht.set("selected", false)
 		ht.set("danger", _attack_set.has(hq))
 

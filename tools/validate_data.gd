@@ -49,6 +49,9 @@ const EFFECT_KINDS := [
 	"recall", "swap_hand", "tutor_type",
 	# 2026-12-06 P7/P8：夜魂 / 制式装备 / 先遣情报
 	"nightsoul", "equip", "intel_pick",
+	# 2026-12-08 新特效类型（原神背景故事驱动，见 docs/新特效设计.md）
+	"taunt", "drain", "element_shift", "aura_drain", "chain", "mirror",
+	"steal_buff", "purge", "siphon", "reflect", "push_back", "blood_pact",
 ]
 
 

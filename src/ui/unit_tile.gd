@@ -56,6 +56,10 @@ var unit: Unit = null
 ## 被选中 / 是攻击目标 —— 由 board_view 用 set() 写入
 var selected: bool = false
 var danger: bool = false
+## 实际攻击力（含 buff / 光环 / 常态特效 / 国家加成）。
+## 由 board_view 在刷新时用 battle.stat_of(u,"attack") 算好写进来；
+## 0 表示「没给」，此时回落到 u.attack（原生值）。
+var display_attack: int = 0
 
 var _flat: StyleBoxFlat
 var _art: TextureRect
@@ -284,10 +288,16 @@ func set_unit(u: Unit, marks: Array, dimmed: bool = false, skill_ready: bool = t
 	else:
 		_atk_box.visible = true
 		_def_box.visible = true
-		_atk.text = "%d" % u.attack
+		# 【显示实际攻击力】u.attack 是「卡面原生值」，真正结算走 battle.stat_of()
+		# （buff / 光环 / 常态特效 / 国家加成都在那里累加）。之前这里显示原生值，
+		# 于是「场上写着 3 攻、打出去是 5 点」—— 用户报的数值不符。
+		# display_attack 由 battle 在刷新时写入（0 表示未知，回退原生值）。
+		var shown_atk: int = u.attack if display_attack <= 0 else display_attack
+		_atk.text = "%d" % shown_atk
 		_def.text = "%d" % u.hp
 	# 掉血/被 buff 时数字变色，提醒「这不是卡面印的原始值」
-	var atk_changed: bool = _base_attack(u) != u.attack
+	var shown: int = u.attack if display_attack <= 0 else display_attack
+	var atk_changed: bool = _base_attack(u) != shown
 	var hp_lost: bool = u.hp < u.max_hp
 	_atk.add_theme_color_override("font_color", UiTheme.WARN if atk_changed else UiTheme.ERR)
 	_def.add_theme_color_override("font_color", UiTheme.WARN if hp_lost else UiTheme.OK)

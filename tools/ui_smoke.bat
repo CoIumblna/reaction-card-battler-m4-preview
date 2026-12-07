@@ -9,7 +9,7 @@ set "PROJ=%~dp0.."
 set "GODOT=%GODOT%"
 if "%GODOT%"=="" (
   echo [ui_smoke] GODOT env not set. Set it first:
-  echo   $env:GODOT="G:\constraction\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+  echo   $env:GODOT="C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
   exit /b 2
 )
 if not exist "%PROJ%\logs" mkdir "%PROJ%\logs"

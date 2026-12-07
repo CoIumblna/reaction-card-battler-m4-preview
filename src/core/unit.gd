@@ -66,6 +66,13 @@ var bulwark_gained: bool = false
 var nightsoul: int = 0
 ## 是否已经用过「还魂诗」（纳塔：一个单位本场只能被还魂一次）。
 var reborn_once: bool = false
+## 守域（taunt）：>0 表示该单位在场时强制吸引敌方攻击（丘丘岩盔王 / 钟离 / 盾兵）。
+## 存的是剩余回合数；0 = 没有。AI 选攻击目标时优先它。
+var taunt: int = 0
+## 镜反（reflect）：>0 表示本回合下一次受到的伤害原样反弹给攻击者。
+var reflect: int = 0
+## 本回合是否已经反弹过（防止一次伤害反弹多次）。
+var reflect_used: bool = false
 
 var buffs: Array[Buff] = []
 
@@ -114,6 +121,8 @@ static func from_dict(d: Dictionary) -> Unit:
 	newu.damage_taken = int(d.get("damage_taken", 0))
 	newu.bulwark_progress = int(d.get("bulwark_progress", 0))
 	newu.nightsoul = int(d.get("nightsoul", 0))
+	newu.taunt = int(d.get("taunt", 0))
+	newu.reflect = int(d.get("reflect", 0))
 	newu.fired_effects.clear()
 	for f in d.get("fired_effects", []):
 		newu.fired_effects.append(str(f))
@@ -420,6 +429,21 @@ func heavy_armor_level() -> int:
 	return 0
 
 
+## 守域：能不能吸引攻击（HQ 也可以有守域——总部的「护驾」）。
+func has_taunt() -> bool:
+	return taunt > 0
+
+
+## 一次性「不被反击」（KARDS 震慑 / 某些特效给的一次机会）。
+## 有就消耗掉并返回 true。
+func no_counter_once() -> bool:
+	for i in range(buffs.size()):
+		if str(buffs[i].kind) == "no_counter":
+			buffs.remove_at(i)
+			return true
+	return false
+
+
 func reset_actions() -> void:
 	has_attacked = false
 	attack_count = 0
@@ -435,6 +459,10 @@ func block_actions() -> void:
 func can_move() -> bool:
 	if is_entrenched():
 		return false
+	# 重力锁定 / 束缚类：buff "forbid_move" 期间不能移动。
+	for b in buffs:
+		if str(b.kind) == "forbid_move":
+			return false
 	if has_moved:
 		return false
 	if has_attacked and not is_tank():
