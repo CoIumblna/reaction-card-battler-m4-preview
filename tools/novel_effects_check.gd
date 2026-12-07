@@ -1,6 +1,6 @@
 extends SceneTree
 
-const EXPECTED_CHECKS := 10
+const EXPECTED_CHECKS := 14
 var _ok := 0
 var _bad := 0
 func _ck(c: bool, msg: String) -> void:
@@ -103,6 +103,52 @@ func _initialize() -> void:
 	b9.call("_apply_one_effect", s9, {"kind":"chain","scope":"enemy_unit","value":3,"name":"连锁","element":"lightning"}, {"target":t9})
 	_ck(tA.hp < 30, "同元素其它敌人被连锁（30→%d）" % tA.hp)
 
+
+	print("=== steal_buff 夺取 ===")
+	var b10 = _mkb()
+	var s10 := _u("s10","player"); b10.get("board").call("place", s10, "player_support", 1)
+	var t10 := _u("t10","enemy",30); b10.get("board").call("place", t10, "front", 1)
+	t10.add_buff(Buff.make("guard_up", 2, 3))          # 给目标一个增益
+	var n_before: int = s10.buffs.size()
+	b10.call("_apply_one_effect", s10, {"kind":"steal_buff","scope":"enemy_unit","value":1,"name":"夺取"}, {"target":t10})
+	_ck(s10.buffs.size() == n_before + 1 and t10.buffs.is_empty(), "夺取把增益搬到自己身上（自 %d→%d，敌 %d）" % [
+		n_before, s10.buffs.size(), t10.buffs.size()])
+
+	print("=== push_back 爆裂击退 ===")
+	var b11 = _mkb()
+	var s11 := _u("s11","player"); b11.get("board").call("place", s11, "player_support", 1)
+	var t11 := _u("t11","enemy",30); b11.get("board").call("place", t11, "front", 2)
+	var hp11: int = t11.hp
+	b11.call("_apply_one_effect", s11, {"kind":"push_back","scope":"enemy_unit","value":3,"name":"击退","element":"fire"}, {"target":t11})
+	var pos11: Array = b11.get("board").call("position_of", t11)
+	_ck(t11.hp == hp11 - 3 and not pos11.is_empty() and str(pos11[0]) == "enemy_support",
+		"击退：掉 3 血且被逼回敌方支援线（线 %s，hp %d→%d）" % [
+			"无" if pos11.is_empty() else str(pos11[0]), hp11, t11.hp])
+
+	print("=== reflect 镜反 ===")
+	var b12 = _mkb()
+	var s12 := _u("s12","player"); b12.get("board").call("place", s12, "player_support", 1)
+	# 攻击必须跨线（同线不相邻），所以靶子放敌方支援线、攻击者放前线。
+	var t12 := _u("t12","enemy",30); b12.get("board").call("place", t12, "enemy_support", 2)
+	t12.reflect = 1
+	t12.reflect_used = false
+	var atk12 := _u("a12","player"); b12.get("board").call("place", atk12, "front", 2)
+	atk12.has_attacked = 0
+	var ahp: int = atk12.hp
+	b12.set("energy", 12)
+	b12.call("attack_unit", atk12, t12)
+	_ck(atk12.hp < ahp, "镜反把伤害弹回攻击者（攻 %d→%d）" % [ahp, atk12.hp])
+
+	print("=== seal 封印 ===")
+	var b13 = _mkb()
+	var s13 := _u("s13","player"); b13.get("board").call("place", s13, "player_support", 1)
+	var t13 := _u("t13","enemy",30); b13.get("board").call("place", t13, "front", 1)
+	b13.call("_apply_one_effect", s13, {"kind":"seal","scope":"enemy_unit","value":1,"name":"封印","duration":1}, {"target":t13})
+	var sealed := false
+	for bf in t13.buffs:
+		if str(bf.kind) == "sealed":
+			sealed = true
+	_ck(sealed, "封印给目标挂上 sealed 状态")
 	print("---------------------------------------")
 	print("共 %d 项，失败 %d 项" % [_ok + _bad, _bad])
 	print("PASS" if _bad == 0 else "FAIL")
