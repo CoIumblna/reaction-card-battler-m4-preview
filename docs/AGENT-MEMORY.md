@@ -27,12 +27,31 @@
 - fx：deploy_nation 七国动画已接线 _animate；stat_change 红/绿数字；hover_card 已获得特效浮窗（buffs/附着/盾/烟幕）。
 - 指向性部署（defer_deploy_for/pending_deploy/resolve_deploy_target）已实现但 **UI 交互有 4 个未修问题（见下）**。
 
-## 用户未修清单（m32697 最新，第十轮遗留 → 第十一轮任务）
-1. **指向性指令不能释放**：用户说「应当是我松手的时候就是选中目标」——松手即选中，不需要额外点击。
-2. **指向性部署看不到红箭头**（但效果能打出）——箭头没显示。
-3. **部署落点判定区太怪** → 已修两轮：round11 加让位提示+下落动画；round13 放大判定区本身（lane 纵向放宽 30px + 支援线与手牌区空隙也算部署区）。
-4. **词条/主动技能也要浮窗展示**（现在只有贴膜 buff 浮窗）——hover 卡上显示 keywords 与主动技能。
-5. **KARDS 配卡界面 + 自制单位生成器集成进主程序**，统一 UI 画风。
+## 用户未修清单（2026-12-08 第十五轮更新）
+
+前五轮的遗留项**全部已销项**：
+
+| # | 项 | 状态 |
+|---|---|---|
+| 1 | 指向性指令松手即选中 | ✅ round12（`_on_card_drag_released` 兜底 + `play_ctl.click_card` 接线） |
+| 2 | 指向性部署看不到红箭头 | ✅ round12（`_play()` 里 refresh 后再取坐标 + 无条件 `begin()`） |
+| 3 | 部署落点判定区 | ✅ round13（lane 纵向放宽）+ round15（收窄为 player_support/front） |
+| 4 | 词条/主动技能浮窗 | ✅ round12（`hover_card._update_gained` 扩到 keywords + skills） |
+| 5 | 工坊集成（配卡 + 单位生成器） | ✅ round12（`workshop_shell.gd` 双页签） |
+
+第十五轮新发现并修掉：
+6. 13 个「特效写了但代码没接」的派发缺口 → 全修（见下方第十五轮记录）
+7. 卡面 desc 与实际数值不符 10 张 → 修
+8. 单位牌相对 lane 偏上 30px → 修
+9. 阵线底带只有 608px 宽、两边留白 → 修成横贯全屏
+10. `play_game.bat` 永远报 "Godot not found" → 修（4 层路径 + 找到后不再落错误块）
+11. 指令卡「给自己打折」/「把自己弃掉」/「阵营校验拦死两段式卡」→ 修
+
+**仍未做（需用户拍板，见 docs/第十五轮-特效重构与牌桌对齐.md 第 11 节）**：
+- AI 不会用主动技能（只打牌）。玩家能用总部/单位主动技能，AI 不会。
+- 先手侧胜率 58.3%（镜像对局数学上只能趋近 50%）。
+- `docs/adr/001` 仍是空模板、`docs/balance-report.md` 仍是模板。
+- 743 张卡里只有 186 张有卡面图，其余占位框。
 
 ## 实现位置速查
 - 拖拽状态机：battle_screen.gd `_on_card_drag_started/_on_drag_released/_drag_valid/_card_is_targeted`；hand_view.gd `pin_drag_anchored/_follow_mouse`；board_view.gd `drop_index/pick_at`。
