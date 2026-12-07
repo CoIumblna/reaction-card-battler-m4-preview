@@ -16,10 +16,13 @@ extends Control
 ##   godot --path . tools/deck_builder.tscn -- --shot=a.png   # 截图
 
 const TITLE := "牌组构筑"
-const POOL_W := 300
 const DECK_W := 420
+## 卡池网格的瓦片尺寸（KARDS 收藏区就是一格格卡面，不是文字列表）。
+const TILE_W := 116
+const TILE_H := 174
+const POOL_COLS := 6
 
-const SELFTEST_CHECKS := 38
+const SELFTEST_CHECKS := 41
 
 var _decks: Array[String] = []
 var _path := ""
@@ -36,10 +39,11 @@ var _deck_pick: OptionButton
 var _name_edit: LineEdit
 var _hq_pick: OptionButton
 
-# 左栏卡池
+# 左栏卡池（KARDS 式卡面网格）
 var _filter: LineEdit
 var _type_pick: OptionButton
-var _pool_list: ItemList
+var _pool_grid: GridContainer
+var _pool_list: ItemList   # 已废弃（保留声明是为了老代码/自检不炸），新界面用 _pool_grid
 var _pool_ids: Array = []
 
 # 中栏牌组
@@ -114,25 +118,29 @@ func _count_of(id: String) -> int:
 # ================================================================ 界面
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = UiTheme.BG
+	# KARDS 式三段：顶栏（搜索 / 筛选 / 牌组名）· 左侧收藏网格 · 右侧牌组面板
+	var bg := TextureRect.new()
+	bg.texture = UiTheme._tex("res://assets/ui/bg_menu.png")
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.045, 0.04, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+
 	var outer := VBoxContainer.new()
 	outer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	outer.add_theme_constant_override("separation", 8)
-	outer.offset_left = 12
-	outer.offset_top = 10
-	outer.offset_right = -12
-	outer.offset_bottom = -10
+	outer.add_theme_constant_override("separation", 0)
 	add_child(outer)
 
 	outer.add_child(_build_top())
 
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 10)
+	body.add_theme_constant_override("separation", 0)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_child(body)
 	body.add_child(_build_pool())
@@ -141,43 +149,63 @@ func _build_ui() -> void:
 	outer.add_child(_build_footer())
 
 
+## 顶栏：左边牌组选择，中间搜索 + 类型筛选，右边牌组名 + 文件操作。
 func _build_top() -> Control:
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", UiTheme.metal_box())
+	bar.custom_minimum_size = Vector2(0, 54)
+
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
+	bar.add_child(head)
 
-	head.add_child(UiTheme.label(TITLE, UiTheme.FONT_XL, UiTheme.TEXT))
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 14)
+	pad.add_theme_constant_override("margin_right", 14)
+	pad.add_child(head)
+	bar.remove_child(head)
+	bar.add_child(pad)
+	pad.add_child(head)
+
+	head.add_child(UiTheme.label(TITLE, UiTheme.FONT_LG, UiTheme.ACCENT))
 
 	_deck_pick = OptionButton.new()
+	_deck_pick.custom_minimum_size = Vector2(240, 0)
 	_deck_pick.item_selected.connect(_on_deck_pick)
 	head.add_child(_deck_pick)
 
-	head.add_child(UiTheme.label("名字", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
-	_name_edit = LineEdit.new()
-	_name_edit.custom_minimum_size = Vector2(200, 0)
-	_name_edit.text_changed.connect(func(_t: String): _on_changed())
-	head.add_child(_name_edit)
+	var sep1 := VSeparator.new()
+	head.add_child(sep1)
 
-	head.add_child(UiTheme.label("主国", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
-	_nation_pick = OptionButton.new()
-	_nation_pick.item_selected.connect(_on_nation_changed)
-	head.add_child(_nation_pick)
+	# 放大镜 + 搜索框（KARDS 顶部栏第一个控件）
+	head.add_child(UiTheme.label("🔍", UiTheme.FONT_MD, UiTheme.TEXT_DIM))
+	_filter = LineEdit.new()
+	_filter.placeholder_text = "搜索卡名 / id"
+	_filter.custom_minimum_size = Vector2(190, 0)
+	_filter.text_changed.connect(func(_t: String): _refresh_pool())
+	head.add_child(_filter)
 
-	head.add_child(UiTheme.label("盟国", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
-	_ally_pick = OptionButton.new()
-	_ally_pick.item_selected.connect(_on_ally_changed)
-	head.add_child(_ally_pick)
-
-	head.add_child(UiTheme.label("总部", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
-	_hq_pick = OptionButton.new()
-	_hq_pick.item_selected.connect(_on_hq_changed)
-	head.add_child(_hq_pick)
+	_type_pick = OptionButton.new()
+	_type_pick.add_item("全部")
+	_type_pick.add_item("单位卡")
+	_type_pick.add_item("指令卡")
+	_type_pick.add_item("场地牌")
+	_type_pick.set_meta("values", ["", "unit", "order", "field"])
+	_type_pick.item_selected.connect(func(_i: int): _refresh_pool())
+	head.add_child(_type_pick)
 
 	var spring := Control.new()
 	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spring)
 
+	head.add_child(UiTheme.label("名字", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+	_name_edit = LineEdit.new()
+	_name_edit.custom_minimum_size = Vector2(180, 0)
+	_name_edit.text_changed.connect(func(_t: String): _on_changed())
+	head.add_child(_name_edit)
+
 	var new_btn := Button.new()
-	new_btn.text = "新建牌组"
+	new_btn.text = "新建"
 	new_btn.pressed.connect(_on_new)
 	head.add_child(new_btn)
 
@@ -191,58 +219,88 @@ func _build_top() -> Control:
 	del.pressed.connect(_on_delete)
 	head.add_child(del)
 
-	return head
+	return bar
 
 
+## 收集区：KARDS 的「按国家过滤的卡牌收藏」，用卡面网格（不是列表）。
 func _build_pool() -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(POOL_W, 0)
+	panel.add_theme_stylebox_override("panel", UiTheme.paper_box(Color(0.86, 0.83, 0.76)))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
 
-	box.add_child(UiTheme.label("卡池", UiTheme.FONT_MD, UiTheme.TEXT_DIM))
+	# 国家过滤条 + 主国/盟国选择（KARDS 的「按卡组国家过滤」）
+	var nat_row := HBoxContainer.new()
+	nat_row.add_theme_constant_override("separation", 8)
+	box.add_child(nat_row)
 
-	_filter = LineEdit.new()
-	_filter.placeholder_text = "按名字 / id 筛选"
-	_filter.text_changed.connect(func(_t: String): _refresh_pool())
-	box.add_child(_filter)
+	# 主国 / 盟国：图标 + 下拉。KARDS 顶部就是「卡组国家」过滤，用国旗而不是纯文字。
+	nat_row.add_child(_nation_flag(str(_deck.get("nation", "")), 26))
+	_nation_pick = OptionButton.new()
+	_nation_pick.tooltip_text = "主国（决定卡池与总部）"
+	_nation_pick.item_selected.connect(_on_nation_changed)
+	nat_row.add_child(_nation_pick)
 
-	_type_pick = OptionButton.new()
-	_type_pick.add_item("全部")
-	_type_pick.add_item("单位卡")
-	_type_pick.add_item("指令卡")
-	_type_pick.add_item("场地牌")
-	_type_pick.set_meta("values", ["", "unit", "order", "field"])
-	_type_pick.item_selected.connect(func(_i: int): _refresh_pool())
-	box.add_child(_type_pick)
+	nat_row.add_child(_nation_flag(str(_deck.get("ally_nation", "")), 20))
+	_ally_pick = OptionButton.new()
+	_ally_pick.tooltip_text = "盟国（最多 12 张）"
+	_ally_pick.item_selected.connect(_on_ally_changed)
+	nat_row.add_child(_ally_pick)
 
-	_pool_list = ItemList.new()
-	_pool_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_pool_list.item_activated.connect(_on_pool_activate)
-	box.add_child(_pool_list)
+	_nation_total = UiTheme.label("", UiTheme.FONT_SM, Color(0.30, 0.25, 0.19))
+	nat_row.add_child(_nation_total)
 
-	box.add_child(UiTheme.label("双击一张卡 → 加入牌组（+1）", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+	var hint := UiTheme.label("单击卡面 → 加入牌组（+1）；已到上限的卡显示 [满]", UiTheme.FONT_SM,
+		Color(0.38, 0.33, 0.26))
+	box.add_child(hint)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+
+	_pool_grid = GridContainer.new()
+	_pool_grid.columns = POOL_COLS
+	_pool_grid.add_theme_constant_override("h_separation", 8)
+	_pool_grid.add_theme_constant_override("v_separation", 8)
+	_pool_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_pool_grid)
+
+	# 兼容旧自检：它按「池子里第 N 项的 id」取样本，_pool_ids 与网格顺序一致。
+	_pool_list = null
 	return panel
 
 
+## 右栏：KARDS 的卡组总览 —— 顶部牌组信息 + 总部，中间卡列表，底部曲线与完成按钮。
 func _build_deck() -> Control:
 	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.metal_box())
 	panel.custom_minimum_size = Vector2(DECK_W, 0)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(box)
+	box.add_theme_constant_override("margin_left", 10)
+	box.add_theme_constant_override("margin_right", 10)
+	box.add_theme_constant_override("margin_top", 8)
+	box.add_theme_constant_override("margin_bottom", 8)
+	panel.add_child(box)
 
-	box.add_child(UiTheme.label("牌组内容", UiTheme.FONT_MD, UiTheme.TEXT_DIM))
-	_total_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT)
+	box.add_child(UiTheme.label("牌组总览", UiTheme.FONT_MD, UiTheme.ACCENT))
+
+	# 总部（KARDS 把总部放在牌组面板顶部前两格）
+	var hq_row := HBoxContainer.new()
+	hq_row.add_theme_constant_override("separation", 8)
+	box.add_child(hq_row)
+	hq_row.add_child(UiTheme.label("总部", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+	_hq_pick = OptionButton.new()
+	_hq_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hq_pick.item_selected.connect(_on_hq_changed)
+	hq_row.add_child(_hq_pick)
+
+	_total_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
 	box.add_child(_total_label)
 
 	_stats_box = VBoxContainer.new()
@@ -251,24 +309,44 @@ func _build_deck() -> Control:
 
 	box.add_child(HSeparator.new())
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+
 	_deck_rows = VBoxContainer.new()
-	_deck_rows.add_theme_constant_override("separation", 4)
+	_deck_rows.add_theme_constant_override("separation", 3)
 	_deck_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(_deck_rows)
+	scroll.add_child(_deck_rows)
 
 	return panel
 
 
+## 底栏：保存 / 重新读取 / 状态 / 校验错误。
 func _build_footer() -> Control:
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", UiTheme.metal_box())
+	bar.custom_minimum_size = Vector2(0, 46)
+
 	var foot := VBoxContainer.new()
-	foot.add_theme_constant_override("separation", 6)
+	foot.add_theme_constant_override("separation", 2)
+	bar.add_child(foot)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	foot.add_child(row)
 
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 14)
+	pad.add_theme_constant_override("margin_right", 14)
+	pad.add_child(row)
+	foot.remove_child(row)
+	foot.add_child(pad)
+	pad.add_child(row)
+
 	_save_btn = Button.new()
-	_save_btn.text = "保存（Ctrl+S）"
+	_save_btn.text = "完成（保存 Ctrl+S）"
+	_save_btn.custom_minimum_size = Vector2(170, 0)
 	_save_btn.pressed.connect(func(): _save())
 	row.add_child(_save_btn)
 
@@ -287,7 +365,7 @@ func _build_footer() -> Control:
 	_errors = UiTheme.label("", UiTheme.FONT_SM, UiTheme.ERR)
 	_errors.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	foot.add_child(_errors)
-	return foot
+	return bar
 
 
 # ================================================================ 刷新
@@ -358,9 +436,12 @@ func _refresh_hq_pick() -> void:
 	_hq_pick.select(idx if idx >= 0 else 0)
 
 
+## 卡池网格：KARDS 的收藏区是一排排卡面，不是文字列表。
 func _refresh_pool() -> void:
 	_pool_ids.clear()
-	_pool_list.clear()
+	for c in _pool_grid.get_children():
+		_pool_grid.remove_child(c)
+		c.queue_free()
 	var needle := _filter.text.strip_edges().to_lower()
 	var tvals: Array = _type_pick.get_meta("values", [])
 	var ti := int(_type_pick.selected)
@@ -383,21 +464,159 @@ func _refresh_pool() -> void:
 		var nm := str(c.get("name", ""))
 		if needle != "" and not (id.to_lower().contains(needle) or nm.to_lower().contains(needle)):
 			continue
-		# 已经到上限的卡灰掉，免得玩家一直点却加不进去
 		var limit := int(c.get("limit", CardLib.DEFAULT_LIMIT))
 		var have := _count_of(id)
-		var tag := ""
-		if have >= limit:
-			tag = "  [满]"
-		elif have > 0:
-			tag = "  ×%d" % have
+		var capped := have >= limit
 		_pool_ids.append(id)
-		# 稀有度前缀（KARDS 的 4/3/2/1 张规则就靠它体现）
-		var rk := str(c.get("rarity", ""))
-		var rk_tag := "" if rk == "" else (CardLib.rarity_name(rk) + " ")
-		var nat_tag := "[%s] " % CardLib.nation_name(nat)
-		_pool_list.add_item("%s%s%d费 %s（%s）%s" % [
-			nat_tag, rk_tag, int(c.get("cost", 0)), nm, id, tag])
+		_pool_grid.add_child(_pool_tile(c, have, capped))
+	_nation_total.text = "卡池 %d 张" % _pool_ids.size()
+
+
+## 一张卡面瓦片。
+##
+## 【重要】assets/cards_full/ 里的成品卡面**本身就已经是完整的一张卡**：卡框、
+## 左上费用、名字、底部攻防、说明文字全都画在图里了。所以这里**不再叠加**费用数字、
+## 名字条、稀有度宝石、兵科图标 —— 再叠一层就是重复印刷，反而挡住卡图。
+## 只在没有成品卡面时（回落裸立绘）才画一套保底版式。
+func _pool_tile(c: Dictionary, have: int, capped: bool) -> Control:
+	var id := str(c.get("id", ""))
+	var limit: int = int(c.get("limit", CardLib.DEFAULT_LIMIT))
+	var full: String = CardView.full_path_of(c)
+	var has_full: bool = ResourceLoader.exists(full)
+
+	var holder := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.13, 0.11, 0.09)
+	sb.set_corner_radius_all(3)
+	var ec := UiTheme.element_color(str(c.get("element", "none")))
+	var bw := 2
+	if capped:
+		bw = 2
+		ec = Color(0.36, 0.33, 0.29)
+	sb.border_width_left = bw
+	sb.border_width_top = bw
+	sb.border_width_right = bw
+	sb.border_width_bottom = bw
+	sb.border_color = ec
+	holder.add_theme_stylebox_override("panel", sb)
+	holder.custom_minimum_size = Vector2(TILE_W, TILE_H)
+	holder.mouse_filter = Control.MOUSE_FILTER_PASS
+	holder.tooltip_text = "%s  %d费  %s\n%s" % [
+		str(c.get("name", id)), int(c.get("cost", 0)),
+		CardLib.nation_name(str(c.get("nation", ""))),
+		str(c.get("desc", ""))]
+
+	var body := Control.new()
+	body.custom_minimum_size = Vector2(TILE_W - 4, TILE_H - 4)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(body)
+
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var p: String = full if has_full else _art_of(id)
+	if p != "" and ResourceLoader.exists(p):
+		var tex := load(p)
+		if tex is Texture2D:
+			art.texture = tex
+	if capped:
+		art.modulate = Color(0.42, 0.42, 0.42)
+	body.add_child(art)
+
+	# 保底版式：没有成品卡面时才补名字条 / 费用 / 兵科（否则会和卡框里的重复）
+	if not has_full:
+		var name_bar := PanelContainer.new()
+		var nsb := StyleBoxFlat.new()
+		nsb.bg_color = Color(0.06, 0.05, 0.04, 0.82)
+		name_bar.add_theme_stylebox_override("panel", nsb)
+		name_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		name_bar.offset_top = -20
+		name_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(name_bar)
+		var lname := UiTheme.label(str(c.get("name", id)), 11, UiTheme.TEXT)
+		lname.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lname.clip_text = true
+		name_bar.add_child(lname)
+
+		var cost := UiTheme.label("%d" % int(c.get("cost", 0)), 15, Color(1, 1, 1))
+		cost.position = Vector2(6, 2)
+		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cost.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+		cost.add_theme_constant_override("shadow_offset_x", 1)
+		cost.add_theme_constant_override("shadow_offset_y", 1)
+		body.add_child(cost)
+
+	# 张数 / [满]：这个必须叠（卡面里没有），放在右上角，带深色底以免和卡图糊在一起
+	if have > 0:
+		var tag := PanelContainer.new()
+		var tsb := StyleBoxFlat.new()
+		tsb.bg_color = Color(0.05, 0.05, 0.045, 0.88)
+		tsb.set_corner_radius_all(7)
+		tsb.content_margin_left = 6
+		tsb.content_margin_right = 6
+		tsb.content_margin_top = 1
+		tsb.content_margin_bottom = 1
+		tsb.border_width_left = 1
+		tsb.border_width_top = 1
+		tsb.border_width_right = 1
+		tsb.border_width_bottom = 1
+		tsb.border_color = UiTheme.OK if not capped else UiTheme.ERR
+		tag.add_theme_stylebox_override("panel", tsb)
+		tag.position = Vector2(TILE_W - 40, -6)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tl := UiTheme.label("满" if capped else "×%d" % have, 11,
+			UiTheme.ERR if capped else Color(0.62, 0.86, 0.45))
+		tag.add_child(tl)
+		body.add_child(tag)
+
+	if not capped:
+		var btn := Button.new()
+		btn.flat = true
+		btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		btn.tooltip_text = "加入牌组"
+		btn.pressed.connect(func(): _change_count(id, 1))
+		body.add_child(btn)
+
+	return holder
+
+
+## 国家图标（assets/ui/nation/<id>.png 64x64）。空 id 返回占位圆点。
+func _nation_flag(nation_id: String, px: int) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(px, px)
+	holder.tooltip_text = CardLib.nation_name(nation_id) if nation_id != "" else "（未选）"
+	if nation_id != "":
+		var p := "res://assets/ui/nation/%s.png" % nation_id
+		if ResourceLoader.exists(p):
+			var t := TextureRect.new()
+			t.texture = load(p)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.set_anchors_preset(Control.PRESET_FULL_RECT)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.add_child(t)
+			return holder
+	var dot := ColorRect.new()
+	dot.color = Color(0.55, 0.50, 0.42)
+	dot.set_anchors_preset(Control.PRESET_CENTER)
+	dot.custom_minimum_size = Vector2(px / 2, px / 2)
+	dot.position = Vector2(px / 4.0, px / 4.0)
+	dot.size = Vector2(px / 2.0, px / 2.0)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(dot)
+	return holder
+
+
+## 卡图优先用成品卡面（assets/cards_full），没有再回落 mini，最后回落 cards。
+func _art_of(id: String) -> String:
+	for d in ["res://assets/cards_full/", "res://assets/mini/", "res://assets/cards/"]:
+		for ext in [".webp", ".png"]:
+			var p: String = d + id + ext
+			if ResourceLoader.exists(p):
+				return p
+	return ""
 
 
 func _refresh_deck_rows() -> void:
@@ -406,7 +625,7 @@ func _refresh_deck_rows() -> void:
 		c.queue_free()
 	var lines: Array = _deck.get("cards", [])
 	if lines.is_empty():
-		_deck_rows.add_child(UiTheme.label("（空牌组）双击左边卡池里的卡开始构筑", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+		_deck_rows.add_child(UiTheme.label("（空牌组）点左边卡面开始构筑", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
 		return
 	for line in lines:
 		if typeof(line) != TYPE_DICTIONARY:
@@ -417,26 +636,48 @@ func _refresh_deck_rows() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 
-		var nm := UiTheme.label("%s  ×%d" % [str(card.get("name", id)), cnt], UiTheme.FONT_SM, UiTheme.TEXT)
-		nm.custom_minimum_size = Vector2(150, 0)
+		# 小卡图（KARDS 卡组列表每行左侧带缩略图）
+		var th := TextureRect.new()
+		th.custom_minimum_size = Vector2(34, 46)
+		th.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		th.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		var tp: String = _art_of(id)
+		if tp != "":
+			var t := load(tp)
+			if t is Texture2D:
+				th.texture = t
+		row.add_child(th)
+
+		var nm := UiTheme.label(str(card.get("name", id)), UiTheme.FONT_SM, UiTheme.TEXT)
+		nm.custom_minimum_size = Vector2(120, 0)
+		nm.clip_text = true
 		row.add_child(nm)
 
 		var el := UiTheme.label("%d费" % int(card.get("cost", 0)), UiTheme.FONT_SM,
 			UiTheme.element_color(str(card.get("element", "none"))))
+		el.custom_minimum_size = Vector2(40, 0)
 		row.add_child(el)
 
 		var minus := Button.new()
 		minus.text = "－"
+		minus.custom_minimum_size = Vector2(30, 0)
 		minus.pressed.connect(func(): _change_count(id, -1))
 		row.add_child(minus)
 
+		var cntl := UiTheme.label("×%d" % cnt, UiTheme.FONT_SM, UiTheme.TEXT)
+		cntl.custom_minimum_size = Vector2(26, 0)
+		cntl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(cntl)
+
 		var plus := Button.new()
 		plus.text = "＋"
+		plus.custom_minimum_size = Vector2(30, 0)
 		plus.pressed.connect(func(): _change_count(id, 1))
 		row.add_child(plus)
 
 		var rm := Button.new()
 		rm.text = "✕"
+		rm.custom_minimum_size = Vector2(26, 0)
 		rm.tooltip_text = "整种卡移除"
 		rm.pressed.connect(func(): _remove_card(id))
 		row.add_child(rm)
@@ -454,7 +695,7 @@ func _refresh_stats() -> void:
 		total, CardLib.DECK_SIZE, "  ✓" if okn else "（还差 %d）" % (CardLib.DECK_SIZE - total)]
 	_total_label.add_theme_color_override("font_color", UiTheme.OK if okn else UiTheme.WARN)
 
-	# 费用曲线：1..8+
+	# 费用曲线：画成迷你柱状图（KARDS 卡组面板底部的曲线）
 	var buckets := {}
 	for line in _deck.get("cards", []):
 		if typeof(line) != TYPE_DICTIONARY:
@@ -463,12 +704,35 @@ func _refresh_stats() -> void:
 		var cost := int(c.get("cost", 0))
 		var key := mini(cost, 8)
 		buckets[key] = int(buckets.get(key, 0)) + int(line.get("count", 0))
-	var parts: Array[String] = []
+
+	var curve := HBoxContainer.new()
+	curve.add_theme_constant_override("separation", 3)
+	var peak := 1
+	for k in range(1, 9):
+		peak = maxi(peak, int(buckets.get(k, 0)))
 	for k in range(1, 9):
 		var n := int(buckets.get(k, 0))
-		if n > 0:
-			parts.append("%d费×%d" % [k, n])
-	_stats_box.add_child(UiTheme.label("费用曲线：" + ("、".join(parts) if not parts.is_empty() else "—"),
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 1)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var bar := ColorRect.new()
+		var h := 2.0 if n == 0 else (6.0 + 34.0 * float(n) / float(peak))
+		bar.custom_minimum_size = Vector2(0, h)
+		bar.color = UiTheme.ACCENT if n > 0 else Color(0.30, 0.28, 0.24)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_END
+		col.add_child(bar)
+		var kl := UiTheme.label("%d" % k, 10, UiTheme.TEXT_DIM)
+		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(kl)
+		curve.add_child(col)
+	_stats_box.add_child(curve)
+
+	var parts: Array[String] = []
+	for k in range(1, 9):
+		var n2 := int(buckets.get(k, 0))
+		if n2 > 0:
+			parts.append("%d费×%d" % [k, n2])
+	_stats_box.add_child(UiTheme.label("、".join(parts) if not parts.is_empty() else "—",
 		UiTheme.FONT_SM, UiTheme.TEXT_DIM))
 
 	# 元素分布
@@ -870,6 +1134,18 @@ func _run_selftest() -> void:
 	_filter.text = ""
 	_refresh_pool()
 	_st(_pool_ids.size() > 5, "清空筛选 → 卡池恢复 %d 张" % _pool_ids.size())
+
+	# ---- 2b. KARDS 式卡面网格（不是文字列表）
+	var tiles := _pool_grid.get_child_count()
+	_st(tiles == _pool_ids.size(), "卡池网格瓦片数 = 卡池张数（%d）" % tiles)
+	_st(_pool_grid.columns == POOL_COLS, "网格 %d 列（KARDS 收藏区式排版）" % _pool_grid.columns)
+	var first_tile: Control = null
+	if tiles > 0:
+		first_tile = _pool_grid.get_child(0)
+	_st(first_tile != null and first_tile.custom_minimum_size.x >= 100,
+		"瓦片尺寸 %.0fx%.0f（卡面可见，不是一行字）" % [
+			first_tile.custom_minimum_size.x if first_tile != null else 0,
+			first_tile.custom_minimum_size.y if first_tile != null else 0])
 
 	# ---- 3~5 用的卡从当前牌组里挑，别写死 id（牌组内容是生成的，会变）
 	var probe := ""
