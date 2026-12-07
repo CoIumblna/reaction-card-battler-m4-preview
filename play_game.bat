@@ -27,6 +27,10 @@ call :try "C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable
 call :try "C:\Godot\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
 call :try "D:\Godot\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
 
+REM The four call :try lines above only TRY. If one of them succeeded we
+REM must not fall through into the error block below, so re-check here.
+if defined GODOT goto :have_exe
+
 echo [ERROR] Godot 4.7 windowed exe not found.
 echo   Tried: %ROOT%\Godot_v4.7.2-stable_win64.exe
 echo   Tried: C:\\Users\\LD\\Desktop\\Godot_v4.7.2-stable_win64.exe\\
