@@ -43,19 +43,24 @@ func _run() -> void:
 	var o2 := b.ordered_units_in("front")
 	_ok(o2.size() == 2 and o2[0] == a and o2[1] == d, "[2] 中间单位阵亡后顺序仍是 a,d")
 
-	# [3] 【关键】再出一个新兵，它必须排在最右（末尾），而不是填进 c 留下的洞
+	# [3] 【2026-12-10 改判据：显示顺序 == 座位顺序】
+	# 旧期望是「新兵一律排到最右、不填空洞」，但 board.gd 已在 12-10 按用户要求
+	# 改成「顺序 = 座位顺序」（place 走 _rebuild_order）：填进 c 留下的洞时，
+	# 显示就该显示在洞的位置，否则玩家会看到「同一阵线单位顺序被交换」。
+	# 所以这里改为断言新兵落在**座位顺序**该在的位置。
 	var e := _u("e")
 	var slot := b.first_empty_unit_slot("front")
+	_ok(slot == 1, "[3] c 阵亡后第一个空座位是 1（洞在中间）")
 	b.place(e, "front", slot)
 	var o3 := b.ordered_units_in("front")
 	_ok(o3.size() == 3, "[3] 新兵入场后 3 个单位")
-	_ok(o3[2] == e, "[3] 新兵排在**末尾**（不是填空洞插到中间）")
-	_ok(o3[0] == a and o3[1] == d, "[3] 老兵相对顺序不变 a,d")
+	_ok(o3[0] == a and o3[1] == e and o3[2] == d,
+		"[3] 显示顺序 = 座位顺序 a,e,d（新兵填进洞、老兵相对顺序不变）")
 
-	# [4] 相邻按显示顺序算：a 与 d 相邻，d 与 e 相邻，a 与 e 不相邻
-	_ok(b.are_adjacent(a, d), "[4] a 与 d 相邻（显示顺序上挨着）")
-	_ok(b.are_adjacent(d, e), "[4] d 与 e 相邻")
-	_ok(not b.are_adjacent(a, e), "[4] a 与 e 不相邻")
+	# [4] 相邻按显示顺序算：a 与 e 相邻、e 与 d 相邻、a 与 d 不相邻
+	_ok(b.are_adjacent(a, e), "[4] a 与 e 相邻（显示顺序上挨着）")
+	_ok(b.are_adjacent(e, d), "[4] e 与 d 相邻")
+	_ok(not b.are_adjacent(a, d), "[4] a 与 d 不相邻（中间隔了 e）")
 
 	# [5] 跨线移动要跟着挪顺序
 	b.move("front", 0, "player_support", 1)

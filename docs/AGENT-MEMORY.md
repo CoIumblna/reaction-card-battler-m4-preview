@@ -139,14 +139,17 @@
 （每个新 pwsh 进程必设）。`ui_check.ps1` 必须有 `$env:GODOT` 否则直接 exit 0 假通过。
 `preflight.ps1` 跑一次约 5 分钟，用 `run_in_background`。
 
-## 第十七轮新增的两个坑（务必记住）
+## 第十七轮新增的三个坑（务必记住）
 
 1. **`PlayerAgent.legal_actions()` 必须过滤「打不出去的牌」**。全库 53 张 summon 指令，
    支援线满时 `_summon_token` 返回 null → `_play_order_for` 返回 false，但代理仍会一直选它。
    症状：`pvp_check` 4000 步里 3961 个非法动作、对局永远 RUNNING。修法：`_order_needs_free_slot(card)`。
    **通用教训**：给代理写 legal_actions 时，凡是 core 在结算中途才可能失败的卡（召唤/需要空位/需要目标），
    都必须**在入口预判**，否则评分最高的那张会变成死循环。
-2. **验收脚本的 `EXPECTED_CHECKS` 必须与真实断言数一致**。`pvp_check` 曾经写成 18 却跑出 23，
+2. **`quit(0)` 不终止函数**。`tools/nation_check.gd` 在 `quit(0)` 后紧跟 `quit(1)`，
+   结果 process exit code 恒为 1（全绿也被判失败）。任何 `if 全绿: quit(0)` 后面
+   必须 `return`。已修；顺手扫过全库无同类。
+3. **验收脚本的 `EXPECTED_CHECKS` 必须与真实断言数一致**。`pvp_check` 曾经写成 18 却跑出 23，
    于是「有检查被跳过」被误报成 FAIL。断言总数变化时要同步改常量。
 
 ## 用户原话索引（别丢）

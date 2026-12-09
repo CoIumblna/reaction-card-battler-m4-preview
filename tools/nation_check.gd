@@ -126,6 +126,10 @@ func _initialize() -> void:
 	if fails == 0:
 		print("PASS")
 		quit(0)
+		# 【2026-12-10 修】quit() 不终止当前函数，少这一行 return 就会继续执行
+		# 下面的 quit(1)，把「全绿」写回成「失败」—— process exit code 恒为 1，
+		# 任何调用方（preflight / CI）都会把 nation_check 误判成红灯。
+		return
 	quit(1)
 
 
