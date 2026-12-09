@@ -50,9 +50,24 @@ func _initialize() -> void:
 	_finish()
 
 
-## 在棋盘上放一个单位（绕过抽卡，直接放到指定格，然后 refresh）。
-func _place(u: Unit, line: String, idx: int) -> void:
-	_battle.board.place(u, line, idx)
+## 在棋盘上放一个单位 —— 放到该线**第一个真正空着的格子**。
+##
+## 为什么不再用写死的下标：battle.tscn 开局会让敌方总部放「空降突袭」，
+## 那一下已经往 enemy_support[1] 塞了「空降兵」；player_support[0] 是总部。
+## 写死 place(u, "enemy_support", 1) 会返回 false（格子被占），而这个返回值
+## 以前没人接 —— 测试以为放好了，其实单位没上场，于是
+## 「[10] 战斗机：能跨线锁定敌方支援线」必然失败（对手根本不在场上）。
+func _place(u: Unit, line: String, idx: int = -1) -> bool:
+	if idx >= 0 and _battle.board.unit_at(line, idx) == null:
+		return _battle.board.place(u, line, idx)
+	for i in range(5):
+		if _battle.board.unit_at(line, i) == null:
+			var ok: bool = _battle.board.place(u, line, i)
+			if not ok:
+				print("  [WARN] _place 失败：%s -> %s[%d]" % [u.display_name, line, i])
+			return ok
+	print("  [WARN] _place 失败：%s 线已满（%s）" % [u.display_name, line])
+	return false
 
 
 func _unit(id: String, hp: int, atk: int, owner: String, cls: String = "infantry") -> Unit:

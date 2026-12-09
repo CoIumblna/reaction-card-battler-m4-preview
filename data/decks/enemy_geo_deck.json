@@ -1,16 +1,41 @@
 {
- "_note": "高防高血，专治快攻。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 璃月 / 盟国 无，盟国卡 0 张上限 12）",
+ "_note": "流派主题：高防反击：护盾与重嶂堆到打不动，靠处决和岩伤慢慢磨。主国 liyue / 盟国 无。39 张，单位 9 种，盟国卡 0 张（上限 12）。",
  "name": "岩傀儡的壁垒",
  "nation": "liyue",
  "ally_nation": "",
  "hq": "hq_nat_liyue",
+ "win_condition": "高防反击：护盾与重嶂堆到打不动，靠处决和岩伤慢慢磨",
  "cards": [
+  {
+   "id": "a051",
+   "count": 2
+  },
+  {
+   "id": "g022",
+   "count": 1
+  },
+  {
+   "id": "ret",
+   "count": 1
+  },
+  {
+   "id": "a060",
+   "count": 2
+  },
   {
    "id": "a049",
    "count": 2
   },
   {
-   "id": "a051",
+   "id": "g030",
+   "count": 2
+  },
+  {
+   "id": "g020",
+   "count": 2
+  },
+  {
+   "id": "g019",
    "count": 2
   },
   {
@@ -18,88 +43,60 @@
    "count": 2
   },
   {
-   "id": "a060",
+   "id": "ao011",
    "count": 2
   },
   {
-   "id": "a061",
+   "id": "ao109",
    "count": 2
   },
   {
-   "id": "ao044",
+   "id": "ao388",
+   "count": 2
+  },
+  {
+   "id": "ao283",
+   "count": 2
+  },
+  {
+   "id": "ao165",
+   "count": 2
+  },
+  {
+   "id": "o062",
+   "count": 2
+  },
+  {
+   "id": "o017",
+   "count": 2
+  },
+  {
+   "id": "ao432",
+   "count": 2
+  },
+  {
+   "id": "ao239",
    "count": 1
   },
   {
-   "id": "ao128",
-   "count": 2
-  },
-  {
-   "id": "ao390",
-   "count": 2
-  },
-  {
-   "id": "artillery",
-   "count": 2
-  },
-  {
-   "id": "f36",
+   "id": "ao163",
    "count": 1
   },
   {
-   "id": "g019",
-   "count": 2
-  },
-  {
-   "id": "g021",
+   "id": "ao342",
    "count": 1
   },
   {
-   "id": "g022",
-   "count": 1
-  },
-  {
-   "id": "g023",
-   "count": 1
-  },
-  {
-   "id": "g024",
-   "count": 1
-  },
-  {
-   "id": "g025",
+   "id": "f23",
    "count": 2
   },
   {
-   "id": "g028",
+   "id": "dev_liyue",
    "count": 1
   },
   {
-   "id": "g029",
+   "id": "nx06",
    "count": 1
-  },
-  {
-   "id": "g031",
-   "count": 1
-  },
-  {
-   "id": "g032",
-   "count": 2
-  },
-  {
-   "id": "g036",
-   "count": 2
-  },
-  {
-   "id": "guarder",
-   "count": 2
-  },
-  {
-   "id": "o043",
-   "count": 2
-  },
-  {
-   "id": "tank",
-   "count": 2
   }
  ]
 }

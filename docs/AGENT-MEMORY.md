@@ -21,11 +21,19 @@
 - 引擎不支持的新 kind 不要乱加 core（先 grep `_apply_one_effect`）；order_test/data_test 用自带 fixture 不依赖 cards.json。
 - 用户多次强调：**修 bug 优先于调测试**；「不要只用 test 脚本测试，要自己玩界面」。
 
-## 当前状态（2026-12-07 更新）
-- HEAD bb2f79b，干净已推送。743 卡（55 field/520 order/168 unit）、effects 1226 条、14 套牌组。
-- 门禁：validate 0 错、preflight 31 项、ui_check 5 项、32 主套 0 script error、balance 46.0%。
-- fx：deploy_nation 七国动画已接线 _animate；stat_change 红/绿数字；hover_card 已获得特效浮窗（buffs/附着/盾/烟幕）。
-- 指向性部署（defer_deploy_for/pending_deploy/resolve_deploy_target）已实现但 **UI 交互有 4 个未修问题（见下）**。
+## 当前状态（2026-12-10 第十七轮收尾更新）
+- **785 卡**（163 unit / 555 order / 62 field / 5 counter）、**effects 1342 条（全部 implemented）**、14 套牌组。
+- 元素：water 134 / fire 125 / wind 114 / lightning 106 / dendro 101 / geo 97 / ice 87 / **none 仅 21**（原 460）。
+- 国家：七国 90~129 + **无国籍 41 张（所有国家均可调用，四处校验已同步放开）**。
+- 卡面：`assets/cards_full/` 793 张全覆蓋（785 卡 + 8 总部），`assets/mini/` 163 单位 0 缺。
+- 门禁全绿：validate 0 错 / run_tests **33 套 ALL GREEN** / preflight **31 项** / ui_check /
+  balance **49.5%**（200 场 seed 42）/ nation_check **101/101** / lore_check **P0=0**。
+- **本轮新增两个验收脚本**：`tools/enter_front_check.gd`（5/5，用户 m04741 的「单位常态特效」口径）、
+  `tools/p0_cards_check.gd`（6/6，4 张 mark 卡 + bounce 指向总部）。
+- **用户 m04741 的 KARDS 常态特效已真正进卡池**：`a032 法尔伽` = 豹式 A 型（移动进前线 → 敌方断抽 1）、
+  `a053 镀金旅团·叶轮舞者` = 非洲军团（移动进前线 → 敌方 HQ 3 伤）、`ret` 光环攻 +1、`footman` 重甲 1。
+  判据：**只有「支援线→前线」的移动触发，手牌直接部署到前线不算**（§45.7 第 3 条）。
+- `tools/preflight.ps1` 的 Godot 查找原来写死「往上 4 层」，差一层 → `preflight.bat` 恒报找不到；已改成逐层向上 8 层。
 
 ## 用户未修清单（2026-12-08 第十五轮更新）
 
@@ -130,3 +138,21 @@
 `$env:GODOT='C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'`
 （每个新 pwsh 进程必设）。`ui_check.ps1` 必须有 `$env:GODOT` 否则直接 exit 0 假通过。
 `preflight.ps1` 跑一次约 5 分钟，用 `run_in_background`。
+
+## 第十七轮新增的两个坑（务必记住）
+
+1. **`PlayerAgent.legal_actions()` 必须过滤「打不出去的牌」**。全库 53 张 summon 指令，
+   支援线满时 `_summon_token` 返回 null → `_play_order_for` 返回 false，但代理仍会一直选它。
+   症状：`pvp_check` 4000 步里 3961 个非法动作、对局永远 RUNNING。修法：`_order_needs_free_slot(card)`。
+   **通用教训**：给代理写 legal_actions 时，凡是 core 在结算中途才可能失败的卡（召唤/需要空位/需要目标），
+   都必须**在入口预判**，否则评分最高的那张会变成死循环。
+2. **验收脚本的 `EXPECTED_CHECKS` 必须与真实断言数一致**。`pvp_check` 曾经写成 18 却跑出 23，
+   于是「有检查被跳过」被误报成 FAIL。断言总数变化时要同步改常量。
+
+## 用户原话索引（别丢）
+- m04741：「规格里没提到单位能够具有常态特效，自行去搜索 KARDS 的例子（比如德国的豹式坦克 A 型，移到前线敌人断抽一回合）」
+- m34445：16 项总纲（部署特效在单位处/国家特征/测试关卡/卡面一行/元素过少/国家点保留/食物不做伤害/
+  负面条件/牌组配合/AI 流派/画面过渡/攻击特效/特色指令特效/悬浮扣血/元素图标/手牌牌背+指挥点方框/
+  场地 4 槽/研发牌/指向性部署/归类 md+智能体核验/PvP 接口/性能+分辨率/「不要偷懒省事」/识图用 vision）
+- m05969：「另外找一个位置（C:\Users\LD\Desktop\资料\whk\test）做，在已有项目基础上补完（至少把 ui 做出来，能玩 = M4 阶段完成），
+  不要更改主工作区，可以 push 到 github，但标注这是你完成的版本」

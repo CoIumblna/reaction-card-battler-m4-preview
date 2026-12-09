@@ -59,6 +59,36 @@
           "timing": "action"
         }
       ]
+    },
+    "starlight": {
+      "name": "星辉",
+      "effects": [
+        {
+          "kind": "dot",
+          "value": 1.0,
+          "timing": "turn_start"
+        }
+      ]
+    },
+    "thunder_cloud": {
+      "name": "雷暴云",
+      "effects": [
+        {
+          "kind": "dot",
+          "value": 1.0,
+          "timing": "turn_start"
+        }
+      ]
+    },
+    "moon_lattice": {
+      "name": "月笼",
+      "effects": [
+        {
+          "kind": "dot",
+          "value": 1.0,
+          "timing": "turn_start"
+        }
+      ]
     }
   }
 }

@@ -1,28 +1,17 @@
 {
- "_note": "纳塔强攻：低费高攻铺场，阵亡收益越打越凶。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 纳塔 / 盟国 无，盟国卡 0 张上限 12）",
+ "_note": "流派主题：纳塔火群攻：夜魂/战意叠攻，群体火伤扫场后一波推平总部。主国 natlan / 盟国 mondstadt。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
  "name": "圣火燎原",
  "nation": "natlan",
- "ally_nation": "",
+ "ally_nation": "mondstadt",
  "hq": "hq_nat_natlan",
+ "win_condition": "纳塔火群攻：夜魂/战意叠攻，群体火伤扫场后一波推平总部",
  "cards": [
   {
-   "id": "a005",
+   "id": "fire_mage",
    "count": 2
   },
   {
-   "id": "a006",
-   "count": 2
-  },
-  {
-   "id": "a010",
-   "count": 2
-  },
-  {
-   "id": "a036",
-   "count": 2
-  },
-  {
-   "id": "a040",
+   "id": "a052",
    "count": 2
   },
   {
@@ -34,38 +23,6 @@
    "count": 2
   },
   {
-   "id": "a052",
-   "count": 2
-  },
-  {
-   "id": "ao019",
-   "count": 2
-  },
-  {
-   "id": "ao038",
-   "count": 2
-  },
-  {
-   "id": "ao047",
-   "count": 2
-  },
-  {
-   "id": "ao059",
-   "count": 2
-  },
-  {
-   "id": "f02",
-   "count": 1
-  },
-  {
-   "id": "fire_mage",
-   "count": 2
-  },
-  {
-   "id": "fire_tree",
-   "count": 1
-  },
-  {
    "id": "g076",
    "count": 1
   },
@@ -74,28 +31,88 @@
    "count": 1
   },
   {
-   "id": "g078",
-   "count": 1
-  },
-  {
-   "id": "g079",
-   "count": 1
-  },
-  {
-   "id": "g080",
-   "count": 1
-  },
-  {
-   "id": "g081",
+   "id": "a006",
    "count": 2
   },
   {
-   "id": "g082",
+   "id": "a005",
    "count": 2
   },
   {
-   "id": "o060",
+   "id": "o039",
    "count": 2
+  },
+  {
+   "id": "o041",
+   "count": 1
+  },
+  {
+   "id": "ao052",
+   "count": 1
+  },
+  {
+   "id": "ao001",
+   "count": 1
+  },
+  {
+   "id": "ao012",
+   "count": 1
+  },
+  {
+   "id": "ao019",
+   "count": 1
+  },
+  {
+   "id": "ao066",
+   "count": 1
+  },
+  {
+   "id": "o036",
+   "count": 1
+  },
+  {
+   "id": "g009",
+   "count": 2
+  },
+  {
+   "id": "a011",
+   "count": 2
+  },
+  {
+   "id": "a029",
+   "count": 2
+  },
+  {
+   "id": "f02",
+   "count": 2
+  },
+  {
+   "id": "f11",
+   "count": 1
+  },
+  {
+   "id": "dev_natlan",
+   "count": 1
+  },
+  {
+   "id": "nx26",
+   "count": 2
+  },
+  {
+   "id": "nx27",
+   "count": 1
+  },
+  {
+   "id": "nx28",
+   "count": 1
+  },
+  {
+   "id": "nx29",
+   "count": 1
+  },
+  {
+   "id": "nx30",
+   "count": 1
   }
  ]
 }

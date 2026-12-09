@@ -1,28 +1,17 @@
 {
- "_note": "火系快攻，直伤很多。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 纳塔 / 盟国 无，盟国卡 0 张上限 12）",
+ "_note": "流派主题：纯直伤砸总部：放弃场面交换，所有伤害直指总部。主国 natlan / 盟国 无。39 张，单位 8 种，盟国卡 0 张（上限 12）。",
  "name": "火史莱姆的烈焰",
  "nation": "natlan",
  "ally_nation": "",
  "hq": "hq_nat_natlan",
+ "win_condition": "纯直伤砸总部：放弃场面交换，所有伤害直指总部",
  "cards": [
   {
-   "id": "a005",
+   "id": "fire_mage",
    "count": 2
   },
   {
-   "id": "a006",
-   "count": 2
-  },
-  {
-   "id": "a010",
-   "count": 2
-  },
-  {
-   "id": "a036",
-   "count": 2
-  },
-  {
-   "id": "a040",
+   "id": "a052",
    "count": 2
   },
   {
@@ -34,19 +23,23 @@
    "count": 2
   },
   {
-   "id": "a052",
+   "id": "a006",
    "count": 2
   },
   {
-   "id": "ao038",
+   "id": "a005",
    "count": 2
   },
   {
-   "id": "ao047",
-   "count": 2
+   "id": "g080",
+   "count": 1
   },
   {
-   "id": "ao065",
+   "id": "fire_tree",
+   "count": 1
+  },
+  {
+   "id": "ao012",
    "count": 2
   },
   {
@@ -54,48 +47,56 @@
    "count": 2
   },
   {
-   "id": "f25",
-   "count": 1
-  },
-  {
-   "id": "fire_mage",
+   "id": "o039",
    "count": 2
   },
   {
-   "id": "fire_tree",
-   "count": 1
-  },
-  {
-   "id": "g076",
-   "count": 1
-  },
-  {
-   "id": "g077",
-   "count": 1
-  },
-  {
-   "id": "g078",
-   "count": 1
-  },
-  {
-   "id": "g079",
-   "count": 1
-  },
-  {
-   "id": "g080",
-   "count": 1
-  },
-  {
-   "id": "g081",
+   "id": "o041",
    "count": 2
   },
   {
-   "id": "g082",
+   "id": "ao019",
    "count": 2
   },
   {
-   "id": "o060",
+   "id": "ao001",
    "count": 2
+  },
+  {
+   "id": "o036",
+   "count": 2
+  },
+  {
+   "id": "o035",
+   "count": 1
+  },
+  {
+   "id": "ao052",
+   "count": 2
+  },
+  {
+   "id": "ao030",
+   "count": 1
+  },
+  {
+   "id": "f02",
+   "count": 2
+  },
+  {
+   "id": "f11",
+   "count": 1
+  },
+  {
+   "id": "f31",
+   "count": 2
+  },
+  {
+   "id": "dev_natlan",
+   "count": 1
+  },
+  {
+   "id": "nx28",
+   "count": 1
   }
  ]
 }

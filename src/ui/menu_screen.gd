@@ -87,6 +87,15 @@ func _build() -> void:
 	ws.pressed.connect(_on_workshop)
 	col.add_child(ws)
 
+	# 局域网对战入口：进 PvP 大厅（创建房间 / 填 IP 加入）。
+	# 独立场景而不是在战斗界面里开弹窗：联机的连接过程（等对手、超时、
+	# 断线重排查）和单机战斗是两种状态机，混在一起最容易出「AI 抢方向盘」。
+	var pvp_btn := Button.new()
+	pvp_btn.text = UiText.t("menu_pvp")
+	pvp_btn.custom_minimum_size = Vector2(150, 48)
+	pvp_btn.pressed.connect(_on_pvp)
+	col.add_child(pvp_btn)
+
 	var q := Button.new()
 	q.text = UiText.t("menu_quit")
 	q.custom_minimum_size = Vector2(150, 48)
@@ -101,6 +110,11 @@ func _build() -> void:
 ## 用 change_scene 而不是 OS.execute：同一窗口、能直接返回，路径不依赖打包方式。
 func _on_workshop() -> void:
 	get_tree().change_scene_to_file("res://scenes/workshop.tscn")
+
+
+## 局域网对战大厅。
+func _on_pvp() -> void:
+	get_tree().change_scene_to_file("res://scenes/pvp.tscn")
 
 
 func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:

@@ -12,6 +12,7 @@ extends RefCounted
 
 const KW_DIR := "res://assets/ui/kw/"
 const ST_DIR := "res://assets/ui/st/"
+const ELEM_DIR := "res://assets/ui/elem/"
 
 ## 词条 id → 图标文件名。重甲带档位（heavy_armor:2）要剥掉后缀再查。
 const KW_ICON := {
@@ -49,6 +50,17 @@ const ST_ICON := {
 	"skill": "skill",
 }
 
+## 元素 id → 图标文件名（原神风格图标，见 tools/gen_element_icons.py）。
+const ELEM_ICON := {
+	"fire": "fire",
+	"water": "water",
+	"lightning": "lightning",
+	"ice": "ice",
+	"wind": "wind",
+	"geo": "geo",
+	"dendro": "dendro",
+}
+
 static var _cache: Dictionary = {}
 
 
@@ -77,6 +89,13 @@ static func status_icon(st_id: String) -> Texture2D:
 	if not ST_ICON.has(st_id):
 		return null
 	return _tex(ST_DIR + str(ST_ICON[st_id]) + ".png")
+
+
+## 元素图标（原神风格）。unknown / none 返回 null。
+static func element_icon(element: String) -> Texture2D:
+	if not ELEM_ICON.has(element):
+		return null
+	return _tex(ELEM_DIR + str(ELEM_ICON[element]) + ".png")
 
 
 ## 这个词条此刻是否「亮着」。

@@ -69,6 +69,36 @@ func _unit(id: String, hp: int, atk: int, owner: String = "player", kws: Array =
 	return u
 
 
+## 把单位放到该线第一个「真正空着」的格子。
+##
+## 为什么不能写死 board.place(u, "enemy_support", 1)：
+## battle.setup() 之后 begin_first_turn() 会让敌方总部放「空降突袭」，
+## 那一下已经往 enemy_support 的 1 号格塞了「空降兵」。此时再 place 到 1 号格
+## 会返回 false（格子被占），而这个返回值以前没人看 —— 于是测试以为放好了，
+## 实际上单位根本没上场，后续断言全部打空。踩过的两个红：
+##   「稻妻雷罚·壹 对敌方单位造成伤害（10 -> 10）」（雷罚打的是空降兵，不是我们的假人）
+##   「掉烟幕后可以攻击」（要打的烟幕单位压根不在场上）
+func _put(b, u: Unit, line: String) -> bool:
+	for i in range(5):
+		if b.board.unit_at(line, i) == null:
+			var ok: bool = b.board.place(u, line, i)
+			if not ok:
+				print("  [WARN] _put 失败：%s 放不进 %s[%d]" % [u.display_name, line, i])
+			return ok
+	print("  [WARN] _put 失败：%s 线 %s 已满" % [u.display_name, line])
+	return false
+
+
+## 敌方全场（含总部）的总血量。用来断言「aoe / 随机选一个」类效果真的造成了伤害。
+func _enemy_hp_total(b) -> int:
+	var total := 0
+	for l in ["enemy_support", "front", "player_support"]:
+		for u in b.board.units_in(l):
+			if u != null and u.owner == "enemy":
+				total += int(u.hp)
+	return total
+
+
 func _initialize() -> void:
 	print("[七国流派框架自检]")
 	_test_table()
@@ -161,27 +191,38 @@ func _test_charge() -> void:
 # ---------------------------------------------------------------- 阈值结算
 func _test_payoff() -> void:
 	var b = _battle("mondstadt")
-	var hq: Unit = b._hq_of("player")
 	var before: int = (b.hand as Array).size()
-	# 蒙德 3 点 → 疾风：抽 1 + 让一个友军重置行动
+	# 蒙德 3 点 -> 疾风：抽 1 + 让一个友军重置行动
 	b.charge_event("player", "move_front")
 	b.charge_event("player", "recall")
 	b.charge_event("player", "swap_hand")
-	_ok(int(b.nation_charge["player"]) < 3, "到 3 点后阈值被扣掉（剩 %d）" % int(b.nation_charge["player"]))
-	_ok((b.hand as Array).size() >= before, "疾风付了抽牌（手牌 %d → %d）" % [before, (b.hand as Array).size()])
-	# 稻妻 3 点 → 对敌方全体 1 点
+	# 【2026-12-09 用户定稿：国情值不清空】旧语义是结算时扣掉阈值，等于永远
+	# 只有第一档可用；现在国情值只增不减，每个阈值一生只结算一次（nation_claimed）。
+	_ok(int(b.nation_charge["player"]) >= 3,
+		"国情值不清空，结算后仍 >=3（实际 %d）" % int(b.nation_charge["player"]))
+	_ok((b.nation_claimed.get("player", []) as Array).has(3), "3 点档标记为已领取")
+	_ok((b.hand as Array).size() >= before, "疾风付了抽牌（手牌 %d -> %d）" % [before, (b.hand as Array).size()])
+	_ok(int(b.nation_charge["player"]) <= int(b.nation_state("player").get("max", 6)),
+		"国情值被 max_charge 卡住（实际 %d）" % int(b.nation_charge["player"]))
+	# 6 点档是另一个阈值，仍然会结算
+	var b3 = _battle("mondstadt")
+	b3.charge_event("player", "turn_start", 10)
+	# 一次事件只结算一层（_check_payoffs 的 return），所以 3 点档先落地；
+	# 再打一次事件，6 点档才轮到 —— 这是刻意设计的防递归，不是 bug。
+	b3.charge_event("player", "turn_start", 1)
+	_ok((b3.nation_claimed.get("player", []) as Array).has(6), "6 点档也能领到")
+	# 稻妻 3 点 -> 对一个敌方单位造成 1 点伤害。
+	# 断言口径必须是「敌方总血量下降」，不能盯着自己新放的那个假人：
+	# scope=enemy_unit 只要求「场上有敌方单位」，选谁由结算决定 —— 实际它选中了
+	# 剧本开局「空降突袭」召出来的空降兵（排在假人前面）。盯着假人就会误报
+	# 「10 -> 10 没掉血」，而日志里明明写着「雷罚·壹…对空降兵造成 1 点伤害」。
 	var b2 = _battle("inazuma")
 	var foe: Unit = _unit("foe", 10, 2, "enemy")
-	b2.board.place(foe, "enemy_support", 1)
-	if foe != null:
-		var hp0 := foe.hp
-		b2.charge_event("player", "turn_start", 3)
-		_ok(foe.hp < hp0 or foe.hp <= 0, "稻妻雷罚·壹 对敌方单位造成伤害（%d → %d）" % [hp0, foe.hp])
-	else:
-		_ok(false, "找不到敌方单位（棋盘点位异常）")
-
-
-# ---------------------------------------------------------------- 总部两个按键
+	_put(b2, foe, "enemy_support")
+	var hp0 := _enemy_hp_total(b2)
+	b2.charge_event("player", "turn_start", 3)
+	var hp1 := _enemy_hp_total(b2)
+	_ok(hp1 < hp0, "稻妻雷罚·壹 对敌方单位造成伤害（敌方总血 %d -> %d）" % [hp0, hp1])
 func _test_hq_styles() -> void:
 	var b = _battle("mondstadt")
 	b.energy = 10
@@ -228,10 +269,10 @@ func _test_snapshot() -> void:
 func _test_smoke() -> void:
 	var b = _battle("inazuma")
 	var s := _unit("smk", 6, 0, "enemy", ["smokescreen"])
-	b.board.place(s, "enemy_support", 1)
+	_put(b, s, "enemy_support")
 	var atk := _unit("atk", 6, 3, "player")
 	atk.owner = "player"
-	b.board.place(atk, "front", 1)
+	_put(b, atk, "front")
 	_ok(s.smoke, "带 smokescreen 词条的单位进场即在烟幕中")
 	_ok(not b.attack_unit(atk, s), "烟幕中不能被攻击")
 	# 但指令卡能指向它
@@ -258,7 +299,7 @@ func _order_card():
 func _test_bulwark() -> void:
 	var b = _battle("liyue")
 	var u := _unit("bw", 20, 2, "player")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	var atk0: int = b.stat_of(u, "attack")
 	var hp0 := u.hp
 	u.bulwark = 2
@@ -274,7 +315,7 @@ func _test_bulwark() -> void:
 func _test_advocate() -> void:
 	var b = _battle("fontaine")
 	var u := _unit("adv", 20, 2, "player")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	u.advocate = 1
 	var hp0 := u.hp
 	_ok(u.take_damage(9) == 0, "辩护：整次伤害被抵消")
@@ -288,7 +329,7 @@ func _test_seal() -> void:
 	var b = _battle("inazuma")
 	var u := _unit("sealed", 10, 2, "player")
 	u.abilities.append("nat_inazuma_a")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	b.energy = 10
 	b.max_energy = 10
 	u.add_buff(Buff.make("sealed", 1, 1))
@@ -375,7 +416,7 @@ func _test_counter() -> void:
 func _test_resurrect() -> void:
 	var b = _battle("natlan")
 	var u := _unit("fallen", 5, 3, "player")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	u.hp = 0
 	b._remove_unit(u)
 	_ok(b.grave.size() > 0, "阵亡进墓地（%d 条）" % b.grave.size())
@@ -398,7 +439,7 @@ func _test_resurrect() -> void:
 func _test_recall() -> void:
 	var b = _battle("mondstadt")
 	var u := _unit("scout", 4, 2, "player")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	var hand_before: int = b.hand.size()
 	var e := {"kind": "recall", "value": 1, "scope": "friendly_unit", "name": "游击重整"}
 	var ok: bool = b._apply_effect_on_targets(b._hq_of("player"), e, {"target": u}, "游击重整")
@@ -415,7 +456,7 @@ func _test_recall() -> void:
 func _test_bulwark_auto() -> void:
 	var b = _battle("liyue")
 	var u := _unit("guard", 40, 3, "player")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	_ok(u.bulwark == 0, "初始没有重嶂")
 	u.bulwark_enabled = true   # 手工造的单位不会走 _deploy_unit，这个标记要自己给
 	u.take_damage(2)
@@ -432,7 +473,7 @@ func _test_bulwark_auto() -> void:
 	_ok(u.bulwark == 1, "再挨打也还是 1 层（实际 %d）" % u.bulwark)
 	# 护盾吸收的伤害不该计入累计受伤
 	var v := _unit("shielded", 20, 1, "player")
-	b.board.place(v, "player_support", 2)
+	_put(b, v, "player_support")
 	v.shield = 5
 	var before_prog: int = v.bulwark_progress
 	v.take_damage(4)
@@ -447,8 +488,8 @@ func _test_pierce_smoke() -> void:
 	var atk := _unit("raider", 5, 4, "player")
 	var tgt := _unit("hidden", 5, 1, "enemy")
 	# 跨线才能攻击（_line_span_to 要求相邻线或空军），所以攻击者放支援线。
-	b.board.place(atk, "player_support", 1)
-	b.board.place(tgt, "front", 2)
+	_put(b, atk, "player_support")
+	_put(b, tgt, "front")
 	tgt.set_smoke(true)
 	_ok(not b.attack_unit(atk, tgt), "普通单位打不了烟幕单位")
 	atk.keywords.append("pierce_smoke")
@@ -460,7 +501,7 @@ func _test_pierce_smoke() -> void:
 func _test_nightsoul() -> void:
 	var b = _battle("natlan")
 	var u := _unit("warrior", 10, 3, "player")
-	b.board.place(u, "player_support", 1)
+	_put(b, u, "player_support")
 	var atk_before: int = b.stat_of(u, "attack")
 	var e := {"kind": "nightsoul", "value": 1, "scope": "friendly_unit", "name": "夜魂传递"}
 	_ok(b._apply_effect_on_targets(b._hq_of("player"), e, {"target": u}, "夜魂传递"), "夜魂能传递")
@@ -487,8 +528,8 @@ func _test_equip() -> void:
 	var c := _unit("inf2", 5, 2, "player")
 	a.unit_class = "infantry"
 	c.unit_class = "infantry"
-	b.board.place(a, "player_support", 1)
-	b.board.place(c, "player_support", 2)
+	_put(b, a, "player_support")
+	_put(b, c, "player_support")
 	var before: int = b.stat_of(a, "attack")
 	_ok(b.add_equip("player", {"name": "制式装备·步兵", "unit_class": "infantry", "attack": 1, "defense": 0}),
 		"装备能装上")
@@ -506,25 +547,25 @@ func _test_doctrine() -> void:
 	var b = _battle("snezhnaya")
 	var a := _unit("inf1", 5, 2, "player")
 	a.unit_class = "infantry"
-	b.board.place(a, "player_support", 1)
+	_put(b, a, "player_support")
 	var solo: int = b.stat_of(a, "attack")
 	var c := _unit("inf2", 5, 2, "player")
 	c.unit_class = "infantry"
-	b.board.place(c, "player_support", 2)
+	_put(b, c, "player_support")
 	# 门槛 2→3：至冬 23 个步兵，>=2 等于「几乎全场 +1/+1」，平均胜率被顶到 74%。
 	_ok(b.stat_of(a, "attack") == solo, "同兵科只有 2 个时还不生效（%d）" % b.stat_of(a, "attack"))
 	var c2 := _unit("inf3", 5, 2, "player")
 	c2.unit_class = "infantry"
-	b.board.place(c2, "player_support", 3)
+	_put(b, c2, "player_support")
 	_ok(b.stat_of(a, "attack") == solo + 1, "同兵科 ≥3 → 体系作战 +1 攻")
 	# 别的国家不该白拿
 	var b2 = _battle("mondstadt")
 	var d := _unit("inf1", 5, 2, "player")
 	d.unit_class = "infantry"
-	b2.board.place(d, "player_support", 1)
+	_put(b2, d, "player_support")
 	var e2 := _unit("inf2", 5, 2, "player")
 	e2.unit_class = "infantry"
-	b2.board.place(e2, "player_support", 2)
+	_put(b2, e2, "player_support")
 	# 门槛 3：蒙德摆 2 个步兵不该拿到加成（函数本身对别国也为 0）
 	_ok(b2._doctrine_bonus("player", "infantry", "attack") == 0, "别国摆 2 个同兵科也不加成")
 	var mond_base: int = d.attack

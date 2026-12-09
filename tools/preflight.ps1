@@ -28,7 +28,26 @@ $ErrorActionPreference = "Continue"
 
 if ($Godot -eq "") {
     if ($env:GODOT) { $Godot = $env:GODOT }
-    else { $Godot = Join-Path $PSScriptRoot "..\..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" }
+    else {
+        # 【2026-12-10 修】原来写死「往上 4 层」= 资料\，而 Godot 装在 桌面\ —— 差一层，
+        # 于是 tools\preflight.bat 直接报「找不到 Godot」。改成逐层向上找，
+        # 哪一层命中就用哪一层（副本被复制到别的目录也能用），最后才回落到写死路径。
+        $Godot = ""
+        $walk = $PSScriptRoot
+        for ($i = 0; $i -lt 8; $i++) {
+            foreach ($cand in @(
+                (Join-Path $walk "Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"),
+                (Join-Path $walk "Godot_v4.7.2-stable_win64_console.exe")
+            )) {
+                if (-not $Godot -and (Test-Path $cand)) { $Godot = $cand }
+            }
+            if ($Godot) { break }
+            $walk = Join-Path $walk ".."
+        }
+        if (-not $Godot) {
+            $Godot = Join-Path $PSScriptRoot "..\..\..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+        }
+    }
 }
 if ($ProjectRoot -eq "") {
     $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -592,7 +611,10 @@ if (Test-Path $srcCore) {
         foreach ($line in (Get-Content $f.FullName)) {
             $n++
             if ($line.TrimStart().StartsWith("#")) { continue }
-            if ($line -match "\b(Control|Node2D|CanvasItem|Tween|Theme|SceneTree)\b") {
+            # 先剥掉字符串字面量再匹配：AI 策略名就叫 "control"，
+            # 不剥的话 "control" 里的 Control 会被误判成界面类型（假红 13 条）。
+            $code = $line -replace '"[^"]*"', '""' -replace "'[^']*'", "''"
+            if ($code -match "\b(Control|Node2D|CanvasItem|Tween|Theme|SceneTree)\b") {
                 $boundaryBad += ("src/core/{0}:{1} 出现界面类型（core 不许依赖界面）" -f $f.Name, $n)
             }
         }

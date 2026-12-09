@@ -458,7 +458,8 @@ func _refresh_pool() -> void:
 			continue
 		# KARDS 国家限制：卡池里只列主国 + 盟国的卡（老牌组没国家就不筛）
 		var nat := str(c.get("nation", ""))
-		if main != "" and nat != main and nat != ally:
+		# 无国籍卡（nation == "none"）对所有主国都开放
+		if main != "" and nat != "none" and nat != main and nat != ally:
 			continue
 		var id := str(c.get("id", ""))
 		var nm := str(c.get("name", ""))

@@ -19,9 +19,37 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 window/size/viewport_width=1280
 window/size/viewport_height=800
+; 启动时的窗口模式：0=窗口 1=最小化 2=最大化 3=全屏 4=独占全屏。
+; 用户存的「全屏」偏好由 Settings.apply_to_window() 在运行时覆盖它 ——
+; 这里只是「第一次启动、还没有配置」时的默认值。
+window/size/mode=0
+; 【必须为 true】用户要求「窗口大小也做成可调的」。
+; 关掉它就只能靠设置界面里的数字改，鼠标拖窗口边缘会失效。
+window/size/resizable=true
+; 无边框默认关。开启后由设置界面写到运行时，这里只是默认。
+window/size/borderless=false
+; canvas_items + 固定 viewport：改窗口尺寸会等比缩放整个画面，逻辑坐标永远是 1280x800。
+; 所以「分辨率缩放」改的是窗口物理像素，不用动 viewport。
 window/stretch/mode="canvas_items"
+; keep = 保持 8:5 不变形，多出来的边留黑。
+window/stretch/aspect="keep"
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+; 2D 抗锯齿显式关掉：本作是卡牌界面（大量贴图 + 文字），MSAA 对 2D 几乎没有收益，
+; 但在 4K 窗口下会按倍数放填充率开销。留成 0 让低端机也能开 2560x1600。
+anti_aliasing/quality/msaa_2d=0
+anti_aliasing/quality/screen_space_aa=0
+; 这个游戏没有 3D，关掉无关的渲染阶段。
+environment/defaults/default_clear_color=Color(0.05, 0.06, 0.08, 1)
+
+[pvp]
+
+; 局域网对战（ENet/UDP 直连）的默认参数。
+; 这不是引擎内置段，是本项目的约定：NetLink.configured_port() 会读它。
+; 两端端口必须一致；房主的防火墙要放行这个 UDP 端口。
+default_port=8910
+; 房主最多同时接受几个客户端。一局只用 1 个，多留两个位给观战/调试。
+max_clients=3

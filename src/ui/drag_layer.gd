@@ -29,18 +29,51 @@ var _tint: Color = ARROW_COLOR
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# 层级：压过棋盘和手牌，但**低于被拖动的那张卡**（hand_view 里给它 60）。
 	# 用 z_index 而不是调整 add_child 顺序：树序只能整体压过 hand_view，
 	# 那样箭头会盖住正在拖的卡（看着像卡被划了一刀）。
 	# 层级：比正在拖的那张卡（hand_view 给 60）更高，箭头头部才不会被卡盖住。
 	# 起点已经改成卡的下沿（见 hand_view._card_bottom_global），不会穿过卡面。
 	z_index = 70
-	# 【必须显式铺满】set_anchors_preset 只写 anchors/offsets，
-	# 而 _ready 跑的时候父节点可能还没定尺寸，size 会停在 (0,0)。
-	# 之后 anchors 不会自动把它拉回来 —— 箭头照画，但全被裁在 0x0 里看不见。
-	# （踩过：箭头层 visible=true、is_active=true、draw 也在跑，就是屏幕上没东西。）
-	set_deferred("size", get_parent_area_size())
+	# 【锚点故意四边全 0（相等），尺寸由 _fit_size() 显式给】——和 fx_layer 同一套做法。
+	# 之前是 set_anchors_preset(PRESET_FULL_RECT) + set_deferred("size", ...)：
+	#   1) _ready 跑的时候父节点还没定尺寸，anchors 不会把 size 拉回来 → 曾停在 (0,0)，
+	#      箭头照画但全被裁在 0x0 里，屏幕上什么都看不见；
+	#   2) 「四边锚点不等 + 再写 size」正是引擎那句 WARNING 的触发条件
+	#      （Nodes with non-equal opposite anchors will have their size overridden after _ready()），
+	#      fx_smoke 里一直刷。
+	# 锚点全 0 + 显式写 size 两者都不会发生，尺寸靠 viewport.size_changed 跟随改分辨率。
+	anchor_left = 0.0
+	anchor_top = 0.0
+	anchor_right = 0.0
+	anchor_bottom = 0.0
+	offset_left = 0.0
+	offset_top = 0.0
+	offset_right = 0.0
+	offset_bottom = 0.0
+	# 推迟到 idle：_ready 里父节点可能还没布局完，get_parent_area_size() 会拿到 0。
+	set_deferred("size", _target_size())
+	if not get_viewport().size_changed.is_connected(_fit_size):
+		get_viewport().size_changed.connect(_fit_size)
+
+
+## 这一层该多大：优先父区域，拿不到（父节点还没布局 / 本身 0×0）再退回视口矩形。
+func _target_size() -> Vector2:
+	var want := get_parent_area_size()
+	if want.x <= 1.0 or want.y <= 1.0:
+		want = get_viewport_rect().size
+	return want
+
+
+## 铺满父区域。锚点全 0，所以 offset 写多少 size 就是多少；
+## 同时显式写一版 size，保证 headless / 父节点未布局时调用完立刻是目标尺寸。
+func _fit_size() -> void:
+	var want := _target_size()
+	offset_left = 0.0
+	offset_top = 0.0
+	offset_right = want.x
+	offset_bottom = want.y
+	size = want
 
 
 func begin(from: Vector2, skill: bool = false) -> void:

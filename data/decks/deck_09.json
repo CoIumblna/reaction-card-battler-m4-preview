@@ -1,84 +1,69 @@
 {
- "_note": "璃月+枫丹双防守：最厚的盾配最厚的奶，专治快攻。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 璃月 / 盟国 枫丹，盟国卡 10 张上限 12）",
+ "_note": "流派主题：岩水结晶守转攻：先靠护盾与减伤站住，再抽干敌方元素附着反打。主国 liyue / 盟国 fontaine。39 张，单位 9 种，盟国卡 9 张（上限 12）。",
  "name": "岩水守望",
  "nation": "liyue",
  "ally_nation": "fontaine",
  "hq": "hq_nat_liyue",
+ "win_condition": "岩水结晶守转攻：先靠护盾与减伤站住，再抽干敌方元素附着反打",
  "cards": [
   {
-   "id": "a049",
+   "id": "a051",
    "count": 2
-  },
-  {
-   "id": "a058",
-   "count": 2
-  },
-  {
-   "id": "a060",
-   "count": 2
-  },
-  {
-   "id": "a061",
-   "count": 2
-  },
-  {
-   "id": "ao100",
-   "count": 1
-  },
-  {
-   "id": "artillery",
-   "count": 2
-  },
-  {
-   "id": "f22",
-   "count": 1
-  },
-  {
-   "id": "g020",
-   "count": 1
   },
   {
    "id": "g022",
    "count": 1
   },
   {
-   "id": "g023",
+   "id": "ret",
    "count": 1
   },
   {
-   "id": "g025",
-   "count": 1
+   "id": "a060",
+   "count": 2
   },
   {
-   "id": "g026",
-   "count": 1
-  },
-  {
-   "id": "g027",
-   "count": 1
-  },
-  {
-   "id": "g028",
-   "count": 1
+   "id": "a049",
+   "count": 2
   },
   {
    "id": "g030",
    "count": 2
   },
   {
-   "id": "g032",
+   "id": "a027",
    "count": 2
   },
   {
-   "id": "g036",
-   "count": 1
-  },
-  {
-   "id": "guarder",
+   "id": "a031",
    "count": 2
   },
   {
-   "id": "o005",
+   "id": "a041",
+   "count": 2
+  },
+  {
+   "id": "ao011",
+   "count": 2
+  },
+  {
+   "id": "ao109",
+   "count": 2
+  },
+  {
+   "id": "ao388",
+   "count": 2
+  },
+  {
+   "id": "ao283",
+   "count": 2
+  },
+  {
+   "id": "ao165",
+   "count": 2
+  },
+  {
+   "id": "o017",
    "count": 2
   },
   {
@@ -86,24 +71,32 @@
    "count": 2
   },
   {
-   "id": "o063",
-   "count": 2
-  },
-  {
-   "id": "ret",
+   "id": "ao204",
    "count": 1
   },
   {
-   "id": "s004",
+   "id": "ao239",
+   "count": 1
+  },
+  {
+   "id": "ao342",
+   "count": 1
+  },
+  {
+   "id": "f23",
    "count": 2
   },
   {
-   "id": "s005",
+   "id": "dev_liyue",
+   "count": 1
+  },
+  {
+   "id": "nx09",
    "count": 2
   },
   {
-   "id": "tank",
-   "count": 2
+   "id": "nx10",
+   "count": 1
   }
  ]
 }

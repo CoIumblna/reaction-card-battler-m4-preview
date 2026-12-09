@@ -1,7 +1,7 @@
 extends SceneTree
 ## 真实界面路径验证指向性部署：挂 battle.tscn → 塞一张指向部署卡 → 走 _play → 检查进入等待态 → 点目标结算。
 
-const EXPECTED_CHECKS := 7
+const EXPECTED_CHECKS := 10
 var checks := 0
 var fails := 0
 var _scene = null
@@ -43,17 +43,27 @@ func _initialize() -> void:
 		_finish()
 		return
 
-	# 放一个敌人上场做目标
-	var foes: Array = _battle.get("enemies")
-	var foe: Unit = foes[0] if foes.size() > 0 else null
-	if foe != null:
-		_battle.board.place(foe, "enemy_support", 1)
-
 	# 走真实 _play 路径
 	_scene.call("_play", pick, null)
 	await process_frame
 	_ok(bool(_scene.get("_deploy_pending")), "[4] 部署后 UI 进入「点目标」状态")
 	_ok(bool(_battle.call("has_pending_deploy")), "[4b] core 有 pending")
+
+	# 【为什么不用 self.enemies[0]】enemies 里存的是「敌方化身」（不会被打死的那个壳），
+	# 它**不在棋盘上**，不是合法目标 —— 真正的目标必须从 pending_deploy_targets() 取。
+	# 旧版这里拿化身点，必然 resolve 失败，误报成「点目标后等待态没结束」。
+	var targets: Array = _battle.call("pending_deploy_targets")
+	_ok(not targets.is_empty(), "[4c] 有合法目标（%d 个）" % targets.size())
+	var foe: Unit = targets[0] if not targets.is_empty() else null
+
+	# 【A2 红线】箭头起点必须是**刚部署的那个单位**，不是总部、不是屏幕中央。
+	var src_unit: Unit = (_battle.get("pending_deploy") as Dictionary).get("unit")
+	var sheet: Dictionary = _battle.call("snapshot")
+	var want: Vector2 = _scene.get("_board_view").call("unit_center", src_unit, sheet.get("lines", {}))
+	var arrow = _scene.get("_drag_layer")
+	var from: Vector2 = arrow.get("_from") if arrow != null else Vector2.ZERO
+	_ok(want != Vector2.ZERO, "[4d] 新单位已排进棋盘（能取到坐标）")
+	_ok(from.distance_to(want) < 1.0, "[4e] 红箭头从新单位引出（from=%s want=%s）" % [from, want])
 
 	# 点目标（真实回调）
 	if foe != null:

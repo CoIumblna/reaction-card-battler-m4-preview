@@ -1,5 +1,5 @@
 ﻿{
- "_note": "敌人 / 关卡表。hp = 敌方总部防御力，attack = 敌方总部攻击力（总部也能攻击）。deck = 该关卡使用哪套牌组，hq = 该关卡的总部卡 id（必须是 nation 的专属总部），nation = 该关卡的主国（决定牌组与总部的国家归属，KARDS 式国家限制）。 难度靠牌组与免疫体现，血量只做小幅区分（20/22/24），不让玩家开局就欠一截。",
+ "_note": "敌人 / 关卡表。hp = 敌方总部防御力，attack = 敌方总部攻击力（总部也能攻击）。deck = 该关卡使用哪套牌组，hq = 该关卡的总部卡 id（必须是 nation 的专属总部），nation = 该关卡的主国（决定牌组与总部的国家归属，KARDS 式国家限制）。 难度靠牌组与免疫体现，血量只做小幅区分（20/22/24），不让玩家开局就欠一截。 ai_profile = 该关卡 AI 的流派（aggressive/midrange/control/combo/reactive），缺省时由 AIBrain 按卡组特征推断。",
  "enemies": [
   {
    "id": "slime",
@@ -11,7 +11,8 @@
    "hq": "hq_nat_mondstadt",
    "desc": "最基础的对手。均衡的杂牌军，适合第一次交手。",
    "level": "新手",
-   "nation": "mondstadt"
+   "nation": "mondstadt",
+   "ai_profile": "midrange"
   },
   {
    "id": "fire_slime",
@@ -25,8 +26,18 @@
    "hq": "hq_nat_natlan",
    "desc": "免疫火元素，带烈焰快攻牌组。别用火球砸它。",
    "level": "进阶",
-   "nation": "natlan"
+   "nation": "natlan",
+   "ai_profile": "aggressive"
   },
-  { "id": "golem", "name": "岩傀儡", "hp": 24, "attack": 6, "immunities": ["geo"] }
+  {
+   "id": "golem",
+   "name": "岩傀儡",
+   "hp": 24,
+   "attack": 6,
+   "immunities": [
+    "geo"
+   ],
+   "ai_profile": "control"
+  }
  ]
 }

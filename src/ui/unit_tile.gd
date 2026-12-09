@@ -32,6 +32,10 @@ const COST_BADGE := 20.0
 const STAT_W := 34.0
 const STAT_H := 26.0
 ## 侧面图标
+## 元素附着图标尺寸与间距（原神图标，卡面下沿居中排布）
+const AURA_ICON := 18.0
+const AURA_GAP := 3.0
+
 const ICON := 15.0
 const ICON_GAP := 2.0
 
@@ -182,7 +186,7 @@ func _init() -> void:
 
 	# ---- 元素附着色块
 	_aura_row = HBoxContainer.new()
-	_aura_row.add_theme_constant_override("separation", 2)
+	_aura_row.add_theme_constant_override("separation", int(AURA_GAP))
 	_aura_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_aura_row)
 
@@ -343,29 +347,57 @@ func _apply_frame(u: Unit) -> void:
 		_flat.set_border_width_all(1)
 
 
-## 元素附着：底部一排元素色小方块（每槽一个）
+## 元素附着：卡面**下方居中**排一排原神元素图标（每槽一个）。
+##
+## 用户原话：「元素附着要有对应元素的图标……放置在卡牌下方中间位置」。
+## 之前是 7x7 的纯色小方块，贴在卡图区左下角 —— 既看不出是哪个元素，
+## 位置又和左下角的「已移动/已攻击」角标挤在一起。
+## 现在改成 18px 的原神风格图标（assets/ui/elem/，见 tools/gen_element_icons.py），
+## 横向居中、贴在卡图区的下沿。图标带描边阴影，浅色卡面上也看得清。
 func _draw_aura_row(u: Unit) -> void:
 	for c in _aura_row.get_children():
 		c.queue_free()
 	if u.auras.is_empty():
 		_aura_row.visible = false
 		return
-	_aura_row.visible = true
+	var shown := 0
 	for a in u.auras:
 		var el := str(a.get("element", ""))
 		if el == "" or el == "none":
 			continue
-		var dot := Panel.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = UiTheme.element_color(el)
-		sb.set_corner_radius_all(2)
-		sb.set_border_width_all(1)
-		sb.border_color = Color(0, 0, 0, 0.65)
-		dot.add_theme_stylebox_override("panel", sb)
-		dot.custom_minimum_size = Vector2(7, 7)
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dot.tooltip_text = "%s %.1f" % [Element.display_name(el), float(a.get("amount", 0.0))]
-		_aura_row.add_child(dot)
+		var tex := IconLib.element_icon(el)
+		var node: Control
+		if tex != null:
+			var tr := TextureRect.new()
+			tr.texture = tex
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.custom_minimum_size = Vector2(AURA_ICON, AURA_ICON)
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			node = tr
+		else:
+			# 图标缺失时的保底：还是色块，但做成圆点（不至于变成方角方块）
+			var dot := Panel.new()
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = UiTheme.element_color(el)
+			sb.set_corner_radius_all(int(AURA_ICON * 0.5))
+			sb.set_border_width_all(1)
+			sb.border_color = Color(0, 0, 0, 0.65)
+			dot.add_theme_stylebox_override("panel", sb)
+			dot.custom_minimum_size = Vector2(AURA_ICON, AURA_ICON)
+			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			node = dot
+		# 附着量 > 1 表示强附着：多画一圈亮边，和普通附着区分开
+		if float(a.get("amount", 0.0)) > 1.0:
+			node.modulate = Color(1.22, 1.22, 1.22, 1.0)
+		node.tooltip_text = "%s %.1f" % [Element.display_name(el), float(a.get("amount", 0.0))]
+		_aura_row.add_child(node)
+		shown += 1
+	_aura_row.visible = shown > 0
+	# 居中：HBoxContainer 的宽度由子节点决定，手动摆到中间
+	if shown > 0:
+		var w := float(shown) * AURA_ICON + float(maxi(0, shown - 1)) * AURA_GAP
+		_aura_row.position = Vector2((size.x - w) * 0.5, R_ART.size.y * size.y - AURA_ICON - 3.0)
 
 
 ## 右侧图标列：词条（亮/暗看是否生效）+ 护盾 + buff + 主动技能。
@@ -464,8 +496,7 @@ func _layout_overlays() -> void:
 	# 右侧图标列贴着卡图区右边缘
 	_side.position = Vector2(maxf(0.0, w - ICON - 3.0), COST_BADGE + 6.0)
 
-	# 元素附着色块贴着卡图区底部左侧（避开行动标记）
-	_aura_row.position = Vector2(6.0, R_ART.size.y * h - 13.0)
+	# 元素附着图标的位置由 _draw_aura_row 自己算（要横向居中），这里不再钉死。
 
 	# 行动标记：卡图区左下角，纵向并排
 	var my: float = R_ART.size.y * h - 20.0

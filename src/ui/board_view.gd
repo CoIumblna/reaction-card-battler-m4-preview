@@ -187,6 +187,12 @@ func _band_style(line: String, hot: bool = false) -> StyleBox:
 
 ## 哪些单位的主动技能这回合还能放。battle_screen 每帧算好灌进来，
 ## 因为这需要全局能量 + 本回合已用记录，单位自己不知道。
+## 每个 tile 上一次显示的是哪个单位 —— 用来区分「新上场的牌」和「本来就在的牌」。
+## 新牌直接落到目标位（下落动画由 fx_layer.card_drop 负责），老牌则缓动滑过去。
+var _tile_unit: Dictionary = {}
+## 正在被 Tween 移动的 tile 及其目标 x（避免每帧重启 Tween 导致抖动）。
+var _slide_target: Dictionary = {}
+
 var _deploy_hint: Dictionary = {}   # {"line": String, "index": int, "shifts": {unit: dx}}
 const HINT_SHIFT := 10.0            # 邻位让位的水平偏移量
 
@@ -199,6 +205,34 @@ func set_deploy_hint(hint: Dictionary) -> void:
 
 func set_skill_ready(units: Array) -> void:
 	_skill_ready = units
+
+
+## 【A4 缓动补位】把一个已有的单位牌滑到新位置，而不是瞬移。
+##
+## 用户原话：「单位死亡、移动、部署时，应该有一个缓慢的过渡，把空位补齐并居中」。
+## 之前 _render_line 每帧直接写 t.position，前排队友一死，后面的牌会「啪」地
+## 跳到新位置 —— 看起来像棋盘在闪。
+##
+## 三种情况：
+##   · was_known == false  → 新上场的牌，直接落位（下落动画在 fx_layer 播，不在这里抢）
+##   · 目标 x 与当前 x 相差 < 0.5px → 不动（避免每帧重启 Tween 造成微抖）
+##   · 其余 → Tween 0.18s 滑到目标（TRANS_CUBIC / EASE_OUT，收尾不弹）
+func _slide_to(t: Control, target: Vector2, was_known: bool) -> void:
+	if not was_known:
+		t.position = target
+		_slide_target[t] = target.x
+		return
+	if absf(_slide_target.get(t, -99999.0) - target.x) < 0.5:
+		return
+	_slide_target[t] = target.x
+	if absf(t.position.x - target.x) < 0.5 and absf(t.position.y - target.y) < 0.5:
+		t.position = target
+		return
+	var tw := create_tween()
+	tw.set_meta("bv_slide", true)
+	tw.set_parallel(true)
+	tw.tween_property(t, "position:x", target.x, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(t, "position:y", target.y, 0.14)
 
 
 ## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
@@ -263,7 +297,11 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		# lane 为了放大命中区向上多伸了 LANE_PAD，子节点坐标是相对 lane 的，
 		# 所以这里必须补回 LANE_PAD，否则整排单位会比底带**高出 30px**
 		# （用户报的「卡牌单位整体偏上、和桌布背景没对齐」就是这个）。
-		t.position = Vector2(r.position.x + _tile_x_off(), LANE_PAD)
+		# 先判断「这张 tile 上一次是不是同一个单位」，再滑位 ——
+		# 新上场的牌不该缓动（它是从手牌飞过来的，缓动会看起来像从隔壁挪过来）。
+		var was_known: bool = _tile_unit.get(t) == u
+		_tile_unit[t] = u
+		_slide_to(t, Vector2(r.position.x + _tile_x_off(), LANE_PAD), was_known)
 		t.size = r.size
 		t.custom_minimum_size = r.size
 		var marks: Array = _layout.action_marks(u)
@@ -278,6 +316,11 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		if not _deploy_hint.is_empty() and str(_deploy_hint.get("line", "")) == line:
 			var shifts: Dictionary = _deploy_hint.get("shifts", {})
 			var dx: float = float(shifts.get(u, 0.0))
+			# 让位提示是「每帧跟着鼠标变」的实时偏移，必须压过补位缓动：
+			# 否则正在滑动的牌会被 Tween 拉回去，出现「牌在抖」。
+			for tw in t.get_tree().get_processed_tweens():
+				if tw.is_running() and tw.get_meta("bv_slide", false):
+					tw.kill()
 			t.position = Vector2(t.position.x + dx, t.position.y)  # y 已含 LANE_PAD
 		t.set("selected", u == _sel)
 		if _attack_set.has(u):
@@ -582,6 +625,38 @@ func unit_center(unit: Unit, lines: Dictionary) -> Vector2:
 			var lane: Control = _lanes[str(line)]
 			var rr: Rect2 = rects[i]
 			return lane.global_position + rr.position + rr.size * 0.5
+	return Vector2.ZERO
+
+
+## 【按快照算】某个单位将会出现的全局中心，**不依赖 _order 是否已刷新**。
+##
+## 为什么必须有这个：battle_screen 的顺序是「拍 before → core 改数据 → 拍 after →
+## 播动画 → 最后才 _refresh()」。播动画那一刻 board_view 还没渲染过新单位，
+## `_order` 里没有它，`unit_center()` 只能返回 ZERO —— 调用方兜底成 (640,400)，
+## 那个点正好落在**我方支援线（总部那一行）**上，于是「部署特效全在我方总部上炸」。
+## 这里改用 after 快照的 `order` 表 + 纯布局公式算坐标，与渲染无关。
+##
+## 支援线第 0 张恒为 HQ（与 _render_line 的 off 口径一致），所以要 +1 跳过它。
+func unit_center_sheet(sheet: Dictionary, unit: Unit) -> Vector2:
+	if unit == null:
+		return Vector2.ZERO
+	for line in _layout.line_order():
+		var line_s := str(line)
+		var arr: Array = _layout.order_of(sheet, line_s)
+		var i := arr.find(unit)
+		if i == -1:
+			continue
+		var lane: Control = _lanes.get(line_s, null)
+		if lane == null:
+			return Vector2.ZERO
+		# 支援线：HQ 占第 0 位，单位从第 1 位开始（与 _render_line 一致）
+		var off: int = 1 if _layout.is_support(line_s) else 0
+		var rects: Array = _layout.row_rects(line_s, arr.size())
+		var ri: int = i + off
+		if ri >= rects.size():
+			return Vector2.ZERO
+		var r: Rect2 = rects[ri]
+		return lane.global_position + Vector2(r.position.x + _tile_x_off(), LANE_PAD) + r.size * 0.5
 	return Vector2.ZERO
 
 

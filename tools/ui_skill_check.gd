@@ -82,9 +82,23 @@ func _try_one(c: Card, eid: String) -> String:
 	b.hand.append(card)
 	_scene.call("_refresh")
 	# 找一个空位部署
-	var u: Unit = b.call("_deploy_unit", card, "player")
-	if u == null:
+	# 【签名变了】_deploy_unit 返回 bool（成功/失败），不再返回 Unit。
+	# 老写法 `var u: Unit = b.call("_deploy_unit", ...)` 会把 true/false 塞进 Unit 变量，
+	# 报 "Trying to assign a non-object value to a variable of type 'unit.gd'"。
+	# 单位要从棋盘上按 id 找回来。
+	var ok: bool = b.call("_deploy_unit", card, "player")
+	if not ok:
 		return "部署失败（费用 %d / 能量 %d）" % [int(card.cost), int(b.energy)]
+	var u: Unit = null
+	for line in Board.LINES:
+		for x in b.board.units_in(line):
+			if x != null and x.owner == "player" and not x.is_hq and str(x.id) == str(card.id):
+				u = x
+				break
+		if u != null:
+			break
+	if u == null:
+		return "部署成功但棋盘上找不到该单位"
 	_scene.call("_refresh")
 	await process_frame
 
@@ -110,6 +124,12 @@ func _try_one(c: Card, eid: String) -> String:
 						break
 				if tgt != null:
 					break
+			# 【自己也是合法友方目标】core 的 _scope_ok("friendly_unit") 只判 owner，
+			# 不排除施法者本人 —— 很多技能（刻晴/嘉明/基尼奇/魈）就是「强化自己」。
+			# 旧测试强制找「别的友军」，场上只有自己时报「找不到合法目标」，
+			# 误判成界面放不出技能。
+			if tgt == null:
+				tgt = u
 		if tgt == null:
 			return "找不到合法目标（scope=%s）" % scope
 
@@ -128,8 +148,8 @@ func _try_one(c: Card, eid: String) -> String:
 	await process_frame
 	var used1: int = ((_scene.get("battle").get("active_used") as Dictionary).get("player", []) as Array).size()
 	if used1 == used0:
-		return "松手后技能没结算（落点合法=%s，能量 %d，费用 %d）" % [
-			str(valid), int(_scene.get("battle").get("energy")), int(e.get("cost", 0))]
+		return "松手后技能没结算（%s / %s / 落点合法=%s，能量 %d，费用 %d）" % [
+			str(card.id), str(card.display_name), str(valid), int(_scene.get("battle").get("energy")), int(e.get("cost", 0))]
 	return ""
 
 

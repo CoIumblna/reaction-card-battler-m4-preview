@@ -1255,7 +1255,8 @@ static func validate_deck(deck_name: String, hq: String, lines: Array,
 		# 国家限制
 		if main_nation != "":
 			var nat := str(card.get("nation", ""))
-			if nat != main_nation and nat != ally_nation:
+			# 无国籍卡任何国家都能带（同 data_loader 的规则，两边必须一致）
+			if nat != "none" and nat != main_nation and nat != ally_nation:
 				errs.append("%s 属于%s，不在主国%s/盟国%s里" % [
 					str(card.get("name", id)), nation_name(nat),
 					nation_name(main_nation),

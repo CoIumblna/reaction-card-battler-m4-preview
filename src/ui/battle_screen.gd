@@ -64,6 +64,10 @@ var _cast_title: Label
 var _cast_side: Label       # 「我方打出 / 敌方打出」醒目条
 var _cast_text: Label
 var _cast_timer: float = 0.0
+
+# ---- KARDS 式 HUD（敌方手牌牌背 / 双方指挥点方框 / 场地牌展示区）
+var _hud: Control = null
+var _field_zone: Control = null
 var _last_p_discard: int = -1
 var _last_e_discard: int = -1
 
@@ -83,13 +87,18 @@ const HAND_H := 252.0
 ## 指令卡展示窗。左栏 = 0..BOARD_X，被三块占用：
 ##   敌方场地(62..154) / 展示窗(160..456) / 我方场地(462..540)
 ## 之前展示窗 y=132 且只有裸 Control，说明文字直接溢出到棋盘上、还压住场地栏。
-const CAST_X := 6.0
-const CAST_Y := 160.0
-const CAST_W := 176.0
-## 卡在窗内缩到 148 宽（176 留左右各 14 的边），高度 148*1.5=222
-## 窗高 = 标题26 + 卡222 + 间距6 + 说明62 + 底边8 = 324
-const CAST_CARD_W := 148.0
-const CAST_H := 344.0
+## 【2026-12-09 重排】展示窗从左侧移到**右侧战报下方**：
+## 左栏现在要留给「场地牌展示区」（用户 A10 要求场地牌在战斗区域左侧单开一区），
+## 两者原本都在 x 0..280、y 160..500，会整块叠在一起。
+## 右栏空间：战报 x1012..1264 / y58..254（高度已从 268 收到 196），
+## 展示窗放在它下面 y262..542，与手牌区（y548 起）不冲突。
+const CAST_X := 1012.0
+const CAST_Y := 262.0
+const CAST_W := 252.0
+## 卡在窗内缩到 132 宽（252 留边），高 198
+## 窗高 = 标题 20 + 敌我条 18 + 卡 198 + 间距 6 + 说明 34 + 底边 4 = 280
+const CAST_CARD_W := 132.0
+const CAST_H := 280.0
 const CAST_SECONDS := 2.6
 var _end_btn: Button
 var _mulligan_btn: Button
@@ -102,6 +111,8 @@ var _await_style: String = ""
 ## 反制席（枫丹）：顶栏一个小标签「反制 1/3」，点开看已发动的是哪几张。
 ## 用户定稿：发动不给任何提示，所以敌方那一侧**不显示任何东西**。
 var _counter_label: Label
+## 国情/流派/知识池/反制 的容器（从顶栏搬到左栏，给敌方手牌腾顶部中央）。
+var _nation_box: VBoxContainer
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
@@ -303,25 +314,18 @@ func _build() -> void:
 	row.add_child(_energy_label)
 	_hq_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
 	row.add_child(_hq_label)
-	# 国情点数条（「蒙德·自由 3/6」）与两个流派按键。
-	# 用户拍板：流派打法「直接通过总部来释放技能，给总部 ui 加两个特殊按键」。
-	_counter_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	row.add_child(_counter_label)
-
-	_nation_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	row.add_child(_nation_label)
-
-	_style_a_btn = Button.new()
-	_style_a_btn.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
-	_style_a_btn.pressed.connect(_on_style_a)
-	_style_a_btn.mouse_entered.connect(_on_style_hover.bind(_style_a_btn))
-	row.add_child(_style_a_btn)
-
-	_style_b_btn = Button.new()
-	_style_b_btn.add_theme_font_size_override("font_size", UiTheme.FONT_MD)
-	_style_b_btn.pressed.connect(_on_style_b)
-	_style_b_btn.mouse_entered.connect(_on_style_hover.bind(_style_b_btn))
-	row.add_child(_style_b_btn)
+	# 【顶栏中央必须留空】KARDS 的敌方手牌是「一排从屏幕顶边探出的牌背」，
+	# 位置在画面顶部中央。1280 宽的顶栏里，左簇（回合/能量/总部）到 x≈398 结束，
+	# 右簇（牌库/弃牌/确认换牌/结束回合/返回）从 x≈790 起，
+	# 中间 398..790 这段 392px 就是给敌方手牌用的（HudPanels.HAND_RECT）。
+	# 所以「国情点数 / 流派 A/B / 知识池 / 反制」这几个**曾经挤在这里**的控件
+	# 全部搬到右栏 _nation_box（见下方「战报」之后），否则手牌没地方放。
+	# 用 spacer 把左右两簇挤到两端：左簇靠左、右簇靠右，中间自然空出来。
+	# 注意 spacer 必须放在**左簇最后一个控件之后**（hq_label 后面），
+	# 且右簇的控件顺序要跟原来一致（牌库→弃牌→…→返回）。
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
 
 	_deck_label = Button.new()
 	_deck_label.flat = true
@@ -344,10 +348,6 @@ func _build() -> void:
 	_discard_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
 	_discard_label.pressed.connect(_on_discard_pressed)
 	row.add_child(_discard_label)
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
 
 	_mulligan_btn = Button.new()
 	_mulligan_btn.text = U("battle_mulligan_confirm")
@@ -373,6 +373,15 @@ func _build() -> void:
 	# 阵线底带向左出血到画面左沿（board_view 本身在 BOARD_X，局部 -BOARD_X 即屏幕 0）
 	_board_view.set("_band_bleed", BOARD_X)
 	add_child(_board_view)
+
+	# ---- KARDS 式 HUD：敌方手牌牌背 + 双方指挥点方框。
+	# 组件自包含（不认识 Battle），数据每帧由 _refresh 灌进去。
+	_hud = load("res://src/ui/hud_panels.gd").new()
+	add_child(_hud)
+	# ---- 场地牌展示区（左侧 2x2 正方形四槽，只贴成品卡面）
+	_field_zone = load("res://src/ui/field_zone.gd").new()
+	_hud.call("set_field_zone", _field_zone)
+	_field_zone.connect("card_clicked", _on_field_card_clicked)
 	_board_view.lane_clicked.connect(_on_lane_clicked)
 	_board_view.unit_clicked.connect(_on_unit_clicked)
 	_board_view.unit_right_clicked.connect(_on_unit_right_clicked)
@@ -402,7 +411,7 @@ func _build() -> void:
 
 	_cast_title = UiTheme.label("", UiTheme.FONT_MD, UiTheme.ACCENT)
 	_cast_title.position = Vector2(0, 0)
-	_cast_title.size = Vector2(CAST_W, 22)
+	_cast_title.size = Vector2(CAST_W, 20)
 	_cast_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cast_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_title)
@@ -410,21 +419,21 @@ func _build() -> void:
 	# 「我方打出 / 敌方打出」醒目条：KARDS 里双方指令都会在画面侧边竖起来，
 	# 必须一眼看出是谁打的。放在标题下、卡面上方，底色区分敌我。
 	_cast_side = UiTheme.label("", UiTheme.FONT_SM, Color.WHITE)
-	_cast_side.position = Vector2(0, 22)
-	_cast_side.size = Vector2(CAST_W, 20)
+	_cast_side.position = Vector2(0, 20)
+	_cast_side.size = Vector2(CAST_W, 18)
 	_cast_side.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cast_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_side)
 
 	_cast_card = CardView.new()
-	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 44)
+	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 40)
 	_cast_card.scale = Vector2.ONE * (CAST_CARD_W / float(CardView.CARD_W))
 	_cast_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_card)
 
 	_cast_text = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
-	_cast_text.position = Vector2(8, 44.0 + CAST_CARD_W * 1.5 + 6.0)
-	_cast_text.size = Vector2(CAST_W - 16.0, 58)
+	_cast_text.position = Vector2(8, 40.0 + CAST_CARD_W * 1.5 + 6.0)
+	_cast_text.size = Vector2(CAST_W - 16.0, CAST_H - (40.0 + CAST_CARD_W * 1.5) - 10.0)
 	_cast_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_cast_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_text)
@@ -433,7 +442,8 @@ func _build() -> void:
 	_log_panel = PanelContainer.new()
 	_log_panel.add_theme_stylebox_override("panel", UiTheme.paper_box(Color(1, 1, 1, 1), 6))
 	_log_panel.position = Vector2(LOG_X, 58.0)
-	_log_panel.size = Vector2(LOG_W, 268)
+	# 高度从 268 收到 196：给下方的指令展示窗腾位置（见 CAST_Y 注释）。
+	_log_panel.size = Vector2(LOG_W, 196)
 	add_child(_log_panel)
 
 	var log_col := VBoxContainer.new()
@@ -462,16 +472,66 @@ func _build() -> void:
 
 	# ---- 场地栏：贴在棋盘左边缘，各自一条（敌上我下）----
 	_field_enemy = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_field_enemy.position = Vector2(6.0, 62.0)
-	_field_enemy.size = Vector2(CAST_W, 92.0)
+	# 敌方场地/装备：左栏在 y88..172 是敌方指挥点框，所以这行挪到框右侧的窄条。
+	_field_enemy.position = Vector2(80.0, 88.0)
+	_field_enemy.size = Vector2(196.0, 84.0)
 	_field_enemy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_field_enemy)
 	_field_player = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_field_player.position = Vector2(6.0, 464.0)
-	_field_player.size = Vector2(CAST_W, 76.0)
+	# 我方场地现在由「场地牌展示区」用卡面显示（见 _refresh_field_zone），
+	# 这行只剩「制式装备」需要文字，放在右栏最底部一行。
+	_field_player.position = Vector2(1012.0, 526.0)
+	_field_player.size = Vector2(252.0, 18.0)
 	_field_player.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_field_player)
 	add_child(_hint)
+
+	# ---- 国情/流派/知识池 小面板（KARDS 的「国家能力」）
+	# 【为什么搬到左栏】顶栏中央必须整段空出来给敌方手牌（那排从屏幕顶边
+	# 探出的牌背横跨 x400..788）。这几个控件原来挤在顶栏中间，是敌方手牌
+	# 一直放不到「顶部中央」的直接原因。
+	# 落点：左栏 x104..274 / y62..174 —— 正好是敌方指挥点框（8..100 x 64..174）
+	# 右侧的空白，上不压顶栏、下不压场地展示区（y178 起）、右不压棋盘（x280 起）。
+	_nation_box = VBoxContainer.new()
+	_nation_box.position = Vector2(104.0, 62.0)
+	_nation_box.size = Vector2(170.0, 112.0)
+	_nation_box.add_theme_constant_override("separation", 3)
+	_nation_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_nation_box)
+
+	_nation_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_nation_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_nation_label.custom_minimum_size = Vector2(170, 34)
+	_nation_box.add_child(_nation_label)
+
+	_style_a_btn = Button.new()
+	_style_a_btn.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
+	_style_a_btn.custom_minimum_size = Vector2(170, 28)
+	_style_a_btn.pressed.connect(_on_style_a)
+	_style_a_btn.mouse_entered.connect(_on_style_hover.bind(_style_a_btn))
+	_nation_box.add_child(_style_a_btn)
+
+	_style_b_btn = Button.new()
+	_style_b_btn.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
+	_style_b_btn.custom_minimum_size = Vector2(170, 28)
+	_style_b_btn.pressed.connect(_on_style_b)
+	_style_b_btn.mouse_entered.connect(_on_style_hover.bind(_style_b_btn))
+	_nation_box.add_child(_style_b_btn)
+
+	_akasha_label = Button.new()
+	_akasha_label.flat = true
+	_akasha_label.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
+	_akasha_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
+	_akasha_label.pressed.connect(_on_akasha_pressed)
+	_akasha_label.visible = false
+	_nation_box.add_child(_akasha_label)
+
+	# 反制席信息单独一行，贴在战报面板正下方（y254 之下、提示行 y340 之上）。
+	# 不塞进 _nation_box：那个盒子只有 112 高，再塞一行会把流派按钮挤出边界。
+	_counter_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_counter_label.position = Vector2(LOG_X, 258.0)
+	_counter_label.size = Vector2(LOG_W, 20.0)
+	add_child(_counter_label)
 
 	# ---- 手牌
 	# ---- 拖拽箭头层（KARDS 的红色箭头）。
@@ -575,6 +635,61 @@ func U(key: String) -> String:
 
 # ================================================================ 刷新
 
+## KARDS 式 HUD 的每帧刷新：敌方手牌张数、双方指挥点、场地牌四槽。
+##
+## 这三块都是「看一眼就知道局势」的信息，之前完全没有（敌方手牌完全不可见、
+## 指挥点只在顶栏一行小字里、场地牌只有一行「名字·回合」文字）。
+func _refresh_hud(sheet: Dictionary) -> void:
+	if _hud == null:
+		return
+	var eh: Array = sheet.get("enemy_hand", [])
+	_hud.call("set_enemy_hand", eh.size())
+	# 敌方上限曾经错写成 sheet["max_energy"]（=我方上限）—— 双方上限不同时
+	# 指挥点框会显示错的「当前/上限」。snapshot 现在有 enemy_max_energy 了。
+	_hud.call("set_energy",
+		int(sheet.get("energy", 0)), int(sheet.get("max_energy", 0)),
+		int(sheet.get("enemy_energy", 0)), int(sheet.get("enemy_max_energy", 0)))
+	_refresh_field_zone(sheet)
+
+
+## 场地牌展示区：把 snapshot 的 fields 转成 FieldZone 要的 entries。
+## 只显示**我方的**四槽（敌方场地的信息保留原来那行文字，不占左栏空间）。
+func _refresh_field_zone(sheet: Dictionary) -> void:
+	if _field_zone == null:
+		return
+	var fp: Array = sheet.get("fields", {}).get("player", [])
+	var byid := {}
+	var entries: Array = []
+	for f in fp:
+		var cid := str(f.get("id", ""))
+		if cid == "":
+			continue
+		if byid.is_empty():
+			for c in DataLoader.load_cards():
+				byid[str(c.id)] = c
+		var c: Card = byid.get(cid, null)
+		entries.append({
+			"id": cid,
+			"name": str(f.get("name", cid)),
+			"desc": str(c.desc) if c != null else "",
+			"turns": int(f.get("turns", 0)),
+			"nation": str(c.nation) if c != null else "",
+			"element": str(c.element) if c != null else "",
+		})
+	_field_zone.call("set_fields", entries)
+
+
+## 点场地牌 → 打开详情（用户要求「点击要能够查看效果」）。
+func _on_field_card_clicked(id: String) -> void:
+	if id == "":
+		return
+	for c in DataLoader.load_cards():
+		if str(c.id) == id:
+			_detail.call("show_card", c)
+			_detail.visible = true
+			return
+
+
 ## 场地栏：「名字×2」。没有场地时显示占位，让玩家知道这个机制存在。
 func _refresh_fields(sheet: Dictionary) -> void:
 	var fp: Array = sheet.get("fields", {}).get("player", [])
@@ -642,6 +757,7 @@ func _refresh() -> void:
 	_board_view.call("refresh", sheet, moves, attacks, selected_unit)
 
 	_check_cast(sheet)
+	_refresh_hud(sheet)
 
 	var log_text: String = str(sheet.get("log", ""))
 	var lines: PackedStringArray = log_text.split("\n")
@@ -1068,6 +1184,41 @@ func _show_cast(card: Card, side: String = "") -> void:
 	_cast_text.text = str(card.desc)
 	_cast_panel.visible = true
 	_cast_timer = CAST_SECONDS
+	_animate_cast_in()
+
+
+## 【A3 指令卡过渡】打出指令时不再「瞬现瞬消」。
+## 用户原话：「打出的指令卡应该有一个过渡动画，不要瞬间出现又瞬间消失」。
+## 入场：从左侧屏幕外滑入 + 淡入（KARDS 那种「牌从手里甩到侧边」的观感）。
+## 出场：淡出 + 轻微左移。两段都用 Tween，不阻塞任何逻辑（规范禁 await）。
+func _animate_cast_in() -> void:
+	if _cast_panel == null:
+		return
+	var home_x := CAST_X
+	_cast_panel.position = Vector2(home_x - 46.0, CAST_Y)
+	_cast_panel.modulate = Color(1, 1, 1, 0.0)
+	_cast_panel.pivot_offset = Vector2(CAST_W * 0.5, CAST_H * 0.5)
+	_cast_panel.scale = Vector2(0.94, 0.94)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_cast_panel, "position:x", home_x, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cast_panel, "modulate:a", 1.0, 0.16)
+	tw.tween_property(_cast_panel, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _animate_cast_out() -> void:
+	if _cast_panel == null:
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_cast_panel, "modulate:a", 0.0, 0.22)
+	tw.tween_property(_cast_panel, "position:x", CAST_X - 30.0, 0.22)
+	tw.chain().tween_callback(func() -> void:
+		if _cast_panel != null:
+			_cast_panel.visible = false
+			_cast_panel.position = Vector2(CAST_X, CAST_Y)
+			_cast_panel.modulate = Color(1, 1, 1, 1)
+			_cast_panel.scale = Vector2.ONE)
 
 
 func _pin_card(card: Card) -> void:
@@ -1267,6 +1418,119 @@ func _on_drag_moved(global_pos: Vector2, _button: int) -> void:
 		if typeof(origin) == TYPE_VECTOR2 and (origin as Vector2) != Vector2.ZERO:
 			_drag_layer.call("set_from", origin)
 	_drag_layer.call("update_to", global_pos, _drag_valid(global_pos))
+	_update_damage_preview(global_pos)
+
+
+## 【A7 悬浮伤害预览】鼠标指到哪个目标，就在它头上画「圆形扣血 / 骷髅」。
+##
+## 用户原话：「攻击时鼠标悬浮到目标上，要在攻守双方卡牌上显示圆形扣血提示，
+## 如果是击杀就显示骷髅头像」。
+##
+## 三种来源都要覆盖（用户说的「攻守双方」）：
+##   · 场上单位拖过去攻击 → 预测攻击者造成 / 承受的伤害
+##   · 手牌指令卡拖到目标上 → 预测这张指令的伤害（damage / chain / execute 类）
+##   · 指向性部署等待点目标 → 预测第一条部署特效的伤害
+func _update_damage_preview(global_pos: Vector2) -> void:
+	if _fx_layer == null:
+		return
+	_fx_layer.call("clear_damage_previews")
+	if battle == null:
+		return
+	var hit: Dictionary = _board_view.call("pick_at", global_pos)
+	var t = hit.get("unit")
+	var target: Unit = t if t is Unit else null
+	if target == null:
+		return
+
+	# ---- 1) 场上单位拖去攻击
+	if _drag_kind == "unit" and _drag_unit != null:
+		var atk: Unit = _drag_unit
+		var dmg: int = _predict_attack_damage(atk, target)
+		if dmg >= 0:
+			var lethal: bool = (not target.is_hq) and target.hp - dmg <= 0
+			_fx_layer.call("damage_preview", _unit_fx_pos(target, _fx_state()), dmg, lethal, false)
+			# 守方反击：只在「对方还活着且不是总部」时才有意义
+			if not target.is_hq and not lethal and not _no_counter_between(atk, target):
+				var back: int = _predict_attack_damage(target, atk)
+				if back > 0:
+					_fx_layer.call("damage_preview", _unit_fx_pos(atk, _fx_state()), back,
+						atk.hp - back <= 0, true)
+		return
+
+	# ---- 2) 指令卡拖到目标
+	if _drag_kind == "card" and _drag_card != null and _drag_card.type != "unit":
+		var d: int = _predict_order_damage(_drag_card, target)
+		if d > 0:
+			_fx_layer.call("damage_preview", _unit_fx_pos(target, _fx_state()), d,
+				(not target.is_hq) and target.hp - d <= 0, false)
+		return
+
+	# ---- 3) 指向性部署等目标
+	if _deploy_pending:
+		var pd: Dictionary = battle.pending_deploy if battle.pending_deploy != null else {}
+		for e in (pd.get("effects", []) as Array):
+			var kind := str((e as Dictionary).get("kind", ""))
+			if kind in ["damage", "chain", "execute"]:
+				var d2: int = int((e as Dictionary).get("value", 0))
+				if kind == "execute":
+					d2 = maxi(d2, target.hp)
+				if d2 > 0:
+					_fx_layer.call("damage_preview", _unit_fx_pos(target, _fx_state()), d2,
+						(not target.is_hq) and target.hp - d2 <= 0, false)
+				break
+
+
+## 预测「atk 打 target」实际掉多少血（走 core 的 compute_damage，含防御/反应/免疫）。
+## 返回 -1 表示这次攻击根本打不出去。
+func _predict_attack_damage(atk: Unit, target: Unit) -> int:
+	if atk == null or target == null or battle == null:
+		return -1
+	if atk.owner == target.owner:
+		return -1
+	if target.smoke and not atk.has_keyword("pierce_smoke"):
+		return -1
+	if target.is_covert() and not atk.ignores_target():
+		return -1
+	if target.has_taunt() == false:
+		pass
+	var dam: Dictionary = battle.compute_damage(int(battle.stat_of(atk, "attack")), str(atk.element), target)
+	if bool(dam.get("immune", false)):
+		return 0
+	var d := int(dam.get("damage", 0))
+	var red := battle.effect_engine.damage_reduction(target)
+	if red > 0:
+		d = maxi(0, d - red)
+	return d
+
+
+## 预测一张指令卡打在 target 上的伤害（取它第一条 damage/chain 类特效）。
+func _predict_order_damage(card: Card, target: Unit) -> int:
+	if card == null or target == null or battle == null:
+		return -1
+	for aid in card.abilities:
+		var e: Dictionary = battle.effect_engine.get_effect(str(aid))
+		var scope := str(e.get("scope", ""))
+		if scope == "enemy_unit" and target.owner != "player":
+			continue
+		if scope == "friendly_unit" and target.owner == "player":
+			continue
+		var kind := str(e.get("kind", ""))
+		if kind in ["damage", "chain"]:
+			return int(e.get("value", 0))
+		if kind == "execute":
+			return maxi(int(e.get("value", 0)), target.hp)
+	return -1
+
+
+## 这一对攻击/反击会不会被「无反击」规则挡住（守方不还手）。
+func _no_counter_between(atk: Unit, target: Unit) -> bool:
+	if atk == null or target == null:
+		return true
+	if target.no_counter_once():
+		return true
+	if atk.has_keyword("covert"):
+		return true
+	return false
 
 
 
@@ -1381,6 +1645,8 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 	# 只在非等待态执行（见函数尾部）。
 	# 先判合法再清状态：_drag_valid() 依赖 _drag_kind / _drag_card，
 	# 清早了它只会返回 false（上一版「拖上去没反应」就是这个顺序写反）。
+	if _fx_layer != null:
+		_fx_layer.call("clear_damage_previews")
 	var valid := _drag_valid(global_pos)
 	var kind := _drag_kind
 	var card := _drag_card
@@ -1467,6 +1733,8 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 
 ## 场上松手（移动 / 攻击 / 技能三选一，由 _drag_kind 决定）。
 func _on_drag_released(global_pos: Vector2, _button: int) -> void:
+	if _fx_layer != null:
+		_fx_layer.call("clear_damage_previews")
 	_drag_layer.call("end")
 	_drag_layer.visible = false
 	var kind := _drag_kind
@@ -1763,6 +2031,11 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 	else:
 		battle.play_card(card, target)
 	_animate(before, _fx_state(), target)
+	# 【A6 特色指令特效】指令卡不再只是「左侧竖一张牌 + 数字飘一下」。
+	# 按「元素 + 作用范围」挑一个战场级大特效：全屏轰炸 / 陨石 / 雷暴 / 潮涌 /
+	# 地震 / 暴雪 / 通用爆闪。地毯式轰炸是用户点名要的（7 架机影 + 10 颗炸弹）。
+	if card.type == "order" or card.type == "counter":
+		_play_order_fx(card, target)
 	# 指向性部署第二段：若 core 留下待选目标，进入「点目标」状态，画箭头等点击。
 	if battle.has_pending_deploy():
 		# 没有合法目标（敌方空场）时不能卡在等待态：立刻用自动目标结算。
@@ -1791,6 +2064,100 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 		_drag_layer.visible = true
 
 
+## 指令卡的战场级特效。矩形取「敌方三条阵线的包围盒」（AOE）或目标单位所在格。
+func _play_order_fx(card: Card, target: Unit) -> void:
+	if _fx_layer == null or card == null:
+		return
+	var kind := _order_fx_kind(card)
+	if kind == "":
+		return
+	var col: Color = UiTheme.element_color(str(card.element))
+	var rect := Rect2()
+	# 先看这条指令是不是打全场的（scope 里有 all_enemy / all_friendly）
+	var eng := EffectEngine.new()
+	eng.load_from_file()
+	var aoe := false
+	for aid in card.abilities:
+		var e: Dictionary = eng.get_effect(str(aid))
+		if str(e.get("scope", "")) in ["all_enemy", "all_friendly"]:
+			aoe = true
+			break
+	if aoe:
+		var sheet := battle.snapshot()
+		var lines: Dictionary = sheet.get("lines", {})
+		var minp := Vector2(1e9, 1e9)
+		var maxp := Vector2(-1e9, -1e9)
+		for line in _layout_lines():
+			for u in _units_of_line(lines, str(line)):
+				if u == null or u.is_hq:
+					continue
+				var p: Vector2 = _unit_fx_pos(u, {"sheet": sheet, "lines": lines})
+				if p == Vector2.ZERO:
+					continue
+				minp = Vector2(minf(minp.x, p.x), minf(minp.y, p.y))
+				maxp = Vector2(maxf(maxp.x, p.x), maxf(maxp.y, p.y))
+		if minp.x < 1e8:
+			rect = Rect2(minp - Vector2(70, 60), (maxp - minp) + Vector2(140, 120))
+	if rect.size.x < 4.0 and target != null:
+		var tp: Vector2 = _unit_fx_pos(target, _fx_state())
+		if tp != Vector2.ZERO:
+			rect = Rect2(tp - Vector2(90, 70), Vector2(180, 140))
+	_fx_layer.call("order_fx", _to_fx_rect(rect), kind, col)
+
+
+## 指令 → 战场特效形态。判定顺序：名字点名（轰炸）> 元素 > 通用。
+##
+## 【为什么带国家前缀】用户要求「特效要有国家特色」，而 fx_layer 的 6 种 order 形态
+## 是按元素分的（火=陨石、雷=雷暴…），同一个元素在七国长得一模一样。
+## 现在返回 "<nation>:<shape>"：shape 决定「放什么动作」，nation 决定「用哪国的形状语言」。
+## fx_layer.order_fx() 会先剥掉冒号前半段、按 shape 挑动作，再用 nation 换形状。
+## nation 为空（无国籍卡）/ 不在七国内时退回纯 shape，行为和以前完全一样。
+const ORDER_NATIONS := ["mondstadt", "liyue", "inazuma", "sumeru", "fontaine", "natlan", "snezhnaya"]
+
+
+func _order_fx_kind(card: Card) -> String:
+	var shape := "generic"
+	var nm := str(card.display_name)
+	if nm.find("轰炸") >= 0 or nm.find("地毯") >= 0:
+		shape = "carpet_bomb"
+	else:
+		match str(card.element):
+			"fire":
+				shape = "meteor"
+			"lightning":
+				shape = "storm"
+			"water":
+				shape = "tide"
+			"geo":
+				shape = "quake"
+			"ice":
+				shape = "blizzard"
+			"wind", "dendro":
+				shape = "storm"
+	var nat := str(card.nation)
+	if ORDER_NATIONS.has(nat):
+		return nat + ":" + shape
+	return shape
+
+
+func _layout_lines() -> Array:
+	return ["enemy_support", "front", "player_support"]
+
+
+func _units_of_line(lines: Dictionary, line: String) -> Array:
+	var out: Array = []
+	for u in (lines.get(line, []) as Array):
+		if u is Unit:
+			out.append(u)
+	return out
+
+
+func _to_fx_rect(r: Rect2) -> Rect2:
+	if _fx_layer == null:
+		return r
+	return Rect2(r.position - _fx_layer.global_position, r.size)
+
+
 func _move(u: Unit, line: String, index: int) -> void:
 	if u == null:
 		return
@@ -1813,8 +2180,39 @@ func _attack(a: Unit, t: Unit) -> void:
 	battle.attack_unit(a, t)
 	_animate(before, _fx_state(), t)
 	if from != Vector2.ZERO and to != Vector2.ZERO:
-		_fx_layer.call("attack", _to_fx(from), _to_fx(to),
-			UiTheme.element_color(str(t.element)))
+		var col: Color = UiTheme.element_color(str(a.element))
+		var style := _attack_style_of(a)
+		var caster: String = str(a.id)
+		# 【A5 攻击特效】先播「按兵种决定的通用攻击形态」
+		# （步兵斩击 / 坦克炮击 / 炮兵重击 / 战斗机突刺 / 轰炸机投弹 / 法师法术），
+		# 再叠一层「角色专属彩蛋」（只有 g027/g039/a051/a011/g026/g005/g024 七张有）。
+		# 之前所有攻击都是同一个白色 slash，看不出是谁在打、用什么打。
+		_fx_layer.call("attack_style", _to_fx(from), _to_fx(to), style, col, caster)
+		var dir: Vector2 = to - from
+		_fx_layer.call("attack_signature", _to_fx(to), dir, caster, col)
+
+
+## 这个单位攻击时该用哪种形态。判定优先级：角色专属 > 兵种。
+## 返回值必须是 fx_layer.attack_style 认的 7 种之一，未知回落 slash。
+func _attack_style_of(u: Unit) -> String:
+	if u == null:
+		return "slash"
+	# 角色彩蛋已经在 attack_signature 里单独播，这里的形态只看「用什么武器打」。
+	match str(u.unit_class):
+		"tank":
+			return "blunt"      # 炮弹/车体撞击：闷重
+		"artillery":
+			return "blunt"      # 炮击
+		"bomber":
+			return "blunt"
+		"fighter":
+			return "thrust"     # 机炮/俯冲：细长直线
+	var el := str(u.element)
+	match el:
+		"fire", "water", "lightning", "ice", "wind", "geo", "dendro":
+			# 有元素 = 用神之眼施法打，不是拿剑砍
+			return "magic"
+	return "slash"
 
 
 ## 棋盘坐标（全局）→ 演出层坐标。
@@ -1861,7 +2259,7 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 	var after_units: Array = _units_in(al)
 
 	for au in after_units:
-		var pos: Vector2 = _unit_fx_pos(au, al)
+		var pos: Vector2 = _unit_fx_pos(au, after)
 		if not before_units.has(au):
 			# 新上场的单位：从手牌区飞过来；按国家给专属部署动画
 			# （fx_layer.deploy_nation 里未知国家走通用落点，不会崩）。
@@ -1897,7 +2295,7 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 	for bu in before_units:
 		if bu.is_hq or after_units.has(bu):
 			continue
-		var p2: Vector2 = _unit_fx_pos(bu, bl)
+		var p2: Vector2 = _unit_fx_pos(bu, before)
 		_fx_layer.call("death", p2)
 
 	# ---- 反应：日志增量里找 reaction 名字（名字来自数据表，不写死）
@@ -1912,9 +2310,9 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 	if react_name != "":
 		var p3: Vector2 = Vector2(640, 400)
 		if focus != null:
-			var fp: Vector2 = _board_view.call("unit_center", focus, al)
+			var fp: Vector2 = _unit_fx_pos(focus, after)
 			if fp != Vector2.ZERO:
-				p3 = _to_fx(fp)
+				p3 = fp
 		_fx_layer.call("reaction", p3, react_name, Color(1.0, 0.80, 0.36))
 
 
@@ -1951,6 +2349,9 @@ func _fx_state() -> Dictionary:
 		"shield": sh,
 		"attack": atk,
 		"log_lines": (sheet.get("log_lines", []) as Array).duplicate(),
+		# 整份 sheet 也带上：_animate 需要 order 表来算「单位将会出现在哪」
+		# （unit_center_sheet 不依赖 board_view 是否已 refresh）。
+		"sheet": sheet,
 	}
 
 
@@ -1978,8 +2379,27 @@ func _mouse_global() -> Vector2:
 	return get_global_mouse_position() if is_inside_tree() else Vector2(640, 400)
 
 
-func _unit_fx_pos(u: Unit, lines: Dictionary) -> Vector2:
-	var p: Vector2 = _board_view.call("unit_center", u, lines)
+## 单位在特效层坐标系里的位置。
+## 参数可以是 lines（旧调用）或整份 fx_state（新调用）：传 fx_state 时优先走
+## `unit_center_sheet` —— 它用快照的 order 表算，不要求 board_view 已经 refresh 过。
+## 【为什么必须这样】_animate() 是在 _refresh() 之前调的，新单位还没进 board_view 的
+## _order，旧路径只能返回 ZERO 再兜底成 (640,400) —— 那是我方支援线（总部行）的正中，
+## 于是「所有部署特效都炸在我方总部上」。用户 m34445 报的就是这个。
+func _unit_fx_pos(u: Unit, lines: Variant) -> Vector2:
+	var sheet: Dictionary = {}
+	var ln: Dictionary = {}
+	if lines is Dictionary:
+		var d: Dictionary = lines
+		if d.has("lines") and d.has("sheet"):
+			sheet = d.get("sheet", {})
+			ln = d.get("lines", {})
+		else:
+			ln = d
+	var p := Vector2.ZERO
+	if not sheet.is_empty():
+		p = _board_view.call("unit_center_sheet", sheet, u)
+	if p == Vector2.ZERO:
+		p = _board_view.call("unit_center", u, ln)
 	if p == Vector2.ZERO:
 		return Vector2(640, 400)
 	return _to_fx(p)
@@ -2012,7 +2432,7 @@ func _process(delta: float) -> void:
 	if _cast_timer > 0.0:
 		_cast_timer -= delta
 		if _cast_timer <= 0.0 and _cast_panel != null:
-			_cast_panel.visible = false
+			_animate_cast_out()
 	var st := str(turn_ctl.call("state"))
 	# --demo：玩家侧也归 AI，自动一路打下去（仅供截图/演示，不参与正常游玩）
 	if _demo and st == "player_turn" and not battle.is_over():

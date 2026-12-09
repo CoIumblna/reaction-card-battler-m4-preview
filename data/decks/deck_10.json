@@ -1,112 +1,33 @@
 {
- "_note": "须弥+纳塔：一边铺场一边强攻，适合喜欢滚雪球的玩家。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 须弥 / 盟国 纳塔，盟国卡 10 张上限 12）",
+ "_note": "流派主题：草火燃烧：召唤物与草伤铺开，靠群体加攻与火伤一次燃烧清场。主国 sumeru / 盟国 natlan。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
  "name": "草火生长",
  "nation": "sumeru",
  "ally_nation": "natlan",
  "hq": "hq_nat_sumeru",
+ "win_condition": "草火燃烧：召唤物与草伤铺开，靠群体加攻与火伤一次燃烧清场",
  "cards": [
-  {
-   "id": "a014",
-   "count": 1
-  },
-  {
-   "id": "a015",
-   "count": 1
-  },
-  {
-   "id": "a016",
-   "count": 1
-  },
-  {
-   "id": "a017",
-   "count": 1
-  },
-  {
-   "id": "a043",
-   "count": 1
-  },
-  {
-   "id": "a047",
-   "count": 1
-  },
-  {
-   "id": "a048",
-   "count": 1
-  },
-  {
-   "id": "a052",
-   "count": 2
-  },
-  {
-   "id": "a053",
-   "count": 1
-  },
-  {
-   "id": "a054",
-   "count": 1
-  },
-  {
-   "id": "a055",
-   "count": 1
-  },
-  {
-   "id": "ao012",
-   "count": 2
-  },
-  {
-   "id": "ao038",
-   "count": 2
-  },
-  {
-   "id": "f07",
-   "count": 1
-  },
-  {
-   "id": "fire_mage",
-   "count": 2
-  },
-  {
-   "id": "g054",
-   "count": 1
-  },
-  {
-   "id": "g055",
-   "count": 1
-  },
   {
    "id": "g056",
    "count": 1
   },
   {
-   "id": "g057",
+   "id": "g052",
    "count": 1
   },
   {
-   "id": "g058",
-   "count": 1
-  },
-  {
-   "id": "g059",
-   "count": 1
-  },
-  {
-   "id": "o001",
-   "count": 1
-  },
-  {
-   "id": "o002",
+   "id": "a009",
    "count": 2
   },
   {
-   "id": "s001",
+   "id": "a043",
    "count": 2
   },
   {
-   "id": "s003",
+   "id": "a055",
    "count": 2
   },
   {
-   "id": "s009",
+   "id": "a047",
    "count": 2
   },
   {
@@ -114,11 +35,67 @@
    "count": 2
   },
   {
-   "id": "s011",
+   "id": "a014",
    "count": 2
   },
   {
-   "id": "s012",
+   "id": "a017",
+   "count": 2
+  },
+  {
+   "id": "o001",
+   "count": 2
+  },
+  {
+   "id": "ao079",
+   "count": 2
+  },
+  {
+   "id": "ao009",
+   "count": 2
+  },
+  {
+   "id": "ao145",
+   "count": 2
+  },
+  {
+   "id": "ao025",
+   "count": 2
+  },
+  {
+   "id": "o058",
+   "count": 1
+  },
+  {
+   "id": "a052",
+   "count": 2
+  },
+  {
+   "id": "fire_mage",
+   "count": 2
+  },
+  {
+   "id": "o039",
+   "count": 1
+  },
+  {
+   "id": "ao066",
+   "count": 1
+  },
+  {
+   "id": "f08",
+   "count": 2
+  },
+  {
+   "id": "dev_sumeru",
+   "count": 1
+  },
+  {
+   "id": "nx19",
+   "count": 2
+  },
+  {
+   "id": "nx20",
    "count": 1
   }
  ]

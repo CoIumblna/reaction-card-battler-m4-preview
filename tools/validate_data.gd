@@ -691,7 +691,7 @@ func _check_decks(cards: Array) -> void:
 			var ally_total := 0
 			for id in seen:
 				var nat := str(nations.get(id, ""))
-				if nat != main_nation and nat != ally_nation:
+				if nat != "none" and nat != main_nation and nat != ally_nation:
 					_error(path, "卡 `%s` 属于 %s，不在主国/盟国里" % [id, nat])
 				elif ally_nation != "" and nat == ally_nation:
 					ally_total += int(seen[id])

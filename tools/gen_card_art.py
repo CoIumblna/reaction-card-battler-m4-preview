@@ -71,20 +71,23 @@ MOLDS = {
         'atk': (190, 952, 330, 1100),
         'type': (430, 960, 572, 1100),
         'def': (672, 960, 810, 1110),
-        'text': (40, 1108, 960, 1372),
+        # 【2026-12-10】底边 1372 → 1386：实测卡框米色区在 1000 口径下一直延伸到
+        # y≈1394（unit/order 1394、hq 1402，见 mold 逐列采样），原来的 1372 白丢 22px，
+        # 直接导致带「词条」的单位牌正文第 3 行被裁掉。1386 仍留 8px 安全边。
+        'text': (40, 1108, 960, 1386),
         'title_center': 1,
     }),
     'order': ('mold_order.png', {
         'art': (26, 30, 974, 978),
         'cost': (26, 28, 178, 180),
         'mark': (452, 908, 544, 998),
-        'text': (40, 990, 960, 1368),
+        'text': (40, 990, 960, 1386),
         'title_center': 1,
     }),
     'hq': ('mold_hq.png', {
         'art': (24, 32, 976, 982),
         'crest': (358, 710, 648, 1034),
-        'text': (40, 995, 960, 1368),
+        'text': (40, 995, 960, 1386),
         'title_center': 1,
     }),
 }
@@ -320,17 +323,27 @@ def _card_face_text(card):
     if not desc:
         return ''
     desc = ' '.join(desc.split())
-    # 取第一个语义停顿（逗号也切，因为很多 desc 是「部署：造成X，并……」）
-    cut = len(desc)
-    for sep in ('，', '。', '；', ',', ';'):
-        k = desc.find(sep)
-        if 0 < k < cut:
-            cut = k + (1 if sep in ('。', '；') else 0)
-    first = desc[:cut]
-    # 再硬限长，保证一行内读完
-    if len(first) > 16:
-        first = first[:15] + '…'
-    return first
+    # 【2026-12-09 改：不再只留一句】
+    # 用户 m34445：「现在手牌上的卡面简介只显示一行，并且简介里的内容与特效不符」。
+    # 结论：截到 16 字只剩「部署：造成 2 点伤害，」这种半句，玩家读不到完整机制。
+    # 现在**保留最多 3 句**（按 。；切），硬上限 46 字（400px 卡面 24 号字 ≈ 15 字/行 × 3 行），
+    # 完整文案仍然在点开的详情侧栏里。
+    parts = []
+    rest = desc
+    for _ in range(3):
+        if not rest:
+            break
+        cut = len(rest)
+        for sep in ('。', '；', '，', ',', ';'):
+            k = rest.find(sep)
+            if 0 < k < cut:
+                cut = k + (1 if sep in ('。', '；') else 0)
+        parts.append(rest[:cut])
+        rest = rest[cut:]
+    text = ''.join(parts).strip()
+    if len(text) > 46:
+        text = text[:45] + '…'
+    return text
 
 
 def _skill_names(card):
@@ -413,6 +426,11 @@ def compose(card, art):
     # 字号也放大两档 —— 之前 12px 在 400px 宽的卡上根本看不清。
     tb = scale_box(wins['text'])
     tx0, ty0, tx1, ty1 = tb
+    # 【2026-12-10】总部牌：卡框中间那块「总部纹章」盾牌一直压到 y≈1034，
+    # 文字窗顶端 995 会钻进盾牌里，卡名「玉京台」被盾牌盖掉一半（旧图就是这个样子）。
+    # 总部没有名称条，卡名只能写在米色区，所以把文字窗顶端挪到纹章下方。
+    if kind == 'hq' and wins.get('crest'):
+        ty0 = max(ty0, scale_box(wins['crest'])[3] + 8)
     maxw = tx1 - tx0
     cury = ty0
     # 【字号】用户反馈「卡面简介字体太小看不清」。
@@ -449,11 +467,24 @@ def compose(card, art):
     # 现在写 desc 的第一句（= 真正的机制），2~3 行就完，细节去点开的详情里看。
     body = _card_face_text(card)
     if body:
-        for ln in _wrap(d, body, f_body, maxw):
-            if cury + LINE_B > ty1:
+        # 【2026-12-10】正文自动降档兜底。
+        # 旧版是「放不下就 break」，静默丢掉最后一行 —— 81 张带词条的单位牌
+        # 正文第 3 行被吃掉（用户看到的「和实际特效不符」有一半是这个）。
+        # 现在先试 24 号，放不下依次降到 22/20/18；极端情况宁可贴到窗底也全画出来。
+        avail = ty1 - cury
+        fs, lb, lines = None, None, None
+        for _fs, _lb in ((24, 30), (22, 27), (20, 25), (18, 22)):
+            _lines = _wrap(d, body, font(_fs), maxw)
+            if len(_lines) * _lb <= avail:
+                fs, lb, lines = _fs, _lb, _lines
                 break
-            d.text((tx0, cury), ln, font=f_body, fill=INK)
-            cury += LINE_B
+        if lines is None:
+            fs, lb = 18, 22
+            lines = _wrap(d, body, font(fs), maxw)
+            print('  [WARN] 正文超出文字窗，已按最小字号硬画:', card.get('id'), card.get('name'))
+        for ln in lines:
+            d.text((tx0, cury), ln, font=font(fs), fill=INK)
+            cury += lb
 
     # ---- 国家徽章：右上角（KARDS 的阵营角标位置）。压在卡图上，带一圈暗底保证可读。
     nb_icon = _nation_icon(str(card.get('nation', '')))
@@ -487,6 +518,17 @@ def main():
     all_flag = '--all' in sys.argv
     with open(CARDS, encoding='utf-8') as f:
         cards = json.load(f).get('cards', [])
+    # 【2026-12-10】总部牌不在 cards.json 里，在 hqs.json。
+    # card_view.gd 用 FULL_DIR + id + '.webp' 取图，所以 8 张 hq_* 同样需要成品卡面；
+    # 以前 main() 只读 cards.json，这 8 张永远停在旧图（12-05），卡面文字与特效脱节。
+    # 这里补读 hqs.json，标成 type=hq（compose 会走 mold_hq 卡框）。
+    hq_file = os.path.join(ROOT, 'data', 'tables', 'hqs.json')
+    if os.path.exists(hq_file):
+        with open(hq_file, encoding='utf-8-sig') as f:
+            for h in json.load(f).get('hqs', []):
+                hh = dict(h)
+                hh['type'] = 'hq'
+                cards.append(hh)
     os.makedirs(OUT_FULL, exist_ok=True)
 
     done = skip = fail = 0

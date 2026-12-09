@@ -179,7 +179,11 @@ static func load_deck(path:String) -> Array[Card]:
 		# 国家归属：卡必须属于主国或盟国；盟国卡合计不超过 ALLY_MAX。
 		if main_nation != "":
 			var nat := str(catalog[id].get("nation", ""))
-			if nat != main_nation and nat != ally_nation:
+			# 无国籍卡（nation == "none"）任何国家都可以带 —— 这是用户明确要求的
+			# 「国家元素不明显的归为无国籍，所有国家均可调用」。之前漏掉这一条，
+			# 于是 41 张无国籍卡在构筑器和校验里对所有主国都是「不在主国/盟国里」，
+			# 实际上等于永远进不了任何牌组。
+			if nat != "none" and nat != main_nation and nat != ally_nation:
 				push_error("卡牌「%s」属于%s，不在主国%s/盟国%s里 path:%s" % [
 					str(catalog[id].get("name", id)), nat, main_nation,
 					ally_nation if ally_nation != "" else "（无）", path])

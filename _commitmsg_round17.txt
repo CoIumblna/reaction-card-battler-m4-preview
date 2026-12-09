@@ -1,0 +1,39 @@
+feat(round17): 补完 M4 可玩版 —— lead 完成版（785 卡全量 + PvP + 常态特效）
+
+本提交是「lead 完成的版本」，供用户验收最终效果。核心变动：
+
+数据（785 卡 / 1342 特效，全部 implemented）
+- 无国籍 41 张卡对所有国家开放（data_loader / card_lib / validate_data / deck_builder 四处同步）
+- 元素补齐：none 从 460 张降到 21 张；七国各 1 张持续 4 回合的研发牌
+- 14 套牌组主题化（每套 39 张 + 总部，各有明确 win condition）
+- 全量卡面重生成：assets/cards_full 793 张（785 卡 + 8 总部），0 缺图
+
+常态特效（用户 m04741 的 KARDS 口径）
+- a032 法尔伽 = 豹式坦克 A 型：移动进前线 → 对手下回合少抽 1 张
+- a053 镀金旅团·叶轮舞者 = 第 361 非洲兵团：移动进前线 → 敌方总部 3 点伤害
+- ret 若陀龙王常驻全体攻 +1、footman 步兵重甲 1
+- 判据严格：只有「支援线→前线」的移动触发，手牌直接部署到前线不算
+
+表现层
+- fx_layer 重写（3909 行）：七国部署各有独立形状语言、攻击特效通用+角色独特、
+  特色指令特效、伤害圆盘 + 死亡骷髅、元素图标改用原神官方素材
+- hud_panels：KARDS 式敌方手牌牌背一排 + 双方指挥点大数字方框
+- field_zone：左侧 4 槽场地牌区，角标显示剩余回合
+- 修 F1 关键 bug：fx_layer.size 实测 (0,0)，所有演出被裁在 0×0（用户「没看到特效」的根因）
+
+架构 / AI
+- ai_brain.gd（1414 行，5 种 profile，8 个阶段）
+- player_agent.gd（894 行）：AI 不再直改牌桌，全部走 do_action()
+- net_link.gd + pvp_screen.gd + pvp.tscn：ENet 局域网 PvP，房主权威
+- 修 PvP 真实 bug：legal_actions 不过滤「召唤指令线满」，4000 步 3961 次非法动作、对局打不完
+
+工具 / 门禁
+- 新增 enter_front_check（5/5）、p0_cards_check（6/6）
+- 修 preflight.ps1 的 Godot 查找（原写死往上 4 层，差一层 → preflight.bat 恒报找不到）
+- 修 pvp_check EXPECTED_CHECKS 与实际断言数不一致
+
+实测门禁：validate 0 错 / run_tests 33 套 ALL GREEN / preflight 31 项 / balance 49.5%（200 场）
+/ nation_check 101/101 / lore_check P0=0 / mechanic_levels 47/47 / ai_profile 79/79
+/ pvp 18/18 / pvp_lan 43/43 / perf 6/6 / ui_long_play 43/43
+
+文档：docs/第十七轮-汇总报告.md（含明确未做项）、docs/AGENT-MEMORY.md 更新

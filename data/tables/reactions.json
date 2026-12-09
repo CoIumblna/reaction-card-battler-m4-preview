@@ -1,6 +1,6 @@
 {
 	"schema_version": "4.1",
-	"_note": "4.0 = 七圣召唤（Genshin TCG）反应表。核心变化：**取消一切倍率**，蒸发/融化也改成固定 +2 且与附着顺序无关；结晶改为 +1 护盾；超导/感电/扩散改为对「被击中目标所在支援线的其它单位」各 1 点穿透伤害。键 = 两个元素排序后拼接（与攻击方向无关）。本地保留的设计（七圣召唤没有对应概念）：①consume（元素量消耗）沿用 v3 多槽规则；②感电/冻结仍是共存型（consume 0，两槽都留、只挂状态）；③type 只用于分类与元素盾系数表，代码按 effects 的 kind 分发。effects.scope：缺省 = 打在被击中的目标身上；\"standby\" = 打目标所在支援线的其它单位（不含目标自己、不含总部），穿透、不吃护盾、不触发元素。 2026-12-05：加入草元素三反应（燃烧/绽放/激化）+ 草的结晶/扩散。",
+	"_note": "4.0 = 七圣召唤（Genshin TCG）反应表。核心变化：**取消一切倍率**，蒸发/融化也改成固定 +2 且与附着顺序无关；结晶改为 +1 护盾；超导/感电/扩散改为对「被击中目标所在支援线的其它单位」各 1 点穿透伤害。键 = 两个元素排序后拼接（与攻击方向无关）。本地保留的设计（七圣召唤没有对应概念）：①consume（元素量消耗）沿用 v3 多槽规则；②感电/冻结仍是共存型（consume 0，两槽都留、只挂状态）；③type 只用于分类与元素盾系数表，代码按 effects 的 kind 分发。effects.scope：缺省 = 打在被击中的目标身上；\"standby\" = 打目标所在支援线的其它单位（不含目标自己、不含总部），穿透、不吃护盾、不触发元素。 2026-12-05：加入草元素三反应（燃烧/绽放/激化）+ 草的结晶/扩散。 2026-12-10：①修正 6 个历史键序错误 —— water+geo / lightning+geo / ice+geo / fire+dendro / water+dendro / lightning+dendro 写成了自然语序，而 Element.pair_key 是字典序（a<b → a+\"+\"+b），这些条目此前**永远查不到**（草与岩的一半反应是死数据）；只重排键名，条目内容一字未改。②新增 \"blessings\"（祝福载体声明）与 \"tiered\"（升级反应：月曜 3 条 + 星烁 2 条）两个平行段；reactions 老段仍是 19 条基础反应的唯一真相源，tiered 的键与它同键 = 「同键升级」。数值口径严格沿用七圣召唤：固定整数追加 + status（dot/stat_mod/disable），没有百分比增伤、没有暴击、没有领域秒数、没有按贡献分配。",
 	"reactions": {
 		"fire+water": {
 			"name": "蒸发",
@@ -135,7 +135,7 @@
 				}
 			]
 		},
-		"water+geo": {
+		"geo+water": {
 			"name": "结晶",
 			"type": "crystallize",
 			"consume": 1.0,
@@ -146,7 +146,7 @@
 				}
 			]
 		},
-		"lightning+geo": {
+		"geo+lightning": {
 			"name": "结晶",
 			"type": "crystallize",
 			"consume": 1.0,
@@ -157,7 +157,7 @@
 				}
 			]
 		},
-		"ice+geo": {
+		"geo+ice": {
 			"name": "结晶",
 			"type": "crystallize",
 			"consume": 1.0,
@@ -168,7 +168,7 @@
 				}
 			]
 		},
-		"fire+dendro": {
+		"dendro+fire": {
 			"name": "燃烧",
 			"type": "transformative",
 			"consume": 1.0,
@@ -180,7 +180,7 @@
 				}
 			]
 		},
-		"water+dendro": {
+		"dendro+water": {
 			"name": "绽放",
 			"type": "transformative",
 			"consume": 1.0,
@@ -191,7 +191,7 @@
 				}
 			]
 		},
-		"lightning+dendro": {
+		"dendro+lightning": {
 			"name": "激化",
 			"type": "transformative",
 			"consume": 1.0,
@@ -224,6 +224,129 @@
 					"scope": "standby"
 				}
 			]
+		}
+	},
+	"blessings": {
+		"lunar": {
+			"name": "月兆祝福",
+			"keywords": [
+				"lunar"
+			],
+			"abilities": [
+				"lk_g085_0"
+			],
+			"note": "七圣召唤 7.1 官方机制（随哥伦比娅实装）：拥有月兆的一方，使敌方受到感电/绽放/结晶(水)反应时改为月曜版。本作判据 = 攻守任一方带着这份祝福 —— 官方原文是「敌方受到」，所以目标带祝福同样生效。载体：哥伦比娅 g085「月之领域」。"
+		},
+		"stellar": {
+			"name": "星烁祝福",
+			"keywords": [
+				"stellar"
+			],
+			"abilities": [
+				"lk_a004_0"
+			],
+			"note": "星烁是原神本体机制，七圣召唤没有官方版本；这里按七圣召唤口径自行设计：只做冰+雷（星超导）与冰+风（星扩散）两条，数值全部是固定整数追加 + status，没有百分比/暴击/领域秒数。载体：丝柯克 a004「暗星的覆灭」（至冬·冰）。"
+		}
+	},
+	"tiered": {
+		"lightning+water": {
+			"name": "月感电",
+			"tier": "lunar",
+			"base_key": "lightning+water",
+			"base_name": "感电",
+			"type": "transformative",
+			"consume": 0.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 2.0
+				},
+				{
+					"kind": "status",
+					"id": "thunder_cloud",
+					"duration": 2.0
+				}
+			],
+			"_why": "官方是「召唤雷暴云，结束阶段造成 2 点雷元素伤害 + 给敌方随机手牌挂电击」。我们没有手牌状态系统，改成给目标挂 dot 状态（每回合 1 点、2 回合）并保留 2 点即时伤害，量级与基础感电的 standby 1 点相当但更集中。"
+		},
+		"dendro+water": {
+			"name": "月绽放",
+			"tier": "lunar",
+			"base_key": "dendro+water",
+			"base_name": "绽放",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 2.0
+				},
+				{
+					"kind": "heal",
+					"value": 2.0
+				}
+			],
+			"_why": "官方是「伤害 +1 且使我方随机 1 张手牌费用降低」。本作没有手牌费用系统，费用减免无处落地，改成给施加方回复 2 点生命（资源型收益的等价物，且不引入新手牌状态）；伤害取 +2 与基础绽放的 +1 拉开档差。"
+		},
+		"geo+water": {
+			"name": "月结晶",
+			"tier": "lunar",
+			"base_key": "geo+water",
+			"base_name": "结晶",
+			"type": "crystallize",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "shield",
+					"value": 2.0
+				},
+				{
+					"kind": "status",
+					"id": "moon_lattice",
+					"duration": 2.0
+				}
+			],
+			"_why": "官方是「伤害 +1 并生成月笼，累计 3 枚触发月笼协奏造成岩伤」。我们没有独立计数器引擎，用 moon_lattice 状态的 dot（每回合 1 点、2 回合）近似「月笼逐枚累积」的持续收益；护盾 2 点与基础结晶 1 点拉开档差。"
+		},
+		"ice+lightning": {
+			"name": "星超导",
+			"tier": "stellar",
+			"base_key": "ice+lightning",
+			"base_name": "超导",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 3.0
+				},
+				{
+					"kind": "status",
+					"id": "starlight",
+					"duration": 2.0
+				}
+			],
+			"_why": "星烁无官方版本，按七圣召唤口径自行设计：基础超导是 standby 1 点，星超导改成对目标直接 +3 并挂星辉 dot（每回合 1 点、2 回合）——同一量级但更集中、更像「增伤型异化」而不是「扩散波及」。"
+		},
+		"ice+wind": {
+			"name": "星扩散",
+			"tier": "stellar",
+			"base_key": "ice+wind",
+			"base_name": "扩散",
+			"type": "transformative",
+			"consume": 1.0,
+			"effects": [
+				{
+					"kind": "damage",
+					"value": 2.0,
+					"scope": "standby"
+				},
+				{
+					"kind": "shield",
+					"value": 2.0
+				}
+			],
+			"_why": "基础扩散是 standby 1 点；星扩散把波及值翻到 2 并给施加方 2 点护盾（星辉风旋的「充能」用 shield 表达，不引入新引擎）。只有风+冰异化，风+火/水/雷仍走普通扩散。"
 		}
 	}
 }

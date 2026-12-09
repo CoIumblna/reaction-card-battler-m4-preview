@@ -73,6 +73,15 @@ var taunt: int = 0
 var reflect: int = 0
 ## 本回合是否已经反弹过（防止一次伤害反弹多次）。
 var reflect_used: bool = false
+## 反应档位（2026-12-10 用户需求：星烁 stellar / 月耀 lunar）。
+##
+## 这里的字段是「**显式覆盖**」：存档、测试、脚本可以直接指定；留空则由
+## `ReactionTable.blessing_of()` 从 blessings 段声明的 keywords / abilities 推出来
+## （例如带着词条 "lunar"，或带着哥伦比娅的常态特效 lk_g085_0）。
+##
+## 【为什么判定逻辑不写在 Unit 里】「哪张卡代表哪份祝福」是内容决定的事，
+## 应该跟着数据走；Unit 只负责存「这个单位被显式指定成了什么档位」。
+var reaction_tier: String = ""
 
 var buffs: Array[Buff] = []
 
@@ -123,6 +132,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	newu.nightsoul = int(d.get("nightsoul", 0))
 	newu.taunt = int(d.get("taunt", 0))
 	newu.reflect = int(d.get("reflect", 0))
+	newu.reaction_tier = str(d.get("reaction_tier", ""))
 	newu.fired_effects.clear()
 	for f in d.get("fired_effects", []):
 		newu.fired_effects.append(str(f))

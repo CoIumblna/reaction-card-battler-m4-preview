@@ -1,129 +1,102 @@
 {
- "_note": "蒙德+稻妻双快攻：全场最快的两套组合，靠闪击与爆发抢死。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 蒙德 / 盟国 稻妻，盟国卡 10 张上限 12）",
+ "_note": "流派主题：风雷感电速攻：低费铺场抢节奏，感电/超载连锁在第六回合前结束战斗。主国 mondstadt / 盟国 inazuma。39 张，单位 11 种，盟国卡 11 张（上限 12）。",
  "name": "风雷竞速",
  "nation": "mondstadt",
  "ally_nation": "inazuma",
  "hq": "hq_nat_mondstadt",
+ "win_condition": "风雷感电速攻：低费铺场抢节奏，感电/超载连锁在第六回合前结束战斗",
  "cards": [
   {
-   "id": "a002",
+   "id": "g007",
    "count": 1
   },
   {
-   "id": "a003",
-   "count": 1
-  },
-  {
-   "id": "a011",
-   "count": 1
-  },
-  {
-   "id": "a018",
+   "id": "g012",
    "count": 2
   },
   {
-   "id": "a029",
-   "count": 1
-  },
-  {
    "id": "a039",
-   "count": 1
-  },
-  {
-   "id": "a057",
-   "count": 1
+   "count": 2
   },
   {
    "id": "a062",
    "count": 2
   },
   {
-   "id": "ao228",
+   "id": "a029",
    "count": 2
-  },
-  {
-   "id": "ao404",
-   "count": 2
-  },
-  {
-   "id": "ao433",
-   "count": 2
-  },
-  {
-   "id": "archer",
-   "count": 2
-  },
-  {
-   "id": "dog",
-   "count": 1
-  },
-  {
-   "id": "f17",
-   "count": 1
-  },
-  {
-   "id": "fighter",
-   "count": 1
-  },
-  {
-   "id": "footman",
-   "count": 2
-  },
-  {
-   "id": "g001",
-   "count": 1
-  },
-  {
-   "id": "g002",
-   "count": 1
-  },
-  {
-   "id": "g004",
-   "count": 1
-  },
-  {
-   "id": "g005",
-   "count": 1
-  },
-  {
-   "id": "g006",
-   "count": 1
-  },
-  {
-   "id": "g008",
-   "count": 1
-  },
-  {
-   "id": "g012",
-   "count": 1
-  },
-  {
-   "id": "g013",
-   "count": 1
-  },
-  {
-   "id": "g017",
-   "count": 1
-  },
-  {
-   "id": "g018",
-   "count": 1
   },
   {
    "id": "s002",
    "count": 2
   },
   {
-   "id": "s006",
+   "id": "g008",
+   "count": 1
+  },
+  {
+   "id": "a028",
    "count": 2
   },
   {
-   "id": "s007",
+   "id": "a057",
+   "count": 2
+  },
+  {
+   "id": "a008",
+   "count": 2
+  },
+  {
+   "id": "dog",
+   "count": 2
+  },
+  {
+   "id": "o008",
+   "count": 2
+  },
+  {
+   "id": "ao101",
+   "count": 2
+  },
+  {
+   "id": "ao329",
+   "count": 2
+  },
+  {
+   "id": "o069",
    "count": 1
   },
   {
-   "id": "wind_mage",
+   "id": "ao235",
    "count": 1
+  },
+  {
+   "id": "ao228",
+   "count": 1
+  },
+  {
+   "id": "ao045",
+   "count": 1
+  },
+  {
+   "id": "f39",
+   "count": 2
+  },
+  {
+   "id": "f36",
+   "count": 2
+  },
+  {
+   "id": "dev_mondstadt",
+   "count": 1
+  },
+  {
+   "id": "nx04",
+   "count": 2
+  },
+  {
+   "id": "nx05",
+   "count": 2
   }
  ]
 }

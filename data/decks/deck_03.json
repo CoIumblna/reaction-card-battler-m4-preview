@@ -1,12 +1,13 @@
 {
- "_note": "稻妻爆发：鹰眼式单回合爆发，盟国火系补直伤。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 稻妻 / 盟国 纳塔，盟国卡 10 张上限 12）",
+ "_note": "流派主题：雷超载连锁：雷伤挂附着，超载祝佑连续压制，单位技能收尾。主国 inazuma / 盟国 natlan。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
  "name": "雷霆天守",
  "nation": "inazuma",
  "ally_nation": "natlan",
  "hq": "hq_nat_inazuma",
+ "win_condition": "雷超载连锁：雷伤挂附着，超载祝佑连续压制，单位技能收尾",
  "cards": [
   {
-   "id": "a008",
+   "id": "a057",
    "count": 2
   },
   {
@@ -14,59 +15,11 @@
    "count": 2
   },
   {
-   "id": "a030",
+   "id": "a008",
    "count": 2
   },
   {
-   "id": "a036",
-   "count": 1
-  },
-  {
-   "id": "a042",
-   "count": 2
-  },
-  {
-   "id": "a050",
-   "count": 1
-  },
-  {
-   "id": "a052",
-   "count": 2
-  },
-  {
-   "id": "a057",
-   "count": 2
-  },
-  {
-   "id": "a059",
-   "count": 2
-  },
-  {
-   "id": "ao012",
-   "count": 2
-  },
-  {
-   "id": "ao065",
-   "count": 2
-  },
-  {
-   "id": "ao340",
-   "count": 2
-  },
-  {
-   "id": "ao404",
-   "count": 1
-  },
-  {
-   "id": "dog",
-   "count": 2
-  },
-  {
-   "id": "f39",
-   "count": 1
-  },
-  {
-   "id": "g037",
+   "id": "g039",
    "count": 1
   },
   {
@@ -74,40 +27,92 @@
    "count": 1
   },
   {
-   "id": "g042",
-   "count": 1
-  },
-  {
-   "id": "g043",
-   "count": 1
-  },
-  {
-   "id": "g044",
-   "count": 1
-  },
-  {
-   "id": "g048",
-   "count": 1
-  },
-  {
-   "id": "g049",
-   "count": 2
-  },
-  {
    "id": "g050",
    "count": 1
   },
   {
-   "id": "g062",
-   "count": 1
-  },
-  {
-   "id": "g072",
-   "count": 1
-  },
-  {
-   "id": "s006",
+   "id": "a030",
    "count": 2
+  },
+  {
+   "id": "a059",
+   "count": 2
+  },
+  {
+   "id": "a042",
+   "count": 2
+  },
+  {
+   "id": "ao228",
+   "count": 2
+  },
+  {
+   "id": "ao404",
+   "count": 2
+  },
+  {
+   "id": "ao353",
+   "count": 1
+  },
+  {
+   "id": "ao366",
+   "count": 1
+  },
+  {
+   "id": "ao149",
+   "count": 1
+  },
+  {
+   "id": "ao179",
+   "count": 1
+  },
+  {
+   "id": "o025",
+   "count": 1
+  },
+  {
+   "id": "a052",
+   "count": 2
+  },
+  {
+   "id": "fire_mage",
+   "count": 2
+  },
+  {
+   "id": "ao066",
+   "count": 1
+  },
+  {
+   "id": "ao012",
+   "count": 1
+  },
+  {
+   "id": "f13",
+   "count": 2
+  },
+  {
+   "id": "dev_inazuma",
+   "count": 1
+  },
+  {
+   "id": "nx11",
+   "count": 2
+  },
+  {
+   "id": "nx12",
+   "count": 1
+  },
+  {
+   "id": "nx13",
+   "count": 1
+  },
+  {
+   "id": "nx14",
+   "count": 1
+  },
+  {
+   "id": "nx15",
+   "count": 1
   }
  ]
 }

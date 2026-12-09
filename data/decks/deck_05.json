@@ -1,113 +1,122 @@
 {
- "_note": "枫丹消耗：治疗护盾磨到底，盟国冰系压制对手节奏。（由 tools/gen_decks.py 生成；1 张主国总部 + 39 张普通卡，主国 枫丹 / 盟国 至冬，盟国卡 10 张上限 12）",
+ "_note": "流派主题：法庭控场：反制牌吃掉对手关键牌，立案+处决逐个点名，治疗续航到最后。主国 fontaine / 盟国 snezhnaya。39 张，单位 9 种，盟国卡 3 张（上限 12）。",
  "name": "沫芒审判",
  "nation": "fontaine",
  "ally_nation": "snezhnaya",
  "hq": "hq_nat_fontaine",
+ "win_condition": "法庭控场：反制牌吃掉对手关键牌，立案+处决逐个点名，治疗续航到最后",
  "cards": [
   {
-   "id": "a013",
+   "id": "g066",
    "count": 1
   },
   {
-   "id": "a020",
+   "id": "g068",
    "count": 2
-  },
-  {
-   "id": "a027",
-   "count": 1
   },
   {
    "id": "a031",
    "count": 2
   },
   {
-   "id": "a033",
+   "id": "a027",
    "count": 2
   },
   {
-   "id": "a035",
+   "id": "a013",
+   "count": 2
+  },
+  {
+   "id": "g074",
    "count": 2
   },
   {
    "id": "a037",
-   "count": 1
-  },
-  {
-   "id": "a041",
    "count": 2
-  },
-  {
-   "id": "ao074",
-   "count": 2
-  },
-  {
-   "id": "ao259",
-   "count": 2
-  },
-  {
-   "id": "ao295",
-   "count": 2
-  },
-  {
-   "id": "f24",
-   "count": 1
-  },
-  {
-   "id": "g063",
-   "count": 1
   },
   {
    "id": "g064",
    "count": 1
   },
   {
-   "id": "g065",
-   "count": 1
-  },
-  {
-   "id": "g066",
-   "count": 1
-  },
-  {
-   "id": "g067",
-   "count": 1
-  },
-  {
-   "id": "g069",
-   "count": 1
-  },
-  {
-   "id": "g070",
-   "count": 1
-  },
-  {
-   "id": "g073",
-   "count": 1
-  },
-  {
-   "id": "g074",
-   "count": 1
-  },
-  {
-   "id": "g075",
-   "count": 1
-  },
-  {
-   "id": "o006",
-   "count": 1
-  },
-  {
-   "id": "s004",
+   "id": "a026",
    "count": 2
   },
   {
-   "id": "s005",
+   "id": "ct_dispute",
+   "count": 1
+  },
+  {
+   "id": "ct_recess",
+   "count": 1
+  },
+  {
+   "id": "ct_perjury",
    "count": 2
   },
   {
-   "id": "water_blade",
-   "count": 4
+   "id": "ct_primordial",
+   "count": 1
+  },
+  {
+   "id": "ao372",
+   "count": 2
+  },
+  {
+   "id": "ao288",
+   "count": 2
+  },
+  {
+   "id": "ao096",
+   "count": 1
+  },
+  {
+   "id": "ao167",
+   "count": 1
+  },
+  {
+   "id": "ao398",
+   "count": 1
+  },
+  {
+   "id": "o071",
+   "count": 1
+  },
+  {
+   "id": "ao020",
+   "count": 1
+  },
+  {
+   "id": "o059",
+   "count": 1
+  },
+  {
+   "id": "f22",
+   "count": 2
+  },
+  {
+   "id": "dev_fontaine",
+   "count": 1
+  },
+  {
+   "id": "nx21",
+   "count": 1
+  },
+  {
+   "id": "nx22",
+   "count": 1
+  },
+  {
+   "id": "nx23",
+   "count": 1
+  },
+  {
+   "id": "nx24",
+   "count": 1
+  },
+  {
+   "id": "nx25",
+   "count": 1
   }
  ]
 }

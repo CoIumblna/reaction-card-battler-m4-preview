@@ -71,8 +71,15 @@ var turn_owner: String = "player"
 var nation_table: NationTable = NationTable.new()
 ## 每方的主国 id（由牌组主国决定，UI 在 setup 之后调 set_nation）。
 var nation_id: Dictionary = {"player": "", "enemy": ""}
-## 国情值 0~max_charge（默认 6）。达到阈值自动结算 payoff 并扣掉阈值。
+## 国情值 0~max_charge（默认 6）。
+## 【2026-12-09 用户定稿：国情值不再每回合清空，也不因结算而扣除】
+## 旧版到阈值就扣掉阈值，等于「攒到 3 花掉 3、再攒一轮」，七国流派永远只有 3 点档可用。
+## 现在 6 点是**累计进度条**：涨上去就留在那里，每个 payoff 阈值一生只结算一次
+## （记在 nation_claimed），攒到 6 就是彻底爆发。
 var nation_charge: Dictionary = {"player": 0, "enemy": 0}
+## 已经结算过的 payoff 阈值（每方一个 int 数组）。防止「国情值不清空」变成
+## 「每回合重复触发同一个 payoff」—— 那会把 3 点档变成永久 buff，平衡直接崩。
+var nation_claimed: Dictionary = {"player": [], "enemy": []}
 ## 本回合「顿悟」：指令卡费用 -1（key 为 owner），回合结束清零。
 var insight: Dictionary = {"player": 0, "enemy": 0}
 ## 「下一次虚空调取必定出稀有」的标记。
@@ -118,6 +125,40 @@ var _ai_orders_played: int = 0
 var _payoff_depth: int = 0
 var _ai_done_phases: Array[String] = []
 
+# ---------------------------------------------------------------- 流派 AI（C1 / C2）
+#
+# 【分层】"怎么打"全部在 src/core/ai_brain.gd 里，这里只留**状态**和**执行胶水**。
+# battle.gd 已经 3800+ 行，策略再塞进来会和结算逻辑搅在一起：调平衡的人改不动，
+# 查结算 bug 的人又会被一堆权重干扰。
+#
+# 【为什么 AI 的动作要分阶段而不是一步做完】用户点名「敌人出牌一次性全打出来」，
+# 所以 ai_step() 一次只产生一个可见动作；阶段列表见 AI_PHASES。
+
+## 每一方显式指定的流派（"" = 不指定，让 AIBrain 自己按 enemies.json / 卡组特征推断）。
+## 测试工具（tools/ai_profile_check.gd）与未来的 PvP 选流派靠它强推。
+var ai_profiles: Dictionary = {"player": "", "enemy": ""}
+## AI 自己的随机种子（**和 rng 分开**）。用同一个 rng 会让「AI 想不想做某件事」的
+## 随机数消耗改变发牌顺序 —— 那样同一个 seed 的复现性和平衡数据全都会漂。
+var ai_seed: int = 1
+## 决策脑（RefCounted）。懒创建 —— 见 _ai_brain_for()。
+var _ai_brain: AIBrain = null
+## 本半回合各类动作的已执行次数。技能/指令/场地/反制的「每回合上限」全靠它，
+## 也是 ai_step() 不会卡在同一个阶段空转的原因（上限到了 → 该阶段直接返回空）。
+var _ai_usage: Dictionary = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+## AI 动作经过代理的次数（跨全场累计，只增）。
+## 【为什么记在 Battle 上而不是代理上】代理不缓存（见 _ai_agent_for 的循环引用说明），
+## 所以计数必须由一个活得比代理久的对象来攒。这个字段也是
+## tools/check_ai_agent_path.gd 断言「AI 真的走了玩家入口」的依据。
+var _ai_agent_calls: int = 0
+## 代理拒绝了 AI 请求的次数（正常应为 0）。
+var _ai_agent_rejects: int = 0
+## brain 决策了、但代理认为不合法的请求流水（诊断用；正常应为空）。
+var ai_rejected: Array = []
+## AI 动作流水（只读，给 tools/ai_profile_check.gd 与调试用）。
+## 每条：{"owner", "phase", "turn", "detail"}。**只记成功的动作**，
+## 所以「不同 profile 前 20 个动作不同」这类断言可以直接拿它比对。
+var ai_action_log: Array = []
+
 
 func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable, seed_value: int = 1,
 		p_player_hq: Dictionary = {}, p_enemy_hq: Dictionary = {}, p_enemy_deck: Array = []) -> void:
@@ -126,6 +167,9 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	effect_engine.load_from_file()
 	board.setup(p_player_hq, p_enemy_hq)
 	rng.seed = seed_value
+	# AI 的随机数与牌局 rng 分开（见 ai_seed 注释）：同一 seed 下 AI 的
+	# "要不要漏一手" 消耗不会反过来改变发牌顺序，平衡数据才可复现。
+	ai_seed = seed_value * 7919 + 13
 	opening_phase = false
 	fields = {"player": [], "enemy": []}
 	turn = 0
@@ -162,6 +206,7 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	nation_table.load_from_file()
 	nation_id = {"player": "", "enemy": ""}
 	nation_charge = {"player": 0, "enemy": 0}
+	nation_claimed = {"player": [], "enemy": []}
 	insight = {"player": 0, "enemy": 0}
 	akasha_rare = {"player": false, "enemy": false}
 	grave.clear()
@@ -170,6 +215,10 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	counters = {"player": [], "enemy": []}
 	equips = {"player": [], "enemy": []}
 	turn_serial = 0
+	# 流派 AI：一局一换脑（profile 缓存与牌库快照都绑在这个 Battle 上）。
+	# ai_profiles 不在这里清 —— 它是「配置」不是「对局状态」，UI / 测试在建局前设好。
+	_ai_brain = null
+	ai_action_log = []
 	_reset_ai_step()
 
 
@@ -333,7 +382,7 @@ func nation_state(owner: String) -> Dictionary:
 	var n := nation_table.get_nation(nid)
 	if n.is_empty():
 		return {"id": "", "name": "", "charge": 0, "max": 6, "charge_name": "",
-			"payoffs": [], "style_a": {}, "style_b": {}}
+			"claimed": [], "payoffs": [], "style_a": {}, "style_b": {}}
 	var maxc := int(n.get("max_charge", 6))
 	return {
 		"id": nid,
@@ -341,6 +390,9 @@ func nation_state(owner: String) -> Dictionary:
 		"charge": int(nation_charge.get(owner, 0)),
 		"max": maxc,
 		"charge_name": str(n.get("charge_name", "")),
+		# 已经结算过的阈值 —— 界面据此把「已领」的档位画成暗色（国情值不清空后，
+		# 玩家需要知道「3 点这档我领过了、下一个目标是 6 点」）。
+		"claimed": (nation_claimed.get(owner, []) as Array).duplicate(),
 		"payoffs": n.get("payoffs", []),
 		"style_a": _style_skill(owner, str(n.get("style_a", ""))),
 		"style_b": _style_skill(owner, str(n.get("style_b", ""))),
@@ -409,9 +461,15 @@ func _check_payoffs(owner: String) -> void:
 		return
 	var payoffs: Array = (n.get("payoffs", []) as Array).duplicate()
 	payoffs.sort_custom(func(a, b): return int(a.get("threshold", 0)) < int(b.get("threshold", 0)))
+	var claimed: Array = nation_claimed.get(owner, [])
 	for p in payoffs:
 		var th := int(p.get("threshold", 0))
 		if th <= 0 or int(nation_charge.get(owner, 0)) < th:
+			continue
+		# 【2026-12-09 用户定稿】国情值不清空，所以同一个阈值一生只结算一次。
+		# 不记 claimed 的话，「涨到 3 → 触发 → 每回合再触发」会把 3 点档变成永久的
+		# 全体 +1 攻，实测七国胜率全被顶到 70% 以上，等于流派的第二档彻底失去意义。
+		if claimed.has(th):
 			continue
 		var shape: Dictionary = p.get("effect", {})
 		if shape.is_empty():
@@ -424,11 +482,11 @@ func _check_payoffs(owner: String) -> void:
 			e["also"] = also
 		var who := "我方" if owner == "player" else "敌方"
 		_log("%s国情值触发「%s」" % [who, str(p.get("name", ""))])
+		claimed.append(th)
+		nation_claimed[owner] = claimed
 		_payoff_depth += 1
 		_apply_effect_on_targets(hq, e, {}, str(p.get("name", "")))
 		_payoff_depth -= 1
-		if bool(p.get("clear", true)):
-			nation_charge[owner] = maxi(0, int(nation_charge.get(owner, 0)) - th)
 		return
 
 
@@ -794,36 +852,48 @@ func _units_of(owner: String) -> Array:
 				out.append(u)
 	return out
 
-func _ai(owner:String) -> void:#这是初版ai,后续会加入各种流派卡组专用的ai
-	var utmp: Card = null
-	for u in _hand_of(owner):
-		# 【必须是 unit】原来只跳过 order，结果场地牌（type=field）和反制牌
-		# （type=counter）会被当单位部署 —— 它们的 defense 是 0，于是棋盘上
-		# 出现 hp=0 的幽灵单位（fuzz 30 seed 抓到 6 次，全是场地卡 id）。
-		if u.type != "unit":
-			continue
-		if u.cost > _energy_of(owner): continue
-		if utmp == null || utmp.cost <= u.cost:
-			utmp = u
-	if utmp != null:
-		_deploy_unit(utmp,owner)
-	
-	if board.has_unit_of("front") != _opposite(owner):
-		for u in board.units_in(_support_of(owner)):
-			if u.is_hq || not u.can_move() || u.operation_cost > _energy_of(owner):
-				continue
-			move_unit(u,"front",board.first_empty_unit_slot("front"))
-			
-	for l in Board.LINES:
-		for u in board.units_in(l):
-			if u.owner != owner or u.is_hq:
-				continue
-			_ai_attack(u,owner)
-			if is_over():
-				return
-	
-
-
+## 同步跑完一整回合的 AI（_enemy_turn(run_ai=true) 与旧调用方用）。
+##
+## 【2026-12-09 起它只是 ai_step() 的循环壳】原来这里是一整套"挑最贵的兵 → 全体前压
+## → 全体攻击"，和 ai_step() 的第二套实现并存，两边行为不一致（用户点名「AI 不用主动技能」
+## 就是因为这条路径根本不调技能）。现在两个入口共用同一个状态机，行为不可能分叉。
+##
+## 注意：ai_step() 一次只做一个可见动作，所以这里要循环到它返回 false。
+## guard 用「每回合动作数上限」兜底 —— 任何一个阶段没限流住，也不至于转死在库里。
+func _ai(owner: String) -> void:
+	# 【绝不能走 ai_step()】ai_step() 的收尾动作是 _ai_end_phase()，那一步会把回合
+	# 交给对方。_enemy_turn() 的调用方（end_turn）后面还会自己 _begin_turn()，
+	# 两条路都推进回合 → 一次 end_turn 走掉两个回合（实测 turn 1 直接跳到 3）。
+	# 所以这里只跑阶段本体，收尾交给调用方。
+	var brain := _ai_brain_for()
+	_ai_side = owner
+	_ai_phase = 0
+	_ai_orders_played = 0
+	_ai_usage = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+	brain.reset_turn_state()
+	var guard: int = 0
+	var cap: int = 240
+	while guard < cap:
+		var did_any := false
+		for phase in AI_PHASES:
+			var inner: int = 0
+			# 同一阶段连做多件事（例如连打两张指令、多个单位依次攻击），
+			# 但每阶段每轮最多 12 件 —— 防止任何一条没限流住的分支把这里转死。
+			while inner < 12:
+				inner += 1
+				guard += 1
+				if guard >= cap or is_over() or turn_owner != owner:
+					_reset_ai_step()
+					return
+				if not _ai_do(brain, owner, phase):
+					break
+				_sweep_dead()
+				did_any = true
+		if not did_any:
+			_reset_ai_step()
+			return
+	_reset_ai_step()
+	print("[warn] %s 的 AI 单回合动作超过 %d 步，强制收工" % [owner, cap])
 
 
 func _enemy_turn(run_ai: bool = true) -> void:
@@ -912,10 +982,61 @@ func run_auto(max_turns: int = 200) -> String:
 # 就算界面每次调用之间插一帧，看上去也是「一口气全变」，看不到 AI 的动作节奏。
 # 现在每个动作都要单独一次 ai_step()，UI 每次调用之间隔一段时间，玩家就能看清它在干什么。
 
+## ai_step() 的阶段顺序（**与 AIBrain.ACTION_ORDER 必须逐字一致**，
+## tools/ai_profile_check.gd 会校验两边，防止以后只改一头）。
+## 技能排在部署/移动/攻击**之前**：技能不消耗行动、只花能量，早用早收益；
+## 拖到最后用，能量常被指令卡花光，于是永远用不出来（用户点名的老问题）。
+## 【attack 在 move 之前】单位移动与攻击互斥（见 Unit.can_move / can_attack），
+## 先移动会让能打的单位白丢一次攻击。先攻击、再让打不到的单位前压。
+const AI_PHASES: Array[String] = [
+	"hq_skill", "skill", "counter", "attack", "move", "deploy", "order", "field",
+]
+## AI 每半回合的硬上限（兜底，真正的节奏旋钮在 AIBrain.PROFILE_META 里）。
+## 这里是**防死循环**的最后一道闸：任何一条没被 brain 限流住的分支，
+## 撞到这张表就停，不会让 ai_step 在同一阶段空转到天荒地老。
+const AI_HARD_CAPS := {
+	"hq_skills": 1, "skills": 2, "orders": 3, "fields": 1, "counters": 1,
+}
+
+
+## 取（或惰性创建）决策脑。一个 Battle 一局一个，profile 缓存与「开战牌库快照」
+## 都绑在它上面 —— 每步重建会让 AI 每回合换一次人格。
+func _ai_brain_for() -> AIBrain:
+	if _ai_brain == null:
+		_ai_brain = AIBrain.new(ai_seed)
+	return _ai_brain
+
+
+## 本半回合各类动作的已执行次数（只读给 AIBrain 限流用）。
+func ai_usage() -> Dictionary:
+	return _ai_usage
+
+
+## 显式指定某一方的流派（"" = 交还给 AIBrain 自动判定）。
+## 测试工具与未来的 PvP 选流派走这个口子；不写就按 enemies.json / 卡组特征推断。
+func set_ai_profile(owner: String, profile_id: String) -> bool:
+	if profile_id != "" and not AIBrain.PROFILE_META.has(profile_id):
+		return false
+	ai_profiles[owner] = profile_id
+	# 判据变了 → 缓存作废（否则改完要等下一局才生效）。
+	if _ai_brain != null:
+		_ai_brain._profile_cache.erase(owner)
+	return true
+
+
+## 这一方当前用的流派 id（纯读，UI / 工具展示用）。
+func ai_profile_of(owner: String) -> String:
+	return _ai_brain_for().resolve_profile(self, owner)
+
+
 func _reset_ai_step() -> void:
 	_ai_side = ""
 	_ai_phase = 0
 	_ai_orders_played = 0
+	_ai_usage = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+	if _ai_brain != null:
+		_ai_brain.reset_turn_state()
+	ai_rejected = []
 
 
 func ai_step() -> bool:
@@ -925,26 +1046,20 @@ func ai_step() -> bool:
 	if not bool(ai_sides.get(side, false)):
 		return false
 	if _ai_side != side:
+		# 换边：重置本半回合的次数账本（技能/指令/场地的每回合上限靠它）。
 		_ai_side = side
 		_ai_phase = 0
 		_ai_orders_played = 0
-	if _ai_phase >= 4:
+		_ai_usage = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+		_ai_brain_for().reset_turn_state()
+	if _ai_phase >= AI_PHASES.size():
 		return _ai_end_phase(side)
-	# 一次调用最多做一个可见动作：guard 只兜住「四个相位全空转」，
+	# 一次调用最多做一个可见动作：guard 只兜住「全部阶段都空转」，
 	# 一旦做了动作就立刻 return —— 绝不在一次调用里连做两个动作。
 	var guard: int = 0
-	while _ai_phase < 4 and guard < 8:
+	while _ai_phase < AI_PHASES.size() and guard < AI_PHASES.size() * 2 + 4:
 		guard += 1
-		var did: bool = false
-		match _ai_phase:
-			0:
-				did = _ai_deploy_best(side)
-			1:
-				did = _ai_advance_one(side)
-			2:
-				did = _ai_attack_one(side)
-			3:
-				did = _ai_order_once(side)
+		var did: bool = _ai_do(_ai_brain_for(), side, AI_PHASES[_ai_phase])
 		if did:
 			# 任何一次 AI 动作都可能通过某条伤害路径打死单位 → 统一清场一次。
 			_sweep_dead()
@@ -953,11 +1068,264 @@ func ai_step() -> bool:
 				return false
 			return true
 		_ai_phase += 1
-	# 四个相位全部无事可做 → 交回合
+	# 全部阶段都无事可做 → 交回合
 	return _ai_end_phase(side)
 
 
-## 四段都走完：把回合交给对方。玩家侧调 _enemy_turn(false)（只摆开头、不跑 AI），
+## 记一条 AI 动作流水（只记成功的，见 ai_action_log 注释）。
+func _ai_note(owner: String, phase: String, detail: String) -> void:
+	ai_action_log.append({"owner": owner, "phase": phase, "turn": turn, "detail": detail})
+
+
+## 在某一个阶段里问 AIBrain「要不要做点什么」，做了返回 true。
+## 阶段名与返回动作名一一对应（brain 侧用同一套字符串，不会错位）。
+##
+## 【本轮改造 · AI 走玩家同一条路径】
+## 以前这里按 action 名分派到 8 个 _ai_exec_*，每个执行器直接调 core 的结算函数
+## （_deploy_unit / _play_order_for / attack_unit ...）。那是「AI 有特权通道」：
+## 它可以做任何 core 内部允许的事，而人类只能做 legal_actions() 里的事，
+## 两条路径迟早会漂 —— 历史上 legal_attacks / attack_unit 的判据漂移就是这么埋下的。
+##
+## 现在改成：AIBrain 仍然是**唯一决策源**（decide_phase 一个字没改），
+## 决策出来的动作字典经 _brain_to_request() 翻译成 PlayerAgent 的请求，
+## 由 do_action() 走「先验证再执行」：请求必须先在 legal_actions() 里匹配上，
+## 匹配不上 core 一次都不会被调用。于是 AI 与人类走的是**同一条路**。
+func _ai_do(brain: AIBrain, side: String, phase: String) -> bool:
+	var act: Dictionary = brain.decide_phase(self, side, phase)
+	if act.is_empty():
+		return false
+	var req := _brain_to_request(act)
+	if req.is_empty():
+		return false
+	match str(act.get("action", "")):
+		"hq_skill":
+			return _ai_exec_hq_skill(side, req, act)
+		"skill":
+			return _ai_exec_skill(side, req, act)
+		"deploy":
+			return _ai_exec_deploy(side, req, act)
+		"field":
+			return _ai_exec_field(side, req, act)
+		"order":
+			return _ai_exec_order(side, req, act)
+		"counter":
+			return _ai_exec_counter(side, req, act)
+		"move":
+			return _ai_exec_move(side, req, act)
+		"attack":
+			return _ai_exec_attack(side, req, act)
+	return false
+
+
+# ---------------------------------------------------------------- AI ↔ 代理的翻译层
+#
+# 【只此一处】brain 的动作字典（effect_id / card / index / effect 对象）与
+# PlayerAgent 的请求字典（skill_id / card_id / to_index / 目标单位）字段名不同。
+# 这层翻译只写在这里，绝不允许散落到各分支 —— 否则又是一个「三份判据」的温床。
+
+## brain 的动作字典 → PlayerAgent 请求字典。
+## 返回 {} 表示这个动作没法翻译（调用方当作「本阶段无事可做」）。
+##
+## 字段对应关系：
+##   effect_id → skill_id      （hq_skill / skill）
+##   card      → card_id       （deploy / field / order / counter，按 id 而不是对象）
+##   index     → to_index      （move，落到 "front" 这条线）
+##   unit / attacker / target  → 原样传递（单位对象两边是同一批实例，无需编码）
+func _brain_to_request(act: Dictionary) -> Dictionary:
+	match str(act.get("action", "")):
+		"hq_skill":
+			return {
+				"action": "hq_skill",
+				"skill_id": str(act.get("effect_id", "")),
+				"target": act.get("target"),
+			}
+		"skill":
+			return {
+				"action": "skill",
+				"unit": act.get("unit"),
+				"skill_id": str(act.get("effect_id", "")),
+				"target": act.get("target"),
+			}
+		"deploy", "field", "order":
+			var card: Card = act.get("card")
+			if card == null:
+				return {}
+			return {
+				"action": "play_card",
+				"card_id": str(card.id),
+				"target": act.get("target"),
+			}
+		"counter":
+			var ccard: Card = act.get("card")
+			if ccard == null:
+				return {}
+			return {"action": "play_counter", "card_id": str(ccard.id)}
+		"move":
+			return {
+				"action": "move",
+				"unit": act.get("unit"),
+				"to_line": "front",
+				"to_index": int(act.get("index", -1)),
+			}
+		"attack":
+			return {
+				"action": "attack",
+				"attacker": act.get("attacker"),
+				"target": act.get("target"),
+			}
+	return {}
+
+
+## 取某一方的 AI 代理。
+##
+## 【为什么每次新建，而不像 brain 那样缓存】
+## `Battle` 和 `PlayerAgent` 都是 `RefCounted`，而代理手里握着 `_battle` 引用。
+## 一旦把代理**存回** Battle 的字段，就形成引用环
+## （Battle → 某个 Dictionary 字段 → PlayerAgent → _battle → Battle）。
+## Godot 的 RefCounted 不做循环回收，这个环会让**整局对弈连同棋盘一起泄漏**——
+## 实测：缓存版本跑 30 局后 `ObjectDB instances were leaked` 从 0 变成 25376；
+## 改成每次新建后归零。玩家 PvP 那边是外部持有引用，不构成环，所以不受影响。
+##
+## 新建的成本可以忽略（`_init` 只赋两个字段），而 legal_actions() 本来每步都要算一遍。
+func _ai_agent_for(side: String) -> PlayerAgent:
+	return PlayerAgent.new(self, "enemy" if side == "enemy" else "player")
+
+
+# ---------------------------------------------------------------- 各阶段执行器
+#
+# 【分工铁律】AIBrain 只回答"做什么"，翻译层只做字段改名，
+# 真正落地的永远是 PlayerAgent.do_action() —— 也就是人类玩家走的那条路。
+# 每半回合的次数上限（AI_HARD_CAPS）仍然留在这里：它描述的是「AI 的节奏旋钮」，
+# 不是 core 规则，人类玩家不受它限制。
+
+func _ai_exec_hq_skill(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if int(_ai_usage.get("hq_skills", 0)) >= int(AI_HARD_CAPS["hq_skills"]):
+		return false
+	if not _ai_act(side, req, "hq_skill"):
+		return false
+	_ai_usage["hq_skills"] = int(_ai_usage.get("hq_skills", 0)) + 1
+	_ai_note(side, "hq_skill", str(act.get("effect_id", "")))
+	return true
+
+
+func _ai_exec_skill(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if int(_ai_usage.get("skills", 0)) >= int(AI_HARD_CAPS["skills"]):
+		return false
+	if not _ai_act(side, req, "skill"):
+		return false
+	_ai_usage["skills"] = int(_ai_usage.get("skills", 0)) + 1
+	_ai_note(side, "skill", str(act.get("effect_id", "")))
+	return true
+
+
+func _ai_exec_deploy(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if not _ai_act(side, req, "deploy"):
+		return false
+	var card: Card = act.get("card")
+	_ai_note(side, "deploy", card.id if card != null else "")
+	return true
+
+
+func _ai_exec_field(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if int(_ai_usage.get("fields", 0)) >= int(AI_HARD_CAPS["fields"]):
+		return false
+	if not _ai_act(side, req, "field"):
+		return false
+	_ai_usage["fields"] = int(_ai_usage.get("fields", 0)) + 1
+	var fcard: Card = act.get("card")
+	_ai_note(side, "field", fcard.id if fcard != null else "")
+	return true
+
+
+func _ai_exec_order(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if int(_ai_usage.get("orders", 0)) >= int(AI_HARD_CAPS["orders"]):
+		return false
+	if not _ai_act(side, req, "order"):
+		return false
+	_ai_usage["orders"] = int(_ai_usage.get("orders", 0)) + 1
+	_ai_orders_played += 1
+	var ocard: Card = act.get("card")
+	_ai_note(side, "order", ocard.id if ocard != null else "")
+	return true
+
+
+func _ai_exec_counter(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if int(_ai_usage.get("counters", 0)) >= int(AI_HARD_CAPS["counters"]):
+		return false
+	if not _ai_act(side, req, "counter"):
+		return false
+	_ai_usage["counters"] = int(_ai_usage.get("counters", 0)) + 1
+	var ccard: Card = act.get("card")
+	_ai_note(side, "counter", ccard.id if ccard != null else "")
+	return true
+
+
+func _ai_exec_move(side: String, req: Dictionary, act: Dictionary) -> bool:
+	if not _ai_act(side, req, "move"):
+		return false
+	var u: Unit = act.get("unit")
+	_ai_note(side, "move", u.display_name if u != null else "")
+	return true
+
+
+## 攻击执行：按 brain 给的优先级**依次试打**。
+## 为什么要试多个：首选目标可能被烟幕 / 潜伏 / 守域挡掉（do_action 会拒），
+## 只试一个就等于白扔一次攻击 —— 那正是老 AI「一个回合空转」的根因。
+## 现在候选序列来自 legal_attacks()（单一真源），所以正常情况下第一个就能过；
+## 这里保留「依次试」是为了兜住 core 在一次结算里改写了后续候选的极端情况。
+func _ai_exec_attack(side: String, req: Dictionary, act: Dictionary) -> bool:
+	var attacker: Unit = act.get("attacker")
+	if attacker == null:
+		return false
+	var brain := _ai_brain_for()
+	var cands: Array = brain.ordered_attack_candidates(self, attacker, side)
+	var first: Unit = act.get("target")
+	if first != null:
+		# 首选放最前，其余保持 brain 的顺序。
+		cands.erase(first)
+		cands.push_front(first)
+	for c in cands:
+		var t: Unit = c
+		if t == null or t.hp <= 0:
+			continue
+		# 必须走 _ai_act()（而不是直接 do_action）—— 它是**唯一**的落地口，
+		# 计数与拒绝诊断都挂在那里。攻击是第一版改造里唯一绕过它的分支，
+		# tools/check_ai_agent_path.gd 抓到过（日志 110 行、代理调用只有 90 次）。
+		if _ai_act(side, {"action": "attack", "attacker": attacker, "target": t}, "attack"):
+			_ai_note(side, "attack", "%s→%s" % [attacker.display_name, t.display_name])
+			return true
+	brain.mark_attack_failed(attacker)
+	return false
+
+
+## 把一条请求交给该方的 AI 代理执行。返回是否真的落地（ok == true）。
+##
+## 【为什么代理会拒】代理是「先验证再执行」的：它会拿请求去和
+## legal_actions() 逐条比对，对不上就 return {"ok": false, "reason": "illegal"}，
+## core 一次都不会被调用。所以这里返回 false 等于「本阶段这次决策无效」，
+## ai_step 会跳到下一个阶段（不会卡死在同一个阶段）。
+##
+## label 只用于调试：把它记在 ai_rejected 里，方便以后抓「brain 想做的事
+## 代理认为不合法」这种漂移 —— 那正是需要人来修的地方，不该静默吞掉。
+func _ai_act(side: String, req: Dictionary, label: String) -> bool:
+	if req.is_empty():
+		return false
+	var agent := _ai_agent_for(side)
+	if agent == null:
+		return false
+	var r: Dictionary = agent.do_action(req)
+	_ai_agent_calls += 1
+	if bool(r.get("ok", false)):
+		return true
+	_ai_agent_rejects += 1
+	ai_rejected.append({
+		"side": side, "phase": label, "turn": turn,
+		"reason": str(r.get("reason", "")),
+	})
+	return false
+
+
+## 全部阶段走完：把回合交给对方。玩家侧调 _enemy_turn(false)（只摆开头、不跑 AI），
 ## 敌方侧调 _begin_turn()（把回合交回玩家）。
 func _ai_end_phase(side: String) -> bool:
 	_reset_ai_step()
@@ -968,249 +1336,44 @@ func _ai_end_phase(side: String) -> bool:
 	return not is_over()
 
 
-## _ai() 的第 1 段：出一张能量够得上的最大费单位卡（一回合最多一张）。
-## 返回是否真的出了一张牌（没得打返回 false，让 ai_step 顺延到下一相位）。
+# ---------------------------------------------------------------- 兼容层
+#
+# 下面这几个是拆分前的老名字。保留成「单阶段薄包装」有两个原因：
+#   ① 文档 / 旧笔记里引用了它们（`_ai_deploy_best` 等），改名会让人找不到；
+#   ② 单阶段调试时直接调它们比调 ai_step() 方便得多。
+# 真正的逻辑一概不在这里 —— 全部转发给 AIBrain，避免出现第二份策略。
+
 func _ai_deploy_best(owner: String) -> bool:
-	var utmp: Card = null
-	for u in _hand_of(owner):
-		# 同上：只有 type=="unit" 才能部署，场地/反制牌走各自的出口。
-		if u.type != "unit":
-			continue
-		if u.cost > _energy_of(owner):
-			continue
-		if utmp == null || utmp.cost <= u.cost:
-			utmp = u
-	if utmp == null:
-		return false
-	return _deploy_unit(utmp, owner)
+	return _ai_do(_ai_brain_for(), owner, "deploy")
 
 
-## _ai() 的第 4 段：打出一张指令卡（或先开一个技能）。
-## 返回是否真的打出去了。**一次只打一张**，AI 打牌之间才有肉眼可见的间隔。
-func _ai_order_once(owner: String) -> bool:
-	# 总部流派技能优先：它不占行动、每回合一次，早用早吃收益。
-	if _ai_use_hq_style(owner):
-		return true
-	# 先技能后指令：技能不消耗行动、只花能量，先开能吃到增益。
-	if _ai_use_skills(owner):
-		return true
-	# 场地优先于指令：长线收益，越早铺越早吃（槽满或没钱就跳过）。
-	if _ai_play_field(owner):
-		return true
-	if _energy_of(owner) <= 0:
-		return false
-	# 一回合最多打 3 张指令，免得把能量全烧光却看不出节奏。
-	if _ai_orders_played >= 3:
-		return false
-	# 反制牌（枫丹）：AI 也会提前埋，但只在手里有富余时埋一张，避免把能量全压上去。
-	if _ai_arm_counter(owner):
-		return true
-	var piece: Card = _ai_pick_order(owner)
-	if piece == null:
-		return false
-	var tgt := _ai_order_target(owner, piece)
-	if not _play_order_for(owner, piece, tgt):
-		return false
-	_ai_orders_played += 1
-	return true
+func _ai_advance_one(owner: String) -> bool:
+	return _ai_do(_ai_brain_for(), owner, "move")
 
 
-## AI 用主动技能：按「打得死 > 加血/护盾 > 其它」挑一个就开。
-## 返回是否真的开了一个（_ai_order_once 用它判断「这一步做了事没有」）。
-func _ai_use_skills(owner: String) -> bool:
-	var foe := _opposite(owner)
-	for u in units_on_board(owner):
-		if u.is_hq or u.hp <= 0:
-			continue
-		for sk in active_skills_of(u):
-			if not bool(sk.get("ready", false)):
-				continue
-			var eid := str(sk.get("id", ""))
-			var e := effect_engine.get_effect(eid)
-			if e.is_empty():
-				continue
-			var tgt2: Unit = null
-			if bool(sk.get("needs_target", false)):
-				if str(e.get("scope", "")) == "enemy_unit":
-					tgt2 = _ai_order_target(owner, _skill_as_card(e, eid))
-				else:
-					tgt2 = _ai_order_target(owner, _skill_as_card(e, eid))
-				if tgt2 == null:
-					continue
-			if use_unit_active(u, eid, tgt2):
-				return true
-	return false
+func _ai_attack_one(owner: String) -> bool:
+	return _ai_do(_ai_brain_for(), owner, "attack")
 
 
-## AI 用总部两个流派技能。挑目标复用 _ai_order_target（它已经懂 enemy/friendly）。
-## 为什么放在最前：流派技能每回合回复、不消耗行动，AI 如果拖到最后才用，
-## 经常因为能量被指令卡花光而永远用不出来 —— 七国的卖点就白设计了。
 func _ai_use_hq_style(owner: String) -> bool:
-	# 【先试总部的「本国被动/主动」】hq_<nation> 这条是各国总部的招牌能力
-	# （蒙德 +2 攻、稻妻 4 伤、须弥 抽 1…）。它不在 nation_state 的 style_a/b 里，
-	# 如果 AI 不主动找它，就只有璃月（turn_start 自动 ramp）白吃收益，
-	# 别的国家的总部技能永远沉睡 —— 那等于给璃月送一个永久优势。
-	if _ai_use_hq_basic(owner):
-		return true
-	var st := nation_state(owner)
-	for key in ["style_a", "style_b"]:
-		var sk = st.get(key, {})
-		if typeof(sk) != TYPE_DICTIONARY or sk.is_empty():
-			continue
-		if not bool(sk.get("ready", false)):
-			continue
-		var eid := str(sk.get("id", ""))
-		var e := effect_engine.get_effect(eid)
-		if e.is_empty():
-			continue
-		var tgt: Unit = null
-		if bool(sk.get("needs_target", false)):
-			tgt = _ai_order_target(owner, _skill_as_card(e, eid))
-			if tgt == null:
-				continue
-		return use_hq_active(owner, eid, tgt)
-	return false
+	return _ai_do(_ai_brain_for(), owner, "hq_skill")
 
 
-## 总部的招牌技能（hq_<nation>）。只挑 trigger=active 的那条；passive 的不用管
-## （turn_start/passive 由 _dispatch_turn_start / stat_of 自动结算）。
-func _ai_use_hq_basic(owner: String) -> bool:
-	var hq := _hq_of(owner)
-	if hq == null or hq.hp <= 0:
-		return false
-	for eid in hq.abilities:
-		var key := str(eid)
-		if key.begins_with("nat_"):
-			continue        # 流派技能留给 _ai_use_hq_style 处理
-		var e := effect_engine.get_effect(key)
-		if e.is_empty() or str(e.get("trigger", "")) != "active":
-			continue
-		var need := str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
-		var tgt: Unit = null
-		if need:
-			tgt = _ai_order_target(owner, _skill_as_card(e, key))
-			if tgt == null:
-				continue
-		if use_hq_active(owner, key, tgt):
-			return true
-	return false
+func _ai_use_skills(owner: String) -> bool:
+	return _ai_do(_ai_brain_for(), owner, "skill")
 
 
-## AI 埋反制牌：手牌里有一张 => 且能量够、槽没满，就埋下去。
-## 只在「本回合已经打过至少 1 张指令」之后才考虑，免得开局就把钱烧在赌注上。
-func _ai_arm_counter(owner: String) -> bool:
-	if _ai_orders_played < 1:
-		return false
-	var side: Array = counters.get(owner, [])
-	if side.size() >= COUNTER_SLOTS:
-		return false
-	for c in _hand_of(owner):
-		if c.type != "counter":
-			continue
-		if c.cost > _energy_of(owner):
-			continue
-		return play_counter(c, owner)
-	return false
-
-
-## 把一条特效包装成「假的 Card」只为了让 _ai_order_target 复用挑目标的逻辑。
-func _skill_as_card(e: Dictionary, eid: String) -> Card:
-	var c := Card.new()
-	c.id = eid
-	c.kind = str(e.get("kind", ""))
-	c.power = int(e.get("value", 0))
-	c.target = "enemy" if str(e.get("scope", "")) == "enemy_unit" else "self"
-	return c
-
-
-## 挑一张「现在打了不亏」的指令卡：按 kind 的优先级排队。
-## AI 铺场地：挑手里最便宜的能打的场地牌（槽满返回 false）。
 func _ai_play_field(owner: String) -> bool:
-	var side: Array = fields.get(owner, [])
-	if side.size() >= FIELD_SLOTS:
-		return false
-	var pick: Card = null
-	for c in _hand_of(owner):
-		if c.type == "field" and c.cost <= _energy_of(owner):
-			if pick == null or c.cost < pick.cost:
-				pick = c
-	if pick == null:
-		return false
-	return _play_field_card(pick, owner)
+	return _ai_do(_ai_brain_for(), owner, "field")
 
 
-func _ai_pick_order(owner: String) -> Card:
-	var best: Card = null
-	var best_score := -99.0
-	for c in _hand_of(owner):
-		if c.type != "order" or c.cost > _energy_of(owner):
-			continue
-		var sc := 0.0
-		match str(c.kind):
-			"damage":
-				# 能打死东西的优先；打总部要能量富余
-				var t := _ai_order_target(owner, c)
-				if t != null and not t.is_hq and t.hp <= int(c.power):
-					sc = 10.0
-				else:
-					sc = 4.0
-			"execute":
-				sc = 9.0
-			"heal", "shield", "stat_mod", "buff":
-				sc = 6.0
-			"suppress", "bounce", "mill", "deny_draw":
-				sc = 5.0
-			"draw", "energy", "ramp":
-				sc = 3.0
-			_:
-				sc = 2.0
-		# 同分时便宜的优先（省能量去打别的牌）
-		sc -= float(c.cost) * 0.1
-		if sc > best_score:
-			best_score = sc
-			best = c
-	return best
+func _ai_arm_counter(owner: String) -> bool:
+	return _ai_do(_ai_brain_for(), owner, "counter")
 
 
 ## 给一张指令卡挑目标。返回 null 表示这张卡这次不打。
 func _ai_order_target(owner: String, card: Card) -> Unit:
-	var foe := _opposite(owner)
-	match str(card.kind):
-		"damage", "suppress", "bounce", "execute":
-			# 先找「一击能打死」或「威胁最大」的敌方单位
-			var cand: Unit = null
-			var best_hp := 9999
-			for u in units_on_board(foe):
-				if u.is_hq:
-					continue
-				if str(card.kind) == "execute" and u.attack > int(card.power):
-					continue
-				if u.hp < best_hp:
-					best_hp = u.hp
-					cand = u
-			if cand != null:
-				return cand
-			# 没有单位可打就打总部（只在伤害类里允许）
-			if str(card.kind) == "damage" and str(card.target) == "enemy":
-				return _opposite_hq(owner)
-			return null
-		"heal", "shield", "stat_mod", "buff":
-			var own_best: Unit = null
-			var gap := -1
-			for u in units_on_board(owner):
-				if u.is_hq:
-					continue
-				var d := int(u.max_hp) - int(u.hp)
-				if d > gap:
-					gap = d
-					own_best = u
-			if own_best == null:
-				for u in units_on_board(owner):
-					if not u.is_hq:
-						return u
-			return own_best
-		_:
-			return null
+	return _ai_brain_for().pick_order_target(self, card, owner)
 
 
 ## AI 出指令卡：和 player 的 play_card 同一套结算，只是「谁出」由 owner 决定。
@@ -1277,36 +1440,6 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 	return true
 
 
-## _ai() 的第 2 段：前线没有敌人时，把**一个**支援线单位推到前线。
-## 返回是否真的推进了（一次只推一个，玩家才看得清是哪个单位在动）。
-func _ai_advance_one(owner: String) -> bool:
-	if board.has_unit_of("front") == _opposite(owner):
-		return false
-	for u in board.ordered_units_in(_support_of(owner)):
-		if u.is_hq or not u.can_move() or u.operation_cost > _energy_of(owner):
-			continue
-		var slot := board.first_empty_unit_slot("front")
-		if slot < 0:
-			return false
-		if move_unit(u, "front", slot):
-			return true
-	return false
-
-
-## _ai() 的第 3 段：让**一个**己方单位攻击一次。
-## 返回是否真的打了一次（一次只打一下，界面上一拳一拳看得见）。
-func _ai_attack_one(owner: String) -> bool:
-	for l in Board.LINES:
-		for u in board.ordered_units_in(l):
-			if u.owner != owner or u.is_hq:
-				continue
-			if _ai_attack(u, owner):
-				return true
-			if is_over():
-				return false
-	return false
-
-
 # ================================================================ M4：只读快照
 #
 # 【纯读铁律】UI 每次刷新都调 snapshot()。这里绝不能 tick buff、抽牌、改能量 ——
@@ -1338,6 +1471,10 @@ func snapshot() -> Dictionary:
 		"energy": energy,
 		"max_energy": max_energy,
 		"enemy_energy": enemy_energy,
+		# 敌方指挥点上限。UI 的 KARDS 式指挥点框要显示「当前/上限」，
+		# 之前 snapshot 里只有值没有上限，battle_screen 只好拿我方上限顶上 —— 
+		# 双方上限不同时（AI 侧 ramp 过）就会显示错的数字。
+		"enemy_max_energy": enemy_max_energy,
 		"turn": turn,
 		"opening_phase": opening_phase,
 		"is_over": is_over(),
@@ -1424,30 +1561,110 @@ func legal_moves(unit: Unit) -> Array:
 	return out
 
 
-## 这个单位现在能攻击哪些目标（与 attack_unit 的接受条件一致）。
+## 这三个特效 kind 的语义是「把目标挪走」，对总部没有意义，而且实现上会
+## `board.remove()` / 移出阵线 —— 总部被摘掉就是死局（见 use_hq_active 注释）。
+## 判据集中在这里，避免每个入口各写一份字符串数组。
+const HQ_UNSAFE_KINDS := ["bounce", "recall", "push_back"]
+
+
+func _kind_is_hq_unsafe(kind: String) -> bool:
+	return kind in HQ_UNSAFE_KINDS
+
+
+## 「这条特效能不能拿总部当目标」——**两个入口（use_hq_active / use_unit_active）
+## 共用同一份判据**，和 _can_attack 对攻击判据做的是同一件事：一处定义、多处复用。
+##
+## 【为什么不是「scope 是 unit 就一律拒总部」】
+## 直觉修法是「scope ∈ {enemy_unit, friendly_unit, ally_unit} 时 target.is_hq → false」，
+## 但它会误杀**合法的总部加强技能**：蒙德总部「千风万福」(hq_mondstadt) 就是
+## kind=stat_mod / scope=friendly_unit、目标正是自己的总部（给总部 +身材）。
+## 实测这条一刀切会让 tools/pvp_check.gd 直接崩：18 检查里有 11 条 FAIL、
+## 4000 次 hq_skill 被 core 拒（工具因此永远打不完一局）。
+## 真正会摘掉总部的只有「位移三兄弟」bounce / recall / push_back，
+## 所以判据收敛为：**kind 属于 HQ_UNSAFE_KINDS 且目标是总部 → 拒**。
+## 这仍然是「一处定义」的单一真源，只是比按 scope 一刀切更精确。
+func _hq_target_forbidden(e: Dictionary, target: Unit) -> bool:
+	if target == null or not target.is_hq:
+		return false
+	return _kind_is_hq_unsafe(str(e.get("kind", "")))
+
+
+## 「attacker 能不能打 target」——**攻击判据的唯一真源**。
+##
+## legal_attacks()（给 UI 高亮 / AI 枚举 / PlayerAgent.legal_actions 用）与
+## attack_unit()（真正结算）都必须调它，**绝不允许两处各写一遍**。
+##
+## 【为什么必须抽出来】历史上这两处各写一份，legal_attacks 漏了三条判据：
+##   ① 目标带烟幕 smoke（除非攻击者有 pierce_smoke）
+##   ② 目标隐蔽 is_covert()（除非攻击者有 ignores_target()）
+##   ③ 守域 taunt 的强制拦截（目标方场上有守域单位就不能越过它打别人）
+## 于是调用方（AI / PlayerAgent / UI 点击）会反复挑中 core 必然拒绝的目标 ——
+## 不是报错而是**静默空转**：tools/pvp_check.gd --seed 5 实测 3845 次空转卡在 turn 14。
+##
+## 纯读：不花能量、不写任何状态、不打日志（log_reject=true 时才记「守域拦截」）。
+func _can_attack(attacker: Unit, target: Unit, log_reject: bool = false) -> bool:
+	if attacker == null or target == null:
+		return false
+	if attacker.hp <= 0 or target.hp <= 0:
+		return false
+	if attacker.owner == target.owner:
+		return false
+	if not attacker.can_attack():
+		return false
+	var apos := board.position_of(attacker)
+	var tpos := board.position_of(target)
+	if apos.is_empty() or tpos.is_empty():
+		return false
+	if _energy_of(attacker.owner) < attacker.operation_cost:
+		return false
+	if not _line_span_to(attacker, str(apos[0]), str(tpos[0])):
+		return false
+	if _is_guarded(target) and not attacker.ignores_guard():
+		return false
+	if attacker.is_bomber() and board.has_fighter(str(tpos[0])) and not target.is_fighter():
+		return false
+	# 烟幕（用户 2026-12-06 定稿的 KARDS 语义）：单位带 smoke 标记时不能被攻击，
+	# 但**指令卡照样能指向它**，而且它一旦攻击 / 放技能 / 移动就自己掉烟幕。
+	# 标记存在 Unit.smoke（不是 keywords），因为它是会被消耗的状态而不是卡面词条。
+	# 穿烟（pierce_smoke）：锁国令的专属解 —— 只有带这个词条的单位能打烟幕中的单位。
+	if target.smoke and not attacker.has_keyword("pierce_smoke"):
+		return false
+	# 隐蔽：不能被主动选为目标（KARDS Covert）
+	if target.is_covert() and not attacker.ignores_target():
+		return false
+	# 【守域 taunt】敌方场上只要有守域单位，就不能越过它去打别人（含总部）。
+	# 这是新特效「守域」的唯一强制点：数据侧只负责给 taunt 赋值，
+	# 拦截统一放在这里，否则 AI / 玩家 / 反击三条路径各写一遍必然漂移。
+	if not target.has_taunt():
+		for l in Board.LINES:
+			for guard_u in board.units_in(l):
+				if guard_u == null or guard_u.owner != target.owner \
+						or guard_u.is_hq or guard_u.hp <= 0:
+					continue
+				if guard_u.has_taunt():
+					if log_reject:
+						_log("%s的守域拦住了这次攻击（必须先解决%s）" % [
+							guard_u.display_name, guard_u.display_name])
+					return false
+	return true
+
+
+## 这个单位现在能攻击哪些目标。
+## 判据**全部**委托给 _can_attack()（单一真源），这里只负责枚举候选。
 func legal_attacks(unit: Unit) -> Array[Unit]:
 	var out: Array[Unit] = []
 	if unit == null or not unit.can_attack():
 		return out
-	var pos := board.position_of(unit)
-	if pos.is_empty():
+	if board.position_of(unit).is_empty():
 		return out
 	if _energy_of(unit.owner) < unit.operation_cost:
 		return out
 	for line in Board.LINES:
 		for t in board.units_in(line):
-			if t == null or t.hp <= 0 or t.owner == unit.owner:
+			if t == null or t.owner == unit.owner:
 				continue
-			var tpos := board.position_of(t)
-			if tpos.is_empty():
-				continue
-			if not _line_span_to(unit, pos[0], tpos[0]):
-				continue
-			if _is_guarded(t) and not unit.ignores_guard():
-				continue
-			if unit.is_bomber() and board.has_fighter(tpos[0]) and not t.is_fighter():
-				continue
-			out.append(t)
+			if _can_attack(unit, t):
+				out.append(t)
 	return out
 
 
@@ -1525,6 +1742,13 @@ func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> boo
 	# 目标需求按 scope 判（enemy_unit / friendly_unit / ally_unit 都要指人）
 	var scope := str(e.get("scope", ""))
 	var extra := {}
+	# 【bug 修复 · 第一道保险】总部**绝不能**被逼退/收回/推回。
+	# 原来这里只查「活着 / 在场上 / owner 对」，总部三条全满足，于是 bounce 会
+	# `board.remove(hq)` 把 slots["player_support"][0] 摘掉：之后 _hq_dead() 拿到 null
+	# → is_over() 永远 false、总部技能全被拒、outcome() 永远 RUNNING，而总部血量仍显示 20。
+	# 这是**静默死局**：界面看起来一切正常，但这一局再也不可能结束。
+	if _hq_target_forbidden(e, target):
+		return false
 	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
 		if target == null or target.hp <= 0:
 			return false
@@ -1571,6 +1795,10 @@ func use_unit_active(unit: Unit, effect_id: String, target: Unit = null) -> bool
 	# 目标需求按 scope 判（enemy_unit / friendly_unit / ally_unit 都要指人）
 	var scope := str(e.get("scope", ""))
 	var extra := {}
+	# 【bug 修复 · 第一道保险之二】与 use_hq_active **共用同一个 _hq_target_forbidden()**。
+	# 触发点不止「玩家主动指总部」——自动选靶、追加效果、指令卡都会走到这里。
+	if _hq_target_forbidden(e, target):
+		return false
 	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
 		if target == null or target.hp <= 0:
 			return false
@@ -2166,8 +2394,12 @@ func _dispatch_enemy_order_hooks() -> void:
 		_dispatch_effects(u, EffectEngine.TRIGGER_ON_ENEMY_ORDER)
 
 
-func compute_damage(base_power: int, element: String, target: Unit) -> Dictionary:
-	var d := Damage.compute(base_power,element,target,reaction_table)
+## source 可选：传入「谁打的」后，星烁/月耀祝福才判得全（攻守双方的祝福都算）。
+## 不传时只看目标身上的祝福 —— 这正是七圣召唤官方月曜的判据（「敌方**受到**…反应时」），
+## 所以 UI 的伤害预览（src/ui/battle_screen.gd 只传目标）不会算错基础反应，
+## 只是在「我方带祝福、目标不带」时看不到升级版，属于显示的保守估计。
+func compute_damage(base_power: int, element: String, target: Unit, source: Unit = null) -> Dictionary:
+	var d := Damage.compute(base_power,element,target,reaction_table,_reaction_tiers(source,target))
 	if not d.get("immune",false):
 		d["damage"] = max(0,int(d["damage"]-stat_of(target,"defense")))
 	return d
@@ -2318,6 +2550,28 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 	return res
 
 
+## 反应档位解析（2026-12-10：星烁 stellar / 月耀 lunar）。
+##
+## 把攻守双方的祝福合成一份「查表优先级」交给 Damage：先目标、后施加方。
+## 为什么目标优先：七圣召唤官方的月曜原文是「**敌方受到**感电/绽放/结晶(水)反应时改为月曜版」——
+## 转换的判据是挨打的一方身处该祝福的领域；而施加方自带祝福时打出的反应也该升级，
+## 所以两边都算，只是先看目标。
+##
+## 返回空数组 = 没有任何祝福 → Damage 只查 reactions 基础表，与改动前逐字节一致。
+## 传 null 也安全（特效伤害 / 场地伤害可能没有 source）。
+func _reaction_tiers(source: Unit, target: Unit) -> Array:
+	var out: Array = []
+	for u in [target, source]:
+		if u == null:
+			continue
+		# 祝福由数据声明（reactions.json 的 blessings 段），可以挂在词条或常态特效上，
+		# 也可以由脚本/测试直接写 unit.reaction_tier 指定。见 ReactionTable.blessing_of。
+		var t := reaction_table.blessing_of(u)
+		if t != "" and not out.has(t):
+			out.append(t)
+	return out
+
+
 ## 给目标挂上 incoming 元素。规则见 docs/element-reactions-v3.md §3：
 ##   1. NONE 不处理；2. 免疫该元素不处理；3. 按槽创建顺序找第一个能反应的槽；
 ##   4. 有反应 → 结算 status 效果 + 旧槽扣 consume（≤0 移除）+ 残留量入新槽；
@@ -2328,16 +2582,21 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 ## source 缺省 null 时盾与治疗回落到 target（既有测试直接调本函数，不传 source）。
 ## **共存型反应（consume == 0）每回合每目标只结算一次 effects**，见 coexist_settled 的注释；
 ## 但被拦下的重复反应仍然照常扣 consume（0，等于没扣），所以共存状态不受影响。
+##
+## 2026-12-10：查表改成「先档位、后基础」（Damage.pick_reaction）。
+## 档位来自攻守双方的祝福；没有祝福时 pick_reaction 落回 get_reaction，
+## 所以老反应（19 条）的结算路径完全没有变化。
 func _apply_aura(target: Unit, element: String, amount: float, source: Unit = null) -> void:
 	if target == null or element == Element.NONE:
 		return
 	if target.is_immune(element):
 		return
-	var idx := Damage.find_reaction_slot(element, target, reaction_table)
+	var tiers := _reaction_tiers(source, target)
+	var idx := Damage.find_reaction_slot(element, target, reaction_table, tiers)
 	var residual: float = amount
 	if idx >= 0:
 		var other := str(target.auras[idx].get("element", Element.NONE))
-		var act := reaction_table.get_reaction(element, other)
+		var act := Damage.pick_reaction(element, other, reaction_table, tiers)
 		var owner_of_effect: Unit = target if source == null else source
 		var consume := float(act.get("consume", 0.0))
 		var reaction_name := str(act.get("name", "?"))
@@ -2824,6 +3083,13 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				# 【逼退规则（用户定稿）】
 				#   · 目标是前线单位 → 退回它自己的支援阵线；支援阵线已满 → 退回所有者手牌
 				#   · 目标是支援阵线单位 → 直接退回所有者手牌
+				# 【bug 修复 · 第三道保险】总部不是「单位」，不能被逼退。
+				# 这里必须自己再拦一次：bounce 还能从 on_deploy / 指令卡 / 自动选靶进来，
+				# 不经过 use_hq_active / use_unit_active 的目标校验。总部一旦被 _remove_unit，
+				# _hq_dead() 拿到 null → is_over() 永远 false（死局），所以宁可在最底层硬拦。
+				if t.is_hq:
+					_log("%s的「%s」对总部无效" % [who_name, str(e.get("name", ""))])
+					continue
 				var bpos: Array = board.position_of(t)
 				if bpos.is_empty():
 					continue
@@ -3325,34 +3591,15 @@ func _dispatch_on_enter_front(unit: Unit) -> void:
 
 
 func attack_unit(attacker: Unit, target: Unit) -> bool:
-	var at = board.position_of(attacker)
-	var tar = board.position_of(target)
-	if at.is_empty() or tar.is_empty() or not attacker.can_attack():
+	if attacker == null or target == null:
 		return false
-	if not _line_span_to(attacker,at[0],tar[0]):
+	# 【单一真源】全部判据都在 _can_attack()，legal_attacks() 用的是同一份实现。
+	# 原来这里自己写了一份，和 legal_attacks 的版本漂移出三条判据（烟幕/隐蔽/守域），
+	# 见 _can_attack 的注释。现在只留这一行，两边不可能再分叉。
+	# log_reject=true：只有真正尝试攻击时才把「守域拦截」写进战报；
+	# UI 每次刷新都会调 legal_attacks，那里不能刷日志。
+	if not _can_attack(attacker, target, true):
 		return false
-	if _energy_of(attacker.owner) < attacker.operation_cost or attacker.owner == target.owner:
-		return false
-	if _is_guarded(target) and not attacker.ignores_guard(): return false
-	if attacker.is_bomber() and board.has_fighter(tar[0]) and not target.is_fighter(): return false
-	# 烟幕（用户 2026-12-06 定稿的 KARDS 语义）：单位带 smoke 标记时不能被攻击，
-	# 但**指令卡照样能指向它**，而且它一旦攻击 / 放技能 / 移动就自己掉烟幕。
-	# 标记存在 Unit.smoke（不是 keywords），因为它是会被消耗的状态而不是卡面词条。
-	# 穿烟（pierce_smoke）：锁国令的专属解 —— 只有带这个词条的单位能打烟幕中的单位。
-	if target.smoke and not attacker.has_keyword("pierce_smoke"): return false
-	# 隐蔽：不能被主动选为目标（KARDS Covert）
-	if target.is_covert() and not attacker.ignores_target(): return false
-	# 【守域 taunt】敌方场上只要有守域单位，就不能越过它去打别人（含总部）。
-	# 这是新特效「守域」的唯一强制点：数据侧只负责给 taunt 赋值，
-	# 拦截统一放在这里，否则 AI / 玩家 / 反击三条路径各写一遍必然漂移。
-	if attacker.owner != target.owner and not target.has_taunt():
-		for l in Board.LINES:
-			for guard_u in board.units_in(l):
-				if guard_u.owner != target.owner or guard_u.is_hq or guard_u.hp <= 0:
-					continue
-				if guard_u.has_taunt():
-					_log("%s的守域拦住了这次攻击（必须先解决%s）" % [guard_u.display_name, guard_u.display_name])
-					return false
 	_spend(attacker.owner,attacker.operation_cost)
 	# 攻击也暴露位置：掉烟幕（用户定稿）
 	if attacker.smoke:
@@ -3371,7 +3618,7 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	# on_attack：只派发「号令」这类全局增益；fury 改成 passive（见 effects.json），
 	# 所以这里不会出现「攻击时对自己造成伤害」这种荒唐结算。
 	_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_ATTACK, {"target": target})
-	var dam:Dictionary = compute_damage(stat_of(attacker,"attack"),attacker.element,target)
+	var dam:Dictionary = compute_damage(stat_of(attacker,"attack"),attacker.element,target,attacker)
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
 	# 被 AI 评分 / 预览 / 指令卡共用；塞进去会让指令卡也吃 Heavy Armor（§45.4.2 约定 3）。
 	if not dam.get("immune", false):
@@ -3418,7 +3665,7 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	if target.is_hq:
 		return true
 	if not no_counter(attacker,target) and not attacker.no_counter_once():
-		var hurt:Dictionary = compute_damage(stat_of(target,"attack"),target.element,attacker)
+		var hurt:Dictionary = compute_damage(stat_of(target,"attack"),target.element,attacker,target)
 		var rdisc:int = attacker.take_damage(hurt["damage"])
 		if not hurt["immune"]:
 			_log("%s攻击%s,造成%d%s元素伤害"%[target.display_name,attacker.display_name,rdisc,Element.display_name(target.element)])
@@ -3756,83 +4003,38 @@ func _line_span_to(attacker:Unit, from:String, to:String) -> bool:
 	return false
 
 
+## 攻击目标的**全量候选序列**（无攻击者上下文，所以只能做粗排）。
+##
+## 历史上的语义（tests/ai_guard_test.gd 的三档清单）必须保留：
+##   守域单位（有就只给它）> 未被守护的普通单位 > Guard 单位 > 总部（按需前插）。
+## 现在排序细节（威胁分、总部什么时候压血）交给 AIBrain，这里只做类型转换 +
+## 兜住"必须只剩一个能打的也得能打"的边界。
+##
+## tools/unit_audit.gd 直接调它并断言"炮兵够得着的玩家支援线在候选里"，
+## 所以它必须仍然返回**所有**可达目标，不能只返回最优的一个。
 func _ai_attack_targets(owner:String) -> Array[Unit]:
-	var out:Array[Unit] = []
-	var fst:Array[Unit] = []
-	var sec:Array[Unit] = []
-	# 【总部不排第一】原来把敌方总部放在候选第一位，AI 一有机会就冲脸，
-	# 打不死也照打 —— 等于每个回合白送一次攻击。现在只有「这一下能打死」
-	# 才把总部放前面，否则先处理场上单位。
-	# 【守域优先】敌方只要有守域单位，AI 必须先把目标指向它 —— 否则 AI 会一直
-	# 试图打总部而被 attack_unit 全部拒绝，一个回合空转（玩家看到的就是「AI 不动了」）。
-	var taunts: Array[Unit] = []
-	for l in Board.LINES:
-		for u in board.units_in(l):
-			if u.owner == _opposite(owner) and not u.is_hq and u.hp > 0 and u.has_taunt():
-				taunts.append(u)
-	if not taunts.is_empty():
-		return taunts
-	var ehq := _opposite_hq(owner)
-	if ehq != null and ehq.hp > 0:
-		out.append(ehq)
-	for l in Board.LINES:
-		for u in board.units_in(l):
-			if u == _opposite_hq(owner):continue
-			if u.owner == _opposite(owner):
-				if u.is_guard():
-					sec.append(u)
-				elif not _is_guarded(u):
-					fst.append(u)
-	for u in fst:out.append(u)
-	for u in sec:out.append(u)
-	# 【总部什么时候该打】纯「能打死才打」会让快攻牌组永远赢不了
-	# （实测：低费蒙德对任何国家都只有 15%，回合数拖到 21+），
-	# 但「一有机会就冲脸」又会让 AI 白送攻击、被护卫反杀。
-	# 折中成四条：
-	#   1. 这一下能打死 → 打；
-	#   2. 对面场上没有可打单位 → 只能打总部；
-	#   3. 我方场上单位比对面多 ≥2（换血换得过）→ 打总部施压；
-	#   4. 敌方总部血量 ≤ 40% → 收尾。
-	if ehq != null and ehq.hp > 0:
-		var reach := 0
-		for u2 in units_on_board(owner):
-			if u2 != null and u2.hp > 0 and not u2.has_attacked:
-				reach += maxi(0, stat_of(u2, "attack"))
-		# 只数**非总部**单位：总部白占一个名额，会把「对面就剩 1 个兵」
-		# 算成「对面有 2 个单位」→ 快攻永远不冲脸（实测蒙德 28% 平均胜率）。
-		var my_n := 0
-		for u3 in units_on_board(owner):
-			if u3 != null and not u3.is_hq:
-				my_n += 1
-		var foe_n := 0
-		for u3 in units_on_board(_opposite(owner)):
-			if u3 != null and not u3.is_hq:
-				foe_n += 1
-		var max_hp := maxi(1, ehq.max_hp)
-		var push := reach >= ehq.hp \
-			or fst.is_empty() and sec.is_empty() \
-			or my_n >= foe_n + 2 \
-			or float(ehq.hp) <= 0.4 * float(max_hp) \
-			or foe_n <= 1
-		out.erase(ehq)
-		if push:
-			out.insert(0, ehq)
-		else:
-			out.append(ehq)
+	var out: Array[Unit] = []
+	var ranked: Array = _ai_brain_for().rank_attack_targets(self, owner)
+	for u in ranked:
+		if u is Unit and (u as Unit).hp > 0:
+			out.append(u)
 	return out
 
 
+## 让一个单位打一次（兼容层）。目标序列来自 AIBrain，依次试打 ——
+## 首选被烟幕/守域挡掉时自动退到次选，不白扔攻击。
 func _ai_attack(unit:Unit, owner:String) -> bool:
 	if unit == null: return false
 	if unit.owner != owner: return false
 	if _energy_of(owner) < unit.operation_cost: return false
 	if unit.has_attacked: return false
-	var at:Array = board.position_of(unit)
-	var avai:Array[Unit] = _ai_attack_targets(owner)
-	if avai.is_empty(): return false
-	for u in avai:
-		var to:Array = board.position_of(u)
-		if _line_span_to(unit,at[0],to[0]):
-			if attack_unit(unit,u):
-				return true
+	var brain := _ai_brain_for()
+	var cands: Array = brain.ordered_attack_candidates(self, unit, owner)
+	for c in cands:
+		var t: Unit = c
+		if t == null or t.hp <= 0:
+			continue
+		if attack_unit(unit, t):
+			return true
+	brain.mark_attack_failed(unit)
 	return false
