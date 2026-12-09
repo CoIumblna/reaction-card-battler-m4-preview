@@ -1373,7 +1373,111 @@ func _ai_arm_counter(owner: String) -> bool:
 
 ## 给一张指令卡挑目标。返回 null 表示这张卡这次不打。
 func _ai_order_target(owner: String, card: Card) -> Unit:
-	return _ai_brain_for().pick_order_target(self, card, owner)
+	return _pick_order_target(card, owner)
+
+
+## §43.A 契约实现（tests/ai_order_test.gd 的判据）。签名按规格写死：**owner 在后**。
+## 与 AIBrain.pick_order_target 的区别：这里**不做风格加权**，只回答「有没有合法目标」，
+## 因此 heal 卡在「己方全员满血」时要老实返回 null（AI 不该硬打一张白卡）。
+func _pick_order_target(card: Card, owner: String) -> Unit:
+	if card == null:
+		return null
+	var e := effect_engine.get_effect(card.effect) if card.effect != "" else {}
+	var kind := str(card.kind)
+	var scope := ""
+	var value := int(card.power)
+	if not e.is_empty():
+		kind = str(e.get("kind", kind))
+		scope = str(e.get("scope", ""))
+		value = int(e.get("value", value))
+	# 需要敌方单位的
+	if scope == "enemy_unit" or (scope == "" and kind in ["damage", "suppress", "bounce", "execute", "seal"]):
+		var foe := _best_damage_target(owner, value)
+		if foe != null:
+			return foe
+		# 场上没有可打单位 → 打敌方总部（§43.A.1 规则 3）
+		return _opposite_hq(owner)
+	# 需要己方单位的
+	if scope in ["friendly_unit", "ally_unit"] or kind in ["heal", "shield", "stat_mod", "buff"]:
+		return _best_friendly_target(owner, kind, value)
+	return null
+
+
+## 「能击杀的最便宜目标 → 否则血最少的目标」（§43.A.1 规则 3）。只挑非 HQ。
+func _best_damage_target(owner: String, value: int) -> Unit:
+	var foe := _opposite(owner)
+	var killable: Unit = null
+	var weakest: Unit = null
+	for u in units_on_board(foe):
+		if u == null or u.hp <= 0 or u.is_hq:
+			continue
+		if weakest == null or u.hp < weakest.hp:
+			weakest = u
+		if u.hp <= value:
+			# 能击杀：取「最便宜」（血量最低 = 需要的伤害最少）
+			if killable == null or u.hp < killable.hp:
+				killable = u
+	return killable if killable != null else weakest
+
+
+## heal / shield 的己方目标。**没有收益就返回 null**（不是随便挑一个）。
+##   heal  → 只挑 hp < max_hp 的（回满血的单位毫无意义）
+##   shield→ 只挑「血+盾」还没满的
+func _best_friendly_target(owner: String, kind: String, value: int) -> Unit:
+	var best: Unit = null
+	var best_gap := 0
+	for u in units_on_board(owner):
+		if u == null or u.hp <= 0 or u.is_hq:
+			continue
+		var gap := 0
+		if kind == "heal":
+			gap = int(u.max_hp) - int(u.hp)
+		elif kind == "shield":
+			gap = int(u.max_hp) - int(u.hp) - int(u.shield)
+		else:
+			gap = 1
+		if gap > best_gap:
+			best_gap = gap
+			best = u
+	return best
+
+
+## §43.A 契约：一张指令卡对某个目标的评分，<= 0 表示不该打。
+## 【公式按规格写死，别在这里加风格权重】风格在 AIBrain._order_score 里。
+##   damage: useful = min(dmg, hp)；能击杀 ×2；再减过量惩罚 (dmg - useful)
+##   heal  : min(power, max_hp - hp)
+##   shield: min(power, max_hp - hp - shield)
+## 【不要再减防御】compute_damage 已经减过。
+func _score_order(card: Card, target: Unit) -> int:
+	if card == null or target == null:
+		return 0
+	var e := effect_engine.get_effect(card.effect) if card.effect != "" else {}
+	var kind := str(card.kind)
+	var value := int(card.power)
+	if not e.is_empty():
+		kind = str(e.get("kind", kind))
+		value = int(e.get("value", value))
+	match kind:
+		"damage":
+			var d := compute_damage(value, card.element, target)
+			if bool(d.get("immune", false)):
+				return 0
+			var dmg := int(d["damage"])
+			if dmg <= 0:
+				return 0
+			var useful: int = mini(dmg, int(target.hp))
+			var score := useful
+			if useful >= int(target.hp):
+				score *= 2
+			score -= (dmg - useful)
+			return score
+		"heal":
+			return mini(value, int(target.max_hp) - int(target.hp))
+		"shield":
+			return mini(value, int(target.max_hp) - int(target.hp) - int(target.shield))
+		"buff", "stat_mod":
+			return value
+	return 0
 
 
 ## AI 出指令卡：和 player 的 play_card 同一套结算，只是「谁出」由 owner 决定。
@@ -2260,7 +2364,10 @@ func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 		match card.kind:
 			"damage":
 				var hit := compute_damage(card.power,card.element,target)
-				var disc:int = target.take_damage(hit["damage"])
+				# 【过盾】§42.4：主伤害先过元素盾，再 take_damage。
+				var hp_hit: int = _absorb_by_shield(target, int(hit["damage"]),
+					card.element, _shield_reaction_type(hit))
+				var disc:int = target.take_damage(hp_hit)
 				_log("%s对%s造成%d伤害" % [card.display_name,target.display_name,disc])
 				if not hit.get("immune",false):
 					# 结晶/超载等反应的附加效果在**主伤害之后**结算，日志顺序才读得顺
@@ -2398,6 +2505,34 @@ func _dispatch_enemy_order_hooks() -> void:
 ## 不传时只看目标身上的祝福 —— 这正是七圣召唤官方月曜的判据（「敌方**受到**…反应时」），
 ## 所以 UI 的伤害预览（src/ui/battle_screen.gd 只传目标）不会算错基础反应，
 ## 只是在「我方带祝福、目标不带」时看不到升级版，属于显示的保守估计。
+## 元素盾（§42.4）的唯一吸收口：三个伤害入口都必须走这里，不许各写一份。
+## 返回**真正打到血上**的伤害；盾在时全挡、不分元素，只按系数削盾。
+## 【顺序】compute_damage 已扣完防御 → 这里过盾 → 调用方 take_damage（先数值盾后 HP）。
+func _absorb_by_shield(target: Unit, damage: int, element: String, reaction_type: String) -> int:
+	if target == null or damage <= 0:
+		return maxi(0, damage)
+	var r := target.absorb_elemental_shield(damage, element, reaction_type)
+	if int(r.get("absorbed", 0)) > 0:
+		if bool(r.get("broken", false)):
+			_log("%s的元素盾被打破（吸收 %d 点）" % [target.display_name, int(r.get("absorbed", 0))])
+		else:
+			_log("%s的元素盾吸收 %d 点，盾量 → %.2f" % [
+				target.display_name, int(r.get("absorbed", 0)), float(r.get("shield_left", 0.0))])
+	return int(r.get("hp_damage", damage))
+
+
+## 从 compute_damage 的返回里取出「给盾用的反应类型」。
+## 【为什么不能直接用 reaction_type】感电/冻结在 reactions.json 里 type 写的是
+## transformative，但 consume == 0（共存型）—— 盾表里它走 0.5 那一档，不是 2.0。
+func _shield_reaction_type(d: Dictionary) -> String:
+	var name := str(d.get("reaction", ""))
+	if name == "":
+		return ""
+	if float(d.get("consume", 0.0)) <= 0.0:
+		return "coexist"
+	return str(d.get("reaction_type", ""))
+
+
 func compute_damage(base_power: int, element: String, target: Unit, source: Unit = null) -> Dictionary:
 	var d := Damage.compute(base_power,element,target,reaction_table,_reaction_tiers(source,target))
 	if not d.get("immune",false):
@@ -2627,7 +2762,11 @@ func _apply_aura(target: Unit, element: String, amount: float, source: Unit = nu
 							if str(e.get("scope", "")) == "standby":
 								_damage_standby(target, extra, reaction_name)
 							else:
-								var real: int = target.take_damage(extra)
+								# 【反应附加伤害也必须过盾】§42.4 坑：直接 take_damage 会绕过盾，
+								# 导致「一发蒸发把 12U 盾只削 6」而不是 9。
+								var rtype := "coexist" if consume <= 0.0 else str(act.get("type", ""))
+								var real: int = target.take_damage(
+									_absorb_by_shield(target, extra, element, rtype))
 								_log("%s反应追加%d点伤害" % [reaction_name, real])
 					"shield":
 						var amt := int(round(float(e.get("value", 0.0))))
@@ -2641,12 +2780,17 @@ func _apply_aura(target: Unit, element: String, amount: float, source: Unit = nu
 							_log("%s反应为%s回复%d点生命" % [reaction_name, owner_of_effect.display_name, hv])
 					_:
 						pass
-		var left := float(target.auras[idx].get("amount", 0.0)) - consume
-		if left <= 0.0:
-			target.auras.remove_at(idx)
+		# 【innate 槽不许在这里扣 consume】盾量只由 absorb_elemental_shield 管，
+		# 否则一发反应会被算两遍（盾被扣两次）。反应本身照常触发。
+		if bool(target.auras[idx].get("innate", false)):
+			residual = 0.0 if consume > 0.0 else amount
 		else:
-			target.auras[idx]["amount"] = left
-		residual = amount - consume
+			var left := float(target.auras[idx].get("amount", 0.0)) - consume
+			if left <= 0.0:
+				target.auras.remove_at(idx)
+			else:
+				target.auras[idx]["amount"] = left
+			residual = amount - consume
 	if residual <= 0.0:
 		return
 	if element == Element.WIND or element == Element.GEO:
@@ -3654,7 +3798,9 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			_remove_unit(attacker)
 			_log("%s退场" % attacker.display_name)
 			return true
-	var disc:int = target.take_damage(dam["damage"])
+	# 【过盾】§42.4 入口 2：attack_unit 主伤害
+	var main_hit: int = _absorb_by_shield(target, int(dam["damage"]), attacker.element, _shield_reaction_type(dam))
+	var disc:int = target.take_damage(main_hit)
 	if not dam["immune"]:
 		_log("%s攻击%s,造成%d%s元素伤害"%[attacker.display_name,target.display_name,disc,Element.display_name(attacker.element)])
 		_apply_aura(target,attacker.element,1.0,attacker)
@@ -3666,7 +3812,9 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		return true
 	if not no_counter(attacker,target) and not attacker.no_counter_once():
 		var hurt:Dictionary = compute_damage(stat_of(target,"attack"),target.element,attacker,target)
-		var rdisc:int = attacker.take_damage(hurt["damage"])
+		# 【过盾】§42.4 入口 3：反击
+		var counter_hit: int = _absorb_by_shield(attacker, int(hurt["damage"]), target.element, _shield_reaction_type(hurt))
+		var rdisc:int = attacker.take_damage(counter_hit)
 		if not hurt["immune"]:
 			_log("%s攻击%s,造成%d%s元素伤害"%[target.display_name,attacker.display_name,rdisc,Element.display_name(target.element)])
 			_apply_aura(attacker,target.element,1.0,target)
@@ -3711,7 +3859,9 @@ func _effect_damage(t: Unit, value: int, element: String, src: Unit,
 		red = effect_engine.damage_reduction(t) + _keyword_damage_reduction(t) \
 			+ _field_damage_reduction(t.owner)
 	var applied: int = maxi(0, value - red)
-	var dealt: int = t.take_damage(applied)
+	# 【过盾】特效/技能伤害也走元素盾（盾挡的是「全部伤害」，不分来源）
+	var shield_hit: int = _absorb_by_shield(t, applied, element, "")
+	var dealt: int = t.take_damage(shield_hit)
 	if red > 0 and applied >= 0:
 		_log("%s的减伤抵消了 %d 点" % [t.display_name, mini(red, value)])
 	_log("%s的「%s」对%s造成 %d 点伤害" % [who_name, e_name, t.display_name, dealt])
@@ -3920,6 +4070,9 @@ func _settle_status(owner:String) -> void:
 				var expired := u.tick_auras()
 				for el in expired:
 					_log("%s的%s附着结束" % [u.display_name, Element.display_name(el)])
+				# 【盾重生放最后】§42.6：这回合刚回来的盾不会被同一回合的 dot 再打掉。
+				if u.tick_innate_shield():
+					_log("%s的元素盾重新凝聚" % u.display_name)
 
 
 func _mulligan_of(owner:String) -> bool:

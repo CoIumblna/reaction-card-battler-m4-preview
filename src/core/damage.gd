@@ -76,6 +76,7 @@ static func compute(base_power: int, element: String, target: Unit, table: React
 	var multiplier:float = 1.0
 	var consume:float = 0.0
 	var effects:Array = []
+	var reaction_type:String = ""
 	var reaction_slot:int = find_reaction_slot(element, target, table, tiers)
 	if target.is_immune(element):
 		immune = true
@@ -89,6 +90,8 @@ static func compute(base_power: int, element: String, target: Unit, table: React
 		reaction = act.get("name","")
 		tier = str(act.get("tier", ""))
 		consume = float(act.get("consume",0.0))
+		# 元素盾（§42.3）要靠 type 查破盾系数，consume == 0 的共存型（感电/冻结）走另一档。
+		reaction_type = str(act.get("type", ""))
 		for i in act.get("effects",[]):
 			effects.append(i)
 	return {
@@ -100,4 +103,5 @@ static func compute(base_power: int, element: String, target: Unit, table: React
 		"effects": effects,
 		"immune": immune,
 		"reaction_slot": reaction_slot,
+		"reaction_type": reaction_type,
 	}

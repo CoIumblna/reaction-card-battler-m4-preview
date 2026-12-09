@@ -9,7 +9,7 @@ var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
-const EXPECTED_CHECKS := 49
+const EXPECTED_CHECKS := 53
 
 
 func _initialize() -> void:
@@ -129,7 +129,7 @@ func _test_cards() -> void:
 func _test_enemies() -> void:
 	print("[2] 敌人加载")
 	var enemies := DataLoader.load_enemies()
-	_check_eq(enemies.size(), 3, "敌人数量")
+	_check_eq(enemies.size(), 4, "敌人数量")
 	if enemies.is_empty():
 		_check(false, "敌人数组为空")
 		return
@@ -144,6 +144,17 @@ func _test_enemies() -> void:
 	if fire_slime != null:
 		_check(fire_slime.is_immune(Element.FIRE), "is_immune(fire) 为真")
 		_check(not fire_slime.is_immune(Element.WATER), "is_immune(water) 为假")
+	# 水法师：元素盾样本（§42）。盾是资源不是免疫 —— 这条是本块的立身之本。
+	var mage: Unit = null
+	for e in enemies:
+		if e.id == "hydro_mage":
+			mage = e
+	_check(mage != null, "存在水法师（元素盾样本）")
+	if mage != null:
+		_check(mage.is_immune(Element.WATER) == false, "水法师 is_immune(water) 为假（盾不是免疫）")
+		_check(mage.has_innate_shield(Element.WATER), "水法师有 innate 水盾")
+		_check(is_equal_approx(float(mage.get_innate_shield(Element.WATER).get("amount", 0.0)), 12.0),
+			"水法师的盾量是 12U")
 
 
 ## [3]

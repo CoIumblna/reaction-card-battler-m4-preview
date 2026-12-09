@@ -941,8 +941,15 @@ func _order_score(battle, owner: String, prof: String, card: Card) -> float:
 				if prof == "aggressive" and ehq_ratio <= 0.45:
 					return 8.0 + float(value)
 				return 0.0
+			# 【§43.A.1 规则 3】场上一个可打单位都没有时，打敌方总部 ——
+			# 否则 AI 手里永远有火球打不出去（tests/ai_order_test.gd [1] 就是测这个）。
 			if enemy_units <= 0:
-				return 0.0
+				var hq0: Unit = battle._opposite_hq(owner)
+				if hq0 == null or hq0.hp <= 0:
+					return 0.0
+				if hq0.hp <= value:
+					return 40.0
+				return 6.0 + float(value)
 			var tgt := _pick_damage_target(battle, owner, value)
 			if tgt == null:
 				return 0.0

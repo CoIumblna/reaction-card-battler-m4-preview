@@ -10,6 +10,12 @@ extends RefCounted
 const MAX_AMOUNT := 2.0
 const MAX_AURAS := 3        # 最多同时存在几槽附着；槽满时替换最旧的一槽
 
+## 魔物元素盾（§42）：auras 里 `innate: true` 的槽就是盾，槽的 amount 就是盾量（单位 U）。
+## 它不是免疫 —— 免疫是属性（有/没有），盾是资源（还剩多少）。
+const MAX_INNATE_AMOUNT := 20.0   # 盾量上限（不是 MAX_AMOUNT 的 2.0）
+const SHIELD_HP_PER_U := 2.0      # 1U 盾量挡 2 点伤害（12U 盾 = 24 点吸收量）
+const INNATE_REGEN_TURNS := 3     # 破盾后第 3 个回合开始重生
+
 var id: String = ""
 var display_name: String = ""
 var max_hp: int = 30
@@ -35,7 +41,9 @@ var unit_class: String = ""
 
 
 var element: String = Element.NONE          # 自身攻击元素（M2 用）
-var auras: Array = []       # 附着槽：[{ "element": String, "amount": float, "duration": int }]，按创建顺序
+var auras: Array = []       # 附着槽：[{ "element": String, "amount": float, "duration": int, "innate": bool }]，按创建顺序
+var innate_template: Array = []   # from_dict 时把 innate 槽深拷贝一份，重生照它恢复
+var innate_timer: int = INNATE_REGEN_TURNS   # 距重生还剩几回合；满盾时恒等于 INNATE_REGEN_TURNS
 var immunities: Array[String] = []
 var keywords: Array[String] = []
 ## 常态特效 id 列表（data/tables/effects.json 的 id）。见 docs/implementation-tasks.md §45。
@@ -107,7 +115,14 @@ static func from_dict(d: Dictionary) -> Unit:
 			"element": str(a.get("element", Element.NONE)),
 			"amount": float(a.get("amount", 0.0)),
 			"duration": int(a.get("duration", 0)),
+			"innate": bool(a.get("innate", false)),
 		})
+	# 盾的模板要深拷贝：重生时照它把槽补回来，模板本身永不参与结算。
+	newu.innate_template.clear()
+	for a in newu.auras:
+		if bool(a.get("innate", false)):
+			newu.innate_template.append(a.duplicate(true))
+	newu.innate_timer = INNATE_REGEN_TURNS
 	newu.immunities.clear()
 	newu.operation_cost = int(d.get("operation_cost",1))
 	for e in d.get("immunities", []):
@@ -234,16 +249,27 @@ func add_or_refresh_aura(element_id: String, amount: float, duration: int) -> vo
 	if element_id == Element.NONE:
 		return
 	var cur := get_aura(element_id)
-	if not cur.is_empty():
+	# 【同元素不能和 innate 槽合并】否则会出一个 innate:false 的合并槽，把盾变成普通附着。
+	# 命中 innate 槽时走「新槽」路径（盾的 amount 只有 absorb_elemental_shield 能改）。
+	if not cur.is_empty() and not bool(cur.get("innate", false)):
 		cur["amount"] = min(MAX_AMOUNT, float(cur.get("amount", 0.0)) + amount)
 		cur["duration"] = max(int(cur.get("duration", 0)), duration)
 		return
 	if auras.size() >= MAX_AURAS:
-		auras.pop_front()
+		# 只挤最旧的**普通**槽；三槽全是 innate → 放弃这次附着（盾优先）。
+		var evict := -1
+		for i in range(auras.size()):
+			if not bool(auras[i].get("innate", false)):
+				evict = i
+				break
+		if evict < 0:
+			return
+		auras.remove_at(evict)
 	auras.append({
 		"element": element_id,
 		"amount": min(MAX_AMOUNT, amount),
 		"duration": max(1, duration),
+		"innate": false,
 	})
 
 
@@ -261,12 +287,132 @@ func tick_auras() -> Array[String]:
 	var expired: Array[String] = []
 	for i in range(auras.size() - 1, -1, -1):
 		var a: Dictionary = auras[i]
+		# 【continue 不是 break】innate 槽 duration 恒 0，不参与倒计时；用 break 会让
+		# 它后面的普通槽永远不衰减。
+		if bool(a.get("innate", false)):
+			continue
 		a["duration"] = int(a.get("duration", 0)) - 1
 		if int(a["duration"]) <= 0:
 			expired.append(str(a.get("element", "")))
 			auras.remove_at(i)
 	expired.reverse()
 	return expired
+
+
+# ================================================================ 魔物元素盾（§42）
+
+## 取某个元素的**盾**槽（innate:true）；没有返回 {}。
+func get_innate_shield(element_id: String) -> Dictionary:
+	for a in auras:
+		if bool(a.get("innate", false)) and str(a.get("element", "")) == element_id:
+			return a
+	return {}
+
+
+func has_innate_shield(element_id: String) -> bool:
+	return not get_innate_shield(element_id).is_empty()
+
+
+## 当前所有盾槽的元素 id（按槽序），给 UI / 日志用。
+func active_innate_shields() -> Array[String]:
+	var out: Array[String] = []
+	for a in auras:
+		if bool(a.get("innate", false)):
+			out.append(str(a.get("element", Element.NONE)))
+	return out
+
+
+## 破盾系数（§42.3 唯一依据）。
+## 【判定顺序】先看「有没有元素」→ 再看「有没有反应」→ 再看「是不是共存型」→ 最后按 type。
+## 先判 consume == 0 的共存型，否则感电会走 transformative 的 2.0，克制关系就反了。
+func shield_break_rate(element_id: String, reaction_type: String) -> float:
+	if element_id == Element.NONE or element_id == "":
+		return 0.25                      # 物理：少量削盾
+	if reaction_type == "":
+		return 0.0                       # 有元素但没触发反应（含同元素）→ 一分不削
+	if reaction_type == "coexist":
+		return 0.5                       # 感电 / 冻结：能磨，很慢
+	match reaction_type:
+		"amplify":
+			return 3.0                   # 蒸发 / 融化：克制元素，最快
+		"transformative":
+			return 2.0                   # 超载 / 超导 / 扩散
+		"crystallize":
+			return 1.5                   # 结晶
+	return 0.0
+
+
+## 一次受击的元素盾结算（§42.3，签名写死）。
+## 返回 { absorbed, hp_damage, break_u, broken, shield_element, shield_left }。
+## 调用方拿到 hp_damage 再去 take_damage —— 盾在时全挡，不分元素。
+func absorb_elemental_shield(damage: int, element_id: String, reaction_type: String) -> Dictionary:
+	var res := {
+		"absorbed": 0, "hp_damage": maxi(0, damage), "break_u": 0.0,
+		"broken": false, "shield_element": "", "shield_left": 0.0,
+	}
+	if damage <= 0:
+		return res
+	# 取第一槽盾（数据上通常只有一槽；多槽时按槽序先挡）
+	var slot: Dictionary = {}
+	var slot_idx := -1
+	for i in range(auras.size()):
+		if bool(auras[i].get("innate", false)):
+			slot = auras[i]
+			slot_idx = i
+			break
+	if slot_idx < 0:
+		return res                     # 没有盾 → 原样返回
+	var amount := float(slot.get("amount", 0.0))
+	var cap := int(ceil(amount * SHIELD_HP_PER_U))
+	var absorbed: int = mini(damage, maxi(0, cap))
+	var break_u := (float(absorbed) / SHIELD_HP_PER_U) * shield_break_rate(element_id, reaction_type)
+	var left := snappedf(amount - break_u, 0.01)
+	res["absorbed"] = absorbed
+	res["hp_damage"] = maxi(0, damage - absorbed)
+	res["break_u"] = snappedf(break_u, 0.01)
+	res["shield_element"] = str(slot.get("element", ""))
+	if left <= 0.0:
+		auras.remove_at(slot_idx)
+		res["broken"] = true
+		res["shield_left"] = 0.0
+		innate_timer = INNATE_REGEN_TURNS   # 破盾那一刻才开始倒计时
+	else:
+		slot["amount"] = left
+		res["shield_left"] = left
+	return res
+
+
+## 回合开始的盾重生（§42.6）。返回是否真的补回了盾（给 battle.gd 记日志）。
+## 顺序：dot → 死亡 → disable → tick_buffs → tick_auras → **tick_innate_shield**。
+func tick_innate_shield() -> bool:
+	if innate_template.is_empty():
+		return false
+	# 当前 innate 槽齐不齐
+	var have := 0
+	for a in auras:
+		if bool(a.get("innate", false)):
+			have += 1
+	if have >= innate_template.size():
+		innate_timer = INNATE_REGEN_TURNS   # 满盾不倒计时
+		return false
+	innate_timer -= 1
+	if innate_timer > 0:
+		return false
+	# 按模板把缺的槽补回去；槽满时**挤普通槽让位**（重生优先）
+	for t in innate_template:
+		if has_innate_shield(str(t.get("element", ""))):
+			continue
+		if auras.size() >= MAX_AURAS:
+			var evict := -1
+			for i in range(auras.size()):
+				if not bool(auras[i].get("innate", false)):
+					evict = i
+					break
+			if evict >= 0:
+				auras.remove_at(evict)
+		auras.append(t.duplicate(true))
+	innate_timer = INNATE_REGEN_TURNS
+	return true
 
 
 ## 给日志/测试看的人类可读形式，例如 `火1U(2) 水2U(1)`；没有附着返回 `无`。

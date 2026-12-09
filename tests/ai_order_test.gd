@@ -88,6 +88,11 @@ func _new_battle() -> Battle:
 	b.setup(player, enemies, [], table, 20261201)
 	b.first_move = "player"
 	b.start_battle()
+	# start_battle() 只建好开局状态（opening_phase=true），必须再走一次
+	# begin_first_turn() 才真正进入第一回合 —— 真实对局由 battle_screen 调它。
+	# 漏掉这一步时 PlayerAgent._can_act() 会因 is_opening() 为真而返回空动作表，
+	# 表现为「AI 一张牌都不打」，而 core 本身是对的。
+	b.begin_first_turn()
 	return b
 
 
