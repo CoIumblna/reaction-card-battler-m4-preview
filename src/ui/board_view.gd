@@ -321,7 +321,13 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 			for tw in t.get_tree().get_processed_tweens():
 				if tw.is_running() and tw.get_meta("bv_slide", false):
 					tw.kill()
-			t.position = Vector2(t.position.x + dx, t.position.y)  # y 已含 LANE_PAD
+			# 【用户报的「几个单位叠在一起」就是这个】
+			# 旧写法 `t.position.x + dx` 是在**当前像素位置**上累加：
+			# 拖拽期间每次 _refresh（鼠标每移一像素就刷一次）都再加一次 dx，
+			# 单位被一路往右推、最后互相压住，松手后也不会自己回来。
+			# 必须从**目标格位**重算（r.position.x + 居中偏移 + dx），
+			# 这样重复调用是幂等的，鼠标停下就不再漂移。
+			t.position = Vector2(r.position.x + _tile_x_off() + dx, LANE_PAD)
 		t.set("selected", u == _sel)
 		if _attack_set.has(u):
 			t.set("danger", true)

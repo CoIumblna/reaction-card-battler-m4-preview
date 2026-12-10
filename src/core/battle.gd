@@ -3316,7 +3316,12 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				# 守域（丘丘岩盔王 / 盾兵）：挂 N 回合的强制仇恨。
 				# 数值就是回合数；AI 从此优先打它。
 				t.taunt = maxi(1, value)
-				_log("%s的「%s」立起守域（%d 回合）" % [who_name, str(e.get("name", "")), t.display_name, t.taunt])
+				# 【fmt bug】占位符只有 3 个（%s「%s」…%d），参数却给了 4 个，
+				# 于是 %d 吃到 t.display_name（字符串）→
+				# "String formatting error: a number is required."，整行日志打不出来。
+				# 修法：把单位名并进第二个 %s，数值留给 %d。
+				_log("%s的「%s」立起守域（%d 回合）" % [
+					who_name, "%s·%s" % [str(e.get("name", "")), t.display_name], t.taunt])
 			"element_shift":
 				# 染色（温迪 / 万叶 / 砂糖）：把友军的攻击元素改成指定元素。
 				var want := str(e.get("element", ""))
@@ -3408,7 +3413,10 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				# 镜反（藏镜仕女 / 北斗）：本回合下一次受到的伤害原样奉还。
 				t.reflect = maxi(1, value)
 				t.reflect_used = false
-				_log("%s的「%s」架起镜反" % [who_name, str(e.get("name", "")), t.display_name])
+				# 【fmt bug】占位符 2 个（%s「%s」），参数给了 3 个 → 多一个未使用参数，
+				# 引擎报 "not all arguments converted during string formatting"。
+				_log("%s的「%s」架起镜反" % [
+					who_name, "%s·%s" % [str(e.get("name", "")), t.display_name]])
 			"push_back":
 				# 爆裂击退（可莉 / 烟绯 / 超载）：伤害 + 若在前线则逼回支援线。
 				_effect_damage(t, value, str(e.get("element", "")), src, str(e.get("name", "")), who_name)

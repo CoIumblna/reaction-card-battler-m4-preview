@@ -93,9 +93,24 @@ func _try_click(c: Card, eid: String) -> String:
 		"attack": c.attack, "defense": c.defense, "limit": c.limit, "count": 1,
 	})
 	b.hand.append(card)
-	var u: Unit = b.call("_deploy_unit", card, "player")
+	# 【签名变了】_deploy_unit 返回 bool（成功/失败），不再返回 Unit。
+	# 老写法 `var u: Unit = b.call("_deploy_unit", ...)` 会把 true/false 塞进 Unit 变量，
+	# 报 "Trying to assign a non-object value to a variable of type 'unit.gd'"，
+	# 而且因为 `u == null` 恒假，这条错误会被 [3] 判成「技能放出来了」—— 假绿。
+	# 单位要从棋盘上按 id 找回来（与 tools/ui_skill_check.gd 同一套写法）。
+	var ok: bool = b.call("_deploy_unit", card, "player")
+	if not ok:
+		return "部署失败（费用 %d / 能量 %d）" % [int(card.cost), int(b.energy)]
+	var u: Unit = null
+	for line in Board.LINES:
+		for x in b.board.units_in(line):
+			if x != null and x.owner == "player" and not x.is_hq and str(x.id) == str(card.id):
+				u = x
+				break
+		if u != null:
+			break
 	if u == null:
-		return "部署失败"
+		return "部署成功但棋盘上找不到该单位"
 	b.set("energy", Battle.KREDIT_CAP)
 	var used0: int = ((b.get("active_used") as Dictionary).get("player", []) as Array).size()
 	_scene.call("_on_unit_right_clicked", u)

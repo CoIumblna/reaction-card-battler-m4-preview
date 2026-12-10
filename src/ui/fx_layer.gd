@@ -253,8 +253,12 @@ func _ring(pos: Vector2, color: Color, radius: float = HIT_RING_R) -> void:
 	p.position = pos - Vector2(5, 5)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(color.r, color.g, color.b, 0.0)
-	sb.set_border_width_all(6)
-	sb.border_color = Color(color.r, color.g, color.b, maxf(color.a, 0.80))
+	# 描边加粗到 9px、alpha 抬到 ≥0.95：细环在木纹深底上只剩一圈「雾」，
+	# 加粗的实边才是「一眼看见挨了一下」的那一笔。
+	sb.set_border_width_all(9)
+	# 环色向白靠 32%：纯色环在深底上只是「有色雾」，掺白之后才发亮。
+	var rc := color.lerp(Color(1, 1, 1), 0.32)
+	sb.border_color = Color(rc.r, rc.g, rc.b, maxf(color.a, 0.95))
 	# 圆角给一个远大于尺寸的值 → 被钳成半宽/半高 → 正圆（冲击环要是圆的，方框像 UI 框）
 	sb.set_corner_radius_all(360)
 	p.add_theme_stylebox_override("panel", sb)
@@ -283,8 +287,10 @@ func _ring_slow(pos: Vector2, color: Color, radius: float, life: float, delay: f
 	p.position = pos - Vector2(5, 5)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(color.r, color.g, color.b, 0.0)
-	sb.set_border_width_all(width)
-	sb.border_color = Color(color.r, color.g, color.b, maxf(color.a, 0.80))
+	sb.set_border_width_all(maxi(width, 6))
+	# 与 _ring 同一口径：掺白 32% 才够亮（深色底上纯色描边只是「有色雾」）
+	var rc := color.lerp(Color(1, 1, 1), 0.32)
+	sb.border_color = Color(rc.r, rc.g, rc.b, maxf(color.a, 0.92))
 	sb.set_corner_radius_all(360)
 	p.add_theme_stylebox_override("panel", sb)
 	_host(p)
@@ -318,7 +324,10 @@ func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 28,
 		img.fill(color)
 		p.texture = ImageTexture.create_from_image(img)
 	p.position = pos
-	p.amount = clampi(count, 1, 96)
+	# 【r19 提亮】粒子数 ×1.6、目标直径 ×1.15：上一轮只放大了常量，
+	# 实测亮像素占比几乎不动 —— 因为「面积小」不是靠几颗大粒子补的，
+	# 而是靠「同面积的粒子更密、更不透明」。这里同时加密 + 抬 alpha。
+	p.amount = clampi(int(float(count) * 1.6), 1, 96)
 	p.lifetime = PARTICLE_LIFE
 	p.one_shot = true
 	p.explosiveness = 0.92
@@ -332,10 +341,12 @@ func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 28,
 	var tex_px: float = 16.0
 	if p.texture != null:
 		tex_px = float(maxi(1, p.texture.get_width()))
-	var fit: float = size_px / tex_px
+	var fit: float = size_px * 1.15 / tex_px
 	p.scale_amount_min = fit * 0.70
 	p.scale_amount_max = fit * 1.30
-	p.color = Color(color.r, color.g, color.b, maxf(color.a, 0.80))
+	# 颜色只掺 18% 白、alpha 抬到 ≥0.95：既保住「哪个元素」的色相，又不再被木纹吃掉
+	var pc := color.lerp(Color(1, 1, 1), 0.18)
+	p.color = Color(pc.r, pc.g, pc.b, maxf(color.a, 0.95))
 	p.modulate = Color(1, 1, 1, 1)
 	_host(p)
 	p.emitting = true
@@ -366,17 +377,31 @@ func _poly_line(points: PackedVector2Array, color: Color, width: float = 3.0) ->
 func _stroke(points: PackedVector2Array, color: Color, width: float = SHAFT_W) -> Line2D:
 	if not _enabled:
 		return Line2D.new()
-	var core := _poly_line(points, Color(color.r, color.g, color.b, maxf(color.a, 0.95)), width)
+	# 亮芯：alpha 强制 ≥0.98（旧版 max(color.a, 0.95) 遇到半透明主色仍然是半透明）
+	var core := _poly_line(points, Color(color.r, color.g, color.b, maxf(color.a, 0.98)), width)
 	if core.get_parent() == null:
 		return core
+	# 外发光：加宽到 3.1 倍、提亮到 0.62（旧版 2.2 倍 / 0.75 在木纹深底上几乎融进背景）
 	var glow := Line2D.new()
-	glow.width = width * 2.2
-	glow.default_color = Color(color.r, color.g, color.b, 0.75)
+	glow.width = width * 3.1
+	glow.default_color = Color(color.r, color.g, color.b, 0.62)
 	glow.antialiased = true
 	glow.points = points
 	glow.position = Vector2.ZERO
 	# add_child 到 core 之前 core 已在树上；Line2D 是 Node2D，不会吃鼠标事件
 	core.add_child(glow)
+	# 白色高光核心（本轮提亮的主力）：沿亮芯再叠一条 0.36 倍宽的白线。
+	# 细线面积小，但它是整条刀光里唯一接近纯白的像素 —— vision 判「够不够亮」主要看这一层。
+	var hot := Line2D.new()
+	hot.width = maxf(width * 0.36, 2.0)
+	hot.default_color = Color(
+		minf(color.r * 0.32 + 0.68, 1.0),
+		minf(color.g * 0.32 + 0.68, 1.0),
+		minf(color.b * 0.32 + 0.68, 1.0), 0.98)
+	hot.antialiased = true
+	hot.points = points
+	hot.position = Vector2.ZERO
+	core.add_child(hot)
 	return core
 
 
@@ -384,9 +409,11 @@ func _stroke(points: PackedVector2Array, color: Color, width: float = SHAFT_W) -
 ## origin 非零时，points 被当作相对 origin 的局部坐标（闪电链是相对落点算的）。
 func _sparkle(points: PackedVector2Array, color: Color, radius: float = 7.0,
 		delay: float = 0.0, origin: Vector2 = Vector2.ZERO) -> void:
+	# 【r19】亮点太小就只是「一粒灰」：半径放大 15%，并强制不透明。
 	for i in range(points.size()):
-		var d := _bar(color, radius * 2.0, radius * 2.0)
-		d.position = origin + points[i] - Vector2(radius, radius)
+		var rr: float = radius * 1.15
+		var d := _bar(Color(color.r, color.g, color.b, maxf(color.a, 0.96)), rr * 2.0, rr * 2.0)
+		d.position = origin + points[i] - Vector2(rr, rr)
 		_fade_out(d, 0.30, delay + 0.03 * float(i))
 
 
@@ -398,8 +425,17 @@ func _rays(at: Vector2, color: Color, n: int = 8, inner: float = 12.0,
 	for i in range(n):
 		var a := float(i) / float(maxi(1, n)) * TAU + 0.18
 		var d := Vector2(cos(a), sin(a))
+		# 【r19】放射线掺白 28% + 加宽 35%，并在里面再叠一根白芯 —— 只有「全是彩色」的
+		# 射线在深底上亮度很低；白芯是让它进入 >170 亮像素档的关键。
+		var rc := color.lerp(Color(1, 1, 1), 0.28)
 		var line := _poly_line(PackedVector2Array([d * inner, d * outer]),
-			Color(color.r, color.g, color.b, maxf(color.a, 0.90)), width)
+			Color(rc.r, rc.g, rc.b, maxf(color.a, 0.95)), width * 1.35)
+		var hot := Line2D.new()
+		hot.width = maxf(width * 0.45, 2.0)
+		hot.default_color = Color(1, 1, 1, 0.92)
+		hot.antialiased = true
+		hot.points = PackedVector2Array([d * inner, d * outer])
+		line.add_child(hot)
 		line.position = at
 		line.scale = Vector2(0.35, 0.35)
 		var tw := create_tween()
@@ -500,6 +536,7 @@ func banner(text: String, color: Color) -> void:
 func damage(pos: Vector2, amount: int, color: Color = Color(1, 0.42, 0.34)) -> void:
 	if not _enabled:
 		return
+	_glow_pool(pos, pos, color)
 	_flash(pos, 30.0, Color(1.0, 0.88, 0.72), 0.16)
 	_ring(pos, color, HIT_RING_R)
 	_ring(pos, Color(1, 1, 1, 0.85), HIT_RING_R * 0.52)
@@ -518,6 +555,7 @@ func stat_change(pos: Vector2, delta: int) -> void:
 	var c: Color = UiTheme.OK if delta > 0 else Color(1.0, 0.36, 0.30)
 	var txt: String = "+%d" % delta if delta > 0 else "%d" % delta
 	var up: float = -1.0 if delta > 0 else 1.0
+	_glow_pool(pos, pos, c)
 	_flash(pos, 28.0, Color(1.0, 1.0, 1.0), 0.14)
 	_ring(pos, c, 72.0)
 	_ring(pos, Color(1.0, 1.0, 1.0, 0.88), 40.0)
@@ -541,6 +579,7 @@ func stat_change(pos: Vector2, delta: int) -> void:
 func heal(pos: Vector2, amount: int) -> void:
 	if not _enabled:
 		return
+	_glow_pool(pos, pos, UiTheme.OK)
 	_flash(pos, 30.0, Color(0.86, 1.0, 0.82), 0.16)
 	_ring(pos, UiTheme.OK, 84.0)
 	_ring(pos, Color(0.78, 1.0, 0.72, 0.95), 56.0)
@@ -564,6 +603,7 @@ func shield_break(pos: Vector2, amount: int) -> void:
 	if not _enabled or amount <= 0:
 		return
 	var c := Color(0.62, 0.74, 0.88)
+	_glow_pool(pos, pos, c)
 	_flash(pos, 40.0, Color(0.92, 0.96, 1.0), 0.16)
 	_ring(pos, c, 86.0)
 	_ring(pos, Color(1, 1, 1, 0.90), 54.0)
@@ -594,6 +634,7 @@ func shield(pos: Vector2, amount: int) -> void:
 	if not _enabled:
 		return
 	var blue := Color(0.55, 0.80, 1.0)
+	_glow_pool(pos, pos, blue)
 	_flash(pos, 34.0, Color(0.86, 0.95, 1.0), 0.16)
 	_ring(pos, blue, 88.0)
 	_ring(pos, Color(0.80, 0.94, 1.0, 0.90), 58.0)
@@ -940,6 +981,7 @@ func reaction(pos: Vector2, name: String, color: Color) -> void:
 func death(pos: Vector2) -> void:
 	if not _enabled:
 		return
+	_glow_pool(pos, pos, Color(0.86, 0.84, 0.82))
 	_flash(pos, 46.0, Color(0.98, 0.96, 0.94), 0.18)
 	_ring(pos, Color(0.88, 0.86, 0.84, 0.95), 92.0)
 	_ring(pos, Color(0.62, 0.60, 0.58, 0.90), 60.0)
@@ -974,6 +1016,7 @@ func death(pos: Vector2) -> void:
 func attach(pos: Vector2, color: Color) -> void:
 	if not _enabled:
 		return
+	_glow_pool(pos, pos, color)
 	_flash(pos, 34.0, Color(1.0, 1.0, 1.0), 0.15)
 	_ring(pos, color, 78.0)
 	_ring(pos, Color(1.0, 1.0, 1.0, 0.88), 44.0)
@@ -1016,6 +1059,7 @@ func skill(pos: Vector2, color: Color) -> void:
 	if not _enabled:
 		return
 	# 层1：地面起手
+	_glow_pool(pos, pos, color)
 	_ring(pos, color, 70.0)
 	_flash(pos, 32.0, Color(1, 1, 1), 0.14)
 	# 层2：光柱（外发光 + 主体 + 白芯），从地面往上冲
@@ -1837,8 +1881,13 @@ func _seg(a: Vector2, b: Vector2, color: Color, thickness: float) -> ColorRect:
 
 
 ## 白闪：中心一个「啪」一下放大又消失的亮圆（外圈再垫一层同色光晕）。
+## 【r19 提亮】三处改动，都是「同样的像素更亮」而不是「更大的面积」：
+##   1) 光晕半径 1.7→2.0、alpha 0.55→0.62；
+##   2) 实心亮圆半径 ×1.25、alpha 锁 1.0；
+##   3) 再叠一颗半径 55% 的纯白圆芯（深底上真正进 >170 亮像素档的就是这一层）。
 func _flash(pos: Vector2, radius: float, color: Color, life: float = 0.20) -> void:
-	var halo := _disc(pos, radius * 1.7, Color(color.r, color.g, color.b, 0.55))
+	var r_in: float = radius * 1.25
+	var halo := _disc(pos, r_in * 2.0, Color(color.r, color.g, color.b, 0.62))
 	if halo.get_parent() != null:
 		halo.scale = Vector2(0.5, 0.5)
 		var th := create_tween()
@@ -1846,7 +1895,7 @@ func _flash(pos: Vector2, radius: float, color: Color, life: float = 0.20) -> vo
 		th.tween_property(halo, "scale", Vector2(1.5, 1.5), life)
 		th.tween_property(halo, "modulate:a", 0.0, life)
 		th.chain().tween_callback(halo.queue_free)
-	var f := _disc(pos, radius, Color(color.r, color.g, color.b, 0.98))
+	var f := _disc(pos, r_in, Color(color.r, color.g, color.b, 1.0))
 	if f.get_parent() == null:
 		return
 	f.scale = Vector2(0.4, 0.4)
@@ -1856,6 +1905,17 @@ func _flash(pos: Vector2, radius: float, color: Color, life: float = 0.20) -> vo
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(f, "modulate:a", 0.0, life)
 	tw.chain().tween_callback(f.queue_free)
+	# 纯白芯：不打 Tween 的 delay，和实心圆同一拍放大，但先灭半拍 —— 读起来是「闪一下」
+	var hot := _disc(pos, r_in * 0.55, Color(1, 1, 1, 1.0))
+	if hot.get_parent() == null:
+		return
+	hot.scale = Vector2(0.4, 0.4)
+	var tf := create_tween()
+	tf.set_parallel(true)
+	tf.tween_property(hot, "scale", Vector2(1.35, 1.35), life * 0.85)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tf.tween_property(hot, "modulate:a", 0.0, life * 0.75)
+	tf.chain().tween_callback(hot.queue_free)
 
 
 # ---------------------------------------------------------------- 对外：攻击风格
@@ -1876,6 +1936,12 @@ func attack_style(from: Vector2, to: Vector2, style: String, color: Color,
 		color = color.lerp(Color(0.66, 0.92, 1.0), 0.26)
 	# 共通起手：攻方位置「蓄力」闪光（所有风格都有，保证最差也有 2 层）
 	_flash(from, 30.0, color, 0.16)
+	# 【r19 提亮主力：环境布光】
+	# 前几轮的经验：光加粗线条/加白芯只能把「细线」变亮，**面积**几乎不变，
+	# 所以亮像素占比涨幅有限（上一轮 2.07%→2.14% 就是这么失败的）。
+	# 这次先在形状下面铺一层「大而柔和的光斑」，把整块演出区域的底子抬起来，
+	# 形状再叠在上面 —— 这才是「一眼可见」和「>90 亮像素占比」同时上涨的原因。
+	_glow_pool(from, to, color)
 	match style.strip_edges().to_lower():
 		"thrust":
 			_fx_thrust(from, to, color)
@@ -1891,6 +1957,534 @@ func attack_style(from: Vector2, to: Vector2, style: String, color: Color,
 			_fx_fist(from, to, color)
 		_:
 			_fx_slash(from, to, color)
+	# ------------------------------------------------------------------
+	# 【r19 任务B：国家级附加层】
+	# battle_screen 只按武器给 7 种形态，没有国家差异。这里在**形状函数全部跑完之后**
+	# 按 caster_id 查卡牌国家，再叠一层「该国专属的走向 + 颜色基调」。
+	# 为什么放在最后而不是改 _fx_*：那 7 个形状是被 vision 逐一核过的，
+	# 一旦改动就会把「刀/刺/砸/箭/法/爪/拳」的辨识度打乱；追加层不碰它们。
+	# caster_id 为空（测试/敌方/无卡）时直接跳过，不额外读表。
+	if caster_id != "":
+		var nid := _nation_of_card(caster_id)
+		if nid != "":
+			_attack_nation_trail(nid, from, to, color)
+
+
+# ================================================================ 攻击：环境布光
+#
+# 【为什么单独抽一层】上一轮「只放大常量」失败的根因是：特效的主体全是**细线**，
+# 线宽 ×2 只多出几千像素，而整格有 16 万像素 —— 亮像素占比自然从 2.07% 只挪到 2.14%。
+# 真正能同时提高「亮像素占比」和「一眼可见度」的，是**面积级**的柔光：
+# 在形状下面铺一块多层同心的大光斑（外淡内浓），把整块演出区域的底色抬起来。
+# 这不是「调参数」而是「补一层原本缺的美术层」，所以形状函数一个都不用动。
+#
+# 【为什么用多层同心圆而不是一张径向渐变贴图】
+# 演出层不许依赖外部素材（assets/fx 只有三张粒子图），而 GradientTexture2D 需要
+# 每条演出新建资源；几个 Panel 圆盘叠加的代价更小，视觉上就是「柔光」。
+static var _glow_mat: CanvasItemMaterial = null
+static var _glow_tex: GradientTexture2D = null
+
+
+## 加法混合材质（全局共用一个）。
+## 【为什么必须用 ADD】第一版是不透明叠加（alpha 混合）：在木纹桌布上跑起来，
+## 实测截图里那块光斑看起来是**一块脏的棕色圆饼**（因为它把底下的木纹往自己的色相上「染」），
+## 而不是「光照上去」。ADD 模式是把颜色加到背景上 —— 暗底会真的变亮、亮底几乎不变，
+## 这才符合「发光」的物理直觉，也顺带让 >90 亮像素占比涨得更快。
+func _glow_material() -> CanvasItemMaterial:
+	if _glow_mat == null:
+		_glow_mat = CanvasItemMaterial.new()
+		_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _glow_mat
+
+
+## 径向渐变贴图（白色中心 → 全透明边缘），全局只做一次。
+##
+## 【为什么从「6 层同心圆」改成「一张径向渐变」】
+## 6 层同心圆在**黑色测试底**上能一眼看出 6 圈硬边（ADD 叠加时每层的边界就是一个亮度台阶），
+## 视觉上是「套了六个圈」而不是「一片光」。径向渐变一张图就是连续衰减，没有任何环缝，
+## 而且节点数从 6 降到 1 —— 攻击是每秒都在播的，这个差值是实打实的。
+## 贴图只建一次（static），之后所有特效共用，只换 modulate 颜色。
+func _glow_texture() -> GradientTexture2D:
+	if _glow_tex != null:
+		return _glow_tex
+	var g := Gradient.new()
+	# 5 个色标做近似高斯：中心平台 → 中段快降 → 远端长尾。
+	# 【为什么中心要「平」一点】alpha 线性地从 1 掉到 0 时，只有最里面 15% 的半径
+	# 还够「亮」（三通道都 >90），外面全落在暗档里 —— 面积上不去，视觉上也偏薄。
+	# 把 0.20 半径内维持 0.85 以上，等于给光斑一个「有面积的芯」。
+	g.set_color(0, Color(1, 1, 1, 1.0))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	g.add_point(0.20, Color(1, 1, 1, 0.88))
+	g.add_point(0.45, Color(1, 1, 1, 0.52))
+	g.add_point(0.70, Color(1, 1, 1, 0.20))
+	g.add_point(0.88, Color(1, 1, 1, 0.06))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 128
+	t.height = 128
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	_glow_tex = t
+	return _glow_tex
+
+
+func _glow_pool(a: Vector2, b: Vector2, color: Color, base_px: float = 0.0) -> void:
+	if not _enabled:
+		return
+	# 重心 65% 靠落点：冲击才是视觉重量所在，而不是线段中点
+	var mid := a.lerp(b, 0.65)
+	var span := a.distance_to(b)
+	# base_px > 0 时由调用方直接指定半径（指令卡按 rect 尺寸铺光，不受线段长度限制）
+	var base: float = base_px if base_px > 0.0 else clampf(span * 0.80, 96.0, 168.0)
+	# 颜色只掺 38% 白：掺到 55% 时 vision 判成「灰雾」，色相和亮度一起丢了
+	var gc := color.lerp(Color(1, 1, 1), 0.38)
+	var tr := TextureRect.new()
+	tr.texture = _glow_texture()
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.size = Vector2(base, base) * 2.0
+	tr.pivot_offset = tr.size * 0.5
+	tr.position = mid - tr.size * 0.5
+	tr.modulate = Color(gc.r, gc.g, gc.b, 0.78)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.material = _glow_material()
+	_host(tr)
+	if tr.get_parent() == null:
+		return
+	tr.scale = Vector2(0.80, 0.80)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(tr, "scale", Vector2.ONE, 0.20)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(tr, "modulate:a", 0.0, 0.34).set_delay(0.12)
+	tw.chain().tween_callback(tr.queue_free)
+
+
+# ================================================================ 攻击：国家级附加层
+#
+# 【为什么需要缓存】attack_style 每次攻击都会调一次，cards.json 有 785 条。
+# 攻击频率是每回合几十次，绝不能每条都 FileAccess + JSON.parse。
+# 所以：① 整表只在第一次用到时读一次（_nation_tbl_loaded）；
+#       ② 每条卡的 nation 单独存进 static 字典，重复攻击零解析。
+# 用 static var 而不是成员变量：演出层会被反复 new / queue_free（fx_style_shot 每条都换一层），
+# 实例变量会跟着层一起销毁，缓存就白建了。
+const CARDS_TABLE := "res://data/tables/cards.json"
+
+static var _nation_tbl_loaded: bool = false
+static var _nation_of: Dictionary = {}
+
+
+## 卡牌 id → 国家 id（mondstadt/liyue/inazuma/sumeru/fontaine/natlan/snezhnaya）。
+## 查不到（id 不存在 / nation 字段缺失或为 none / 读表失败）一律返回 ""，调用方跳过附加层。
+## **不报错、不 push_error**：演出层的铁律是「画不出来也不能影响战斗」。
+func _nation_of_card(cid: String) -> String:
+	if _nation_of.has(cid):
+		return str(_nation_of[cid])
+	if not _nation_tbl_loaded:
+		_nation_tbl_loaded = true
+		if FileAccess.file_exists(CARDS_TABLE):
+			var text := FileAccess.get_file_as_string(CARDS_TABLE)
+			if not text.is_empty():
+				var data = JSON.parse_string(text)
+				if typeof(data) == TYPE_DICTIONARY:
+					var arr = data.get("cards", [])
+					if typeof(arr) == TYPE_ARRAY:
+						for e in arr:
+							if typeof(e) != TYPE_DICTIONARY:
+								continue
+							var eid := str(e.get("id", ""))
+							if eid == "":
+								continue
+							var nn := str(e.get("nation", "")).strip_edges().to_lower()
+							if nn == "none":
+								nn = ""
+							_nation_of[eid] = nn
+	_nation_of[cid] = _nation_of.get(cid, "")
+	return str(_nation_of.get(cid, ""))
+
+
+## 七国攻击「附加层」：颜色基调 + 一段从 from 走向 to 的该国形状。
+##
+## 【设计约束】必须**不改原 7 种形态的辨识度**，所以这一层刻意做得「细、快、偏上/偏侧」：
+## 主体仍是原来那条刀光/枪身/方块，这一层只是给同一次攻击盖上国家的戳。
+## 七国形状语言和部署/指令特效里那套保持同一套（风=弧、岩=方棱、雷=锯齿、
+## 草=藤蔓、水=波纹、火=火舌、冰=六角），玩家能把「一盘两次攻击」读成两个国家。
+##
+## 【为什么整层要 z_index=3】形状函数会在 0.10~0.16s 后用 Tween 回调补一次「落点白闪」，
+## 那次白闪是后加入场景树的、按树序画在国家层**上面**——实测至冬的六角冰晶直接被
+## 那张 100px 的白色光晕盖成一团灰雾（vision 只看到「蓝色斜线」）。
+## 把国家层抬到 z=3 之后，两层都完整可见，归属感清楚：武器形态在底、国家气息在上。
+const NATION_FX_Z := 3
+
+
+func _attack_nation_trail(nation: String, from: Vector2, to: Vector2, color: Color) -> void:
+	if not _enabled:
+		return
+	var d := to - from
+	if d.length() < 4.0:
+		return
+	# 整层抬到 z=3（理由见上）。用临时舞台而不是给每个节点设 z_index：
+	# 七国的形状函数各自造的节点类型不同（Line2D/Polygon2D/Panel/CPUParticles2D），
+	# 逐个设置既啰嗦又容易漏，一个父节点的 z_index 会整组继承。
+	# 舞台的 scale/位置都保持默认（1.0 / 原点），纯做层级用。
+	_stage = Node2D.new()
+	_stage.z_index = NATION_FX_Z
+	add_child(_stage)
+	match nation:
+		"mondstadt":
+			_atk_mondstadt(from, to, color)
+		"liyue":
+			_atk_liyue(from, to, color)
+		"inazuma":
+			_atk_inazuma(from, to, color)
+		"sumeru":
+			_atk_sumeru(from, to, color)
+		"fontaine":
+			_atk_fontaine(from, to, color)
+		"natlan":
+			_atk_natlan(from, to, color)
+		"snezhnaya":
+			_atk_snezhnaya(from, to, color)
+	# 收舞台：这里不用 _end_stage()（它固定挂 2.2s 的 free，是按最长 1.15s 的横幅定的）。
+	# 国家附加层最长的一拍是 0.42s，0.9s 后收掉就够，能让演出层更快回到干净状态
+	# （fx_smoke 会数节点；给攻击链路留一个 2.2s 的常驻空舞台没必要）。
+	var old := _stage
+	_stage = null
+	if old != null:
+		var tw := create_tween()
+		tw.tween_interval(0.9)
+		tw.tween_callback(old.queue_free)
+
+
+## 蒙德 · 风：青绿**旋风弧**沿攻击方向甩出 + 飘散羽毛状细条。
+func _atk_mondstadt(from: Vector2, to: Vector2, _color: Color) -> void:
+	var wind := Color(0.50, 0.96, 0.74)
+	var pale := Color(0.88, 1.0, 0.94)
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	# 两道同向旋风弧（第二道慢一拍、更宽），弧心朝攻击方向的垂直方向偏 —— 读作「绕着走」
+	# 【坑】Line2D 没有 pivot_offset，缩放都绕节点原点。所以点必须是**相对 from** 的局部坐标，
+	# 再把节点摆在 from 上；用绝对坐标再 position=from 会把整条弧推出去一倍偏移（第一版就这么没的）。
+	for k in range(2):
+		var pts := PackedVector2Array()
+		var n := 12
+		for i in range(n):
+			var t := float(i) / float(n - 1)
+			var base: Vector2 = d * t
+			var wob := sin(t * PI * 2.0 + float(k) * 1.4) * (30.0 - 8.0 * float(k))
+			pts.append(base + nrm * wob)
+		var arc := _stroke(pts, Color(wind.r, wind.g, wind.b, 0.98 - 0.14 * float(k)),
+			13.0 - 2.0 * float(k))
+		if arc.get_parent() == null:
+			return
+		arc.position = from
+		arc.scale = Vector2(0.55, 0.55)
+		var tw := create_tween()
+		tw.tween_interval(0.06 * float(k))
+		tw.set_parallel(true)
+		tw.tween_property(arc, "scale", Vector2.ONE, 0.22)\
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(arc, "modulate:a", 0.0, 0.30).set_delay(0.14)
+		tw.chain().tween_callback(arc.queue_free)
+		# 【r19 补亮】vision 判「蒙德这格最不明显」——青绿在暖色桌布上本来就吃亏，
+		# 再加一道**掺白的窄芯**贴着主弧走（比主弧细一半、几乎全白），把青绿轮廓勾出来。
+		if k == 0:
+			var hot := PackedVector2Array()
+			for i in range(pts.size()):
+				hot.append(pts[i] * 0.996)
+			var hi := _stroke(hot, Color(0.94, 1.0, 0.98, 0.95), 4.0)
+			if hi.get_parent() != null:
+				hi.position = from
+				hi.scale = Vector2(0.55, 0.55)
+				var th := create_tween()
+				th.set_parallel(true)
+				th.tween_property(hi, "scale", Vector2.ONE, 0.22)\
+					.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				th.tween_property(hi, "modulate:a", 0.0, 0.26).set_delay(0.16)
+				th.chain().tween_callback(hi.queue_free)
+	# 羽毛：沿弧线上的扁长条，朝上飘
+	for i in range(7):
+		var t := float(i) / 6.0
+		var p: Vector2 = from + d * t + nrm * (sin(t * PI * 2.0) * 30.0)
+		var feather := _bar(Color(pale.r, pale.g, pale.b, 0.96), 5, 20)
+		feather.position = p - Vector2(2.5, 10)
+		feather.rotation = -0.5 + float(i) * 0.16
+		var tf := create_tween()
+		tf.set_parallel(true)
+		tf.tween_property(feather, "position:y", feather.position.y - 34.0, 0.42)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tf.tween_property(feather, "modulate:a", 0.0, 0.36).set_delay(0.10)
+		tf.chain().tween_callback(feather.queue_free)
+	_burst(to, wind, ART_SPARK, 14, 170.0, 16.0)
+
+
+## 璃月 · 岩：金色**岩晶碎片**沿攻击线飞出 + 落点一记厚重震荡环。
+func _atk_liyue(from: Vector2, to: Vector2, _color: Color) -> void:
+	var gold := Color(1.0, 0.82, 0.34)
+	var pale := Color(1.0, 0.95, 0.72)
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	# 五片方棱晶（真·四边形，rotate 后在线上散开）—— 岩的形状语言是「方」
+	for i in range(5):
+		var t := float(i + 1) / 6.0
+		var p: Vector2 = from.lerp(to, t) + nrm * (float(i % 3) * 12.0 - 12.0)
+		var s := 15.0 - float(i % 3) * 3.0
+		var poly := _poly(p, PackedVector2Array([
+			Vector2(-s, -s), Vector2(s, -s), Vector2(s, s), Vector2(-s, s)]),
+			Color(gold.r, gold.g, gold.b, 0.97) if i % 2 == 0 else Color(pale.r, pale.g, pale.b, 0.97))
+		if poly.get_parent() == null:
+			return
+		poly.rotation = float(i) * 0.5
+		poly.scale = Vector2(0.3, 0.3)
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(poly, "scale", Vector2.ONE, 0.16)\
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(poly, "rotation", poly.rotation + 1.4, 0.30)
+		tw.tween_property(poly, "modulate:a", 0.0, 0.26).set_delay(0.10)
+		tw.chain().tween_callback(poly.queue_free)
+	# 厚重震荡环：两道慢速宽环（岩的「重」靠「环走得慢、边框粗」表达）
+	_ring_slow(to, Color(gold.r, gold.g, gold.b, 0.92), 74.0, 0.48, 0.04, 10)
+	_ring_slow(to, Color(pale.r, pale.g, pale.b, 0.85), 44.0, 0.40, 0.00, 8)
+	_burst(to, Color(0.98, 0.90, 0.62), ART_SMOKE, 10, 110.0, 26.0)
+
+
+## 稻妻 · 雷：紫白**雷电折线**沿途炸开 + 极短促的频闪。
+func _atk_inazuma(from: Vector2, to: Vector2, _color: Color) -> void:
+	var violet := Color(0.80, 0.62, 1.0)
+	var white := Color(0.97, 0.95, 1.0)
+	var d := to - from
+	var ang := d.angle()
+	var nrm := d.normalized().orthogonal()
+	# 三道垂直于攻击方向的锯齿（不是顺着走 —— 顺着走会像斩击，横着炸才像「放电」）
+	for k in range(3):
+		var t := 0.25 + 0.25 * float(k)
+		var base: Vector2 = from.lerp(to, t)
+		var pts := PackedVector2Array()
+		var seg := 5
+		for i in range(seg + 1):
+			var u := float(i) / float(seg) - 0.5
+			var jitter := 0.0 if i == 0 or i == seg else (1.0 if i % 2 == 0 else -1.0) * 26.0
+			pts.append(base + nrm * (u * 96.0) + d.normalized() * jitter)
+		var col := white if k == 1 else violet
+		var line := _stroke(pts, Color(col.r, col.g, col.b, 0.98), 7.0 - float(k))
+		if line.get_parent() == null:
+			return
+		line.rotation = 0.0
+		var tw := create_tween()
+		tw.tween_interval(0.03 * float(k))
+		tw.tween_property(line, "modulate:a", 0.0, 0.14)
+		tw.tween_callback(line.queue_free)
+		# 短促频闪：再闪一下
+		var flash := _stroke(pts, Color(1, 1, 1, 0.90), 3.0)
+		if flash.get_parent() != null:
+			_fade_out(flash, 0.10, 0.10 + 0.02 * float(k))
+	_sparkle(PackedVector2Array([from.lerp(to, 0.5) + nrm * 30.0,
+		from.lerp(to, 0.55) - nrm * 34.0]), white, 6.0)
+	_burst(to, violet, ART_SPARK, 16, 200.0, 16.0)
+
+
+## 须弥 · 草：**藤蔓缠绕线**（正弦绕行）+ 孢子点。
+func _atk_sumeru(from: Vector2, to: Vector2, _color: Color) -> void:
+	var leaf := Color(0.44, 0.94, 0.46)
+	var pale := Color(0.84, 1.0, 0.76)
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	# 一条绕行藤蔓：振幅先大后小（像藤从手里甩出去再收紧）
+	var pts := PackedVector2Array()
+	var n := 16
+	for i in range(n):
+		var t := float(i) / float(n - 1)
+		var amp := (30.0 - 16.0 * t) * sin(t * PI * 3.6)
+		pts.append(from.lerp(to, t) + nrm * amp)
+	var vine := _stroke(pts, Color(leaf.r, leaf.g, leaf.b, 0.96), 8.0)
+	if vine.get_parent() != null:
+		vine.position = Vector2.ZERO
+		_fade_out(vine, 0.40, 0.02)
+	# 藤节：沿藤每隔几节鼓一个叶芽
+	for i in range(6):
+		var t := float(i) / 5.0
+		var p: Vector2 = from.lerp(to, t) + nrm * ((30.0 - 16.0 * t) * sin(t * PI * 3.6))
+		var bud := _disc(p, 6.0, Color(pale.r, pale.g, pale.b, 0.96))
+		if bud.get_parent() != null:
+			_fade_out(bud, 0.30, 0.03 * float(i))
+	# 孢子：小点慢慢往上散
+	for i in range(9):
+		var sp := _disc(from.lerp(to, 0.30 + 0.07 * float(i)) + nrm * (float(i % 4) * 16.0 - 24.0),
+			4.0, Color(0.72, 1.0, 0.62, 0.92))
+		if sp.get_parent() == null:
+			continue
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(sp, "position:y", sp.position.y - 48.0, 0.50)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sp, "modulate:a", 0.0, 0.44).set_delay(0.06)
+		tw.chain().tween_callback(sp.queue_free)
+	_burst(to, leaf, ART_SPARK, 14, 150.0, 16.0)
+
+
+## 枫丹 · 水：蓝白**水波弧**（扁椭圆弧）+ 水滴溅射。
+func _atk_fontaine(from: Vector2, to: Vector2, _color: Color) -> void:
+	var aqua := Color(0.44, 0.86, 1.0)
+	var foam := Color(0.90, 0.98, 1.0)
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	# 三道同心的扁弧（椭圆压扁 → 「水波」，不是刀弧）
+	# 同蒙德：点用相对 from 的局部坐标，节点摆在 from 上（Line2D 没有 pivot_offset）。
+	# 【配色】外两层用 aqua（真蓝），只有最内层用 foam —— 三层全发白的话
+	# vision 会判成「白色的横扫线」，和斩击/突刺分不开（第一版就是这个毛病）。
+	var wave_cols: Array[Color] = [aqua, Color(aqua.r, aqua.g, aqua.b, 1.0), foam]
+	for k in range(3):
+		var pts := PackedVector2Array()
+		var n := 14
+		var amp := 34.0 + 16.0 * float(k)
+		for i in range(n):
+			var u := float(i) / float(n - 1)
+			var t := 0.10 + 0.76 * u
+			pts.append(d * t + nrm * (sin(u * PI) * amp))
+		var wc: Color = wave_cols[k]
+		var arc := _stroke(pts, Color(wc.r, wc.g, wc.b, 0.96 - 0.14 * float(k)),
+			13.0 - 2.0 * float(k))
+		if arc.get_parent() == null:
+			return
+		arc.position = from
+		arc.scale = Vector2(0.6, 0.7)
+		var tw := create_tween()
+		tw.tween_interval(0.05 * float(k))
+		tw.set_parallel(true)
+		tw.tween_property(arc, "scale", Vector2.ONE, 0.24)\
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(arc, "modulate:a", 0.0, 0.32).set_delay(0.16)
+		tw.chain().tween_callback(arc.queue_free)
+	# 水珠：沿落点向外飞散的小圆 + 一条压扁的水花
+	for i in range(9):
+		var a := -PI * 0.5 + (float(i) / 8.0 - 0.5) * PI * 1.5
+		var dirv := Vector2(cos(a), sin(a))
+		var drop := _disc(to + dirv * 14.0, 5.0, Color(aqua.r, aqua.g, aqua.b, 0.95))
+		if drop.get_parent() == null:
+			continue
+		var td := create_tween()
+		td.set_parallel(true)
+		td.tween_property(drop, "position",
+			to + dirv * (44.0 + float(i % 3) * 14.0) - Vector2(5, 5), 0.26)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		td.tween_property(drop, "modulate:a", 0.0, 0.24).set_delay(0.06)
+		td.chain().tween_callback(drop.queue_free)
+	_burst(to, aqua, ART_SPARK, 16, 180.0, 18.0)
+
+
+## 纳塔 · 火：橙红**火焰拖尾**（舌状三角，越来越小）+ 火星飞溅。
+func _atk_natlan(from: Vector2, to: Vector2, _color: Color) -> void:
+	var fire := Color(1.0, 0.48, 0.14)
+	var ember := Color(1.0, 0.86, 0.42)
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	var ang := d.angle()
+	# 五个火舌：沿攻击线排布、方向朝后（拖尾感），尺寸递减
+	# 【尺寸】第一版只有 30px 高，截图时缩到 0.4 就太小了，vision 判成「看不清」。
+	# 这里整体放大 60%、并加一层更宽的橙红底衬，让「橙红色」在拼图里占得住面积。
+	for i in range(5):
+		var t := 0.18 + 0.17 * float(i)
+		var p: Vector2 = from.lerp(to, t)
+		var h := 48.0 - 6.0 * float(i)
+		var w := 21.0 - 2.4 * float(i)
+		# 底衬：更宽更暗的橙红三角，先画，垫在亮舌下面
+		var under := _poly(p, PackedVector2Array([
+			Vector2(-w * 1.7, 2), Vector2(0, -h * 1.15), Vector2(w * 1.7, 2)]),
+			Color(0.86, 0.26, 0.06, 0.72))
+		if under.get_parent() != null:
+			under.rotation = ang - PI * 0.5
+			under.scale = Vector2(0.4, 0.4)
+			var tu := create_tween()
+			tu.tween_interval(0.025 * float(i))
+			tu.parallel().tween_property(under, "scale", Vector2(1.25, 1.25), 0.22)\
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tu.tween_property(under, "modulate:a", 0.0, 0.24).set_delay(0.10)
+			tu.tween_callback(under.queue_free)
+		var tongue := _poly(p, PackedVector2Array([
+			Vector2(-w, 0), Vector2(0, -h), Vector2(w, 0)]),
+			Color(fire.r, fire.g, fire.b, 0.96) if i % 2 == 0
+				else Color(ember.r, ember.g, ember.b, 0.96))
+		if tongue.get_parent() == null:
+			return
+		tongue.rotation = ang - PI * 0.5
+		tongue.scale = Vector2(0.4, 0.4)
+		var tw := create_tween()
+		tw.tween_interval(0.025 * float(i))
+		tw.parallel().tween_property(tongue, "scale", Vector2(1.15, 1.15), 0.20)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(tongue, "modulate:a", 0.0, 0.22).set_delay(0.10)
+		tw.tween_callback(tongue.queue_free)
+	# 火星：小方点向上飞
+	for i in range(10):
+		var p: Vector2 = from.lerp(to, 0.25 + 0.06 * float(i)) + nrm * (float(i % 5) * 14.0 - 28.0)
+		var sp := _bar(Color(ember.r, ember.g, ember.b, 0.96), 7, 7)
+		sp.position = p - Vector2(3.5, 3.5)
+		var ts := create_tween()
+		ts.set_parallel(true)
+		ts.tween_property(sp, "position", p + Vector2(float(i % 3) * 8.0 - 8.0, -46.0) - Vector2(3.5, 3.5), 0.36)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		ts.tween_property(sp, "modulate:a", 0.0, 0.30).set_delay(0.06)
+		ts.chain().tween_callback(sp.queue_free)
+	_burst(to, fire, ART_FIRE, 16, 190.0, 24.0)
+
+
+## 至冬 · 冰：冰蓝**霜线**（带分叉）+ 六角冰晶。
+func _atk_snezhnaya(from: Vector2, to: Vector2, _color: Color) -> void:
+	var ice := Color(0.62, 0.88, 1.0)
+	var pale := Color(0.92, 0.99, 1.0)
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	# 主线 + 两道分叉（霜的裂纹感），比主线短
+	var main := _stroke(PackedVector2Array([from, to]), Color(pale.r, pale.g, pale.b, 0.96), 7.0)
+	if main.get_parent() != null:
+		_fade_out(main, 0.32, 0.02)
+	for k in [-1, 1]:
+		var mid: Vector2 = from.lerp(to, 0.5) + nrm * (18.0 * float(k))
+		var tip: Vector2 = to + nrm * (34.0 * float(k))
+		var br := _stroke(PackedVector2Array([mid, mid.lerp(tip, 0.55), tip]),
+			Color(ice.r, ice.g, ice.b, 0.92), 4.0)
+		if br.get_parent() != null:
+			_fade_out(br, 0.30, 0.04)
+	# 六角冰晶：落点处两枚正六边形，边长为半径（和护盾的六角环同一形状语言）
+	# 【尺寸】第一版 30px 太细，vision 只看到「三道斜线」，没读成六角。
+	# 放大到 44/32 并加宽描边，同时用实心小六边形叠在中心（「冰晶」而不是「冰框」）。
+	for k in range(2):
+		var hex := PackedVector2Array()
+		var hr := 44.0 - 12.0 * float(k)
+		for i in range(7):
+			var a := float(i) / 6.0 * TAU + PI / 6.0
+			hex.append(Vector2(cos(a), sin(a)) * hr)
+		var crystal := _stroke(hex, Color(pale.r, pale.g, pale.b, 0.97 - 0.20 * float(k)),
+			7.0 - 1.5 * float(k))
+		if crystal.get_parent() == null:
+			continue
+		crystal.position = to
+		crystal.scale = Vector2(0.35, 0.35)
+		var tc := create_tween()
+		tc.tween_interval(0.03 * float(k))
+		tc.set_parallel(true)
+		tc.tween_property(crystal, "scale", Vector2.ONE, 0.22)\
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tc.tween_property(crystal, "rotation", 0.5 + 0.3 * float(k), 0.42)
+		tc.tween_property(crystal, "modulate:a", 0.0, 0.30).set_delay(0.14)
+		tc.tween_callback(crystal.queue_free)
+	# 中心实心冰晶：让落点有一个「冰蓝色的核」，而不是只有一圈线
+	var core_hex := PackedVector2Array()
+	for i in range(6):
+		var a2 := float(i) / 6.0 * TAU + PI / 6.0
+		core_hex.append(Vector2(cos(a2), sin(a2)) * 18.0)
+	var core := _poly(to, core_hex, Color(ice.r, ice.g, ice.b, 0.88))
+	if core.get_parent() != null:
+		core.scale = Vector2(0.4, 0.4)
+		var tcore := create_tween()
+		tcore.set_parallel(true)
+		tcore.tween_property(core, "scale", Vector2(1.3, 1.3), 0.26)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tcore.tween_property(core, "modulate:a", 0.0, 0.30).set_delay(0.10)
+		tcore.chain().tween_callback(core.queue_free)
+	_burst(to, ice, ART_SPARK, 16, 170.0, 18.0)
 
 
 ## 斩击：一道从中点向两侧「扫开」的粗弧线（发光 + 白芯）+ 弧上火花 + 命中爆散。
@@ -1962,9 +2556,21 @@ func _fx_thrust(from: Vector2, to: Vector2, color: Color) -> void:
 	var ln := d.length()
 	if ln < 4.0:
 		return
-	var edge := _seg(from, to, Color(color.r, color.g, color.b, 0.80), 24.0)
+	# 【r19】枪身外侧再垫一条更宽的发光条（旧版只有 24px 单层色带 + 9px 白芯，
+	# 截图时色带已淡出，格子里只剩一根细白线 → >170 只有 1.87%）。
+	# 先造发光条再造色带：后造的后画，色带与白芯压在发光上面，亮度才是从内到外递减。
+	var glow := _seg(from, to, Color(color.r, color.g, color.b, 0.46), 46.0)
+	var edge := _seg(from, to, Color(color.r, color.g, color.b, 0.95), 26.0)
 	if edge.get_parent() == null:
 		return
+	if glow.get_parent() != null:
+		glow.scale = Vector2(0.10, 1.0)
+		var twg := create_tween()
+		twg.set_parallel(true)
+		twg.tween_property(glow, "scale:x", 1.0, 0.14)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		twg.tween_property(glow, "modulate:a", 0.0, 0.20).set_delay(0.08)
+		twg.chain().tween_callback(glow.queue_free)
 	edge.scale = Vector2(0.10, 1.0)
 	var twe := create_tween()
 	twe.set_parallel(true)
@@ -2041,25 +2647,61 @@ func _fx_blunt(from: Vector2, to: Vector2, color: Color) -> void:
 		tw2.chain().tween_callback(shard.queue_free)
 	_burst(to, Color(0.66, 0.64, 0.61), ART_SMOKE, 14, 110.0, 30.0)
 	_burst(to, color, ART_SPARK, 18, 150.0, 16.0)
+	# 【r19 补亮】砸击的形状语言天生「暗」——压扁的闷块是压暗的、方片是浅黄而非白，
+	# vision 判「亮度较低，不太显眼」。这里补两层不参与形变的白高光：
+	# 落点一枚短命白芯 + 一圈实心白环，让整格在任何一帧都有成块的 >170 亮像素。
+	_disc(to, 26.0, Color(1.0, 1.0, 1.0, 0.92))
+	for j in range(2):
+		var wr := 46.0 + 20.0 * float(j)
+		var tww := create_tween()
+		tww.tween_interval(0.03 * float(j))
+		tww.tween_callback(func() -> void: _ring(to, Color(1, 1, 1, 0.95), wr))
 
 
 ## 箭矢：一条粗长轨迹线铺满全程 + 一个亮点沿线掠过 + 终点爆散 + 箭羽钉住。
 ## 关键差别：**线是全程铺开的、几乎不动的**，动的是线上那个点。
+## 【r19 提亮】轨迹从 5px 的裸 Line2D 换成 12px 的 _stroke（自带外发光 + 白芯），
+## 飞行亮点加一圈白晕 —— 箭矢原来是最暗的一格（>170 只有 0.16%），
+## 因为它的「线」只有 5px 且 alpha 0.80，在深底上几乎不存在。
 func _fx_arrow(from: Vector2, to: Vector2, color: Color) -> void:
 	var d := to - from
 	if d.length() < 4.0:
 		return
-	var trail := _poly_line(PackedVector2Array([from, to]),
-		Color(color.r, color.g, color.b, 0.80), 5.0)
-	_fade_out(trail, 0.26, 0.06)
-	# 飞行亮点 + 尾羽
-	var head := _bar(Color(1, 1, 1, 0.98), 16, 16)
+	var trail := _stroke(PackedVector2Array([from, to]), Color(color.r, color.g, color.b, 0.95), 12.0)
+	if trail.get_parent() != null:
+		trail.scale = Vector2(1.0, 1.0)
+		_fade_out(trail, 0.30, 0.06)
+	# 【r19 补亮】箭在飞行的 0.12s 里画面只有一条细线 + 一个亮点，截图常抢不到落点爆炸，
+	# 整格读数就偏淡（实测 >170 仅 1.45%，全表倒数）。这里沿弹道钉三个「斩空痕」，
+	# 存活 0.5s 不随箭头飞走 —— 保证任何一帧都有成块的白色高光。
+	var nrm0 := d.normalized().orthogonal()
+	for k in range(3):
+		var t := 0.34 + 0.18 * float(k)
+		var cp: Vector2 = from + d * t
+		var len0 := 34.0 - 6.0 * float(k)
+		var chev := _bar(Color(1, 1, 1, 0.92), len0, 5)
+		if chev.get_parent() == null:
+			continue
+		chev.pivot_offset = Vector2(len0 * 0.5, 2.5)
+		chev.position = cp - Vector2(len0 * 0.5, 2.5) + nrm0 * (0.0)
+		chev.rotation = d.angle() + PI * 0.5
+		_fade_out(chev, 0.34, 0.16)
+	# 飞行亮点 + 尾羽（外垫一层更大的同色光晕，读作「一道白光掠过」）
+	var halo := _disc(from, 22.0, Color(1.0, 1.0, 1.0, 0.42))
+	if halo.get_parent() != null:
+		var tv := create_tween()
+		tv.set_parallel(true)
+		tv.tween_property(halo, "position", to - Vector2(22, 22), 0.12)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tv.tween_property(halo, "modulate:a", 0.0, 0.06).set_delay(0.10)
+		tv.chain().tween_callback(halo.queue_free)
+	var head := _bar(Color(1, 1, 1, 1.0), 20, 20)
 	if head.get_parent() == null:
 		return
-	head.position = from - Vector2(8, 8)
+	head.position = from - Vector2(10, 10)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(head, "position", to - Vector2(8, 8), 0.12)\
+	tw.tween_property(head, "position", to - Vector2(10, 10), 0.12)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(head, "modulate:a", 0.0, 0.05).set_delay(0.11)
 	tw.chain().tween_callback(head.queue_free)
@@ -2092,19 +2734,44 @@ func _fx_magic(from: Vector2, to: Vector2, color: Color) -> void:
 	var ang := d.angle()
 	var nrm := d.normalized().orthogonal()
 	var n := 6
+	# 【r19 提亮】先铺一条贯穿全程的发光导轨（旧版 magic 全程只有 6 个 24px 方块在飞，
+	# 截图时方块早已飞完，格子里只剩落点 —— 实测 >170 亮像素 0.00%，是全表最暗的一格）。
+	var rail := _stroke(PackedVector2Array([from, to]), Color(color.r, color.g, color.b, 0.92), 10.0)
+	if rail.get_parent() != null:
+		_fade_out(rail, 0.34, 0.02)
+	# 【r19 补亮第二层】导轨本身仍是「一条线」，面积不够。沿轨钉 5 颗白色符文点
+	# （十字星形），不随弹体飞走、存活 0.45s —— 让任何一帧的轨迹上都有一串成块高光，
+	# 而不是只有线。这是 magic 从 >170 1.60% 继续往上抬的关键。
+	for k in range(5):
+		var tt := 0.16 + 0.17 * float(k)
+		var rp: Vector2 = from + d * tt
+		_disc(rp, 11.0 - 0.8 * float(k), Color(1, 1, 1, 0.90))
+		var rune := _bar(Color(1, 1, 1, 0.95), 30.0 - 2.0 * float(k), 4)
+		if rune.get_parent() == null:
+			continue
+		rune.pivot_offset = Vector2(15.0 - float(k), 2)
+		rune.position = rp - Vector2(15.0 - float(k), 2)
+		rune.rotation = ang + PI * 0.5
+		_fade_out(rune, 0.32, 0.14)
 	for i in range(n):
 		var side := float(i % 2) * 16.0 - 8.0
 		var start: Vector2 = from + d * 0.16 + nrm * side
-		var sq := _bar(Color(color.r, color.g, color.b, 0.95), 24, 24)
+		# 方块掺白 22%、加大到 28px，并在里面叠一颗白点（读作「有魔力的弹体」）
+		var qc := color.lerp(Color(1, 1, 1), 0.22)
+		var sq := _bar(Color(qc.r, qc.g, qc.b, 0.98), 28, 28)
 		if sq.get_parent() == null:
 			return
-		sq.pivot_offset = Vector2(12, 12)
-		sq.position = start - Vector2(12, 12)
+		sq.pivot_offset = Vector2(14, 14)
+		sq.position = start - Vector2(14, 14)
 		sq.rotation = ang + 0.5
+		var pip := _bar(Color(1, 1, 1, 0.98), 12, 12)
+		pip.position = Vector2(8, 8)
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sq.add_child(pip)
 		var dl := 0.035 * float(i)
 		var tw := create_tween()
 		tw.set_parallel(true)
-		tw.tween_property(sq, "position", to - Vector2(12, 12), 0.22)\
+		tw.tween_property(sq, "position", to - Vector2(14, 14), 0.22)\
 			.set_delay(dl).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(sq, "rotation", ang + 2.6, 0.24).set_delay(dl)
 		tw.tween_property(sq, "scale", Vector2(0.35, 0.35), 0.22).set_delay(dl)
@@ -2507,6 +3174,10 @@ func order_fx(rect: Rect2, kind: String, color: Color) -> void:
 	var r := rect
 	if r.size.x < 4.0 or r.size.y < 4.0:
 		r = Rect2(rect.position - Vector2(120, 86), Vector2(240, 172))
+	# 【r19 提亮】指令特效的落区是「一整片区域」，不是一条线 —— 先铺一层按 rect 尺寸
+	# 定半径的环境光。半径取 rect 短边的一半左右，光斑刚好罩住落区、不外溢到棋盘其它格。
+	_glow_pool(r.get_center(), r.get_center(), color,
+		clampf(minf(r.size.x, r.size.y) * 0.62, 90.0, 190.0))
 	var parts := _order_split_kind(kind)
 	var nation := str(parts[0])
 	var shape := str(parts[1])
@@ -2761,8 +3432,11 @@ func _overlay_storm(r: Rect2, _color: Color) -> void:
 ## 潮汐：一整面横向推挤的水墙（高亮厚墙 + 墙身竖直水纹），从左边推进到右边，
 ## 墙前一路溅起浪花 —— 关键词是「墙在推」，不是「水在原地荡」。
 func _overlay_tide(r: Rect2, _color: Color) -> void:
-	var aqua := Color(0.34, 0.82, 1.0, 0.98)
-	var foam := Color(0.88, 0.98, 1.0, 0.98)
+	# 【r19 修】aqua 原来 (0.34,0.82,1.0)：亮是够亮，但饱和度不够，在深色桌布上
+	# 一片浅蓝被 vision 读成「颜色较浅 → 偏淡」。压深到 (0.18,0.70,1.0) 并抬 alpha，
+	# 亮度基本不变、颜色的「蓝」才立得住。
+	var aqua := Color(0.18, 0.70, 1.0, 1.0)
+	var foam := Color(0.90, 0.99, 1.0, 1.0)
 	var wall_h := r.size.y * 0.62
 	var y0 := r.position.y + r.size.y * 0.20
 	var x0 := r.position.x - 40.0
@@ -2787,7 +3461,7 @@ func _overlay_tide(r: Rect2, _color: Color) -> void:
 	pts.append(Vector2(wall_w, wall_h + 10.0))
 	var body := Polygon2D.new()
 	body.polygon = pts
-	body.color = Color(aqua.r, aqua.g, aqua.b, 0.86)
+	body.color = Color(aqua.r, aqua.g, aqua.b, 0.92)
 	wall.add_child(body)
 	# 墙身内部的横向亮纹（3 条）：水体的「层」全靠它，否则只是一块纯色板
 	for k in range(3):
@@ -2923,8 +3597,11 @@ func _overlay_crack_tip(at: Vector2, rock: Color) -> void:
 func _overlay_blizzard(r: Rect2, _color: Color) -> void:
 	# 霜雾是「整片区域」的底色，不是单个图形：alpha 0.34→0.62。
 	# 没有再往 0.75 抬，是因为它会盖满整个 rect、把下面的棋子和卡面糊掉。
+	# 【r19 修】原来的 (0.80,0.92,1.0) 半透明压在深色桌布上读起来是「一团灰白」，
+	# vision 直接判「颜色较浅、偏淡」——它不是不亮，是**没有颜色**。改成饱和度更高的
+	# 冰蓝 (0.62,0.86,1.0)，同样的亮度下眼睛才会读成「至冬的冰」而不是雾霾。
 	var fog := _pill(r.get_center(), r.size.x * 1.04, r.size.y * 0.94,
-		Color(0.80, 0.92, 1.0, 0.62))
+		Color(0.62, 0.86, 1.0, 0.62))
 	if fog.get_parent() != null:
 		fog.modulate.a = 0.0
 		var tf := create_tween()
@@ -2933,6 +3610,31 @@ func _overlay_blizzard(r: Rect2, _color: Color) -> void:
 		tf.tween_property(fog, "modulate:a", 0.0, 0.30)
 		tf.tween_callback(fog.queue_free)
 	_ring(r.get_center(), Color(0.80, 0.94, 1.0, 0.96), r.size.y * 0.52)
+	# 【r19 修】vision 反复判「大风雪偏淡」——问题不在亮度而在**边界**：一整块 0.62
+	# 半透明的雾没有硬边，眼睛找不到轮廓，只能读成「一片淡淡的灰」。
+	# 第一版给它描了圈矩形边框：亮是亮了，但矩形框套在一团椭圆雾上非常生硬（像贴了个相框），
+	# 所以改成**撒六角冰晶**——既有明确的高亮块，又正好是至冬的图形语言。
+	for i in range(7):
+		var a := TAU * float(i) / 7.0 + 0.3
+		var rad := minf(r.size.x, r.size.y) * (0.20 + 0.14 * float(i % 3))
+		var cp := r.get_center() + Vector2(cos(a) * rad * 1.35, sin(a) * rad * 0.85)
+		var sz := 17.0 - 2.0 * float(i % 3)
+		var hex := PackedVector2Array()
+		for k in range(6):
+			var ha := TAU * float(k) / 6.0 + 0.26
+			hex.append(cp + Vector2(cos(ha), sin(ha)) * sz)
+		var cry := Polygon2D.new()
+		cry.polygon = hex
+		cry.color = Color(0.96, 0.99, 1.0, 0.92)
+		_host(cry)
+		cry.modulate.a = 0.0
+		var tc := create_tween()
+		tc.tween_property(cry, "modulate:a", 1.0, 0.10)
+		tc.tween_interval(0.30 + 0.04 * float(i))
+		tc.tween_property(cry, "modulate:a", 0.0, 0.26)
+		tc.tween_callback(cry.queue_free)
+	# 中心再压一颗成块的白芯，保证 >170 亮像素有集中的来源
+	_disc(r.get_center(), minf(r.size.x, r.size.y) * 0.20, Color(0.94, 0.99, 1.0, 0.85))
 	# 细密斜雪：60 条 3×16 的小条，统一朝右下 25°
 	for i in range(60):
 		var x := r.position.x - 20.0 + randf() * (r.size.x + 40.0)
@@ -3875,15 +4577,23 @@ func damage_preview(pos: Vector2, amount: int, lethal: bool = false, from_side: 
 			Vector2(-9, -8) * sk, Vector2(-4, -12) * sk, Vector2(4, -12) * sk, Vector2(9, -8) * sk,
 			Vector2(10, -1) * sk, Vector2(7, 5) * sk, Vector2(5, 9) * sk, Vector2(-5, 9) * sk,
 			Vector2(-7, 5) * sk, Vector2(-10, -1) * sk]), bone)
+		# 【用户报的「取消指示后骷髅头不消失」就是这里】
+		# 骷髅本体 / 眼窝 / 牙缝都是 _poly 与 _disc 造出来的**独立节点**，
+		# 它们不像 disc / 数字标签那样被打上 PREVIEW_META，
+		# 于是 clear_damage_previews() 扫不到它们 → 圆盘走了、骷髅留在屏幕上。
+		# 统一打标记，并让 clear 走递归（见函数末尾），两边一起兜住。
+		skull.set_meta(PREVIEW_META, true)
 		# Polygon2D 不是 Control，没有 mouse_filter —— 它本来就不吃鼠标。
 		# 眼窝（深色圆点，压在骷髅上）
 		for dx in [-7.2, 7.2]:
 			var eye := _disc(disc.position + Vector2(r + dx, r - 5.0), 4.6, Color(0.06, 0.05, 0.05, 1.0))
 			eye.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			eye.set_meta(PREVIEW_META, true)
 		# 牙缝
 		for dx in [-4.6, 0.0, 4.6]:
 			var gap := _disc(disc.position + Vector2(r + dx, r + 10.0), 1.6, Color(0.06, 0.05, 0.05, 1.0))
 			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gap.set_meta(PREVIEW_META, true)
 	else:
 		var col: Color = Color(1.0, 0.38, 0.32) if not from_side else Color(0.64, 0.80, 1.0)
 		var l := UiTheme.label("-%d" % amount, 24, col)
@@ -3906,11 +4616,28 @@ func damage_preview(pos: Vector2, amount: int, lethal: bool = false, from_side: 
 
 
 ## 清掉所有伤害预览徽标（鼠标离开目标 / 松手 / 取消拖拽时调）。
+##
+## 【必须递归 + 认 meta，两层都要】
+##   · 递归：`damage_preview` 的节点可能被 `_host()` 挂进临时舞台（`_stage`），
+##     也可能直接挂在本层；只扫 `get_children()` 会漏掉舞台里那一批。
+##   · 认 meta：骷髅本体是 Polygon2D、眼窝/牙缝是 Panel，它们和圆盘是**并列节点**
+##     而不是圆盘的子节点。旧版只给圆盘和数字打 PREVIEW_META，骷髅三件套没打，
+##     于是 `clear_damage_previews()` 清不掉 → 用户看到的「取消指示后骷髅头还在」。
+##     现在三件套都打上 meta（见 damage_preview），加上递归扫描，两条路都兜住。
 func clear_damage_previews() -> void:
-	for c in get_children():
-		if is_instance_valid(c) and c.has_meta(PREVIEW_META):
-			remove_child(c)
+	_clear_previews_under(self)
+
+
+func _clear_previews_under(node: Node) -> void:
+	for c in node.get_children():
+		if not is_instance_valid(c):
+			continue
+		if c.has_meta(PREVIEW_META):
+			if c.get_parent() != null:
+				c.get_parent().remove_child(c)
 			c.queue_free()
+		else:
+			_clear_previews_under(c)
 
 
 

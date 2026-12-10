@@ -2117,8 +2117,13 @@ const ORDER_NATIONS := ["mondstadt", "liyue", "inazuma", "sumeru", "fontaine", "
 
 func _order_fx_kind(card: Card) -> String:
 	var shape := "generic"
-	var nm := str(card.display_name)
-	if nm.find("轰炸") >= 0 or nm.find("地毯") >= 0:
+	# 【为什么不再按卡名 contains「轰炸/地毯」判定】
+	# 那是一条中文字符串字面量，`tools/ui_check.ps1` [3] 会判红（UI 里不许硬编码中文），
+	# 而且它只认得卡名带这两个词的卡 —— 数据里其实**一张都没有**
+	# （"轰炸机"是单位卡 bomber，不是指令）。真正该触发地毯式轰炸的是
+	# **「对所有敌方单位造成伤害」这一类**：数据里 9 张（o003 / o062 / ao112 / ao204 /
+	# ao210 / nx08 / nx15 / nx23 / nx28）。改成读数值判据，既过 lint 又覆盖全部 9 张。
+	if _is_all_enemy_damage(card):
 		shape = "carpet_bomb"
 	else:
 		match str(card.element):
@@ -2138,6 +2143,30 @@ func _order_fx_kind(card: Card) -> String:
 	if ORDER_NATIONS.has(nat):
 		return nat + ":" + shape
 	return shape
+
+
+## 这张指令卡是不是「地毯式轰炸」型（对所有敌方单位造成伤害）。
+## 判据：卡片挂的效果里有一条 scope == "all_enemy" 且 kind 属于伤害类。
+## 这样新加同类卡不用改代码，也不会因为卡名没含特定词而漏掉。
+func _is_all_enemy_damage(card: Card) -> bool:
+	if card == null or battle == null:
+		return false
+	for aid in card.abilities:
+		var e: Dictionary = battle.effect_engine.get_effect(str(aid))
+		if e.is_empty():
+			continue
+		var sc := str(e.get("scope", ""))
+		var kd := str(e.get("kind", ""))
+		if (sc == "all_enemy" or sc == "all_units_enemy") \
+				and kd in ["damage", "special_damage", "chain"]:
+			return true
+	# card.effect 是「新卡池统一走特效引擎」的入口，老卡可能只写 kind/power
+	if card.effect != "":
+		var e2: Dictionary = battle.effect_engine.get_effect(card.effect)
+		if str(e2.get("scope", "")) in ["all_enemy", "all_units_enemy"] \
+				and str(e2.get("kind", "")) in ["damage", "special_damage", "chain"]:
+			return true
+	return false
 
 
 func _layout_lines() -> Array:

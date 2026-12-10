@@ -113,12 +113,16 @@ if ($hits.Count -eq 0) {
 }
 
 # ---------- [4] core 无界面代码 ----------
+# 【必须用 -cmatch（区分大小写）】PowerShell 的 -match 默认**忽略大小写**，
+# 于是 ai_brain.gd 里的数据键 `"label": "快攻"` / `"control": {` 会被当成
+# 引擎 UI 类 Label / Control，把一条完全干净的核心层判成 21 处违规（假红）。
+# 真正要拦的是 Godot 的类名，它们首字母大写，所以大小写敏感正好命中。
 $coreHits = @()
 Get-ChildItem -Path (Join-Path $proj "src\core") -Filter "*.gd" | ForEach-Object {
     $t = [IO.File]::ReadAllText($_.FullName)
     foreach ($line in ($t -split "`n")) {
         $code = ($line -split "#")[0]
-        if ($code -match '\b(Control|CanvasItem|Node2D|Label|Button|Panel|ColorRect|Tween)\b') {
+        if ($code -cmatch '\b(Control|CanvasItem|Node2D|Label|Button|Panel|ColorRect|Tween)\b') {
             $coreHits += ("{0}:{1}" -f $_.Name, $line.Trim())
         }
     }

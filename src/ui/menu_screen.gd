@@ -96,6 +96,15 @@ func _build() -> void:
 	pvp_btn.pressed.connect(_on_pvp)
 	col.add_child(pvp_btn)
 
+	# 机制测试场：47 种特效/机制每样一个按钮，点一下就在最小战斗里真实触发一次。
+	# 与正式对战分开成独立场景 —— 那里要「点哪个都立刻有结果」，不能被
+	# 换牌阶段、敌方 AI、手牌费用这些东西挡住。
+	var lab_btn := Button.new()
+	lab_btn.text = UiText.t("menu_lab")
+	lab_btn.custom_minimum_size = Vector2(150, 48)
+	lab_btn.pressed.connect(_on_lab)
+	col.add_child(lab_btn)
+
 	var q := Button.new()
 	q.text = UiText.t("menu_quit")
 	q.custom_minimum_size = Vector2(150, 48)
@@ -115,6 +124,11 @@ func _on_workshop() -> void:
 ## 局域网对战大厅。
 func _on_pvp() -> void:
 	get_tree().change_scene_to_file("res://scenes/pvp.tscn")
+
+
+## 机制测试场（47 种特效/机制的可点演示页）。
+func _on_lab() -> void:
+	get_tree().change_scene_to_file("res://scenes/mechanic_lab.tscn")
 
 
 func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
