@@ -3204,7 +3204,8 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				#      打出去既不挂冰、也不触发融化/冻结/超导，玩家看到的就是「说是冰伤却没反应」；
 				#   3. 不派发 on_damaged —— 胡桃「受到伤害后 +2 攻」被技能打中永不触发。
 				# 统一走 _effect_damage 一处结算，三条一起修好。
-				_effect_damage(t, value, str(e.get("element", "")), src, str(e.get("name", "")), who_name)
+				_effect_damage(t, value, str(e.get("element", "")), src, str(e.get("name", "")),
+					who_name, float(e.get("aura_amount", 1.0)))
 			"heal":
 				t.heal(value)
 				_log("%s的「%s」为%s恢复 %d 点生命" % [who_name, str(e.get("name", "")), t.display_name, value])
@@ -3849,8 +3850,11 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 ##   src      伤害来源（可能为 null：场地 / 反应追加还没有具体单位）
 ##   e_name   特效名（进日志）
 ##   who_name 施法者显示名（进日志）
+## aura_amount：本次伤害附带多少元素附着（缺省 1U = 普通附着）。
+## 数据里 ord_fire_burst「造成 5 点伤害并附着 2U 火元素」要靠它，否则卡面写 2U、
+## 实际只挂 1U —— 正是「卡面与实际不符」那类 bug 的源头。
 func _effect_damage(t: Unit, value: int, element: String, src: Unit,
-		e_name: String, who_name: String) -> int:
+		e_name: String, who_name: String, aura_amount: float = 1.0) -> int:
 	if t == null or t.hp <= 0 or value <= 0:
 		return 0
 	# 减伤三件套与 attack_unit:3026 保持完全一致，改一处必须同步另一处。
@@ -3867,7 +3871,7 @@ func _effect_damage(t: Unit, value: int, element: String, src: Unit,
 	_log("%s的「%s」对%s造成 %d 点伤害" % [who_name, e_name, t.display_name, dealt])
 	# 元素伤害要挂附着 —— 否则「冰元素伤害」永远不反应。
 	if element != "" and element != Element.NONE and t.hp > 0:
-		_apply_aura(t, element, 1.0, src)
+		_apply_aura(t, element, maxf(1.0, aura_amount), src)
 	if dealt > 0:
 		_note_damaged(t, dealt)
 	# 受击触发：被打中且还活着才派发（死了走 on_destroyed）。

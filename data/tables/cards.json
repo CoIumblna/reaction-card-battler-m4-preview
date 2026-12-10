@@ -5853,7 +5853,8 @@
       "limit": 3,
       "nation": "none",
       "rarity": "limited",
-      "story": "「重击」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。"
+      "story": "「重击」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。",
+      "effect": "ord_heavy_strike"
     },
     {
       "id": "guard_order",
@@ -5871,7 +5872,8 @@
       "limit": 4,
       "nation": "none",
       "rarity": "standard",
-      "story": "「防御姿态」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。"
+      "story": "「防御姿态」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。",
+      "effect": "ord_guard_order"
     },
     {
       "id": "mend",
@@ -5889,7 +5891,8 @@
       "limit": 3,
       "nation": "none",
       "rarity": "limited",
-      "story": "「疗愈」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。"
+      "story": "「疗愈」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。",
+      "effect": "ord_mend"
     },
     {
       "id": "fire_burst",
@@ -5908,7 +5911,8 @@
       "aura_amount": 2,
       "nation": "none",
       "rarity": "limited",
-      "story": "「炎爆」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。"
+      "story": "「炎爆」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。",
+      "effect": "ord_fire_burst"
     },
     {
       "id": "ao001",

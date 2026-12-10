@@ -32,12 +32,19 @@ const BANNER_LIFE := 1.15       # 回合横幅停留秒数
 const PARTICLE_LIFE := 0.62     # 粒子存活秒数
 
 ## 主体尺寸：1280×800 上一眼可见的基准值
-const SHAFT_W := 12.0           # 斩击主体宽
-const SHAFT_GLOW_W := 26.0      # 斩击外发光宽
-const PARTICLE_PX := 18.0       # 粒子在屏幕上的目标直径
-const HIT_RING_R := 74.0        # 命中主冲击环半径
-const NUM_FONT := 28            # 飘字字号
-const NUM_FONT_BIG := 34        # 大伤害飘字字号
+##
+## 【2026-12-10 视觉强度提升（第十八轮）】
+## 用户口径「特效整体偏小偏淡」。原来的值是在 1280×800 上「看得见但缩在一角」的量级：
+## 斩击主体 12px、粒子 18px、冲击环半径 74px、飘字 28px。
+## 卡牌本身是 112×152，命中环 74 只比卡宽略大，视觉上撑不住一次攻击的分量。
+## 统一放大到「卡面尺寸的 1.2~1.5 倍」：斩击 16px / 粒子 24px / 环 92px / 飘字 32px。
+## 只调这一组常量，不动任何形状函数 —— 形状是被 vision 逐一核过的，改常量不会破坏差异。
+const SHAFT_W := 16.0           # 斩击主体宽
+const SHAFT_GLOW_W := 34.0      # 斩击外发光宽
+const PARTICLE_PX := 24.0       # 粒子在屏幕上的目标直径
+const HIT_RING_R := 92.0        # 命中主冲击环半径
+const NUM_FONT := 32            # 飘字字号
+const NUM_FONT_BIG := 40        # 大伤害飘字字号
 
 const ART_SPARK := "res://assets/fx/spark_particle2.png"
 const ART_FIRE := "res://assets/fx/fire_particle.png"
@@ -246,7 +253,7 @@ func _ring(pos: Vector2, color: Color, radius: float = HIT_RING_R) -> void:
 	p.position = pos - Vector2(5, 5)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(color.r, color.g, color.b, 0.0)
-	sb.set_border_width_all(5)
+	sb.set_border_width_all(6)
 	sb.border_color = Color(color.r, color.g, color.b, maxf(color.a, 0.80))
 	# 圆角给一个远大于尺寸的值 → 被钳成半宽/半高 → 正圆（冲击环要是圆的，方框像 UI 框）
 	sb.set_corner_radius_all(360)

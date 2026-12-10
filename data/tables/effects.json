@@ -20351,6 +20351,57 @@
       "value": 1,
       "stat": "attack",
       "src": "KARDS Vengeance"
+    },
+    {
+      "id": "ord_heavy_strike",
+      "name": "重击",
+      "desc": "对 1 个敌方单位造成 6 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "基础卡池",
+      "value": 6,
+      "element": "none"
+    },
+    {
+      "id": "ord_guard_order",
+      "name": "防御姿态",
+      "desc": "我方总部获得 8 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_hq",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "src": "基础卡池",
+      "value": 8
+    },
+    {
+      "id": "ord_mend",
+      "name": "疗愈",
+      "desc": "我方总部恢复 6 点生命。",
+      "trigger": "on_deploy",
+      "scope": "friendly_hq",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "基础卡池",
+      "value": 6
+    },
+    {
+      "id": "ord_fire_burst",
+      "name": "炎爆",
+      "desc": "对 1 个敌方单位造成 5 点火元素伤害，并附着 2U 火元素。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "src": "基础卡池",
+      "value": 5,
+      "element": "fire",
+      "aura_amount": 2.0
     }
   ]
 }

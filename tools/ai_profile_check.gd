@@ -24,7 +24,7 @@ extends SceneTree
 
 ## 本文件的检查项总数。改断言就同步改这里 —— 这个常量存在的意义是
 ## 防止「某个检查段被运行期脚本报错打断，后半截静默跳过」时测试还显示 PASS。
-const EXPECTED_CHECKS := 79
+const EXPECTED_CHECKS := 80
 
 var _checks := 0
 var _fails := 0
