@@ -103,10 +103,26 @@ func set_enabled(on: bool) -> void:
 	if not on:
 		# 立刻移除而不是 queue_free：关掉开关的当帧就该干净，
 		# 否则「关动画」这个动作本身还会在屏幕上闪一帧残留（测试也会数到）。
-		for c in get_children():
-			if is_instance_valid(c):
-				remove_child(c)
-				c.queue_free()
+		clear_all_fx()
+
+
+## 强制清场：把这层里所有演出节点立刻摘掉并释放，同时作废临时舞台引用。
+##
+## 【为什么需要它】演出节点平时靠各自的 Tween 收尾 queue_free，正常路径是干净的；
+## 但下面这些时机没有任何 Tween 还会来收尾：
+##   · 切场景 / 重开对局：层被 remove 之前还在飞的节点要立刻走；
+##   · 演出被外部打断（例如取消拖拽、暂停、结算面板弹出）；
+##   · 测试与截图工具需要在同一帧回到「干净基线」。
+## 这是**兜底**，不是替代品 —— 每个节点仍然必须有自己的释放路径（见各函数注释）。
+func clear_all_fx() -> void:
+	# 先作废舞台指针：否则下一帧 _host() 会把新节点挂到一个刚被 free 的 Node2D 上，
+	# 引擎直接报 "previously freed instance"（而演出层是每场战斗都 new 一次的对象，
+	# 这种悬挂引用比漏一个节点更难查）。
+	_stage = null
+	for c in get_children():
+		if is_instance_valid(c):
+			remove_child(c)
+			c.queue_free()
 
 
 func is_enabled() -> bool:
@@ -125,20 +141,55 @@ var _stage: Node2D = null
 ## 于是 _stage 一设，整组形状就整体缩放、整体压暗（靠舞台的 scale/modulate 继承，
 ## 子节点自己的 alpha 不用动，也就不会和各家形状里已有的透明度打架）。
 func _host(node: Node) -> void:
-	if _stage != null:
+	# 舞台有可能已经先被释放（clear_all_fx / 场景切换），而 _stage 还留着旧指针。
+	# 往已释放的节点上 add_child 会抛 "previously freed instance"，
+	# 所以挂之前先验一次；失效就退回本层，宁可少一层缩放也不能整条演出炸掉。
+	if _stage != null and is_instance_valid(_stage):
 		_stage.add_child(node)
 	else:
+		_stage = null
 		add_child(node)
 
 
 ## 开一个临时舞台：整组形状缩到 k 倍、平均不透明度乘到 a，且**绕 center 缩放**
 ## （舞台位置按 center*(1-k) 偏移；不偏移的话会绕屏幕左上角 (0,0) 缩到角落去）。
 func _with_stage(center: Vector2, k: float, a: float) -> void:
+	# 【泄漏修复】旧版直接 `_stage = Node2D.new()`：如果这时候 _stage 还非空
+	# （例如某个形状函数在 Tween 回调里又触发了一次带国家的 order_fx），
+	# 旧舞台的指针就被覆盖掉 —— 它挂在本层、再没人能 free，永久占着。
+	# 这里先把旧舞台按同样的延时策略收掉，保证「指针被覆盖」不再等于「节点被漏掉」。
+	if _stage != null:
+		_end_stage()
 	_stage = Node2D.new()
 	_stage.scale = Vector2(k, k)
 	_stage.position = center * (1.0 - k)
 	_stage.modulate = Color(1.0, 1.0, 1.0, a)
 	add_child(_stage)
+
+
+## 延迟释放一个节点（用 Tween 当计时器，不用 await —— 见文件头的铁律）。
+##
+## 【为什么要包一层】延迟释放的节点有可能在计时器到期前就被别的路径先释放掉
+## （最典型的是 clear_all_fx()：它会把层里所有节点立刻摘掉）。
+## 那时候裸写 `tw.tween_callback(node.queue_free)` 打到的是已释放对象，
+## 引擎会报 "previously freed instance"。
+##
+## 【为什么存 instance_id 而不是存节点本身】Godot 的 Lambda 按对象捕获时，
+## 被捕获的 Node 一旦先被释放，回调触发时会直接刷
+## `Lambda capture at index 0 was freed. Passed "null" instead.`
+## —— 这本身就是一条引擎错误日志。改成捕获 int 再查活，回调全程不碰对象引用。
+func _free_after(node: Node, delay: float) -> void:
+	if node == null:
+		return
+	var oid := node.get_instance_id()
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	tw.tween_callback(func() -> void:
+		if not is_instance_id_valid(oid):
+			return
+		var n := instance_from_id(oid) as Node
+		if n != null:
+			n.queue_free())
 
 
 ## 收掉临时舞台。**不能立刻 free**：舞台里的子节点还在跑 Tween，立刻 free 会把动画一起砍掉。
@@ -150,9 +201,7 @@ func _end_stage() -> void:
 	_stage = null
 	if old == null:
 		return
-	var tw := create_tween()
-	tw.tween_interval(2.2)
-	tw.tween_callback(old.queue_free)
+	_free_after(old, 2.2)
 
 
 ## 一个纯色小方块（用来拼斩击线、冲击环、血条动画等）。
@@ -1606,6 +1655,11 @@ func _ring_panel(pos: Vector2, color: Color, radius: float) -> Panel:
 	tw.set_parallel(true)
 	tw.tween_property(p, "size", grown, 0.60).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "position", pos - grown * 0.5, 0.60).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 【泄漏修复】旧版到这里就 return 了：它既没有淡出也没有 queue_free，
+	# 节点一挂上就永久留在本层（和 _ring / _ring_slow 的收尾完全不一致）。
+	# 目前没有调用方，属于「随时会踩到的地雷」—— 补上和 _ring 相同的淡出 + 释放。
+	tw.tween_property(p, "modulate:a", 0.0, 0.60 * 0.85).set_delay(0.60 * 0.15)
+	tw.chain().tween_callback(p.queue_free)
 	return p
 
 
@@ -2128,6 +2182,13 @@ func _attack_nation_trail(nation: String, from: Vector2, to: Vector2, color: Col
 	# 七国的形状函数各自造的节点类型不同（Line2D/Polygon2D/Panel/CPUParticles2D），
 	# 逐个设置既啰嗦又容易漏，一个父节点的 z_index 会整组继承。
 	# 舞台的 scale/位置都保持默认（1.0 / 原点），纯做层级用。
+	#
+	# 【泄漏修复】旧版直接 `_stage = Node2D.new()`：若此前还留着一个未收的舞台
+	# （例如上一次 attack_style 的形状函数在 Tween 回调里又触发了一次攻击），
+	# 旧舞台指针被覆盖 → 它挂在本层、没有任何人再来 free，永久滞留。
+	# 覆盖前先把旧舞台收掉（延时策略同函数末尾）。
+	if _stage != null:
+		_end_stage()
 	_stage = Node2D.new()
 	_stage.z_index = NATION_FX_Z
 	add_child(_stage)
@@ -2152,9 +2213,7 @@ func _attack_nation_trail(nation: String, from: Vector2, to: Vector2, color: Col
 	var old := _stage
 	_stage = null
 	if old != null:
-		var tw := create_tween()
-		tw.tween_interval(0.9)
-		tw.tween_callback(old.queue_free)
+		_free_after(old, 0.9)
 
 
 ## 蒙德 · 风：青绿**旋风弧**沿攻击方向甩出 + 飘散羽毛状细条。
@@ -2650,7 +2709,13 @@ func _fx_blunt(from: Vector2, to: Vector2, color: Color) -> void:
 	# 【r19 补亮】砸击的形状语言天生「暗」——压扁的闷块是压暗的、方片是浅黄而非白，
 	# vision 判「亮度较低，不太显眼」。这里补两层不参与形变的白高光：
 	# 落点一枚短命白芯 + 一圈实心白环，让整格在任何一帧都有成块的 >170 亮像素。
-	_disc(to, 26.0, Color(1.0, 1.0, 1.0, 0.92))
+	#
+	# 【泄漏修复】原来这里是裸的 `_disc(...)`：节点被 _host() 挂进场里之后
+	# 没有任何 Tween 指向它、也没人 queue_free，于是那块白色圆盘从第一帧起
+	# 就永久停在落点上（用户说的「粒子特效显示完忘记删除」正是这一类）。
+	# 补一条和它「短命白芯」定位一致的淡出即可。
+	var hit_core := _disc(to, 26.0, Color(1.0, 1.0, 1.0, 0.92))
+	_fade_out(hit_core, 0.26, 0.02)
 	for j in range(2):
 		var wr := 46.0 + 20.0 * float(j)
 		var tww := create_tween()
@@ -2745,7 +2810,11 @@ func _fx_magic(from: Vector2, to: Vector2, color: Color) -> void:
 	for k in range(5):
 		var tt := 0.16 + 0.17 * float(k)
 		var rp: Vector2 = from + d * tt
-		_disc(rp, 11.0 - 0.8 * float(k), Color(1, 1, 1, 0.90))
+		# 【泄漏修复】原来这里是裸的 `_disc(...)`：白色符文点挂进场里之后没有 Tween、
+		# 也没人 queue_free，于是每放一次 magic 就在导轨上留 5 个永久白圆点。
+		# 它的定位是「存活 ~0.45s 的成块高光」，按同样的寿命淡出。
+		var rune_dot := _disc(rp, 11.0 - 0.8 * float(k), Color(1, 1, 1, 0.90))
+		_fade_out(rune_dot, 0.34, 0.04 + 0.05 * float(k))
 		var rune := _bar(Color(1, 1, 1, 0.95), 30.0 - 2.0 * float(k), 4)
 		if rune.get_parent() == null:
 			continue
@@ -2764,10 +2833,14 @@ func _fx_magic(from: Vector2, to: Vector2, color: Color) -> void:
 		sq.pivot_offset = Vector2(14, 14)
 		sq.position = start - Vector2(14, 14)
 		sq.rotation = ang + 0.5
-		var pip := _bar(Color(1, 1, 1, 0.98), 12, 12)
+		# 【双重挂载修复】pip 原来用 `_bar()` 再造再 `sq.add_child(pip)`：
+		# 但 `_bar()` 自己已经把它 _host() 挂到本层了，再 add_child 到 sq 会触发
+		# 引擎报错「Can't add child ... already has a parent」，pip 于是留在本层、
+		# 既不在 sq 里跟着飞，也永远没人释放（每次 magic 漏 6 个白方块）。
+		# 改用 `_bar_in(sq, ...)`：一开始就挂进 sq，寿命随 sq 一起 queue_free。
+		var pip := _bar_in(sq, Color(1, 1, 1, 0.98), 12, 12)
 		pip.position = Vector2(8, 8)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sq.add_child(pip)
 		var dl := 0.035 * float(i)
 		var tw := create_tween()
 		tw.set_parallel(true)
@@ -3634,7 +3707,13 @@ func _overlay_blizzard(r: Rect2, _color: Color) -> void:
 		tc.tween_property(cry, "modulate:a", 0.0, 0.26)
 		tc.tween_callback(cry.queue_free)
 	# 中心再压一颗成块的白芯，保证 >170 亮像素有集中的来源
-	_disc(r.get_center(), minf(r.size.x, r.size.y) * 0.20, Color(0.94, 0.99, 1.0, 0.85))
+	# 【泄漏修复】原来这里是裸的 `_disc(...)`：暴风雪的罩子（fog）、冰晶、斜雪全都有
+	# 自己的 Tween 收尾，唯独这颗白芯挂上去就没人管 —— 于是每次 blizzard
+	# 都在区域正中留一块永久白圆饼（这就是 existing probe 里那 2 个残留 Panel）。
+	# 按「罩子同寿命」淡出：0.16 + 0.44 + 0.30 ≈ 0.90s。
+	var snow_core := _disc(r.get_center(), minf(r.size.x, r.size.y) * 0.20,
+		Color(0.94, 0.99, 1.0, 0.85))
+	_fade_out(snow_core, 0.30, 0.60)
 	# 细密斜雪：60 条 3×16 的小条，统一朝右下 25°
 	for i in range(60):
 		var x := r.position.x - 20.0 + randf() * (r.size.x + 40.0)

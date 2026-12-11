@@ -102,6 +102,7 @@
     "drag_hint_move": "拖到前线=推进，拖到敌人=攻击",
     "drag_hint_card": "拖到我方支援线=部署，拖到敌人=施放",
     "drag_invalid": "这里放不了 —— 灰箭头表示松手也不会生效",
+    "lane_full": "这条阵线已经满了 —— 先腾出位置再部署",
     "tile_skill_ready": "主动技能：可以用（右键拖动释放）",
     "tile_skill_used": "主动技能：本回合已用过或指挥点不够",
     "card_stats_attack": "攻",

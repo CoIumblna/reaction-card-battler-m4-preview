@@ -810,6 +810,8 @@ func _update_result(sheet: Dictionary) -> void:
 	if _result_layer != null and is_instance_valid(_result_layer):
 		_result_label.text = str(turn_ctl.call("result_text", sheet))
 		return
+	# 胜负音只在「第一次弹出结算」时响（_result_layer 空 → 新建）。
+	AudioBus.instance().play("win" if str(sheet.get("outcome", "")) == "WIN" else "lose")
 	_result_layer = Control.new()
 	_result_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -953,6 +955,13 @@ func _hq_skill_of(hq: Unit) -> Dictionary:
 	for eid in ids:
 		var e := battle.effect_engine.get_effect(str(eid))
 		if e.is_empty() or str(e.get("trigger", "")) != "active":
+			continue
+		# 【bug 修复】只认「总部自己的招牌技能」（id 以 hq_ 开头）。
+		# 原来这里返回 abilities 列表里**第一个**主动技能 —— 而璃月/纳塔的招牌是
+		# 被动（ramp / turn_start），列表里第一个主动技能其实是流派 A 的
+		# nat_liyue_a / nat_natlan_a，等于把已经摆在 A 按钮上的技能又给了右键一份，
+		# 而且盖住了「这个总部没有主动技能」的事实。
+		if not str(eid).begins_with("hq_"):
 			continue
 		var used: Array = sheet.get("active_used", {}).get("player", [])
 		var ready: bool = not used.has(str(eid)) and int(sheet.get("energy", 0)) >= int(e.get("cost", 0))
@@ -1571,9 +1580,16 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			# 结果拖到自己一半之外的敌方线上松手也会部署 —— 视觉上像「越界投放」。
 			# 前线（front）保留：它是可争夺的中间带，玩家拖到中间线部署符合直觉。
 			if line in ["player_support", "front"]:
+				# 【满员线判非法】core 会把单位塞进 player_support，满了就拒绝。
+				# 以前 UI 不知道容量，照样给绿箭头/让位提示，松手静默失败 ——
+				# 用户体感就是「单位拖上去没反应」。这里按 core 的同一目标线判。
+				if _board_view.call("line_is_full", "player_support"):
+					return false
 				return _drag_card.cost <= _energy_now()
 			# 线之间的空隙 / 支援线与手牌区之间的空隙也算
 			if line == "" and global_pos.y >= BOARD_Y * 0.5 and global_pos.y < HAND_Y:
+				if _board_view.call("line_is_full", "player_support"):
+					return false
 				return _drag_card.cost <= _energy_now()
 			return false
 		if _drag_card.type == "field":
@@ -1657,6 +1673,10 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		return
 	var hit: Dictionary = _board_view.call("pick_at", global_pos)
 	var t = hit.get("unit")
+	if card.type == "unit" and not valid and bool(_board_view.call("line_is_full", "player_support")):
+		# 满员是「看得见的合法区但放不下」，和「这里放不了」要分开提示，
+		# 否则玩家会以为是自己拖歪了。
+		_hint.text = UiText.t("lane_full")
 	if card.type == "counter":
 		# 松手位置决定：还在手牌区（y 偏下）→ 关闭；否则 → 发动。
 		# 用户要求「向上拖动控制开和关」，所以判据是纵向位置。
@@ -1816,6 +1836,15 @@ func _nation_id() -> String:
 
 
 func _on_blank_clicked() -> void:
+	# 【bug 修复】流派技能「等点目标」必须能取消。
+	# 提示行写的是「点空地取消」，但这里以前从不清理 _await_style，
+	# 于是点歪一次就永久卡在等待态：后续每次点单位都被 _consume_await_style 吃掉，
+	# 玩家看到的就是「这个技能死活开不出来，而且场上也点不动了」。
+	if _await_style != "":
+		_await_style = ""
+		_hint.text = ""
+		_refresh()
+		return
 	if _deploy_pending:
 		# 点空地 = 用自动目标结算（等价于「取消但效果不丢」），和 core 的旧行为一致。
 		var before := _fx_state()
@@ -1839,7 +1868,9 @@ func _on_end_turn() -> void:
 	if battle.is_opening():
 		_confirm_mulligan()
 		return
+	AudioBus.instance().play("button")
 	turn_ctl.call("request_end_turn", battle)
+	AudioBus.instance().play("turn_end")
 	board_ctl.call("cancel")
 	play_ctl.call("cancel")
 	hand_ctl.call("clear_selection")
@@ -2031,6 +2062,7 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 	else:
 		battle.play_card(card, target)
 	_animate(before, _fx_state(), target)
+	AudioBus.instance().play("card_play")
 	# 【A6 特色指令特效】指令卡不再只是「左侧竖一张牌 + 数字飘一下」。
 	# 按「元素 + 作用范围」挑一个战场级大特效：全屏轰炸 / 陨石 / 雷暴 / 潮涌 /
 	# 地震 / 暴雪 / 通用爆闪。地毯式轰炸是用户点名要的（7 架机影 + 10 颗炸弹）。
@@ -2191,11 +2223,20 @@ func _move(u: Unit, line: String, index: int) -> void:
 	if u == null:
 		return
 	var before := _fx_state()
+	# 起点用「当前已渲染」的位置（这时 board_view 还没刷新，取到的就是旧位置）。
 	var from: Vector2 = _board_view.call("unit_center", u, (before.get("lines", {}) as Dictionary))
 	battle.move_unit(u, line, index)
 	var after := _fx_state()
 	_animate(before, after, u)
-	var to: Vector2 = _board_view.call("unit_center", u, (after.get("lines", {}) as Dictionary))
+	# 【bug 修复 · 移动没有拖尾】
+	# 这里原来用 unit_center(u, after.lines) —— 但 unit_center 读的是 board_view._order，
+	# 而 _refresh() 是在本函数返回之后才调用的。所以那一刻 _order 还是旧的，
+	# 取回来的 to 与 from 是同一个点 → move_trail 里 `ln < 4.0` 直接 return，
+	# 玩家看到的就是「单位瞬移，没有移动动画」。
+	# 改用 unit_center_sheet(after.sheet, u)：它按快照的 order 表 + 纯布局公式算，
+	# 不依赖 board_view 是否已刷新（部署特效那边早就改成同一套了）。
+	var to: Vector2 = _board_view.call("unit_center_sheet",
+		(after.get("sheet", {}) as Dictionary), u)
 	if from != Vector2.ZERO and to != Vector2.ZERO:
 		_fx_layer.call("move_trail", _to_fx(from), _to_fx(to))
 
@@ -2301,19 +2342,28 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 				if nid != "":
 					_fx_layer.call("deploy_nation", Vector2(640, 700), pos, nid,
 						UiTheme.element_color(str(au.element)), CARD_LAND_TIME)
+					AudioBus.instance().play("deploy")
 			continue
 		var dhp: int = int(bhp.get(au, ahp.get(au, 0))) - int(ahp.get(au, 0))
 		if dhp > 0:
 			_fx_layer.call("damage", pos, dhp)
+			AudioBus.instance().play("damage")
+			if au.is_hq:
+				# 总部挨打要更重：damage 之外再叠一记 hq_hit（两条不同音色，
+				# 玩家能从声音分辨「掉的是单位还是总部」）。
+				AudioBus.instance().play("hq_hit")
 		elif dhp < 0:
 			# 回血 / 上限提升也要飘绿字（原来只处理掉血，治疗完全没提示）
 			_fx_layer.call("heal", pos, -dhp)
+			AudioBus.instance().play("heal")
 		var dsh: int = int(ash.get(au, 0)) - int(bsh.get(au, 0))
 		if dsh > 0:
 			_fx_layer.call("shield", pos, dsh)
+			AudioBus.instance().play("shield")
 		elif dsh < 0:
 			# 护盾被打破：飘灰蓝字，不叫「伤害」（那部分不是掉血）
 			_fx_layer.call("shield_break", pos, -dsh)
+			AudioBus.instance().play("shield_break")
 		# KARDS 数字颜色规范：降低 = 红，升高 = 绿（用户 m32575）。
 		# 血量：dhp>0 是掉血 → 红；攻击：batk>aatk 是被削 → 红，aatk>batk 是 buff → 绿。
 		var datk: int = int(aatk.get(au, batk.get(au, 0))) - int(batk.get(au, 0))
@@ -2326,6 +2376,7 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 			continue
 		var p2: Vector2 = _unit_fx_pos(bu, before)
 		_fx_layer.call("death", p2)
+		AudioBus.instance().play("death")
 
 	# ---- 反应：日志增量里找 reaction 名字（名字来自数据表，不写死）
 	var new_lines: Array = []
@@ -2343,6 +2394,7 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 			if fp != Vector2.ZERO:
 				p3 = fp
 		_fx_layer.call("reaction", p3, react_name, Color(1.0, 0.80, 0.36))
+		AudioBus.instance().play("reaction")
 
 
 ## 这一批新日志里有没有出现某个反应名？（名字表从 data 读，不写死在界面里）

@@ -1610,6 +1610,20 @@ func snapshot() -> Dictionary:
 		},
 		"insight": insight.duplicate(),
 		"grave": grave.duplicate(true),
+		# 【阵线容量】UI 需要知道「这条线还能不能再放一个单位」。
+		# 以前只有 core 内部用 first_empty_unit_slot() 判定，满了就直接拒绝部署，
+		# 而界面照样高亮落点、照样让位提示 —— 玩家松手后被静默拒绝，只觉得
+		# 「点了没反应」。这里把容量与占用一起发出去，让 UI 能提前把满员线画灰。
+		"line_capacity": {
+			"player_support": board.capacity_of("player_support"),
+			"front": board.capacity_of("front"),
+			"enemy_support": board.capacity_of("enemy_support"),
+		},
+		"line_used": {
+			"player_support": (board.ordered_units_in("player_support") as Array).size(),
+			"front": (board.ordered_units_in("front") as Array).size(),
+			"enemy_support": (board.ordered_units_in("enemy_support") as Array).size(),
+		},
 		# 牌库 / 弃牌堆的内容（给界面「看牌堆」用）。
 		# 只复制数组壳子，元素仍是同一批 Card 对象 —— 只读，不会改动对局状态。
 		"deck_cards": deck.duplicate(),
@@ -2480,6 +2494,13 @@ func _play_order_effect(card: Card, target: Unit) -> bool:
 		"suppress":
 			if target != null:
 				target.add_buff(Buff.make("suppressed", 1, 1))
+				# 【bug 修复】这里原来写的是 card.owner —— Card 类**没有 owner 属性**
+				# （它是牌库里的数据对象，不是场上的 Unit），于是带目标打出
+				# o011「愚人众的阴谋」直接抛
+				# `Invalid access to property or key 'owner' on RefCounted (Card)`，
+				# 卡留在手里打不出去。施法者归属要用 src（= 我方总部 Unit）。
+				if src != null and target.owner != src.owner:
+					charge_event(src.owner, "suppress_enemy")
 				_log("%s：额外压制%s" % [card.display_name, target.display_name])
 		_:
 			pass
@@ -3117,6 +3138,10 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 			return false
 		"ramp":
 			_gain(src.owner, value)
+			# 【bug 修复】nations.json 里璃月的 charge_rules 有 {"event":"ramp","value":1}，
+			# 但这条分支以前从不打点 → 璃月永远只能靠 turn_start 涨国情值，6 点档
+			# 「千岩不移」在一局 10 回合内根本到不了。这里补上打点。
+			charge_event(src.owner, "ramp")
 			_log("%s的「%s」生效：获得 %d 点指挥点" % [who_name, str(e.get("name", "")), value])
 			return true
 		"mill":
@@ -3223,6 +3248,10 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 			"suppress":
 				# 压制 = 下回合不能行动（挂 action 时机的 disable，回合开始的 _settle_status 会 block_actions）
 				t.add_buff(Buff.make("suppressed", 1, 1))
+				# 【bug 修复】枫丹的 charge_rules 里写了 {"event":"suppress_enemy"}，
+				# 但压制从来不打点 → 枫丹五条涨点规则里有一条是死的。只在压到敌人时记。
+				if t.owner != src.owner:
+					charge_event(src.owner, "suppress_enemy")
 				_log("%s的「%s」压制了%s" % [who_name, str(e.get("name", "")), t.display_name])
 			"bounce":
 				# 【逼退规则（用户定稿）】

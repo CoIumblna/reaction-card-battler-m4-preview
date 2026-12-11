@@ -192,9 +192,39 @@ func _band_style(line: String, hot: bool = false) -> StyleBox:
 var _tile_unit: Dictionary = {}
 ## 正在被 Tween 移动的 tile 及其目标 x（避免每帧重启 Tween 导致抖动）。
 var _slide_target: Dictionary = {}
+## tile -> 正在跑的那条补位 Tween。
+## 【为什么必须是显式引用而不是每帧去 get_processed_tweens() 里筛】
+## 旧代码用 `_slide_target[t]` 当作「它已经/正在去那儿」的唯一凭据，
+## 于是任何**绕过 _slide_to 直接写 position** 的分支（HQ 分支、让位提示分支）
+## 都会让这两份账目永久错开：真实位置被改了，意图没改；下一帧 _slide_to
+## 看到「意图 == 目标」立刻 return，牌就被钉在旧位置再也回不来 ——
+## 这就是用户报的「单位多了就叠在一起」的真正成因。
+## 现在改成：先比**真实位置**，意图只用来判断「是否已有一条朝同一目标跑的 Tween」。
+var _slide_tween: Dictionary = {}
+## 支援线总部的 tile。**单独一个池子**，绝不和单位池共用下标。
+## 【为什么】HQ 以前是 `pool[count]` —— 单位数一变，同一个节点的身份就在
+## 「第 i 个单位」和「总部」之间来回翻转；HQ 分支直接写 position 又不更新
+## _slide_target，等它下次变回单位时意图里还留着老值，牌就永远卡在 HQ 的位置上。
+var _hq_tiles: Dictionary = {}    # line -> Control（没有总部时值为 null）
 
 var _deploy_hint: Dictionary = {}   # {"line": String, "index": int, "shifts": {unit: dx}}
 const HINT_SHIFT := 10.0            # 邻位让位的水平偏移量
+
+## 【阵线容量】line -> 已占格数 / line -> 容量。
+## 由 refresh() 从 sheet 的 line_used / line_capacity 灌进来。
+## 【为什么 UI 要知道容量】core 满员时会直接拒绝部署（board.first_empty_unit_slot
+## 返回 -1），而界面照样高亮落点、照样让位提示、松手后静默失败 —— 玩家只看到
+## 「拖上去没反应」。把容量发到 UI 后：满员线的落点显示为**灰色**（和不合法目标
+## 同一语义），松手直接判非法，且提示行明说「这条线满了」。
+var _line_used: Dictionary = {}
+var _line_cap: Dictionary = {}
+
+
+## 这条线还能不能再放单位（容量未知时一律当作能放，别误伤）。
+func line_is_full(line: String) -> bool:
+	if not _line_cap.has(line):
+		return false
+	return int(_line_used.get(line, 0)) >= int(_line_cap.get(line, 0))
 
 
 ## 拖部署卡时更新让位提示（null = 清除）。UI 在 drag moved 里调。
@@ -215,29 +245,51 @@ func set_skill_ready(units: Array) -> void:
 ##
 ## 三种情况：
 ##   · was_known == false  → 新上场的牌，直接落位（下落动画在 fx_layer 播，不在这里抢）
-##   · 目标 x 与当前 x 相差 < 0.5px → 不动（避免每帧重启 Tween 造成微抖）
+##   · 真实位置已在目标 0.5px 内 → 不动（避免每帧重启 Tween 造成微抖）
+##   · 已有一条朝同一目标的 Tween 在跑 → 不动（否则每帧 kill+重建 = 永远走不到头）
 ##   · 其余 → Tween 0.18s 滑到目标（TRANS_CUBIC / EASE_OUT，收尾不弹）
 func _slide_to(t: Control, target: Vector2, was_known: bool) -> void:
+	var at_target: bool = absf(t.position.x - target.x) < 0.5 \
+		and absf(t.position.y - target.y) < 0.5
 	if not was_known:
+		_stop_slide(t)
 		t.position = target
-		_slide_target[t] = target.x
 		return
-	if absf(_slide_target.get(t, -99999.0) - target.x) < 0.5:
+	if at_target:
+		# 已经到位：顺手停掉朝别处跑的 Tween（目标回退了，别再往旧方向滑），
+		# 并把坐标**精确**写正 —— 容差内的残差留着会被下一帧的幂等比较判成「没到位」。
+		_stop_slide(t)
+		t.position = target
 		return
+	# 已经有一条 Tween 正在朝**同一个**目标跑：让它跑完，别重启。
+	if absf(float(_slide_target.get(t, -99999.0)) - target.x) < 0.5:
+		var running = _slide_tween.get(t, null)
+		if running != null and (running as Tween).is_valid() and (running as Tween).is_running():
+			return
+	_stop_slide(t)
 	_slide_target[t] = target.x
-	if absf(t.position.x - target.x) < 0.5 and absf(t.position.y - target.y) < 0.5:
-		t.position = target
-		return
 	var tw := create_tween()
 	tw.set_meta("bv_slide", true)
 	tw.set_parallel(true)
 	tw.tween_property(t, "position:x", target.x, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(t, "position:y", target.y, 0.14)
+	_slide_tween[t] = tw
+
+
+## 停掉某张牌正在跑的补位 Tween（没有就什么也不做）。
+func _stop_slide(t: Control) -> void:
+	var tw = _slide_tween.get(t, null)
+	if tw != null and (tw as Tween).is_valid() and (tw as Tween).is_running():
+		(tw as Tween).kill()
+	_slide_tween.erase(t)
+	_slide_target.erase(t)
 
 
 ## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
 func refresh(sheet: Dictionary, moves: Dictionary, attacks: Dictionary, selected: Unit) -> void:
 	var lines: Dictionary = sheet.get("lines", {})
+	_line_used = sheet.get("line_used", {})
+	_line_cap = sheet.get("line_capacity", {})
 	_sel = selected
 	_move_lanes.clear()
 	_attack_set.clear()
@@ -318,9 +370,10 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 			var dx: float = float(shifts.get(u, 0.0))
 			# 让位提示是「每帧跟着鼠标变」的实时偏移，必须压过补位缓动：
 			# 否则正在滑动的牌会被 Tween 拉回去，出现「牌在抖」。
-			for tw in t.get_tree().get_processed_tweens():
-				if tw.is_running() and tw.get_meta("bv_slide", false):
-					tw.kill()
+			# 注意 kill 之后必须把 Tween 账目一起清掉，否则 _slide_to 会以为
+			# 「还有一条朝旧目标跑的补位动画」，之后再也不肯重新起滑 —— 那正是
+			# 「松手后牌停在让位位置上不回去」的成因。
+			_stop_slide(t)
 			# 【用户报的「几个单位叠在一起」就是这个】
 			# 旧写法 `t.position.x + dx` 是在**当前像素位置**上累加：
 			# 拖拽期间每次 _refresh（鼠标每移一像素就刷一次）都再加一次 dx，
@@ -335,11 +388,24 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 			t.set("danger", false)
 
 	# HQ：单独钉在支援线最左
+	# 【为什么 HQ 必须独占一个 tile，不能借用 pool[count]】
+	# 旧写法让 HQ 占用「单位池的第 count 号节点」。单位数每变一次，同一个节点的
+	# 身份就在「第 i 个单位」和「总部」之间翻转一次：
+	#   · 它当 HQ 时，HQ 分支直接写 position，不经过 _slide_to；
+	#   · 它再当回单位时，_slide_target 里还留着上一次单位身份的旧 x，
+	#     于是 _slide_to 认为「已经在去那儿的路上」直接 return，牌永久停在原处。
+	# 实测帧 777→790：`pool[1]` 先以 HQ 身份被摆在 x=516，随后变回单位 a011，
+	# 目标 x 已是 720，但 tween 数为 0、位置一直停在 516 —— 压住左边的 a039 44px。
 	var hq := _hq_of_line(sheet_lines, line)
-	if hq != null:
-		if pool.size() <= count:
-			pool.append(_make_tile(lane))
-		var ht: Control = pool[count]
+	var ht: Control = _hq_tiles.get(line, null)
+	if hq == null:
+		# 这条线没有总部（前线永远没有）：把上一次残留的 HQ 牌收起来。
+		if ht != null and is_instance_valid(ht):
+			ht.visible = false
+	else:
+		if ht == null or not is_instance_valid(ht):
+			ht = _make_tile(lane)
+			_hq_tiles[line] = ht
 		var hr: Rect2 = _layout.hq_rect(line, count)
 		ht.visible = true
 		ht.position = Vector2(hr.position.x + _tile_x_off(), LANE_PAD)
@@ -394,6 +460,12 @@ func pick_at(global_pos: Vector2) -> Dictionary:
 				continue
 			if Rect2(t.position, t.size).has_point(local):
 				return {"line": str(line), "unit": t.get("unit")}
+		# 总部已从单位池里拆出来（见 _render_line 的 HQ 分支），这里要单独再查一次，
+		# 否则总部那张牌会变成「看得见但点不到」。
+		var ht = _hq_tiles.get(str(line), null)
+		if ht != null and is_instance_valid(ht) and (ht as Control).visible:
+			if Rect2((ht as Control).position, (ht as Control).size).has_point(local):
+				return {"line": str(line), "unit": (ht as Control).get("unit")}
 		return {"line": str(line), "unit": null}
 	return {"line": "", "unit": null}
 
@@ -425,6 +497,10 @@ func drop_index(global_pos: Vector2, line: String) -> int:
 ## 部署后第 i 张会右移 —— UI 用它画「让位」提示）。非支援线返回空字典。
 func drop_preview(global_pos: Vector2, line: String) -> Dictionary:
 	if not _lanes.has(line):
+		return {}
+	# 满员线不给让位预览：让位动画会诱导玩家以为「这儿能塞进去」，
+	# 而 core 其实会拒。直接空字典 = 不画任何位移，与「非法落点」一致。
+	if line_is_full(line):
 		return {}
 	var units: Array = []
 	for u in _ordered_tiles(line):
@@ -626,11 +702,17 @@ func unit_center(unit: Unit, lines: Dictionary) -> Vector2:
 			var t: Control = pool[i]
 			if t.visible:
 				return t.global_position + t.size * 0.5
-		var rects: Array = _layout.centered_rects(str(line), arr.size())
-		if i < rects.size():
-			var lane: Control = _lanes[str(line)]
-			var rr: Rect2 = rects[i]
-			return lane.global_position + rr.position + rr.size * 0.5
+		# 兜底分支也要和 _render_line 用同一套换算：row_rects 的 x 要补 _tile_x_off()，
+		# y 只用 LANE_PAD（行偏移已经在 lane 的位置里）。支援线 HQ 占第 0 位，要 +1。
+		var lane: Control = _lanes.get(str(line), null)
+		if lane == null:
+			return Vector2.ZERO
+		var off: int = 1 if _layout.is_support(str(line)) else 0
+		var rects: Array = _layout.row_rects(str(line), arr.size())
+		var ri: int = i + off
+		if ri < rects.size():
+			var rr: Rect2 = rects[ri]
+			return lane.global_position + Vector2(rr.position.x + _tile_x_off(), LANE_PAD) + rr.size * 0.5
 	return Vector2.ZERO
 
 
@@ -667,13 +749,21 @@ func unit_center_sheet(sheet: Dictionary, unit: Unit) -> Vector2:
 
 
 ## HQ 的全局中心。
+## 【必须和 _render_line 的 HQ 分支用同一套换算】
+## hq_rect() 返回的是**棋盘坐标系**：x 从 0 起（没含居中偏移 _tile_x_off()），
+## y 里已经含了「线序 × 行高」的行偏移（2 号线的 y 就是 336）。
+## 而 lane 自己已经摆在那一行的 y 上了（且向上多伸了 LANE_PAD）。
+## 所以这里：x 要补 _tile_x_off()，y 只能用 LANE_PAD —— 否则
+##   · x 少 312px → 总部技能特效落在整排左边一截（看起来「打到桌面空白处」）；
+##   · y 再加一次 336 → 落到 y≈724，直接飞出牌桌下沿。
+## 用户报的「你的攻击特效……」里，总部技能这一路就是这个原因。
 func hq_center(line: String) -> Vector2:
 	var lane: Control = _lanes.get(line, null)
 	if lane == null:
 		return Vector2.ZERO
 	var arr: Array = _order.get(line, [])
 	var r: Rect2 = _layout.hq_rect(line, arr.size())
-	return lane.global_position + r.position + r.size * 0.5
+	return lane.global_position + Vector2(r.position.x + _tile_x_off(), LANE_PAD) + r.size * 0.5
 
 
 ## 落点反馈：拖拽时把可落的那条线高亮起来。
