@@ -270,7 +270,9 @@
     "lab_m_recall": "回手",
     "lab_m_smoke": "烟幕",
     "lab_m_reset_action": "蓄势",
-    "lab_m_execute": "处决"
+    "lab_m_execute": "处决",
+    "settings_sfx_volume": "音效音量",
+    "settings_music_volume": "音乐音量"
   },
   "buff_remain_fmt": "（剩 %d 回合）"
 }

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "root": "res://assets/fx/",
+  "note": "特效贴图素材清单。每个 key 对应一张图或一段序列帧。新增素材请用 python tools/fx_asset_manifest.py --init 生成，或手工加一行后用 --check 校验。",
+  "conventions": {
+    "key": "<类别>_<元素或国家>_<序号>，全小写，用下划线分隔。例：burst_fire_01 / slash_wei_02 / deploy_mondstadt / skull_icon",
+    "file": "相对 assets/fx/ 的路径，或写全 res:// 开头。序列帧可用 %02d 占位：seq/pulse_fire_%02d.png",
+    "mode": "texture（单图）或 frames（序列帧）",
+    "frames": "仅 frames 模式：帧数，从 01 开始连续编号",
+    "fps": "仅 frames 模式：播放帧率，建议 12~24",
+    "anchor": "center（默认，中心对齐坐标）/ bottom（底边贴地，如地面裂纹）/ top",
+    "note": "人读的备注，可空"
+  },
+  "ignore": [
+    "oga/"
+  ],
+  "entries": [
+    {
+      "key": "spark_particle",
+      "file": "spark_particle2.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "既有素材：Godot 官方 demo 粒子火花 16x16 LA（MIT）。fx_layer 的 ART_SPARK 正在用"
+    },
+    {
+      "key": "fire_particle",
+      "file": "fire_particle.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "既有素材：Godot 官方 demo 火粒子 64x64 LA。fx_layer 的 ART_FIRE 正在用"
+    },
+    {
+      "key": "smoke_particle",
+      "file": "smoke_particle.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "既有素材：Godot 官方 demo 烟粒子 64x64 LA。fx_layer 的 ART_SMOKE 正在用"
+    },
+    {
+      "key": "mask_soft",
+      "file": "mask.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "既有素材：软遮罩 256x256 LA，预留给以后的遮罩/光晕合成"
+    },
+    {
+      "key": "ring_any_01",
+      "file": "placeholder/ring_any_01.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "占位：纯白圆环 512x512，运行时用 modulate 染色"
+    },
+    {
+      "key": "star_any_01",
+      "file": "placeholder/star_any_01.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "占位：纯白五角星 512x512"
+    },
+    {
+      "key": "hex_any_01",
+      "file": "placeholder/hex_any_01.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "占位：纯白六边形描边 512x512"
+    },
+    {
+      "key": "pulse_any_01",
+      "file": "placeholder/seq_ring/pulse_any_%02d.png",
+      "mode": "frames",
+      "frames": 8,
+      "fps": 16,
+      "anchor": "center",
+      "note": "占位：8 帧扩散圆环序列，用于验证 frames() 通路"
+    }
+  ]
+}

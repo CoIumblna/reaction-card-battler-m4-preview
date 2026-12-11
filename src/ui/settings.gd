@@ -45,6 +45,19 @@ var volume: float = 0.0
 var fx_enabled: bool = true
 var language: String = DEFAULT_LANGUAGE
 
+## ---------------------------------------------------------------- 音频
+## 音效/音乐音量，线性 0.0~1.0（UI 上是 0~100 的滑条）。
+##
+## 【为什么和上面的 volume 是两个东西】`volume` 是老的「总音量 dB」字段
+## （-40~6dB，历史遗留），它没有真正接到任何一个播放器上。
+## 新的音效系统按音频类型分开调，所以单独开两个字段；
+## 老字段保持原样不动，避免破坏已有的配置文件和设置界面读数。
+const DEFAULT_SFX_VOLUME := 0.8
+const DEFAULT_MUSIC_VOLUME := 0.5
+
+var sfx_volume: float = DEFAULT_SFX_VOLUME
+var music_volume: float = DEFAULT_MUSIC_VOLUME
+
 ## 窗口物理尺寸倍率（对应里面的一个档位，但允许是任意浮点，便于以后加档）：
 ## 实际尺寸 = round(BASE_WIDTH * resolution_scale)。
 var resolution_scale: float = DEFAULT_SCALE
@@ -59,6 +72,8 @@ func load() -> void:
 	volume = 0.0
 	fx_enabled = true
 	language = DEFAULT_LANGUAGE
+	sfx_volume = DEFAULT_SFX_VOLUME
+	music_volume = DEFAULT_MUSIC_VOLUME
 	resolution_scale = DEFAULT_SCALE
 	window_width = BASE_WIDTH
 	window_height = BASE_HEIGHT
@@ -74,6 +89,9 @@ func load() -> void:
 	fx_enabled = bool(f)
 	var lang = str(cfg.get_value(SECTION, "language", DEFAULT_LANGUAGE))
 	language = lang if LANGUAGES.has(lang) else DEFAULT_LANGUAGE
+	# 音量走 setter：配置文件被手改成 5.0 / -2.0，加载时就被夹回 0~1。
+	set_sfx_volume(float(cfg.get_value(SECTION, "sfx_volume", DEFAULT_SFX_VOLUME)))
+	set_music_volume(float(cfg.get_value(SECTION, "music_volume", DEFAULT_MUSIC_VOLUME)))
 	# 数值类一律过一遍 setter，手改坏的配置在加载时就被修好，而不是留到应用时崩。
 	set_resolution_scale(float(cfg.get_value(SECTION, "resolution_scale", DEFAULT_SCALE)))
 	set_window_size(
@@ -88,6 +106,8 @@ func save() -> bool:
 	cfg.set_value(SECTION, "volume", volume)
 	cfg.set_value(SECTION, "fx_enabled", fx_enabled)
 	cfg.set_value(SECTION, "language", language)
+	cfg.set_value(SECTION, "sfx_volume", sfx_volume)
+	cfg.set_value(SECTION, "music_volume", music_volume)
 	cfg.set_value(SECTION, "resolution_scale", resolution_scale)
 	cfg.set_value(SECTION, "window_width", window_width)
 	cfg.set_value(SECTION, "window_height", window_height)
@@ -127,6 +147,19 @@ func set_volume(v: float) -> void:
 
 func set_fx_enabled(on: bool) -> void:
 	fx_enabled = on
+
+
+## 音效音量。0.0~1.0，越界夹到区间内（绝不把坏值写进配置）。
+##
+## 【为什么夹在这里而不是交给调用方】滑条给的是 0~100 的整数，
+## 手改 settings.cfg 的人可能写 5.0 或 -1。夹在 setter 里 = 所有入口都安全，
+## 包括以后新增的快捷键/命令行参数。
+func set_sfx_volume(v: float) -> void:
+	sfx_volume = clampf(v, 0.0, 1.0)
+
+
+func set_music_volume(v: float) -> void:
+	music_volume = clampf(v, 0.0, 1.0)
 
 
 ## 非法语言拒绝并回落 zh_CN（绝不把坏值写进配置）。

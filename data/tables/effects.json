@@ -5111,12 +5111,12 @@
     {
       "id": "hq_fontaine",
       "name": "审判之愈",
-      "desc": "主动（1 点，每回合一次）：恢复全体友军 1 点生命。",
+      "desc": "主动（1 点，每回合一次）：恢复全体友军 2 点生命。",
       "trigger": "active",
       "scope": "all_friendly",
       "kind": "heal",
       "implemented": true,
-      "value": 1,
+      "value": 2,
       "cost": 1,
       "once_per_turn": true,
       "src": "本项目（枫丹总部）"
@@ -5155,7 +5155,7 @@
       "implemented": true,
       "value": 1,
       "src": "本项目（璃月总部）",
-      "every": 4
+      "every": 2
     },
     {
       "id": "hq_mondstadt",
@@ -5174,7 +5174,7 @@
     {
       "id": "hq_natlan",
       "name": "战意燎原",
-      "desc": "我方回合开始时，一个友军单位攻击力 +1。",
+      "desc": "我方每 2 个回合开始时，一个友军单位攻击力 +1。",
       "trigger": "turn_start",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -6186,14 +6186,14 @@
     {
       "id": "kh2",
       "name": "加固指挥部",
-      "desc": "为 1 个友军单位添加 11 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 11,
+      "value": 8,
       "also": [
         {
           "kind": "damage",
@@ -9295,12 +9295,12 @@
     {
       "id": "nat_liyue_b",
       "name": "商路",
-      "desc": "主动（2 费，每回合一次）：获得 2 点指挥点。",
+      "desc": "主动（1 费，每回合一次）：获得 2 点指挥点。",
       "trigger": "active",
       "scope": "self",
       "kind": "ramp",
       "value": 2,
-      "cost": 2,
+      "cost": 1,
       "once_per_turn": true,
       "implemented": true,
       "src": "本项目（璃月流派B）"
@@ -9373,11 +9373,11 @@
     {
       "id": "nat_snezhnaya_a",
       "name": "制式装备",
-      "desc": "主动（1 费，每回合一次）：一个友军攻击力 +2。",
+      "desc": "主动（1 费，每回合一次）：全体友军攻击力 +1。",
       "trigger": "active",
-      "scope": "friendly_unit",
+      "scope": "all_friendly",
       "kind": "stat_mod",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "cost": 1,
       "once_per_turn": true,
@@ -9387,22 +9387,15 @@
     {
       "id": "nat_snezhnaya_b",
       "name": "总攻令",
-      "desc": "主动（2 费，每回合一次）：全体友军攻击力 +1，并获得 1 点指挥点。",
+      "desc": "主动（2 费，每回合一次）：全体友军攻击力 +2。",
       "trigger": "active",
       "scope": "all_friendly",
       "kind": "stat_mod",
-      "value": 1,
+      "value": 2,
       "stat": "attack",
       "cost": 2,
       "once_per_turn": true,
       "implemented": true,
-      "also": [
-        {
-          "kind": "ramp",
-          "value": 1,
-          "scope": "self"
-        }
-      ],
       "src": "本项目（至冬流派B）"
     },
     {
@@ -10134,12 +10127,12 @@
     {
       "id": "ord_ao051",
       "name": "便携营养袋",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -10197,12 +10190,12 @@
     {
       "id": "ord_ao056",
       "name": "元素共鸣：强能之雷",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -10249,23 +10242,23 @@
     {
       "id": "ord_ao060",
       "name": "元素幻变：水风祝佑",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
       "id": "ord_ao061",
       "name": "元素幻变：火岩祝佑",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -10332,23 +10325,23 @@
     {
       "id": "ord_ao067",
       "name": "元素幻变：雷草祝佑",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
       "id": "ord_ao068",
       "name": "元素幻变：雷风祝佑",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -10488,12 +10481,12 @@
     {
       "id": "ord_ao080",
       "name": "刘苏",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -10611,12 +10604,12 @@
     {
       "id": "ord_ao090",
       "name": "华饰之兜",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -10644,23 +10637,23 @@
     {
       "id": "ord_ao093",
       "name": "另一侧的霜月",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
       "id": "ord_ao094",
       "name": "叮铃哐啷军团",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -10960,12 +10953,12 @@
     {
       "id": "ord_ao117",
       "name": "地脉异常·迅捷风场",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -11071,12 +11064,12 @@
     {
       "id": "ord_ao126",
       "name": "天守阁",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -11276,12 +11269,12 @@
     {
       "id": "ord_ao143",
       "name": "婕德",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -11572,12 +11565,12 @@
     {
       "id": "ord_ao166",
       "name": "异变之石",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -11762,12 +11755,12 @@
     {
       "id": "ord_ao183",
       "name": "战欲涌现",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -11807,12 +11800,12 @@
     {
       "id": "ord_ao187",
       "name": "拨开雪翳之幕",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -11847,12 +11840,12 @@
     {
       "id": "ord_ao190",
       "name": "拾慧铸熔",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -11916,12 +11909,12 @@
     {
       "id": "ord_ao195",
       "name": "收获时间",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -12007,12 +12000,12 @@
     {
       "id": "ord_ao202",
       "name": "昔日宗室之仪",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -12209,12 +12202,12 @@
     {
       "id": "ord_ao217",
       "name": "本大爷还没有输！",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -12401,12 +12394,12 @@
     {
       "id": "ord_ao232",
       "name": "正义英雄的凯旋",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -12458,12 +12451,12 @@
     {
       "id": "ord_ao237",
       "name": "永远的友谊",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -12599,12 +12592,12 @@
     {
       "id": "ord_ao249",
       "name": "流放者头冠",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -12687,12 +12680,12 @@
     {
       "id": "ord_ao257",
       "name": "涅朵奇卡",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -13082,12 +13075,12 @@
     {
       "id": "ord_ao289",
       "name": "琴音之诗",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -13121,12 +13114,12 @@
     {
       "id": "ord_ao292",
       "name": "田铁嘴",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -13324,12 +13317,12 @@
     {
       "id": "ord_ao307",
       "name": "磐岩盟契",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -13584,23 +13577,23 @@
     {
       "id": "ord_ao327",
       "name": "绝云锅巴",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
       "id": "ord_ao328",
       "name": "绝缘之旗印",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -13641,23 +13634,23 @@
     {
       "id": "ord_ao332",
       "name": "罔极盛怒",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
       "id": "ord_ao333",
       "name": "罗网勾针",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -13744,12 +13737,12 @@
     {
       "id": "ord_ao341",
       "name": "自由的新风",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -13959,23 +13952,23 @@
     {
       "id": "ord_ao358",
       "name": "薙草之稻光",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
       "id": "ord_ao359",
       "name": "藏锋何处",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -14061,12 +14054,12 @@
     {
       "id": "ord_ao367",
       "name": "西摩尔",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -14084,12 +14077,12 @@
     {
       "id": "ord_ao369",
       "name": "觉醒",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -14290,12 +14283,12 @@
     {
       "id": "ord_ao386",
       "name": "追忆之注连",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -14323,12 +14316,12 @@
     {
       "id": "ord_ao389",
       "name": "遍照花海，隐入群山",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -14420,12 +14413,12 @@
     {
       "id": "ord_ao397",
       "name": "野猪公主",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·事件牌自动转译"
     },
     {
@@ -14786,12 +14779,12 @@
     {
       "id": "ord_ao425",
       "name": "魔蝎烈祸",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·装备牌自动转译"
     },
     {
@@ -14873,12 +14866,12 @@
     {
       "id": "ord_ao432",
       "name": "黄金屋",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译"
     },
     {
@@ -14969,7 +14962,7 @@
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
-      "value": 12,
+      "value": 8,
       "implemented": true,
       "order": true,
       "src": "高收益·高代价批次（负面条件卡）",
@@ -14981,7 +14974,7 @@
           "name": "代价·自伤总部"
         }
       ],
-      "desc": "为1个友军单位添加12点护盾；对我方总部造成3点伤害"
+      "desc": "为1个友军单位添加 8 点护盾；对我方总部造成3点伤害"
     },
     {
       "id": "ord_nx05",
@@ -15025,7 +15018,7 @@
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
-      "value": 14,
+      "value": 8,
       "implemented": true,
       "order": true,
       "src": "高收益·高代价批次（负面条件卡）",
@@ -15037,7 +15030,7 @@
           "name": "代价·自伤总部"
         }
       ],
-      "desc": "为1个友军单位添加14点护盾；对我方总部造成4点伤害"
+      "desc": "为1个友军单位添加 8 点护盾；对我方总部造成4点伤害"
     },
     {
       "id": "ord_nx07",
@@ -15950,14 +15943,14 @@
     {
       "id": "ord_o016",
       "name": "莲花酥",
-      "desc": "为 1 个友军单位添加 15 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 15,
+      "value": 8,
       "also": [
         {
           "kind": "damage",
@@ -16041,38 +16034,38 @@
     {
       "id": "ord_o023",
       "name": "最好的伙伴！",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 3
     },
     {
       "id": "ord_o024",
       "name": "星天之兆",
-      "desc": "本回合获得 1 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 1
+      "value": 3
     },
     {
       "id": "ord_o025",
       "name": "白垩之术",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 3
     },
     {
       "id": "ord_o026",
@@ -16089,26 +16082,26 @@
     {
       "id": "ord_o027",
       "name": "元素共鸣：交织之冰",
-      "desc": "本回合获得 1 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 1
+      "value": 3
     },
     {
       "id": "ord_o028",
       "name": "元素共鸣：交织之雷",
-      "desc": "本回合获得 1 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 1
+      "value": 3
     },
     {
       "id": "ord_o029",
@@ -16125,14 +16118,14 @@
     {
       "id": "ord_o030",
       "name": "元素共鸣：交织之水",
-      "desc": "本回合获得 1 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 1
+      "value": 3
     },
     {
       "id": "ord_o031",
@@ -16698,14 +16691,14 @@
     {
       "id": "ord_o073",
       "name": "大梦的曲调",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2
+      "value": 3
     },
     {
       "id": "ord_o074",
@@ -16793,14 +16786,14 @@
     {
       "id": "rc1",
       "name": "元素共鸣：交织之火",
-      "desc": "本回合获得 1 点指挥点，并抽 1 张牌。",
+      "desc": "本回合获得 3 点指挥点，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 1,
+      "value": 3,
       "also": {
         "kind": "draw",
         "value": 1,
@@ -16810,26 +16803,26 @@
     {
       "id": "rc2",
       "name": "元素共鸣：交织之风",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2
+      "value": 3
     },
     {
       "id": "rc3",
       "name": "元素共鸣：交织之草",
-      "desc": "本回合获得 1 点指挥点，我方总部恢复 2 点生命。",
+      "desc": "本回合获得 3 点指挥点，我方总部恢复 2 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 1,
+      "value": 3,
       "also": {
         "kind": "heal",
         "value": 2,
@@ -16839,14 +16832,14 @@
     {
       "id": "rc4",
       "name": "元素共鸣：交织之岩",
-      "desc": "本回合获得 2 点指挥点。",
+      "desc": "本回合获得 3 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2
+      "value": 3
     },
     {
       "id": "regen_small",
@@ -16874,14 +16867,14 @@
     {
       "id": "sc1",
       "name": "「悬木人」",
-      "desc": "为 1 个友军单位添加 13 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 13,
+      "value": 8,
       "also": [
         {
           "kind": "damage",
@@ -17196,14 +17189,14 @@
     {
       "id": "sc25",
       "name": "机巧符术·巍然不动",
-      "desc": "为 1 个友军单位添加 13 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 13,
+      "value": 8,
       "also": [
         {
           "kind": "damage",
@@ -17533,14 +17526,14 @@
     {
       "id": "sc41",
       "name": "苦痛奉还",
-      "desc": "为 1 个友军单位添加 13 点护盾；我方总部受到 3 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 3 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 13,
+      "value": 8,
       "also": [
         {
           "kind": "damage",
@@ -17589,14 +17582,14 @@
     {
       "id": "sc44",
       "name": "贯虹之槊",
-      "desc": "为 1 个友军单位添加 13 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 13,
+      "value": 8,
       "also": [
         {
           "kind": "damage",
@@ -17782,14 +17775,14 @@
     {
       "id": "sc9",
       "name": "千岩牢固",
-      "desc": "为 1 个友军单位添加 13 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 13,
+      "value": 8,
       "also": [
         {
           "kind": "damage",

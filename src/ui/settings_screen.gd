@@ -17,6 +17,10 @@ extends Control
 var _sg = null
 var _vol_slider: HSlider
 var _vol_label: Label
+var _sfx_slider: HSlider
+var _sfx_label: Label
+var _music_slider: HSlider
+var _music_label: Label
 var _fx_check: CheckBox
 var _lang_opt: OptionButton
 
@@ -36,6 +40,9 @@ func _ready() -> void:
 	theme = UiTheme.make_theme()
 	_sg = load("res://src/ui/settings.gd").new()
 	_sg.call("load")
+	# 把磁盘上的音量立刻推给 AudioBus：否则「上次调小了」要等用户再拖一次才生效。
+	AudioBus.instance().set_sfx_volume(float(_sg.get("sfx_volume")))
+	AudioBus.instance().set_music_volume(float(_sg.get("music_volume")))
 	_build()
 
 
@@ -66,7 +73,7 @@ func _build() -> void:
 	add_child(panel)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 10)
 	panel.add_child(col)
 
 	var title := UiTheme.label(UiText.t("settings_title"), UiTheme.FONT_XL, UiTheme.TEXT)
@@ -92,6 +99,24 @@ func _build() -> void:
 	_vol_label = UiTheme.label("%d dB" % int(_sg.get("volume")), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
 	_vol_label.custom_minimum_size = Vector2(80, 0)
 	vrow.add_child(_vol_label)
+
+	# ---- 音效音量 / 音乐音量
+	# 【为什么单独两行】上面那条 volume 是历史遗留的总音量（dB），没接到实际播放器上。
+	# 这两条才是真正生效的：0~100 的滑条 → Settings 存 0.0~1.0 → AudioBus 换算成 dB。
+	# 文本一律走 UiText（src/ui 里不许有中文字面量），key 缺失时退英文兜底。
+	var sfx_row := _add_volume_row(col, "settings_sfx_volume", "SFX volume")
+	_sfx_slider = sfx_row["slider"]
+	_sfx_label = sfx_row["label"]
+	_sfx_slider.value = float(_sg.get("sfx_volume")) * 100.0
+	_sfx_label.text = "%d%%" % int(round(_sfx_slider.value))
+	_sfx_slider.value_changed.connect(_on_sfx_volume)
+
+	var music_row := _add_volume_row(col, "settings_music_volume", "Music volume")
+	_music_slider = music_row["slider"]
+	_music_label = music_row["label"]
+	_music_slider.value = float(_sg.get("music_volume")) * 100.0
+	_music_label.text = "%d%%" % int(round(_music_slider.value))
+	_music_slider.value_changed.connect(_on_music_volume)
 
 	# ---- 动画
 	var frow := HBoxContainer.new()
@@ -225,7 +250,35 @@ func _build() -> void:
 	_sync_from_settings()
 
 
-## 一条细分隔线 + 小标题（纯装饰，告诉眼睛「下面是另一类设置」）。
+## 一条「标签 + 0~100 滑条 + 百分比」的音量行。
+## 返回 {"slider": HSlider, "label": Label}，调用方负责回填初值和接信号。
+##
+## 【为什么抽成函数】音效和音乐两行结构完全一样，抄两遍的话
+## 「标签宽度 140 / 百分比宽度 80」这两个魔法数字就有了两个副本，
+## 将来改版式必然漏改一处。
+func _add_volume_row(parent: Control, key: String, fallback: String) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	parent.add_child(row)
+
+	var title := UiTheme.label(_txt(key, fallback), UiTheme.FONT_MD, UiTheme.TEXT)
+	title.custom_minimum_size = Vector2(140, 0)
+	row.add_child(title)
+
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(slider)
+
+	var value_label := UiTheme.label("0%", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+	value_label.custom_minimum_size = Vector2(80, 0)
+	row.add_child(value_label)
+	return {"slider": slider, "label": value_label}
+
+
+
 func _divider(text: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -302,6 +355,26 @@ func _on_volume(v: float) -> void:
 
 func _on_fx(on: bool) -> void:
 	_sg.call("set_fx_enabled", on)
+
+
+## 音效音量：滑条是 0~100，Settings 存 0.0~1.0，AudioBus 立刻收到新值。
+## 【为什么不只在「应用」时同步】音量是能当场听出来的设置，
+## 拖动时听感不跟着变，用户就只能靠猜。所以这里直接改实时播放器，
+## 落盘仍然留到 _on_apply / _on_close。
+func _on_sfx_volume(v: float) -> void:
+	var lin := clampf(v / 100.0, 0.0, 1.0)
+	_sg.call("set_sfx_volume", lin)
+	if _sfx_label != null:
+		_sfx_label.text = "%d%%" % int(round(v))
+	AudioBus.instance().set_sfx_volume(lin)
+
+
+func _on_music_volume(v: float) -> void:
+	var lin := clampf(v / 100.0, 0.0, 1.0)
+	_sg.call("set_music_volume", lin)
+	if _music_label != null:
+		_music_label.text = "%d%%" % int(round(v))
+	AudioBus.instance().set_music_volume(lin)
 
 
 func _on_lang(idx: int) -> void:
