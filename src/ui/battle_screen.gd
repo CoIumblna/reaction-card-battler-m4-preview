@@ -581,6 +581,15 @@ func _build() -> void:
 ## 一直显示这张牌的效果，直到出牌/取消（KARDS 也是点一下就把牌效摊开）。
 var _pinned_card: Card = null
 var _drag_layer: Control       # 拖拽红色箭头层
+## 【操作反馈文案的过期时间】见 _say()。
+## 为什么需要：_refresh() 每次都会把 hint 重写为常态文案（「点手牌出牌…」），
+## 所以任何「这一下操作之后该告诉玩家的话」只要写在 _refresh 之前就会被吞掉。
+## 之前 counter_armed / counter_disarmed / recall_done / drag_invalid 全部中招，
+## 玩家看不到任何反馈，只觉得「点了没反应」。
+var _say_text: String = ""
+var _say_until: int = 0
+const SAY_MS := 2600
+
 var _drag_kind: String = ""    # "" / "card" / "unit"
 var _drag_card: Card = null
 var _drag_unit: Unit = null
@@ -777,6 +786,11 @@ func _refresh() -> void:
 		_hint.text = U("battle_mulligan")
 	else:
 		_hint.text = U("battle_hint_idle")
+	# 上一步操作的反馈优先显示（未过期时压过常态文案）。
+	if _say_text != "" and Time.get_ticks_msec() < _say_until:
+		_hint.text = _say_text
+	elif _say_text != "":
+		_say_text = ""
 
 	_update_result(sheet)
 	_check_turn_banner(sheet)
@@ -1641,6 +1655,15 @@ func _energy_now() -> int:
 	return int(battle.snapshot().get("energy", 0))
 
 
+## 给玩家一条「这一次操作」的反馈，并保证它不被 _refresh 的常态文案盖掉。
+## 用法：_say(text) 然后照常 _refresh()（顺序无所谓，_refresh 会重新贴上去）。
+func _say(text: String) -> void:
+	_say_text = text
+	_say_until = Time.get_ticks_msec() + SAY_MS
+	if _hint != null:
+		_hint.text = text
+
+
 func _can_move_to_front(u: Unit) -> bool:
 	var moves: Array = battle.legal_moves(u)
 	for m in moves:
@@ -1684,20 +1707,20 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		# 用户要求「向上拖动控制开和关」，所以判据是纵向位置。
 		if global_pos.y < HAND_Y:
 			if battle.play_counter(card, "player"):
-				_hint.text = UiText.tf("counter_armed", [card.display_name, card.cost])
+				_say(UiText.tf("counter_armed", [card.display_name, card.cost]))
 			else:
 				var sheet0 := battle.snapshot()
 				var n := int((sheet0.get("counter_count", {}) as Dictionary).get("player", 0))
 				if n >= int(sheet0.get("counter_slots", 3)):
-					_hint.text = UiText.tf("counter_full", [n, int(sheet0.get("counter_slots", 3))])
+					_say(UiText.tf("counter_full", [n, int(sheet0.get("counter_slots", 3))]))
 				else:
-					_hint.text = UiText.tf("counter_no_energy", [card.display_name, card.cost])
+					_say(UiText.tf("counter_no_energy", [card.display_name, card.cost]))
 		else:
 			# 拖回手牌区 = 取消（仅自己的回合 + 全额返还）
 			if battle.disarm_counter(card, "player"):
-				_hint.text = UiText.tf("counter_disarmed", [card.display_name])
+				_say(UiText.tf("counter_disarmed", [card.display_name]))
 			else:
-				_hint.text = UiText.t("drag_invalid")
+				_say(UiText.t("drag_invalid"))
 		_drag_card = null
 		hand_ctl.call("clear_selection")
 		_pin_card(null)
@@ -1754,7 +1777,7 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 	# 【必须放在 _refresh 之后】_refresh 会重写 hint 文案，任何「松手后的提示」
 	# 都要晚于它写，否则立刻被常态文案盖掉。
 	if lane_full_hit:
-		_hint.text = UiText.t("lane_full")
+		_say(UiText.t("lane_full"))
 
 
 ## 场上松手（移动 / 攻击 / 技能三选一，由 _drag_kind 决定）。
@@ -1780,8 +1803,11 @@ func _on_drag_released(global_pos: Vector2, _button: int) -> void:
 	var t = hit.get("unit")
 	var tu: Unit = t if t is Unit else null
 
+	# 【提示要延后写】函数末尾的 _refresh() 会把 hint 重写成常态文案，
+	# 所以这里只记「该说什么」，等 _refresh 之后统一落地（见函数尾部）。
+	var say: String = ""
 	if not valid:
-		_hint.text = UiText.t("drag_invalid")
+		say = UiText.t("drag_invalid")
 	else:
 		match kind:
 			"skill":
@@ -1798,7 +1824,7 @@ func _on_drag_released(global_pos: Vector2, _button: int) -> void:
 				elif global_pos.y >= HAND_Y:
 					# 蒙德回手：单位回手牌，下一次部署会重放 on_deploy。
 					if battle.recall_unit(u, "player"):
-						_hint.text = UiText.tf("recall_done", [u.display_name])
+						say = UiText.tf("recall_done", [u.display_name])
 				elif line == "front":
 					var moves: Array = battle.legal_moves(u)
 					for m in moves:
@@ -1807,6 +1833,8 @@ func _on_drag_released(global_pos: Vector2, _button: int) -> void:
 							break
 	board_ctl.call("cancel")
 	_refresh()
+	if say != "":
+		_say(say)
 
 
 ## 松手时的合法性（独立成函数，因为松手前状态已被清掉）。
