@@ -8510,7 +8510,14 @@
       "owner": "g011",
       "src": "2026-12-08 原神背景故事重构（lore-designer）",
       "cost": 1,
-      "once_per_turn": true
+      "once_per_turn": true,
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "lk_g013_0",
@@ -8676,7 +8683,8 @@
       "unique": true,
       "owner": "g026",
       "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "element": "ice"
+      "element": "ice",
+      "pierce": true
     },
     {
       "id": "lk_g026_1",
@@ -9882,7 +9890,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -9943,7 +9951,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -10275,7 +10283,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -10358,7 +10366,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -10525,7 +10533,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -10930,7 +10938,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -10947,7 +10955,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -11428,7 +11436,7 @@
       "name": "尖兵协同战法",
       "desc": "使 1 个友军单位攻击力 +1。",
       "trigger": "on_deploy",
-      "scope": "all_friendly",
+      "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "value": 1,
@@ -11527,7 +11535,7 @@
       "name": "庄谐并举",
       "desc": "使 1 个友军单位攻击力 +1。",
       "trigger": "on_deploy",
-      "scope": "all_friendly",
+      "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "value": 1,
@@ -12091,7 +12099,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -12247,7 +12255,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -12264,7 +12272,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -13058,7 +13066,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -13097,7 +13105,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -13136,7 +13144,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -13370,7 +13378,7 @@
       "name": "祭星者之望",
       "desc": "使 1 个友军单位攻击力 +1。",
       "trigger": "on_deploy",
-      "scope": "all_friendly",
+      "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "value": 1,
@@ -13512,7 +13520,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -13935,7 +13943,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -14277,7 +14285,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -14457,7 +14465,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -14474,7 +14482,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -14625,7 +14633,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       }
     },
     {
@@ -16285,7 +16293,7 @@
       "name": "裁定之时",
       "desc": "对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
-      "scope": "self",
+      "scope": "all_enemy",
       "kind": "deny_draw",
       "implemented": true,
       "order": true,
@@ -16297,7 +16305,7 @@
       "name": "坍陷与契机",
       "desc": "对手下 2 个回合各少抽 1 张牌。",
       "trigger": "on_deploy",
-      "scope": "self",
+      "scope": "all_enemy",
       "kind": "deny_draw",
       "implemented": true,
       "order": true,
@@ -19747,8 +19755,14 @@
       "owner": "g069",
       "src": "七圣召唤·原技能转译",
       "value": 2,
-      "extra": "suppress",
-      "element": "ice"
+      "element": "ice",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "sk_g069_a",

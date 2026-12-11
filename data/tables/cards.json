@@ -966,7 +966,6 @@
         "overwatch"
       ],
       "abilities": [
-        "sk_g038",
         "sk_g038_a"
       ],
       "count": 1,
@@ -1534,7 +1533,6 @@
         "heavy_armor:1"
       ],
       "abilities": [
-        "sk_g060",
         "sk_g060_a"
       ],
       "count": 1,
@@ -5122,7 +5120,7 @@
       "cost": 2,
       "element": "geo",
       "kind": "deny_draw",
-      "target": "self",
+      "target": "enemy",
       "power": 1,
       "count": 2,
       "desc": "对手下回合少抽 1 张牌。",
@@ -5141,7 +5139,7 @@
       "cost": 3,
       "element": "none",
       "kind": "deny_draw",
-      "target": "self",
+      "target": "enemy",
       "power": 2,
       "count": 2,
       "desc": "对手下 2 个回合各少抽 1 张牌。",

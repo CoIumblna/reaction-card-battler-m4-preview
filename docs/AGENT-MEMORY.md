@@ -35,6 +35,34 @@
   判据：**只有「支援线→前线」的移动触发，手牌直接部署到前线不算**（§45.7 第 3 条）。
 - `tools/preflight.ps1` 的 Godot 查找原来写死「往上 4 层」，差一层 → `preflight.bat` 恒报找不到；已改成逐层向上 8 层。
 
+## 第十八轮进行中（2026-12-12）：用户报「动画和特效都没做好」的收口
+
+用户 m40050 原话：「你的动画和特效都没有做好，检查你的移动攻击部署指令的动画，会有问题。
+你的阵线单位一多就容易叠在一起。你的粒子特效有的显示完忘记删除了，一直滞留在场上。
+枫丹的审判我开不出来，你是不是没有放按键，同时检查一下别的国家的。你现在主要就把动画和显示特效修一下，
+做ui的时候可以使用vision审查。检查你之前的动画脚本是不是写的有问题。」
+
+已修（各有回归脚本，全部 FAILS=0）：
+- **单位叠卡** → `board_view.gd` HQ 独立 `_hq_tiles` 池 + `_slide_to` 先比真实位置 + `_slide_tween` 显式持账；`overlap_check` 130/130
+- **粒子残留** → `fx_layer.gd` 5 处裸 `_disc` 无 free（含 `_overlay_blizzard` 白芯、`_fx_magic` 6 个 pip 的 "already has a parent"）；`fx_leak_check` 124/124
+- **移动无拖尾** → `_move()` 改用 `unit_center_sheet(after.sheet, u)`（原 `unit_center` 读旧 `_order`，from==to 被 `ln<4.0` 早退）；`anim_geom_check` 6/6
+- **枫丹审判开不出来** → ① `_on_blank_clicked` 不清理 `_await_style`，点歪一次就永久卡住、之后点单位全被吃掉；② `_hq_skill_of` 把 `nat_fontaine_a` 误当总部技能；`style_btn_probe` 36/36 覆盖七国 A/B 键
+- **国情值两条死规则** → `ramp` / `suppress_enemy` 分支原来从不打点（璃月、枫丹各一条陷阱规则）
+- **满员静默失败** → snapshot 新增 `line_capacity`/`line_used`，UI 满员线判非法 + 明确提示 `lane_full`（ca7f02a）
+
+本轮新增的验收脚本（`tools/`）：`overlap_check.gd` `anim_geom_check.gd` `fx_leak_check.gd` `style_btn_probe.gd`。
+**验收口径**：这些脚本末行必须 `CHECKS=n FAILS=0 EXPECTED=n`，且 `EXPECTED` 与真实断言数一致；
+纯几何脚本全绿不等于玩家看不见 bug，**必须再截图交 `vision` 复核**。
+
+### 第十八轮新增的坑
+1. **`board_view.pick_at` 现在单独再查 `_hq_tiles`** —— 否则总部牌「看得见点不到」。
+2. **`LANE_PAD` 必须 ≤ `GAP/2`**，否则相邻线命中区重叠，拖前线会被判成敌线。
+3. **让位提示必须从「目标格位」重算**（`r.position.x + _tile_x_off() + dx`），
+   不能在当前像素位置上累加 dx —— 鼠标每移一像素刷一次，会把牌一路推出去。
+4. **`_free_after` 存 `instance_id` 不存对象引用**，否则 `Lambda capture at index 0 was freed`。
+5. **验收脚本必须自己构造 battle**：`b.setup(me, foes, [], _table, 3)` + `b.ai_sides={"player":false,"enemy":false}`
+   + `b.turn=2` + `b.energy=20` + `b.board.setup()`；`Battle` 是 RefCounted，不能 `free()`。
+
 ## 用户未修清单（2026-12-08 第十五轮更新）
 
 前五轮的遗留项**全部已销项**：

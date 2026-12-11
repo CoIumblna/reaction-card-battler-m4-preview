@@ -577,6 +577,13 @@ func _begin_turn() -> void:
 ## ramp 这种「对玩家而非单位生效」的效果，无论 scope 是什么都直接给指挥点。
 func _dispatch_turn_start(owner: String) -> void:
 	_dispatch_field_turn(owner)
+	# 【D2】每回合开始时重灌 passive 的 taunt / no_counter。
+	# no_counter_once() 是「吃一次就把 buff 整个删掉」，不重灌的话第二次被攻击就恢复反击；
+	# taunt 同理，没有别的续期点。放在 turn_start 最前面，与其它常态特效同序。
+	for i2 in Board.LINES:
+		for u2 in board.units_in(i2):
+			if u2.owner == owner:
+				_sync_passive_flags(u2)
 	for i in Board.LINES:
 		for u in board.units_in(i):
 			if u.owner != owner or u.hp <= 0:
@@ -1506,8 +1513,13 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 				return false
 			extra["target"] = target
 		var src := _hq_of(owner)
+		# 玩家在 UI 里指定的目标对 also 子效果同样生效（与 _play_order_effect 对齐）。
+		if target != null:
+			extra["_player_target"] = target
 		if not _apply_effect_on_targets(src, e, extra, card.display_name):
 			return false
+		# 【A7】第二段效果（effect.extra）必须和玩家路径完全一致 —— 见 _apply_extra。
+		_apply_extra(src, card, target, e, extra)
 		_spend(owner, _pay)
 		_hand_of(owner).erase(card)
 		_discard_of(owner).append(card)
@@ -2121,8 +2133,47 @@ func _deploy_unit(card: Card, owner: String, at_pos: int = -1) -> bool:
 	# （14 张卡：诺艾尔 +1 攻、迪奥娜治疗 2、罗莎莉亚召唤 …）一次都不会结算。
 	# 这类 also 是「这张牌本来还应该有的那部分」，在进场时一次性补齐最接近数据原意。
 	_settle_passive_also(nu)
+	# 【D2】passive 的 taunt / no_counter 从特效灌进单位字段（见 _sync_passive_flags）。
+	_sync_passive_flags(nu)
 	return true
 
+
+
+## 把 passive 特效里的「状态型」标记灌进单位字段：守域(taunt) 与 不触发反击(no_counter)。
+##
+## 【为什么需要这条通路】passive trigger 只被 effect_engine.stat_bonus（认 stat_mod）
+## 与 damage_reduction（认 reduce_damage）当查询读，**其它 kind 的 passive 永远不会
+## 进 _apply_one_effect**。于是这 10 条特效是纯死数据：
+##   · taunt 6 条（丘丘岩盔王 / 法尔伽 / 翠翎恐蕈 / 钟离 / 步兵 / 若陀龙王）
+##     —— 卡面写「守域」，实战 unit.taunt 恒为 0，AI 完全不理会；
+##   · no_counter 4 条（丝柯克 / 深渊咏者·紫电 / 黑蛇骑士·斩风之剑 / 忍犬）
+##     —— 卡面写「不触发反击」，实战照常被反击。
+## 引擎本来就有 taunt 字段（消费点 _can_attack）和 no_counter buff（消费点 attack_unit），
+## 缺的只是「从 passive 特效灌进去」这一段 —— 补它比删卡面文字安全得多。
+##
+## 【为什么每回合都要重灌】Unit.no_counter_once() 是把 buff **整个移除**并返回 true
+## （一次性消耗），所以打一次反击就没了；taunt 也在 _settle_status 之外没有续期。
+## 放在 _dispatch_turn_start 里按自己回合重灌，语义正好是「这个被动一直在」。
+func _sync_passive_flags(u: Unit) -> void:
+	if u == null or u.hp <= 0:
+		return
+	for e in effect_engine.defs_of(u):
+		if str(e.get("trigger", "")) != EffectEngine.TRIGGER_PASSIVE:
+			continue
+		var kind := str(e.get("kind", ""))
+		if kind == "taunt":
+			# 数值缺省 1；只在比现有值大时抬，不覆盖更强的守域。
+			u.taunt = maxi(u.taunt, maxi(1, int(e.get("value", 1))))
+		elif kind == "no_counter":
+			# 已有就不再叠（add_buff 对同 kind 会 stacks+=1，没必要堆栈）。
+			var has_nc := false
+			for b in u.buffs:
+				if str(b.kind) == "no_counter":
+					has_nc = true
+					b.duration = maxi(b.duration, 1)
+					break
+			if not has_nc:
+				u.add_buff(Buff.make("no_counter", 1, 1))
 
 
 ## 结算一个单位所有 passive 特效上的 also 子效果（进场时调一次）。
@@ -2463,6 +2514,33 @@ func _play_order_effect(card: Card, target: Unit) -> bool:
 	if not ok:
 		return false
 	# 复合效果（七圣卡常见的「治疗 + 护盾」「抽牌 + 强化」）
+	# 【抽成公共函数】原来这段 match 只写在这里，于是 `_play_order_for`（AI / PlayerAgent
+	# 打指令卡的路径）永远拿不到第二段效果：o015 攻击力不 +1、o034 不弃对手牌库顶、
+	# o054/o055/o059 不加护盾。现在两处都调 _apply_extra，行为完全一致。
+	_apply_extra(src, card, target, e, extra)
+	# 召唤类可以一次叫多个（旁白的注脚 = 2 个积木小人）
+	var n := int(e.get("count", 1))
+	if str(e.get("kind", "")) == "summon" and n > 1:
+		for i in range(n - 1):
+			var again := _summon_token(src, e.get("unit", {}))
+			if again == null:
+				break
+			_log("%s：又召唤了%s" % [card.display_name, again.display_name])
+	return true
+
+
+## 结算指令卡的第二段效果（`effect.extra` 字段：shield1 / shield2 / buff_attack /
+## draw / ramp1 / mill / heal_all1 / suppress）。
+##
+## 【为什么必须是公共函数】玩家路径 `_play_order_effect` 一直有这段，
+## AI / PlayerAgent 走的 `_play_order_for` 却没有 —— 同一张卡换个人打，效果就少一段。
+## 现在两处共用同一份实现，越改越不会分叉。
+##
+## 【为什么不写死 "player"】`src` 是施法方的总部，AI 打牌时它是敌方总部。
+## 原来写死 "player" 的话，AI 打「额外抽 1 张牌」会给我方抽牌。一律用 src.owner 推。
+func _apply_extra(src: Unit, card: Card, target: Unit, e: Dictionary, extra: Dictionary) -> void:
+	var who: String = src.owner if src != null else "player"
+	var foe: String = _opposite(who)
 	match str(e.get("extra", "")):
 		"shield1":
 			for t in _effect_targets(src, str(e.get("scope", "")), extra):
@@ -2477,18 +2555,18 @@ func _play_order_effect(card: Card, target: Unit) -> bool:
 				t.attack += 1
 			_log("%s：额外攻击力 +1" % card.display_name)
 		"draw":
-			_draw_into("player", 1)
+			_draw_into(who, 1)
 			_log("%s：额外抽 1 张牌" % card.display_name)
 		"ramp1":
-			_gain("player", 1)
+			_gain(who, 1)
 			_log("%s：额外获得 1 点指挥点" % card.display_name)
 		"mill":
-			var foe := _deck_of("enemy")
-			if not foe.is_empty():
-				_discard_of("enemy").append(foe.pop_back())
+			var deck := _deck_of(foe)
+			if not deck.is_empty():
+				_discard_of(foe).append(deck.pop_back())
 			_log("%s：对手额外弃 1 张牌" % card.display_name)
 		"heal_all1":
-			for t in units_on_board("player"):
+			for t in units_on_board(who):
 				t.heal(1)
 			_log("%s：额外全体恢复 1 点生命" % card.display_name)
 		"suppress":
@@ -2504,15 +2582,6 @@ func _play_order_effect(card: Card, target: Unit) -> bool:
 				_log("%s：额外压制%s" % [card.display_name, target.display_name])
 		_:
 			pass
-	# 召唤类可以一次叫多个（旁白的注脚 = 2 个积木小人）
-	var n := int(e.get("count", 1))
-	if str(e.get("kind", "")) == "summon" and n > 1:
-		for i in range(n - 1):
-			var again := _summon_token(src, e.get("unit", {}))
-			if again == null:
-				break
-			_log("%s：又召唤了%s" % [card.display_name, again.display_name])
-	return true
 
 
 ## 我方打出一张指令卡时，扫描敌方（以及任何挂着 on_enemy_order 的单位）触发特效。
@@ -3230,7 +3299,7 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				#   3. 不派发 on_damaged —— 胡桃「受到伤害后 +2 攻」被技能打中永不触发。
 				# 统一走 _effect_damage 一处结算，三条一起修好。
 				_effect_damage(t, value, str(e.get("element", "")), src, str(e.get("name", "")),
-					who_name, float(e.get("aura_amount", 1.0)))
+					who_name, float(e.get("aura_amount", 1.0)), bool(e.get("pierce", false)))
 			"heal":
 				t.heal(value)
 				_log("%s的「%s」为%s恢复 %d 点生命" % [who_name, str(e.get("name", "")), t.display_name, value])
@@ -3891,9 +3960,28 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 ## 数据里 ord_fire_burst「造成 5 点伤害并附着 2U 火元素」要靠它，否则卡面写 2U、
 ## 实际只挂 1U —— 正是「卡面与实际不符」那类 bug 的源头。
 func _effect_damage(t: Unit, value: int, element: String, src: Unit,
-		e_name: String, who_name: String, aura_amount: float = 1.0) -> int:
+		e_name: String, who_name: String, aura_amount: float = 1.0,
+		pierce: bool = false) -> int:
 	if t == null or t.hp <= 0 or value <= 0:
 		return 0
+	# 【穿透（pierce）】七圣的「穿透伤害」定义就是「护盾/减伤都挡不住，直接掉血」。
+	# 引擎里原来只有 splash（反应波及，只打同线其它单位、打不到目标自己）和
+	# _damage_standby —— 没有一个能表达「对所有敌方单位造成 N 点穿透伤害」。
+	# 所以给特效加 pierce 标记（g026 甘雨的降众天华），在这里跳过减伤三件套与元素盾，
+	# 直接扣 hp：否则 1 点护盾就能把 2 点穿透伤害全吃掉，卡面承诺当场失效。
+	if pierce:
+		var pierced: int = mini(value, t.hp)
+		t.hp = maxi(0, t.hp - value)
+		_log("%s的「%s」对%s造成 %d 点穿透伤害" % [who_name, e_name, t.display_name, pierced])
+		if element != "" and element != Element.NONE and t.hp > 0:
+			_apply_aura(t, element, maxf(1.0, aura_amount), src)
+		if pierced > 0:
+			_note_damaged(t, pierced)
+		if t.hp > 0 and _damaged_depth < 8:
+			_damaged_depth += 1
+			_dispatch_effects(t, EffectEngine.TRIGGER_ON_DAMAGED, {"target": src})
+			_damaged_depth -= 1
+		return pierced
 	# 减伤三件套与 attack_unit:3026 保持完全一致，改一处必须同步另一处。
 	var red := 0
 	if not t.is_hq:

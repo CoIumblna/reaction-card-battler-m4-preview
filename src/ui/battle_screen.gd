@@ -1673,10 +1673,12 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		return
 	var hit: Dictionary = _board_view.call("pick_at", global_pos)
 	var t = hit.get("unit")
-	if card.type == "unit" and not valid and bool(_board_view.call("line_is_full", "player_support")):
-		# 满员是「看得见的合法区但放不下」，和「这里放不了」要分开提示，
-		# 否则玩家会以为是自己拖歪了。
-		_hint.text = UiText.t("lane_full")
+	# 满员是「看得见的合法区但放不下」，和「这里放不了」要分开提示，
+	# 否则玩家会以为是自己拖歪了。
+	# 【注意】不能在这里直接写 _hint.text —— 函数末尾的 _refresh() 会把提示
+	# 重置成「点手牌出牌…」的常态文案，写早了等于没写（实测 [12] 就是这条）。
+	var lane_full_hit: bool = card.type == "unit" and not valid \
+		and bool(_board_view.call("line_is_full", "player_support"))
 	if card.type == "counter":
 		# 松手位置决定：还在手牌区（y 偏下）→ 关闭；否则 → 发动。
 		# 用户要求「向上拖动控制开和关」，所以判据是纵向位置。
@@ -1749,6 +1751,10 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 	if _board_view != null:
 		_board_view.call("set_deploy_hint", {})
 	_refresh()
+	# 【必须放在 _refresh 之后】_refresh 会重写 hint 文案，任何「松手后的提示」
+	# 都要晚于它写，否则立刻被常态文案盖掉。
+	if lane_full_hit:
+		_hint.text = UiText.t("lane_full")
 
 
 ## 场上松手（移动 / 攻击 / 技能三选一，由 _drag_kind 决定）。
