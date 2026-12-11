@@ -120,4 +120,36 @@ func _ok(cond: bool, msg: String) -> void:
 func _finish() -> void:
 	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, fails, EXPECTED_CHECKS])
 	print("PASS" if fails == 0 else "FAIL")
+	await _teardown()
 	quit(0 if fails == 0 else 1)
+
+
+## 【P2-7】quit 前彻底释放。分两步，缺一不可：
+##   ① 根场景 `queue_free()` 只是**登记**删除、要到帧末才真落地，所以必须再空转
+##      两帧，让「场景树里的东西」真的析构完；
+##   ② 光 ① 还不够 —— 场景里有节点**从一开始就没挂进树**（`new()` 之后忘了
+##      `add_child()`），它们既不在 root 下，`queue_free()` 也就登记不到。
+##      这类节点只能靠 `Node.get_orphan_node_ids()` 揪出来逐个 `free()`。
+## 不做 ② 的话，引擎退出时会打印
+##   `WARNING: 13 RIDs of type "CanvasItem" were leaked at exit` /
+##   `WARNING: 30 ObjectDB instances were leaked at exit`
+## —— 那是「脚本收尾没做」的噪声，会把真实泄漏掩盖掉。
+## 注意：本函数被 `_finish()` 以 `await` 调用，`_finish()` 本身不阻塞 `_initialize`
+## 的后续逻辑（这些脚本本来就在 `_initialize` 里 await process_frame 推进）。
+##
+## 【为什么是「收孤儿」而不是去改源头】这 13 个孤儿 Label 的造主是
+## `src/ui/card_view.gd:220` 的 `_foot`（`UiTheme.label()` 造出来后从未 add_child，
+## 是一段死字段）；本轮 P2-7 的范围只到 tools/ 下的门禁脚本，src/ui/ 由别人在改，
+## 所以这里只在**退出前**把已经产生的孤儿释放掉，不改源头。
+## 源头修好后 ② 会自然变成空操作，本函数不需要再改。
+func _teardown() -> void:
+	for c in root.get_children():
+		c.queue_free()
+	await process_frame
+	await process_frame
+	for id in Node.get_orphan_node_ids():
+		var n = instance_from_id(id)
+		if n is Node and not (n as Node).is_inside_tree():
+			n.free()
+	await process_frame
+	await process_frame

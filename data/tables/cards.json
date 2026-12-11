@@ -2192,7 +2192,30 @@
       "limit": 1,
       "story": "空月归乡·哥伦比娅：月下白鸽，何以为家？"
     },
-    { "id": "footman", "name": "步兵", "type": "unit", "cost": 1, "element": "none", "attack": 7, "defense": 4, "operation_cost": 1, "unit_class": "infantry", "abilities": ["bulwark", "lk_footman_0"], "limit": 4, "count": 2, "rarity": "standard" },
+    {
+      "id": "footman",
+      "name": "步兵",
+      "type": "unit",
+      "cost": 1,
+      "element": "none",
+      "attack": 1,
+      "defense": 4,
+      "operation_cost": 1,
+      "unit_class": "infantry",
+      "keywords": [],
+      "abilities": [
+        "lk_footman_0",
+        "bulwark"
+      ],
+      "count": 2,
+      "desc": "被动：该单位在场时，敌方单位必须优先攻击它。 被动：本单位受到的伤害减 1。最基础的步兵，便宜好用。",
+      "src": "基础卡池",
+      "url": "",
+      "limit": 4,
+      "nation": "none",
+      "rarity": "standard",
+      "story": "「步兵」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。"
+    },
     {
       "id": "archer",
       "name": "弓手",
@@ -5755,7 +5778,25 @@
       "limit": 2,
       "story": "强劲冲浪拍档！：「只要找到起伏的波浪，拿着合适的冲浪板，随时能享受驭浪的快乐！」"
     },
-    { "id": "fire_bolt", "name": "火球", "type": "order", "cost": 4, "element": "fire", "kind": "damage", "power": 4, "target": "enemy", "limit": 4, "count": 2, "rarity": "standard" },
+    {
+      "id": "fire_bolt",
+      "name": "火球",
+      "type": "order",
+      "cost": 4,
+      "element": "fire",
+      "kind": "damage",
+      "target": "enemy",
+      "power": 4,
+      "count": 2,
+      "desc": "对1个敌方单位造成4点火伤害，并压制该单位。",
+      "src": "基础卡池",
+      "url": "",
+      "limit": 4,
+      "nation": "none",
+      "rarity": "standard",
+      "story": "「火球」——基础战术，源自元素与兵法的朴素运用，任何阵营的指挥官都能调用。",
+      "effect": "kc33"
+    },
     {
       "id": "water_blade_o",
       "name": "水刃",

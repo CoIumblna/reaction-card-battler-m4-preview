@@ -72,6 +72,13 @@
       "fps": 16,
       "anchor": "center",
       "note": "占位：8 帧扩散圆环序列，用于验证 frames() 通路"
+    },
+    {
+      "key": "spark_soft",
+      "file": "spark_soft.png",
+      "mode": "texture",
+      "anchor": "center",
+      "note": "r20 新增：64x64 径向柔光白点（自己生成，非第三方）。替代 spark_particle2 的十字形贴图。"
     }
   ]
 }

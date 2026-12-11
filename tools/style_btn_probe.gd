@@ -157,6 +157,18 @@ func _run() -> void:
 		root.call("_refresh")
 
 		# ---- [C] A 键端到端
+		# 【必须先把「本回合已用」清掉】[E] 那一步为了测「点空地能取消」会真的点一次 A 键。
+		# 对**需要目标**的流派技能（liyue/inazuma/fontaine/natlan）它停在等待态、被取消，无害；
+		# 但对**无目标**的流派技能（mondstadt 召唤 / sumeru 调取 / snezhanya 全体加攻），
+		# 那一下是**立刻结算**的 —— 于是轮到 [C] 时 `ready` 已是 false，用例直接被跳过，
+		# settled 保持 false 被判 FAIL。这三条假红就是这么来的（产品路径本身是好的：
+		# 无目标技能点一下就发，正是期望行为）。
+		# 所以这里显式把本回合的 used 记录抹掉，让 [C] 从「还没用过」的状态开始。
+		var used_arr: Array = battle.active_used.get("player", [])
+		used_arr.erase(str((battle.snapshot().get("nation", {}) as Dictionary)
+			.get("player", {}).get("style_a", {}).get("id", "")))
+		root.call("_refresh")
+		await process_frame
 		var pack: Dictionary = (battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
 		var ska: Dictionary = pack.get("style_a", {})
 		var aid := str(ska.get("id", ""))
@@ -222,4 +234,69 @@ func _run() -> void:
 
 func _finish() -> void:
 	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [_checks, _fails, EXPECTED_CHECKS])
+	await _teardown()
 	quit(1 if _fails > 0 else 0)
+
+
+## 【P2-7】quit 前彻底释放。分两步，缺一不可：
+##   ① 根场景 `queue_free()` 只是**登记**删除、要到帧末才真落地，所以必须再空转
+##      两帧，让「场景树里的东西」真的析构完；
+##   ② 光 ① 还不够 —— 场景里有节点**从一开始就没挂进树**（`new()` 之后忘了
+##      `add_child()`），它们既不在 root 下，`queue_free()` 也就登记不到。
+##      这类节点只能靠 `Node.get_orphan_node_ids()` 揪出来逐个 `free()`。
+## 不做 ② 的话，引擎退出时会打印
+##   `WARNING: 13 RIDs of type "CanvasItem" were leaked at exit` /
+##   `WARNING: 30 ObjectDB instances were leaked at exit`
+## —— 那是「脚本收尾没做」的噪声，会把真实泄漏掩盖掉。
+##
+## 【为什么是「收孤儿」而不是去改源头】这些孤儿 Label 的造主在 `src/ui/` 里
+## （本轮 P2-7 的范围只到 tools/ 下的门禁脚本，`src/ui/` 由别人在改），
+## 所以这里只在**退出前**把已经产生的孤儿释放掉，不动源头。
+## 源头修好后 ② 会自然变成空操作，本函数不需要再改。
+func _teardown() -> void:
+	# 顺序很关键：**先**把场景拆掉（拆的过程中 battle 可能还会 play 音效，
+	# 比如回合结算里的死亡音），**再**停音频。反过来做的话，最后一声会在
+	# `_stop_audio()` 之后才开播，照样把 playback 留到退出检查。
+	for c in root.get_children():
+		if c is AudioBus:
+			continue
+		c.queue_free()
+	await process_frame
+	await process_frame
+	_stop_audio()
+	# 停播之后还要空转：AudioStreamPlaybackWAV 由音频服务器在下次混音时才释放。
+	for i in 8:
+		await process_frame
+	for id in Node.get_orphan_node_ids():
+		var n = instance_from_id(id)
+		if n is Node and not (n as Node).is_inside_tree():
+			n.free()
+	await process_frame
+	await process_frame
+
+
+## 【P2-7】退出前把音效总线停掉。
+## 本脚本会走真实战斗回调，`AudioBus` 的静态单例 `_inst` 是**懒加载**的：
+## 第一次 play 时它把自己 add_child 到 root 下，此后 `_cache` 里一直握着
+## `AudioStreamWAV`。如果退出时还有 playback 在播，引擎会报
+##   `Leaked instance: AudioStreamWAV ... Reference count: 1` /
+##   `Leaked instance: AudioStreamPlaybackWAV ...` +
+##   `ERROR: 1 resources still in use at exit`（`res://assets/audio/death.wav`）
+## —— 那是「收尾没停音频」的噪声，不是音频系统本身漏。
+## 这里只做门禁脚本该做的收尾：停所有播放器、把流引用清空。
+## 不改 `src/audio/audio_bus.gd`（本轮范围只到 tools/）。
+func _stop_audio() -> void:
+	var ab = AudioBus._inst
+	if ab == null or not is_instance_valid(ab):
+		for c in root.get_children():
+			if c is AudioBus:
+				ab = c
+				break
+	if ab == null or not is_instance_valid(ab):
+		return
+	for n in ab.get_children():
+		if n is AudioStreamPlayer:
+			var p := n as AudioStreamPlayer
+			p.stop()
+			p.stream = null
+	(ab.get("_cache") as Dictionary).clear()

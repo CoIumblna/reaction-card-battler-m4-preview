@@ -187,3 +187,32 @@
   场地 4 槽/研发牌/指向性部署/归类 md+智能体核验/PvP 接口/性能+分辨率/「不要偷懒省事」/识图用 vision）
 - m05969：「另外找一个位置（C:\Users\LD\Desktop\资料\whk\test）做，在已有项目基础上补完（至少把 ui 做出来，能玩 = M4 阶段完成），
   不要更改主工作区，可以 push 到 github，但标注这是你完成的版本」
+
+## 第十九轮（2026-12-12）：复核报告 P2 收口
+
+`docs/第十八轮-复核报告.md` 8 条 P2，本轮逐条销项：
+
+| 编号 | 问题 | 处理 |
+|---|---|---|
+| P2-1 | 指令竖展示窗与常驻提示行重叠 | 已修：`_hint` 移到 y=236（反制标签底 233 + 3px），展示窗 260 起；`right_col_probe` 实测 `overlaps = 0`，vision 复核「每块之间有明显空隙、没有重叠」 |
+| P2-2 | 回合横幅 `_flash` 绿盘 337px 糊顶栏 | 已修：改 `_banner_sweep()` 横向色带（宽 1180、高 53）；vision 原话「是长方形的横条形状，没有大圆形色块糊住顶部状态栏或敌方手牌区」 |
+| P2-3 | `card_drop` 62% 灰块像遮罩 | 已修：`bg_color` alpha → 0.06，改由亮描边+内侧高光边+外侧光晕+四角卡角表达「一张卡」 |
+| P2-4 | `anim_capture` 部署用例不刷新 board_view，f08/f38 上根本看不到新单位 | 已修：`_case_deploy` 的 `_play` 后补 `_scene.call("_refresh")` |
+| P2-5 | `logs/ovl_crop.png` 无生成器 | 已修：`overlap_shot.gd` 加 `--crop-out` + `crop_rect()`，矩形从 `_bands`/`_tiles`/`_hq_tiles` 真实几何算（HQ 不在 `_tiles` 里，漏了会裁掉卡角） |
+| P2-6 | 粒子贴图是 16x16 十字块，放大像白方块 | 已修：PIL 生成 `assets/fx/spark_soft.png`（64x64 径向 `(1-d)**2.6`），`ART_SPARK` 换过去 |
+| P2-7 | 门禁退出泄漏 | 部分修：五个门禁加 `_teardown()` 后泄漏行归零。**根因仍在**：`card_view.gd:220 _foot` 是从未 `add_child` 的死字段（孤儿 Label），门禁只能在退出前自己清。`style_btn_probe` 还发现顺序坑：必须先拆场景→等 2 帧→停 AudioBus→空转 8 帧→收孤儿→quit，否则 `death.wav` 仍 in use |
+| P2-8 | `nations.json` 14 处 `"clear": true` 死字段 | 已修：全删 + `validate_data.gd` 加废弃警告 |
+
+### 本轮新增的坑（务必记住）
+1. **`overlap_check._process_flip()` 里 `_finish(); return true` 会让 `await` 收尾帧一帧都跑不到** —— `SceneTree._process` 返回 true 立刻退主循环。必须改 `_finishing` 标志，由 `_finish()` 自己 `quit()`。
+2. **`StyleBoxTexture` 没有 `AXIS_STRETCH_MODE_SCALE`**，只有 `TILE` / `STRETCH` / `TILE_FIT`。写错是 **Parse Error（整个脚本加载失败）**，`battle_screen._build()` 里 `board_view.new()` 直接 nullptr，连锁报一堆 `Cannot call method 'call' on a null value` —— 看到这类连锁错误先 `--check-only -s` 查语法。
+3. **底带贴图 110px 高、底带 144px 高，纵向 TILE 会在 y=110 硬接一条重复边**（视觉上是一条假分界线），必须纵向 `STRETCH`。
+4. **`style_btn_probe` 的 C 用例假红**：`[E]` 为了测「点空地取消」会真的点一次 A 键；对**无目标**的流派技能（mondstadt 召唤 / sumeru 调取 / snezhenya 全体加攻）那一下就**立刻结算**了，`[C]` 再测时 `ready` 已是 false，用例被跳过 → `settled` 保持 false → 3 条假红。修法：`[C]` 前显式 `active_used["player"].erase(aid)` + `_refresh`。**教训：同一个探针里多个子用例共享「一次性（once_per_turn）」状态时必须显式复位，不能指望前一个用例「无害」。**
+5. **卡面偏移用 `get_global_transform().get_scale()` 换算真实可见矩形**，`size` 是未缩放的（`CardView` 200x300 再 scale 0.66），直接拿 `size` 判重叠会假报。
+
+### 牌桌对齐复核结论（vision，2026-12-12）
+- `tools/align_probe.gd`（新增）实测：三条底带 y=58..202 / 226..370 / 394..538（各 144 高），
+  其内单位卡 `global y` 与底带**完全一致**（带内偏移 top=0.0 bottom=0.0）。
+- `align_audit` 实测：band / lane 均 x=0..1280、宽 1280 = 背景图宽 1280；lane 上下各多 6px（`LANE_PAD`）。
+- vision 原话（`align_probe.png`）：「所有单位卡都没有明显的错开现象，红色线和青色线基本重合」「卡片本身稳稳地落在木纹条带里」。
+- 结论：**「单位整体偏上」已不存在**。之前 vision 判「偏上」是因为旧版底带纵向 TILE 在 y=110 处接了一条重复边，把「亮带」的视觉中心抬高了，不是卡真的偏。

@@ -29,7 +29,16 @@
       "nation": "natlan",
       "ai_profile": "aggressive"
     },
-    { "id": "golem", "name": "岩傀儡", "hp": 24, "attack": 6, "immunities": ["geo"] },
+    {
+      "id": "golem",
+      "name": "岩傀儡",
+      "hp": 24,
+      "attack": 6,
+      "immunities": [
+        "geo"
+      ],
+      "ai_profile": "control"
+    },
     {
       "id": "hydro_mage",
       "name": "水法师",

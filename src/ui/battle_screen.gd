@@ -92,13 +92,22 @@ const HAND_H := 252.0
 ## 两者原本都在 x 0..280、y 160..500，会整块叠在一起。
 ## 右栏空间：战报 x1012..1264 / y58..254（高度已从 268 收到 196），
 ## 展示窗放在它下面 y262..542，与手牌区（y548 起）不冲突。
+##
+## 【2026-12-12 P2-1 修：右栏纵向重排】原排布有三处物理重叠（对着几何算出来的）：
+##   · 反制标签 y258..278 与展示窗 y262..542 重叠 16px；
+##   · 提示行 y340..362 落在展示窗 262..542 里面 —— 打出指令时说明文字压着提示行；
+##   · 制式装备行 y526..544 也在展示窗里。
+## 现在自上而下一刀切开、互不重叠：
+##   战报 58..208 / 反制 212..230 / 提示行 234..256 / 展示窗 260..544 / 手牌 548 起。
+## 代价是战报从 196 高收到 150（它是 ScrollContainer，本来只显示最近 14 行，不痛）；
+## 换来的是展示窗仍保有 284 高、卡面仍是 132 宽（198 高）——没有为了排布去砍展示效果。
 const CAST_X := 1012.0
-const CAST_Y := 262.0
+const CAST_Y := 260.0
 const CAST_W := 252.0
 ## 卡在窗内缩到 132 宽（252 留边），高 198
-## 窗高 = 标题 20 + 敌我条 18 + 卡 198 + 间距 6 + 说明 34 + 底边 4 = 280
+## 窗高 = 标题 20 + 敌我条 18 + 卡 198 + 间距 6 + 说明 38 + 底边 4 = 284
 const CAST_CARD_W := 132.0
-const CAST_H := 280.0
+const CAST_H := 284.0
 const CAST_SECONDS := 2.6
 var _end_btn: Button
 var _mulligan_btn: Button
@@ -419,21 +428,27 @@ func _build() -> void:
 	# 「我方打出 / 敌方打出」醒目条：KARDS 里双方指令都会在画面侧边竖起来，
 	# 必须一眼看出是谁打的。放在标题下、卡面上方，底色区分敌我。
 	_cast_side = UiTheme.label("", UiTheme.FONT_SM, Color.WHITE)
-	_cast_side.position = Vector2(0, 20)
-	_cast_side.size = Vector2(CAST_W, 18)
+	# 【P2-1b】原来 position.y=20、高 18 → 底边 38；但 Label 的实际行高是 23，
+	# 画出来的字底到 43，而卡面（scale 0.66）从 y=40 起画 —— 实测重叠 3px。
+	# vision 复核原话：「卡片上的文字有一部分被前面的蓝色横幅挡住了视线」。
+	# 现在敌我条 23..43，卡面下移到 48 起，两者之间留 5px 空隙。
+	_cast_side.position = Vector2(0, 23)
+	_cast_side.size = Vector2(CAST_W, 20)
 	_cast_side.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cast_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_side)
 
 	_cast_card = CardView.new()
-	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 40)
+	# y=48 起（敌我条底边 43 + 5px 空隙）。实际绘制高 = 300*0.66 = 198 → 底边 246。
+	_cast_card.position = Vector2((CAST_W - CAST_CARD_W) * 0.5, 48)
 	_cast_card.scale = Vector2.ONE * (CAST_CARD_W / float(CardView.CARD_W))
 	_cast_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_card)
 
 	_cast_text = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
-	_cast_text.position = Vector2(8, 40.0 + CAST_CARD_W * 1.5 + 6.0)
-	_cast_text.size = Vector2(CAST_W - 16.0, CAST_H - (40.0 + CAST_CARD_W * 1.5) - 10.0)
+	# 说明文字紧贴卡面绘制下沿（246）之下 4px 起，到窗底 284 留 34 高。
+	_cast_text.position = Vector2(8, 250.0)
+	_cast_text.size = Vector2(CAST_W - 16.0, CAST_H - 250.0 - 4.0)
 	_cast_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_cast_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cast_panel.add_child(_cast_text)
@@ -442,8 +457,8 @@ func _build() -> void:
 	_log_panel = PanelContainer.new()
 	_log_panel.add_theme_stylebox_override("panel", UiTheme.paper_box(Color(1, 1, 1, 1), 6))
 	_log_panel.position = Vector2(LOG_X, 58.0)
-	# 高度从 268 收到 196：给下方的指令展示窗腾位置（见 CAST_Y 注释）。
-	_log_panel.size = Vector2(LOG_W, 196)
+	# 高度 268 → 196 → 150：右栏纵向重排，见 CAST_Y 的注释（P2-1）。
+	_log_panel.size = Vector2(LOG_W, 150)
 	add_child(_log_panel)
 
 	var log_col := VBoxContainer.new()
@@ -467,7 +482,9 @@ func _build() -> void:
 	_hint = UiTheme.label("", UiTheme.FONT_MD, UiTheme.WARN)
 	# 提示行贴在战报面板下面：棋盘到 438 就结束了，中间这行不再占手牌的位置，
 # 手牌区因此能拿到 356px（CardView 实测最小高 352，少一点都不够）。
-	_hint.position = Vector2(LOG_X, 340.0)
+	# 【P2-1】原 y=340 落在指令展示窗（260..544）里，说明文字会压住它；移到展示窗上方。
+	# 【P2-1b】236 起（反制标签底边 233 + 3px 空隙），底边 259，展示窗 260 起。
+	_hint.position = Vector2(LOG_X, 236.0)
 	_hint.size = Vector2(LOG_W, 22)
 
 	# ---- 场地栏：贴在棋盘左边缘，各自一条（敌上我下）----
@@ -479,11 +496,13 @@ func _build() -> void:
 	add_child(_field_enemy)
 	_field_player = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	# 我方场地现在由「场地牌展示区」用卡面显示（见 _refresh_field_zone），
-	# 这行只剩「制式装备」需要文字，放在右栏最底部一行。
-	_field_player.position = Vector2(1012.0, 526.0)
-	_field_player.size = Vector2(252.0, 18.0)
+	# 这行只剩「制式装备」需要文字。
+	# 【P2-1】原来绝对定位在 y526，正好插在指令展示窗（260..544）中间。
+	# 现在挂进战报面板的 VBox 末尾 —— 它本质就是「我方常驻状态」的一行字，
+	# 跟着战报走比占右栏一段固定高度更合理，也彻底消掉了这处重叠。
+	_field_player.custom_minimum_size = Vector2(LOG_W - 16.0, 17.0)
 	_field_player.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(_field_player)
+	log_col.add_child(_field_player)
 	add_child(_hint)
 
 	# ---- 国情/流派/知识池 小面板（KARDS 的「国家能力」）
@@ -529,7 +548,10 @@ func _build() -> void:
 	# 反制席信息单独一行，贴在战报面板正下方（y254 之下、提示行 y340 之上）。
 	# 不塞进 _nation_box：那个盒子只有 112 高，再塞一行会把流派按钮挤出边界。
 	_counter_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_counter_label.position = Vector2(LOG_X, 258.0)
+	# 【P2-1】258..278 与展示窗（260..544）重叠，上移到 210（战报 150 高 → 底边 208）。
+	# 【P2-1b】再收到 210：Label 实际行高 23（不是 size 里写的 20），
+	# 写 212 时底边是 235，与提示行 234 撞 1px —— probe 抓到的就是这个。
+	_counter_label.position = Vector2(LOG_X, 210.0)
 	_counter_label.size = Vector2(LOG_W, 20.0)
 	add_child(_counter_label)
 

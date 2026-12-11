@@ -406,7 +406,12 @@ func _style_skill(owner: String, effect_id: String) -> Dictionary:
 	var e := effect_engine.get_effect(effect_id)
 	if e.is_empty():
 		return {}
-	var key := "%d:%s" % [_hq_of(owner).get_instance_id() if _hq_of(owner) != null else 0, effect_id]
+	# 【键格式必须和 use_hq_active 一致】这里原来用「hq 实例 id:effect_id」的复合键，
+	# 而 use_hq_active 里查/写的是裸 effect_id。于是同一个技能两套账：
+	# 放完之后 _style_skill 认为「还没用过」→ 按钮照样亮着、提示可点，
+	# 玩家再点一次 core 直接 return false，界面一句话都不给 ——
+	# 用户感受到的就是「技能开不出来」。统一成裸 id（每个 HQ 的两把流派技能 id 本身唯一）。
+	var key := effect_id
 	var used: Array = active_used.get(owner, [])
 	var cost := int(e.get("cost", 0))
 	var scope := str(e.get("scope", ""))
@@ -3539,6 +3544,20 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 			"verdict":
 				if t.is_hq:
 					continue
+				# 【为什么要在结算里自己找目标】枫丹的「有罪判决」是**国情值 payoff**：
+				# 达到阈值就自动结算，没有玩家点目标，extra 是空的 —— 而 _fill_target
+				# 走的是 _auto_target（「血最少的敌方单位」），它**不保证**挑到已立案的那个人。
+				# 不在这一层兜底，新 payoff 就会对着一个未立案单位放空炮、只写一行
+				# 「无法定罪（未立案）」，这条流派专属特效等于不存在（独立复核 P1-2）。
+				# 语义不放松：**只能打已立案的敌人**，找不到就跳过，绝不退化成「随便打一个」。
+				# 例外：玩家在 UI 里亲手点了一个未立案目标时不改判 —— 那是他自己选的，
+				# 把伤害偷偷挪到另一个单位身上比打空更难理解。
+				if t.marked <= 0 and not (extra.get("_player_target") is Unit):
+					for cand in units_on_board(_opposite(src.owner)):
+						if cand == null or cand.hp <= 0 or cand.is_hq or cand.marked <= 0:
+							continue
+						t = cand
+						break
 				if t.marked <= 0:
 					_log("%s的「%s」无法定罪%s（未立案）" % [who_name, str(e.get("name", "")), t.display_name])
 					continue

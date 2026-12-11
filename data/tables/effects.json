@@ -20411,7 +20411,6 @@
       "value": 5,
       "element": "fire",
       "aura_amount": 2.0
-    },
-    { "id": "selftest_effect_x", "name": "自检特效", "desc": "", "trigger": "passive", "scope": "self", "kind": "stat_mod", "stat": "attack", "value": 1, "value_defense": -9, "cost": 0, "once": false, "once_per_turn": false, "implemented": false }
+    }
   ]
 }

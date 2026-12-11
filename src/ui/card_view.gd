@@ -53,7 +53,6 @@ var _atk_value: Label
 var _def_value: Label
 var _atk_title: Label
 var _def_title: Label
-var _foot: Label
 
 var _flat: StyleBoxFlat
 ## 保底版式的容器。有成品卡面时整块隐藏，只剩 _art。
@@ -217,10 +216,12 @@ func _build() -> void:
 	_def_title = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
 	_def_value = _stat_block(stats, _def_title, HORIZONTAL_ALIGNMENT_RIGHT)
 
-	_foot = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_foot.custom_minimum_size = Vector2(0, 14)
-	_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 【P2-7 根因修复】这里原来有一个 `_foot` 标签：创建了、设了三条属性，
+	# 然后**从来没有 add_child 到任何父节点**。它是「卡面底部小字」那个
+	# 已废弃版式留下的死字段，唯一作用就是每次实例化 CardView 都漏一个
+	# 孤儿 Label 在内存里（`Node.get_orphan_node_ids()` 实测能抓到 7 个）。
+	# 门禁脚本退出时的 `13 RIDs / 30 ObjectDB leaked` 就是它。
+	# 直接删掉；以后要恢复「底部小字」请走已经接线的 `_rule` 那一套控件。
 
 
 func _stat_block(parent: Control, t: Label, align: int) -> Label:
@@ -338,7 +339,6 @@ func set_card(card: Dictionary) -> void:
 	_atk_value.text = str(int(card.get("power", 0))) if is_order else str(int(card.get("attack", 0)))
 	_def_value.text = "" if is_order else str(int(card.get("defense", 0)))
 	_def_value.visible = not is_order
-	_foot.text = ""
 
 
 ## 成品卡面的路径（约定优于配置：card 里写了 "full" 就用它）。

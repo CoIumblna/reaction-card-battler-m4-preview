@@ -70,6 +70,8 @@ var _wait := 0
 ## 用来验证「10 次 refresh 位置不变」
 var _snap_a: Array = []
 var _snap_b: Array = []
+## 【P2-7】收尾只做一次（`_process_flip` 每帧都会被调到）。
+var _finishing := false
 
 
 func _initialize() -> void:
@@ -143,8 +145,14 @@ func _process_flip() -> bool:
 
 	var total: int = FLIP_COUNTS.size() * FLIP_LINES.size()
 	if _flip_ci >= total:
-		_finish()
-		return true
+		# 【P2-7】不能在这里 `return true` —— SceneTree._process 返回 true 的含义是
+		# 「立刻退出主循环」，那样 `_finish()` 里 await 的收尾帧一帧都跑不到，
+		# 泄漏告警照旧。改成「只触发一次收尾，之后继续 return false」，
+		# 由 `_finish()` 在释放完成后自己调 quit()。
+		if not _finishing:
+			_finishing = true
+			_finish()
+		return false
 
 	if _flip_wait == 0:
 		var li: int = int(_flip_ci / FLIP_COUNTS.size())
@@ -338,4 +346,33 @@ func _finish() -> void:
 		printerr("  [FAIL] [COVERAGE] 应执行 %d 项，实际 %d 项（有测试段被跳过）" % [EXPECTED, checks])
 		fails += 1
 	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, fails, EXPECTED])
+	await _teardown()
 	quit(0 if fails == 0 else 1)
+
+
+## 【P2-7】quit 前彻底释放。分两步，缺一不可：
+##   ① 根场景 `queue_free()` 只是**登记**删除、要到帧末才真落地，所以必须再空转
+##      两帧，让「场景树里的东西」真的析构完；
+##   ② 光 ① 还不够 —— 场景里有节点**从一开始就没挂进树**（`new()` 之后忘了
+##      `add_child()`），它们既不在 root 下，`queue_free()` 也就登记不到。
+##      这类节点只能靠 `Node.get_orphan_node_ids()` 揪出来逐个 `free()`。
+## 不做 ② 的话，引擎退出时会打印
+##   `WARNING: 13 RIDs of type "CanvasItem" were leaked at exit` /
+##   `WARNING: 30 ObjectDB instances were leaked at exit`
+## —— 那是「脚本收尾没做」的噪声，会把真实泄漏掩盖掉。
+##
+## 【为什么是「收孤儿」而不是去改源头】这些孤儿 Label 的造主在 `src/ui/` 里
+## （本轮 P2-7 的范围只到 tools/ 下的门禁脚本，`src/ui/` 由别人在改），
+## 所以这里只在**退出前**把已经产生的孤儿释放掉，不动源头。
+## 源头修好后 ② 会自然变成空操作，本函数不需要再改。
+func _teardown() -> void:
+	for c in root.get_children():
+		c.queue_free()
+	await process_frame
+	await process_frame
+	for id in Node.get_orphan_node_ids():
+		var n = instance_from_id(id)
+		if n is Node and not (n as Node).is_inside_tree():
+			n.free()
+	await process_frame
+	await process_frame

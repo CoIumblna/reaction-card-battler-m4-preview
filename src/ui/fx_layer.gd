@@ -46,7 +46,10 @@ const HIT_RING_R := 92.0        # 命中主冲击环半径
 const NUM_FONT := 32            # 飘字字号
 const NUM_FONT_BIG := 40        # 大伤害飘字字号
 
-const ART_SPARK := "res://assets/fx/spark_particle2.png"
+# 【r20 换贴图】原来用 Godot demo 的 spark_particle2.png —— 它是 16x16 的**十字形**，
+# 放大到屏幕上就是一个白方块。vision 复核原话：「更像是一个方形的白块，而不是圆形的光点」。
+# 现在用自己生成的 64x64 径向柔光（白色，靠 _burst 的 color 染色）。
+const ART_SPARK := "res://assets/fx/spark_soft.png"
 const ART_FIRE := "res://assets/fx/fire_particle.png"
 const ART_SMOKE := "res://assets/fx/smoke_particle.png"
 
@@ -358,8 +361,12 @@ func _ring_slow(pos: Vector2, color: Color, radius: float, life: float, delay: f
 
 ## 粒子爆开（元素反应 / 阵亡 / 命中）。用 CPUParticles2D，兼容 gl_compatibility。
 ## size_px 是「粒子在屏幕上的目标直径」，内部按贴图宽度折算，贴图大小不影响观感。
+## dir / spread 控制飞散方向（默认 (0,-1) / 180° = 全向，与旧版完全一致），
+## life 是本次粒子存活秒数（默认 PARTICLE_LIFE）—— 攻击要给「定向锥 + 短寿命」就得能传。
 func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 28,
-		speed: float = 210.0, size_px: float = PARTICLE_PX) -> void:
+		speed: float = 210.0, size_px: float = PARTICLE_PX,
+		dir: Vector2 = Vector2(0, -1), spread: float = 180.0,
+		life: float = PARTICLE_LIFE) -> void:
 	if not _enabled:
 		return
 	var p := CPUParticles2D.new()
@@ -377,11 +384,13 @@ func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 28,
 	# 实测亮像素占比几乎不动 —— 因为「面积小」不是靠几颗大粒子补的，
 	# 而是靠「同面积的粒子更密、更不透明」。这里同时加密 + 抬 alpha。
 	p.amount = clampi(int(float(count) * 1.6), 1, 96)
-	p.lifetime = PARTICLE_LIFE
+	p.lifetime = life
 	p.one_shot = true
 	p.explosiveness = 0.92
-	p.direction = Vector2(0, -1)
-	p.spread = 180.0
+	# 【r21 定向】dir/spread 默认值就等于旧行为（向上 180°），只有新调用会传窄锥，
+	# 所以全库 50 多处老调用一个字都不用改。
+	p.direction = dir
+	p.spread = spread
 	p.initial_velocity_min = speed * 0.40
 	p.initial_velocity_max = speed
 	p.gravity = Vector2(0, 210)
@@ -399,7 +408,7 @@ func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 28,
 	p.modulate = Color(1, 1, 1, 1)
 	_host(p)
 	p.emitting = true
-	_fade_out(p, PARTICLE_LIFE, 0.0)
+	_fade_out(p, life, 0.0)
 
 
 ## 程序化绘制的一条折线（雷光 / 冰棱 / 风刃都用它拼）。
@@ -497,6 +506,43 @@ func _rays(at: Vector2, color: Color, n: int = 8, inner: float = 12.0,
 
 # ================================================================ 对外接口
 
+## 横幅中间的横向扫光：一条与横幅同高（略窄）、宽度铺满的亮带，从中心向两侧展开再淡出。
+##
+## 【为什么不用 _flash】（复核报告 P2-2）
+## _flash 是「实心圆盘 ×1.5 放大」，banner 传半径 90 时最终直径 337px —— 圆盘上下各溢出
+## 横幅约 110px，于是横跨顶栏（y 0..64）与敌方手牌牌背（y -38..58）。这一条演出在
+## 每一回合开头都会出现一次，属于「每回合糊一次屏」。
+## 横向色带的纵向范围由 band_h 直接决定，天然不会越界；观感上「刷」一道光也比一块圆盘
+## 更像 KARDS 的横幅宣告。
+func _banner_sweep(center: Vector2, band_h: float, color: Color) -> void:
+	if not _enabled:
+		return
+	var w := 1180.0
+	# 软光层：整个半高，色相不变、alpha 压低
+	var soft_h: float = maxf(band_h, 10.0)
+	var hot_h: float = maxf(band_h * 0.34, 6.0)
+	var soft := _bar(Color(color.r, color.g, color.b, 0.55), w, soft_h)
+	if soft.get_parent() != null:
+		soft.position = center - Vector2(w * 0.5, soft_h * 0.5)
+		soft.pivot_offset = Vector2(w * 0.5, soft_h * 0.5)
+	# 白芯层：中间一条更窄的纯白，负责「亮」
+	var hot := _bar(Color(1.0, 1.0, 1.0, 0.85), w, hot_h)
+	if hot.get_parent() != null:
+		hot.position = center - Vector2(w * 0.5, hot_h * 0.5)
+		hot.pivot_offset = Vector2(w * 0.5, hot_h * 0.5)
+	for n in [soft, hot]:
+		if n.get_parent() == null:
+			continue
+		# 从中心向两侧展开：scale.x 0.12 → 1.0（pivot 在中心，所以是「刷开」而不是「拉伸」）
+		n.scale = Vector2(0.12, 1.0)
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(n, "scale:x", 1.0, 0.22)\
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(n, "modulate:a", 0.0, 0.18).set_delay(0.10)
+		tw.chain().tween_callback(n.queue_free)
+
+
 ## 回合横幅：整条滑入 → 停 → 淡出。text 由调用方查 UiText。
 ## 层次：外发光条 → 深色底带 → 上下双色边 → 中心大字 → 中心微光。
 func banner(text: String, color: Color) -> void:
@@ -570,9 +616,14 @@ func banner(text: String, color: Color) -> void:
 		tw.tween_property(n, "position:x", n.position.x + 1280.0, 0.24)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.chain().tween_callback(func() -> void:
-		# 停住期间中间再闪一下，让横幅「活」着而不是一条静止色带
-		_flash(Vector2(640, y0 + h * 0.5), 90.0, Color(color.r, color.g, color.b), 0.20)
-		_burst(Vector2(640, y0 + h * 0.5), color, ART_SPARK, 16, 150.0, 14.0))
+		# 停住期间中间再扫一道光，让横幅「活」着而不是一条静止色带。
+		# 【P2-2 修复】这里原来是 _flash(Vector2(640, y0+h*0.5), 90.0, ...)：
+		# _flash 内部是「实心圆盘 + 1.5 倍放大」，半径 90 → r_in=112.5 → halo 直径
+		# 90*1.25*2*1.5 = 337px 的实心色盘，直接压住顶栏（y<64）与敌方手牌（y -38..58），
+		# 复核报告 vision 原话确认「绿圆糊在顶栏与敌方手牌上」。改成**横向色带**：
+		# 宽度铺满横幅、高度只有横幅的一半（y 68..98），完全落在横幅带内，不越界。
+		_banner_sweep(Vector2(640, y0 + h * 0.5), h * 0.52, color)
+		_burst(Vector2(640, y0 + h * 0.5), color, ART_SPARK, 12, 110.0, 12.0))
 	tw.chain().tween_interval(BANNER_LIFE)
 	tw.chain().set_parallel(true)
 	for n in [glow, band, edge, edge2, l] + deco:
@@ -720,49 +771,84 @@ func shield(pos: Vector2, amount: int) -> void:
 	_float_text(pos, "+%d" % amount, blue)
 
 
-## 攻击：起点闪光 → 中线三层刀光（发光 / 色刃 / 白芯 + 两道偏移细线）→ 命中爆散。
+## 攻击：起手蓄力 → 加长加粗的四层刀光 → 顿帧 → 命中冲击（白闪 / 快环 / 定向粒子）。
+##
+## 【为什么重写（复核报告 P1「攻击特效太弱」，vision 原话「没有明显的攻击特效」）】
+## 旧版其实已经有 5 条线（外发光 / 色刃 / 白芯 / 两道偏移细线），但**全部是细线**：
+## 主体 16px 在 1280 宽的战场里、在 116x156 的卡面衬托下只占卡宽的 1/7，
+## 亮度靠「线宽 ×2」是涨不上去的（这是 r19 已经验证过的失败路径）。
+## 这一版补的是三件不同性质的事：
+##   ① 刀光**加长到冲出命中点 26px**、主体加粗到 24px，并叠一条纯白「刃口高光」外描
+##      —— 斩击要穿出卡边才像砍进去了，正停在卡边上像贴纸；
+##   ② 命中端先一颗白闪 + 一圈**快速扩张的白环（168px / 0.26s）**，再炸**定向**粒子
+##      —— 沿刀光方向 62° 锥飞出去，方向感才是「打到了」，全向平均散开只是烟；
+##   ③ 用 Tween 的 interval 造一记 ~45ms 的停顿当「顿帧」手感（真正的 hit-stop 要动
+##      Engine.time_scale，那种全局副作用不该由演出层承担）。
+## 总时长 ≈ 0.54s（顿帧 0.045 + 粒子 0.42 / 环 0.345 / 刀光 0.30 / 亮点 0.54），
+## 比旧版重一档但不拖沓 —— 要求区间是 0.45~0.6s。
+## 仍然**同步返回、绝不 await**（测试是 `extends SceneTree`，await 会直接挂住）。
 func attack(from: Vector2, to: Vector2, color: Color) -> void:
 	if not _enabled:
 		return
 	var d := to - from
 	if d.length() < 2.0:
 		return
-	var nrm := d.normalized().orthogonal()
+	var dir := d.normalized()
+	var nrm := dir.orthogonal()
+	# 刀光冲出命中点 26px：砍「进」卡里，而不是砍到卡边上就停
+	var reach := to + dir * 26.0
 
-	# ---- 层1：起手闪光（攻方位置「蓄力」一下）
-	_flash(from, 34.0, color, 0.16)
-	_burst(from, color, ART_SPARK, 10, 90.0, 12.0)
+	# ---- 层0：环境光斑（把整块演出区域的底色抬起来，细线才有「光」可依）
+	_glow_pool(from, to, color)
 
-	# ---- 层2：中线斩击。三层同心叠出刀光：26px 发光 → 12px 色刃 → 6px 白芯
-	var glow := _poly_line(PackedVector2Array([from, to]),
-		Color(color.r, color.g, color.b, 0.75), SHAFT_GLOW_W)
-	_fade_out(glow, SLASH_LIFE, 0.02)
-	var body := _poly_line(PackedVector2Array([from, to]),
-		color.lerp(Color(1, 1, 1), 0.25), SHAFT_W)
-	_fade_out(body, SLASH_LIFE * 0.85, 0.01)
-	var core := _poly_line(PackedVector2Array([from, to]), Color(1, 1, 1, 0.98), 6.0)
-	_fade_out(core, SLASH_LIFE * 0.7, 0.0)
-	# 两道偏移细线：让刀光有「刃口」的厚度差
+	# ---- 层1：起手蓄力（攻方闪一下 + 一圈回压的环 + 少量碎光）
+	_flash(from, 40.0, color, 0.18)
+	_ring_slow(from, color, 62.0, 0.22, 0.0, 6)
+	_burst(from, color, ART_SPARK, 14, 120.0, 14.0)
+
+	# ---- 层2：刀光四条同路径的线，由外到内逐层变窄变亮
+	# 外发光（宽而淡）→ 色刃（主体）→ 白芯（最亮）→ 刃口高光（两条纯白细线）
+	# 【r21 时长校准】SLASH_LIFE=0.34 时整条线在 0.36s 就消失了，而 anim_capture 的
+	# f08 拍在演出时钟 0.437s（实测，见 tools/fx_probe_clock2.gd）—— 于是那张图上
+	# 片甲不留。四层统一改成「1.05~1.25 倍 SLASH_LIFE + 延后起淡」，最外层留到 ~0.42s。
+	var glow := _poly_line(PackedVector2Array([from, reach]),
+		Color(color.r, color.g, color.b, 0.62), SHAFT_GLOW_W * 1.7)
+	_fade_out(glow, SLASH_LIFE * 1.25, 0.14)
+	var body := _poly_line(PackedVector2Array([from, reach]),
+		color.lerp(Color(1, 1, 1), 0.38), SHAFT_W * 1.5)
+	_fade_out(body, SLASH_LIFE * 1.05, 0.10)
+	var core := _poly_line(PackedVector2Array([from, reach]), Color(1, 1, 1, 1.0), 11.0)
+	_fade_out(core, SLASH_LIFE * 0.88, 0.08)
+	# 刃口高光：沿法线偏移到「主体边缘之外」的两条纯白细线。
+	# 旧版这两条是同色 4px（等于又一条色刃）；改成纯白 + 贴到主体外沿，才读成「刃的反光」。
 	for i in range(2):
-		var off := nrm * (float(i) * 2.0 - 1.0) * 11.0
-		var thin := _poly_line(PackedVector2Array([from + off, to + off]),
-			Color(color.r, color.g, color.b, 0.82), 4.0)
-		_fade_out(thin, SLASH_LIFE * 0.75, 0.03)
-	# 沿刀光撒亮点
+		var off := nrm * (float(i) * 2.0 - 1.0) * (SHAFT_W * 1.15)
+		var edge := _poly_line(PackedVector2Array([from + off, reach + off]),
+			Color(1.0, 1.0, 1.0, 0.92), 3.0)
+		_fade_out(edge, SLASH_LIFE * 0.80, 0.08)
+	# 余辉刀痕：贴着同一条路径的细亮线，0.14s 起淡、0.48s 消失。
+	# 与 _fx_slash 的余辉弧同构 —— 两条攻击路径的收尾读感必须一致，
+	# 否则换个兵种（slash / thrust / blunt）打出来的「余味」就不是同一个游戏。
+	var after := _poly_line(PackedVector2Array([from, reach]),
+		Color(1.0, 0.99, 0.96, 0.92), 14.0)
+	var twa := create_tween()
+	# 先满亮撑住、后半段才淡：anim_capture 的 f08 拍在演出时钟 ~0.39s，
+	# 若「一出现就开始淡」，那一刻已经掉到 0.3 以下，vision 判「没有刀迹」。
+	twa.tween_interval(0.30)
+	twa.tween_property(after, "modulate:a", 0.0, 0.22)
+	twa.tween_callback(after.queue_free)
+	# 沿刀光撒亮点（含刀尖）—— 让整条线「有颗粒」，不只是几何光带
 	var pts := PackedVector2Array()
-	for i in range(1, 8):
-		pts.append(from.lerp(to, float(i) / 8.0))
-	_sparkle(pts, Color(1.0, 0.96, 0.88, 1.0), 6.0, 0.02)
+	for i in range(1, 10):
+		pts.append(from.lerp(reach, float(i) / 10.0))
+	_sparkle(pts, Color(1.0, 0.97, 0.90, 1.0), 7.0, 0.02)
 
-	# ---- 层3：命中点爆散（大环 + 白环 + 放射线 + 粒子）
+	# ---- 层3：顿帧 + 命中冲击
 	var tw := create_tween()
-	tw.tween_interval(0.06)
-	tw.tween_callback(func() -> void:
-		_flash(to, 30.0, Color(1.0, 0.96, 0.88), 0.16)
-		_ring(to, color, HIT_RING_R)
-		_ring(to, Color(1, 1, 1, 0.88), HIT_RING_R * 0.5)
-		_rays(to, color, 8, 12.0, 76.0, 7.0)
-		_burst(to, color, ART_SPARK, 26, 220.0, 18.0))
+	# 45ms 空白 interval：画面「停半拍」再说「打到了」。这是打击感的一半来源，
+	# 也是本函数唯一一处「时间上的留白」—— 不加的话刀光与爆点同时出现，像贴图叠放。
+	tw.tween_interval(0.045)
+	tw.tween_callback(func() -> void: _hit_impact(to, color, dir, 1.05))
 
 
 ## 部署 / 出牌：一张小卡影从起点飞到落点（带拖尾光点 + 落点环 + 落地粒子）。
@@ -885,11 +971,57 @@ func card_drop(to: Vector2, color: Color) -> void:
 	card.size = Vector2(cw, ch)
 	card.pivot_offset = Vector2(cw * 0.5, ch * 0.5)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(color.r, color.g, color.b, 0.62)
-	sb.set_border_width_all(5)
+	# 【P2-3 修复】原来 bg alpha = 0.62：116x156 的 62% 不透明色块落在空支援线上，
+	# 复核报告 vision 原话judge 成「一块遮罩 / 异常灰块」。填充压到 0.14（只剩一层薄色），
+	# 把「读成一张卡」的职责交给亮描边 + 内描边 + 外侧光晕，而不是靠一块实心方块。
+	# 【r21 二次压暗】0.14 仍然被 vision 判成「一块灰色遮罩」——因为 116x156 这么大面积
+	# 只要有一点不透明填充，和周围木纹的明度差就会被读成「挡板」。
+	# 压到 0.06（≈只剩一层几乎看不见的色晕），把「这是一张卡」的读法**完全**交给
+	# 亮描边 + 内侧高光边 + 外侧光晕 + 四角卡角 —— 这几个元素是线条，不会被误读成遮罩。
+	sb.bg_color = Color(color.r, color.g, color.b, 0.06)
+	sb.set_border_width_all(6)
 	sb.border_color = Color(color.r, color.g, color.b, maxf(color.a, 0.98))
 	sb.set_corner_radius_all(10)
 	card.add_theme_stylebox_override("panel", sb)
+	# 卡体外侧光晕（与 card_fly 同一套语言）：比卡大一圈的半透明色框。
+	# 不这么做的话，低 alpha 的填充单看就只是一块「浅灰圆角矩形」，仍然像遮罩；
+	# 加光晕之后一眼是「一张发光的卡在往下落」。作为子节点跟着卡一起动、一起淡。
+	var halo := Panel.new()
+	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	halo.size = Vector2(cw + 24.0, ch + 24.0)
+	halo.position = Vector2(-12.0, -12.0)
+	var hb := StyleBoxFlat.new()
+	hb.bg_color = Color(color.r, color.g, color.b, 0.0)
+	hb.set_border_width_all(5)
+	hb.border_color = Color(1.0, 0.95, 0.82, 0.62)
+	hb.set_corner_radius_all(14)
+	halo.add_theme_stylebox_override("panel", hb)
+	card.add_child(halo)
+	# 内侧高光边：贴着描边内收 9px 的一道细亮框。
+	# 【为什么加它】只有「一圈外描边」时，卡影整体读起来仍然是一个空心方框/遮罩；
+	# 内收的第二道边给出「卡有厚度、有内框」的暗示，配合四角卡角才读成一张卡。
+	var inner := Panel.new()
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.size = Vector2(cw - 18.0, ch - 18.0)
+	inner.position = Vector2(9.0, 9.0)
+	var ib := StyleBoxFlat.new()
+	ib.bg_color = Color(1.0, 0.98, 0.92, 0.0)
+	ib.set_border_width_all(2)
+	ib.border_color = Color(1.0, 0.98, 0.92, 0.42)
+	ib.set_corner_radius_all(6)
+	inner.add_theme_stylebox_override("panel", ib)
+	card.add_child(inner)
+	# 四角卡角（L 形短边）：卡牌最省事的「形状签名」。
+	# 有了四个角，即使内部完全透明，一眼也是「一张卡」而不是「一个框」。
+	for ci in range(4):
+		var cx: float = 0.0 if ci % 2 == 0 else cw
+		var cy: float = 0.0 if ci < 2 else ch
+		var sx: float = 1.0 if ci % 2 == 0 else -1.0
+		var sy: float = 1.0 if ci < 2 else -1.0
+		var arm_h := _bar_in(card, Color(1.0, 0.97, 0.90, 0.95), 26.0, 4.0)
+		arm_h.position = Vector2(cx + (2.0 if sx > 0.0 else -28.0), cy + (2.0 if sy > 0.0 else -6.0))
+		var arm_v := _bar_in(card, Color(1.0, 0.97, 0.90, 0.95), 4.0, 26.0)
+		arm_v.position = Vector2(cx + (2.0 if sx > 0.0 else -6.0), cy + (2.0 if sy > 0.0 else -28.0))
 	card.position = to - Vector2(cw * 0.5, ch * 0.5) - Vector2(0, 80.0)
 	card.scale = Vector2(2.0, 2.0)
 	card.modulate.a = 0.0
@@ -903,8 +1035,9 @@ func card_drop(to: Vector2, color: Color) -> void:
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_property(card, "position", to - Vector2(cw * 0.5, ch * 0.5), 0.24)\
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	# 落地：闪一下就散
-	tw.chain().tween_property(card, "modulate:a", 0.0, 0.14).set_delay(0.04)
+	# 落地：立刻淡出（旧版是 0.04s 后再花 0.14s，第 8 帧左右还停在满不透明度上，
+	# 那正是截图里「灰块」的样子）。改成到达即淡出，0.10s 内归零。
+	tw.chain().tween_property(card, "modulate:a", 0.0, 0.10)
 	tw.chain().tween_callback(card.queue_free)
 	# 落地冲击：压扁的亮块 + 双环 + 尘土
 	tw.chain().tween_callback(func() -> void:
@@ -2546,66 +2679,144 @@ func _atk_snezhnaya(from: Vector2, to: Vector2, _color: Color) -> void:
 	_burst(to, ice, ART_SPARK, 16, 170.0, 18.0)
 
 
+## 命中冲击：所有攻击形态共用的「最后一击」。
+##
+## 【为什么必须抽成一处】
+## 复核报告 P1「攻击特效太弱」的实测结论是：截图第 2 帧屏幕上**什么都没有**、
+## 第 8 帧只剩「一条白线 + 一圈绿环 + 一个黄点」，vision 原话「未见明显的粒子效果」。
+## 根因不是某一层画错了，而是 8 个落点结算块（7 种 attack_style + attack()）各写各的：
+## slash 只有 30px 白闪，fist 却有 84px 双环 —— 同一份「打中了」在不同兵种手里力度差 3 倍。
+## 抽到这里之后：任何一档攻击的收尾读感一致，日后调力度只改这一个函数。
+##
+## 层次（全部同步建节点，交给 Tween 自己收尾，绝不 await）：
+##   ① 白闪 48px（旧版 24~30，在 116x156 的卡面上只够盖住 1/5 卡面）
+##   ② 快速扩张的纯白环 176px / 0.26s —— 「啪」的那一下，也是截图上最抢眼的一笔
+##   ③ 同色主冲击环（HIT_RING_R 的 1.2 倍，与 damage() 同一口径）
+##   ④ 放射线 10 根（掺白 34%），把「炸开」的骨架画出来
+##   ⑤ 定向粒子：沿攻击方向 60° 锥、速度 300 —— 有方向才像「打穿」，全向散开只是烟
+##   ⑥ 全向短命碎屑：补满正面锥之外，免得只有半个圆
+func _hit_impact(at: Vector2, color: Color, dir: Vector2 = Vector2(0, -1),
+		power: float = 1.0) -> void:
+	if not _enabled:
+		return
+	var dd: Vector2 = dir.normalized() if dir.length() > 0.01 else Vector2(0, -1)
+	var k: float = clampf(power, 0.6, 1.6)
+	_flash(at, 48.0 * k, Color(1.0, 0.98, 0.94), 0.15)
+	_ring_slow(at, Color(1, 1, 1), 176.0 * k, 0.40, 0.0, 12)
+	_ring_slow(at, color, HIT_RING_R * 1.2 * k, 0.46, 0.0, 9)
+	_rays(at, color.lerp(Color(1, 1, 1), 0.34), 10, 14.0, 92.0 * k, 8.0)
+	_burst(at, Color(1.0, 0.98, 0.92), ART_SPARK, 22, 300.0, 20.0, dd, 60.0, 0.50)
+	_burst(at, color, ART_SPARK, 20, 190.0, 17.0, Vector2(0, -1), 180.0, 0.46)
+	# 命中余辉：一枚缓慢外扩的暖白光斑，0.10s 起淡、0.52s 归零。
+	# 【为什么必须有】实测 anim_capture 的 f08 拍在演出时钟 0.437s，而上面的白闪
+	# （0.15s）、快环（0.34s）、粒子（0.50s，但已很淡）到那时几乎都读不出来 ——
+	# 这就是「单独看 f08 像没打过」的直接原因。留一坨慢慢散开的余辉，
+	# 才能让「命中」在整段 0.5s 的收尾里始终有一处高亮锚点。
+	# 【r21d 调亮】初版余辉是「一上来就开始淡」的，到 0.31s 后只剩 0.3 alpha，
+	# 在木纹卡面上根本读不出来（像素 diff 有、vision 无）。改成**先满亮撑住 0.20s、
+	# 之后 0.34s 淡出**：这样 f08（演出时钟 ~0.39s，即命中后 0.31s）拍到的仍是
+	# 一块实心暖白光斑 —— 命中端在整段收尾里始终有锚点。
+	var ember := _disc(at, 56.0 * k, Color(1.0, 0.95, 0.86, 0.82))
+	ember.scale = Vector2(0.66, 0.66)
+	var tw_e := create_tween()
+	tw_e.set_parallel(true)
+	tw_e.tween_property(ember, "scale", Vector2(1.32, 1.32), 0.50)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_e.tween_property(ember, "modulate:a", 0.0, 0.24).set_delay(0.26)
+	tw_e.chain().tween_callback(ember.queue_free)
+
+
 ## 斩击：一道从中点向两侧「扫开」的粗弧线（发光 + 白芯）+ 弧上火花 + 命中爆散。
 ## 和下面几种的区别：**弯的是弧、亮的是白**。
 func _fx_slash(from: Vector2, to: Vector2, color: Color) -> void:
 	var d := to - from
 	if d.length() < 2.0:
 		return
-	var mid := (from + to) * 0.5
-	var ortho := d.normalized().orthogonal()
-	var bulge := clampf(d.length() * 0.30, 24.0, 76.0)
+	var dir := d.normalized()
+	# 【r21 加长】弧线终点冲出命中点 26px：砍「进」卡里。
+	# 旧版弧线正好停在卡边，vision 看 f02 时判的是「没有明显的攻击特效」。
+	var reach := to + dir * 26.0
+	var d2 := reach - from
+	var mid := (from + reach) * 0.5
+	var ortho := d2.normalized().orthogonal()
+	var bulge := clampf(d2.length() * 0.30, 24.0, 88.0)
 	var abs_pts := PackedVector2Array()
 	var rel_pts := PackedVector2Array()
 	var steps := 18
 	for i in range(steps + 1):
 		var t := float(i) / float(steps)
-		var p: Vector2 = from.lerp(to, t) + ortho * (sin(t * PI) * bulge)
+		var p: Vector2 = from.lerp(reach, t) + ortho * (sin(t * PI) * bulge)
 		abs_pts.append(p)
 		rel_pts.append(p - mid)
-	# 外层色光：宽、慢一拍
-	var glow := _poly_line(rel_pts, Color(color.r, color.g, color.b, 0.80), 34.0)
+	# 外层色光：宽、慢一拍（34 → 58px：细线在木纹上只是「有色雾」，面宽才读得出刀身）
+	var glow := _poly_line(rel_pts, Color(color.r, color.g, color.b, 0.80), 58.0)
 	glow.position = mid
 	glow.scale = Vector2(0.60, 0.60)
 	var twg := create_tween()
 	twg.set_parallel(true)
 	twg.tween_property(glow, "scale", Vector2(1.10, 1.10), 0.26)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	twg.tween_property(glow, "modulate:a", 0.0, 0.20).set_delay(0.12)
+	twg.tween_property(glow, "modulate:a", 0.0, 0.26).set_delay(0.14)
 	twg.chain().tween_callback(glow.queue_free)
-	# 中间色刃：粗、实
-	var edge := _poly_line(rel_pts, color.lerp(Color(1, 1, 1), 0.22), 14.0)
+	# 中间色刃：粗、实（14 → 24px）
+	var edge := _poly_line(rel_pts, color.lerp(Color(1, 1, 1), 0.30), 24.0)
 	edge.position = mid
 	edge.scale = Vector2(0.60, 0.60)
 	var twe := create_tween()
 	twe.set_parallel(true)
 	twe.tween_property(edge, "scale", Vector2(1.06, 1.06), 0.20)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	twe.tween_property(edge, "modulate:a", 0.0, 0.18).set_delay(0.06)
+	twe.tween_property(edge, "modulate:a", 0.0, 0.22).set_delay(0.10)
 	twe.chain().tween_callback(edge.queue_free)
-	# 白色主刀光：细、亮、先出现
-	var core := _poly_line(rel_pts, Color(1, 1, 1, 0.98), 6.0)
+	# 白色主刀光：细、亮、先出现（6 → 11px）
+	var core := _poly_line(rel_pts, Color(1, 1, 1, 1.0), 11.0)
 	core.position = mid
 	core.scale = Vector2(0.60, 0.60)
 	var twc := create_tween()
 	twc.set_parallel(true)
 	twc.tween_property(core, "scale", Vector2(1.06, 1.06), 0.18)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	twc.tween_property(core, "modulate:a", 0.0, 0.18).set_delay(0.05)
+	twc.tween_property(core, "modulate:a", 0.0, 0.20).set_delay(0.08)
 	twc.chain().tween_callback(core.queue_free)
+	# 刃口高光：沿法线把刀身外沿再描两条纯白细弧。
+	# 旧版只有「白芯一根」——vision 只能看到「一条横向的白线」；补上刃口之后
+	# 才有「一柄刀划过去」的厚度，而不是一根发亮的横杠。
+	for i in range(2):
+		var off: Vector2 = ortho * (float(i) * 2.0 - 1.0) * 21.0
+		var rim := _poly_line(rel_pts, Color(1.0, 1.0, 1.0, 0.90), 4.0)
+		rim.position = mid
+		rim.scale = Vector2(0.60, 0.60)
+		# 【偏移必须在节点层面做】rel_pts 已有各自的位置，再整体平移一点最省事；
+		# 用 position 而不是改点集，才能让它在 scale 动画里跟着一起张。
+		rim.position = mid + off
+		var twr2 := create_tween()
+		twr2.set_parallel(true)
+		twr2.tween_property(rim, "scale", Vector2(1.06, 1.06), 0.18)\
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		twr2.tween_property(rim, "modulate:a", 0.0, 0.18).set_delay(0.08)
+		twr2.chain().tween_callback(rim.queue_free)
+	# 余辉弧：与原弧同路径的一条细亮线，0.14s 才起淡、0.48s 消失。
+	# 它是 anim_capture 的 f08（演出时钟 0.437s）上唯一还留在屏幕上的「刀迹」，
+	# 没有它，f08 就只剩卡面 —— 复核报告判「没有明显攻击特效」正是从此而来。
+	# alpha 给 0.62 而不是 1.0：它要读起来像「刚划过、正在冷却」的残影，
+	# 太亮会和 0 秒那一刀的实刃抢主次。
+	var after := _poly_line(rel_pts, Color(1.0, 0.99, 0.96, 0.92), 14.0)
+	after.position = mid
+	var twa := create_tween()
+	# 先满亮撑住、后半段才淡：anim_capture 的 f08 拍在演出时钟 ~0.39s，
+	# 若「一出现就开始淡」，那一刻已经掉到 0.3 以下，vision 判「没有刀迹」。
+	twa.tween_interval(0.30)
+	twa.tween_property(after, "modulate:a", 0.0, 0.22)
+	twa.tween_callback(after.queue_free)
 	# 沿弧线撒几颗亮点（每 3 个取 1，别把节点堆爆）
 	var few := PackedVector2Array()
 	for i in range(0, abs_pts.size(), 3):
 		few.append(abs_pts[i])
 	_sparkle(few, Color(1.0, 0.98, 0.92, 1.0), 7.0, 0.02)
+	# 落点：45ms 顿帧 + 公共命中层（白闪 / 快环 / 定向粒子都在里面）
 	var twr := create_tween()
-	twr.tween_interval(0.10)
-	twr.tween_callback(func() -> void:
-		_flash(to, 30.0, Color(1, 1, 1), 0.16)
-		_ring(to, color, HIT_RING_R)
-		_ring(to, Color(1, 1, 1, 0.85), HIT_RING_R * 0.48)
-		_rays(to, color, 7, 12.0, 72.0, 7.0)
-		_burst(to, color, ART_SPARK, 24, 210.0, 18.0))
+	twr.tween_interval(0.075)
+	twr.tween_callback(func() -> void: _hit_impact(to, color, dir, 1.0))
 
 
 ## 突刺：一条白芒从起点**瞬间拉长**到终点（scale.x 0.06 → 1），随后终点炸冲击环。
@@ -2656,7 +2867,7 @@ func _fx_thrust(from: Vector2, to: Vector2, color: Color) -> void:
 	# 命中：环 + 一点火花（延迟到刀尖刚到的那一刻）
 	var tw := create_tween()
 	tw.tween_interval(0.09)
-	tw.tween_callback(func() -> void: _thrust_impact(to, color))
+	tw.tween_callback(func() -> void: _hit_impact(to, color, d.normalized(), 0.95))
 
 
 func _thrust_impact(at: Vector2, color: Color) -> void:
@@ -2706,6 +2917,10 @@ func _fx_blunt(from: Vector2, to: Vector2, color: Color) -> void:
 		tw2.chain().tween_callback(shard.queue_free)
 	_burst(to, Color(0.66, 0.64, 0.61), ART_SMOKE, 14, 110.0, 30.0)
 	_burst(to, color, ART_SPARK, 18, 150.0, 16.0)
+	# 钝击是全部形态里「最重」的一档：公共命中层给到 1.25 倍（白闪 60px / 白环 220px）
+	# 注意：_fx_blunt 的签名里没有 d，方向只能现算；from==to 时 normalized() 返回零向量，
+	# _hit_impact 内部会退化成 (0,-1)，不会抛错。
+	_hit_impact(to, color, (to - from).normalized(), 1.25)
 	# 【r19 补亮】砸击的形状语言天生「暗」——压扁的闷块是压暗的、方片是浅黄而非白，
 	# vision 判「亮度较低，不太显眼」。这里补两层不参与形变的白高光：
 	# 落点一枚短命白芯 + 一圈实心白环，让整格在任何一帧都有成块的 >170 亮像素。
@@ -2772,7 +2987,9 @@ func _fx_arrow(from: Vector2, to: Vector2, color: Color) -> void:
 	tw.chain().tween_callback(head.queue_free)
 	var tw2 := create_tween()
 	tw2.tween_interval(0.12)
-	tw2.tween_callback(func() -> void: _arrow_hit(to, color))
+	tw2.tween_callback(func() -> void:
+		_arrow_hit(to, color)
+		_hit_impact(to, color, d.normalized(), 0.85))
 
 
 func _arrow_hit(at: Vector2, color: Color) -> void:
@@ -2852,7 +3069,9 @@ func _fx_magic(from: Vector2, to: Vector2, color: Color) -> void:
 		tw.chain().tween_callback(sq.queue_free)
 	var tw2 := create_tween()
 	tw2.tween_interval(0.26)
-	tw2.tween_callback(func() -> void: _magic_burst(to, color))
+	tw2.tween_callback(func() -> void:
+		_magic_burst(to, color)
+		_hit_impact(to, color, d.normalized(), 1.0))
 
 
 func _magic_burst(at: Vector2, color: Color) -> void:
@@ -2889,7 +3108,7 @@ func _fx_claw(from: Vector2, to: Vector2, color: Color) -> void:
 	tw2.tween_interval(0.12)
 	tw2.tween_callback(func() -> void:
 		_ring(to, color, 64.0)
-		_burst(to, color, ART_SPARK, 18, 170.0, 16.0))
+		_hit_impact(to, color, d.normalized(), 0.90))
 
 
 ## 拳击：一个**快速放大**的实心圆 + 白闪 + 一条压过来的拳风 + 放射冲击。
@@ -2918,10 +3137,7 @@ func _fx_fist(from: Vector2, to: Vector2, color: Color) -> void:
 	var tw3 := create_tween()
 	tw3.tween_interval(0.07)
 	tw3.tween_callback(func() -> void:
-		_ring(to, color, 84.0)
-		_ring(to, Color(1, 1, 1, 0.85), 50.0)
-		_rays(to, color, 8, 14.0, 84.0, 9.0)
-		_burst(to, color, ART_SPARK, 24, 210.0, 18.0))
+		_hit_impact(to, color, (to - from).normalized(), 1.15))
 
 
 # ---------------------------------------------------------------- 对外：角色专属彩蛋

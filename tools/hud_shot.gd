@@ -24,8 +24,9 @@ var _clicked: Array = []
 ## 【2026-12 修正 2】敌方手牌已从右栏搬到顶栏中间，改为「从屏幕顶边探出」，
 ## 因此 HAND_RECT 与 TOP_BAR_RECT 相交是设计意图，见 _dump_layout() 里的 allow 表。
 const BOARD_RECT := Rect2(280, 58, 718, 480)      # _board_view
-const LOG_RECT := Rect2(1012, 58, 252, 268)       # _log_panel
-const HINT_RECT := Rect2(1012, 340, 252, 22)      # _hint
+## 【2026-12-12 P2-1】右栏纵向重排后实测值：战报 58..208（150 高）、提示行 234..256。
+const LOG_RECT := Rect2(1012, 58, 252, 150)       # _log_panel
+const HINT_RECT := Rect2(1012, 234, 252, 22)      # _hint
 const HAND_BAR_RECT := Rect2(0, 548, 1280, 252)   # _hand_view
 const TOP_BAR_RECT := Rect2(0, 0, 1280, 64)       # _top
 
@@ -45,7 +46,7 @@ func _initialize() -> void:
 	root.add_child(bg)
 	_layer_a.append(bg)
 	_layer_a.append(_ref_rect(BOARD_RECT, Color(0.16, 0.15, 0.13, 1.0), "board %.0f,%.0f %.0fx%.0f" % [BOARD_RECT.position.x, BOARD_RECT.position.y, BOARD_RECT.size.x, BOARD_RECT.size.y]))
-	_layer_a.append(_ref_rect(LOG_RECT, Color(0.19, 0.17, 0.15, 1.0), "log 1012,58 252x268"))
+	_layer_a.append(_ref_rect(LOG_RECT, Color(0.19, 0.17, 0.15, 1.0), "log 1012,58 252x150"))
 	_layer_a.append(_ref_rect(HAND_BAR_RECT, Color(0.13, 0.12, 0.11, 1.0), "hand 0,548 1280x252"))
 	_layer_a.append(_ref_rect(TOP_BAR_RECT, Color(0.12, 0.11, 0.10, 1.0), "topbar 0,0 1280x64"))
 

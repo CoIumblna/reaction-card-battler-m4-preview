@@ -596,6 +596,14 @@ func _check_nations(entries: Array) -> void:
 			var th := int(p.get("threshold", 0))
 			if th <= 0 or th > maxc:
 				_error(where, "payoff 阈值必须在 1~max_charge（实际 %d）" % th)
+			# 【P2-8】`clear` 是废弃字段：规则已改成「国情值不清空、每个阈值
+			# 一生只结算一次」，去重只靠 battle.gd 的 `nation_claimed`，
+			# 全代码库不再读 `clear`。留着它会让下一轮维护者以为
+			# 「阈值到了会清零」，于是按错的模型去改逻辑 —— 所以在这里报警。
+			# 只报 warning 不报 error：本轮刚把 nations.json 里的 15 处删干净，
+			# 用 warning 是为了「以后再有人加回来」能被发现，而不是卡住数据加载。
+			if p.has("clear"):
+				warnings.append("%s：payoff(threshold=%d) 里的 `clear` 已废弃：国情值不清空，由 nation_claimed 按阈值去重" % [where, th])
 			var eff = p.get("effect", {})
 			if typeof(eff) != TYPE_DICTIONARY:
 				_error(where, "payoff 缺 effect 对象")

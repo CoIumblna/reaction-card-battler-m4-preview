@@ -167,8 +167,11 @@ func _band_style(line: String, hot: bool = false) -> StyleBox:
 				sb.modulate_color = Color(1.30, 1.16, 0.86, 0.30 if not hot else 0.72)
 			else:
 				sb.modulate_color = Color(0.72, 0.70, 0.66, 0.26 if not hot else 0.50)
+			# 横向 TILE（木纹纹理可以无缝平铺），纵向必须 STRETCH ——
+			# 贴图只有 110px 高，而底带高 144px，纵向 TILE 会在 y=110 处
+			# 硬接一条重复边，视觉上就是「木纹条带中间有一道假分界线」。
 			sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-			sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+			sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
 			return sb
 
 	# 没有贴图时的兜底：原来的纯色半透明带

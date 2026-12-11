@@ -30,7 +30,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "疾风",
 					"desc": "抽 1 张牌，一个友军单位攻击力 +1。",
 					"effect": {
@@ -49,7 +48,6 @@
 				},
 				{
 					"threshold": 6,
-					"clear": true,
 					"name": "自由之风",
 					"desc": "抽 2 张牌，全体友军攻击力 +1。",
 					"effect": {
@@ -90,7 +88,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "重嶂",
 					"desc": "给一个友军 1 层重嶂（受伤 -1）。",
 					"effect": {
@@ -101,7 +98,6 @@
 				},
 				{
 					"threshold": 6,
-					"clear": true,
 					"name": "千岩不移",
 					"desc": "全体友军获得 1 层重嶂（受伤 -1）。",
 					"effect": {
@@ -134,7 +130,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "雷罚·壹",
 					"desc": "对一个敌方单位造成 1 点伤害。",
 					"effect": {
@@ -145,7 +140,6 @@
 				},
 				{
 					"threshold": 6,
-					"clear": true,
 					"name": "雷罚·贰",
 					"desc": "对全体敌方单位造成 1 点伤害。",
 					"effect": {
@@ -182,7 +176,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "顿悟",
 					"desc": "全体友军攻击力 +1。",
 					"effect": {
@@ -194,7 +187,6 @@
 				},
 				{
 					"threshold": 6,
-					"clear": true,
 					"name": "智慧之冠",
 					"desc": "抽 1 张牌，获得 1 点指挥点。",
 					"effect": {
@@ -242,7 +234,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "休庭",
 					"desc": "恢复全体友军 3 点生命。",
 					"effect": {
@@ -252,8 +243,17 @@
 					}
 				},
 				{
+					"threshold": 4,
+					"name": "有罪判决",
+					"desc": "对一个已立案的敌方单位造成 4 点伤害（无视护盾）。",
+					"effect": {
+						"kind": "verdict",
+						"value": 4,
+						"scope": "enemy_unit"
+					}
+				},
+				{
 					"threshold": 6,
-					"clear": true,
 					"name": "终审",
 					"desc": "对全体敌方单位造成 1 点伤害，恢复全体友军 2 点生命。",
 					"effect": {
@@ -297,7 +297,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "夜魂承接",
 					"desc": "一个友军单位获得 1 层夜魂（攻击 +1）。",
 					"effect": {
@@ -308,7 +307,6 @@
 				},
 				{
 					"threshold": 6,
-					"clear": true,
 					"name": "还魂诗",
 					"desc": "将一个阵亡友军以 1 点生命复活到支援阵线（按部署结算）。",
 					"effect": {
@@ -349,7 +347,6 @@
 			"payoffs": [
 				{
 					"threshold": 3,
-					"clear": true,
 					"name": "军令",
 					"desc": "一个友军单位攻击力 +1。",
 					"effect": {
@@ -361,7 +358,6 @@
 				},
 				{
 					"threshold": 6,
-					"clear": true,
 					"name": "全面动员",
 					"desc": "全体友军攻击力 +1。",
 					"effect": {

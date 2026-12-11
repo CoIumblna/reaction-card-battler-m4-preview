@@ -3,7 +3,7 @@ extends SceneTree
 
 var checks: int = 0
 var fails: int = 0
-const EXPECTED_CHECKS := 8
+const EXPECTED_CHECKS := 10
 var _scene = null
 
 func _initialize() -> void:
@@ -61,6 +61,34 @@ func _initialize() -> void:
 		var bottom: float = t.position.y + t.size.y
 		fits = bottom <= float(panel.size.y) + 0.5 and t.position.y >= 0.0
 	_ok(fits, "[5b] 说明文字在展示窗内（不溢出到棋盘）")
+
+	# [6b] 展示窗不得与右栏其它控件几何重叠（P2-1 回归）。
+	# 原 bug：展示窗 262..542 把 y340 的提示行和 y526 的制式装备行整个包在里面，
+	# 打出指令时说明文字直接压在提示行上。这条断言把「重叠」变成红。
+	var cast_r := Rect2(float(panel.position.x), float(panel.position.y),
+		float(panel.size.x), float(panel.size.y))
+	var others := {
+		"_log_panel": _scene.get("_log_panel"),
+		"_hint": _scene.get("_hint"),
+		"_counter_label": _scene.get("_counter_label"),
+		"_field_player": _scene.get("_field_player"),
+	}
+	var clash: Array = []
+	for key in others.keys():
+		var n = others[key]
+		if n == null or not (n is Control):
+			continue
+		var c := n as Control
+		# 只算显示中的控件：制式装备平时隐藏，隐藏时不算重叠。
+		if not c.visible or c.size.y <= 0.0:
+			continue
+		var r := Rect2(c.position, c.size)
+		if cast_r.intersects(r):
+			clash.append("%s%s" % [key, str(cast_r.intersection(r))])
+	_ok(clash.is_empty(), "[6b] 展示窗不与右栏其它控件重叠（%s）" % ("、".join(clash) if not clash.is_empty() else "无"))
+	# [6c] 展示窗整体必须落在手牌区上方（y<548），否则会盖住手牌。
+	_ok(cast_r.position.y + cast_r.size.y <= 548.0,
+		"[6c] 展示窗下沿在手牌区之上（%.0f <= 548）" % (cast_r.position.y + cast_r.size.y))
 
 	# [6] 走真实路径：把这张指令卡塞进敌方弃牌堆，refresh 应当自动把它竖起来
 	panel.visible = false
