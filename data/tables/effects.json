@@ -3903,10 +3903,10 @@
     {
       "id": "hc26",
       "name": "天空之傲",
-      "desc": "恢复 1 个友军 5 点生命，并使它获得重嶂 1 层。",
+      "desc": "为 1 个友军单位 +5 攻击，并使它获得重嶂 1 层。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
-      "kind": "heal",
+      "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
@@ -3917,7 +3917,8 @@
           "value": 1,
           "scope": "friendly_unit"
         }
-      ]
+      ],
+      "stat": "attack"
     },
     {
       "id": "hc27",
@@ -17047,7 +17048,7 @@
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "kind": "heal",
+      "kind": "stat_mod",
       "value": 5,
       "scope": "friendly_unit",
       "also": [
@@ -17057,7 +17058,8 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc": "为1个友军单位恢复5点生命，并为1个友军单位添加3点护盾。"
+      "desc": "为 1 个友军单位 +5 攻击，并为 1 个友军单位添加 3 点护盾。",
+      "stat": "attack"
     },
     {
       "id": "sc19",
