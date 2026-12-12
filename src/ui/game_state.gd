@@ -11,9 +11,19 @@ static var selected_deck: String = ""
 ## 本局随机种子。主菜单每次「开始战斗」都会重新取时间种子（真随机）；
 ## 测试/复现时可以直接赋值覆盖。
 static var seed_value: int = 1
+## 锁种子。正常游玩是 false（每局真随机）；自动化测试置 true 后再设 seed_value，
+## 主菜单就不会覆盖它 —— 否则「走真实入口点开始战斗」的测试每一局都不一样，
+## 同一个用例昨天绿今天红，根本没法定位。
+static var seed_locked: bool = false
+## 锁牌组。同上：测试要指定牌组时必须置 true，否则主菜单 _start() 会拿
+## 当前高亮的那个牌组（默认 index 0 = deck_01）把 selected_deck 覆盖掉 ——
+## 「我明明设了 player_deck，跑出来却是蒙德闪击」就是这么来的。
+static var deck_locked: bool = false
 
 
 static func reset() -> void:
 	selected_level = 0
 	selected_deck = ""
 	seed_value = 1
+	seed_locked = false
+	deck_locked = false

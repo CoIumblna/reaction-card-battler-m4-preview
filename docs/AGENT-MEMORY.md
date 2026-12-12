@@ -35,6 +35,54 @@
   判据：**只有「支援线→前线」的移动触发，手牌直接部署到前线不算**（§45.7 第 3 条）。
 - `tools/preflight.ps1` 的 Godot 查找原来写死「往上 4 层」，差一层 → `preflight.bat` 恒报找不到；已改成逐层向上 8 层。
 
+## 第二十轮（2026-12-12）：用户 m45482「你的牌根本没有出出去」+ 特效冷启动
+
+**详见 `docs/第二十轮-鼠标操作与特效性能.md`。** 一句话总结：那是**四个 bug 叠在一起**，
+每个都静默失败，所以看起来像一个。
+
+1. **PlayerPort 不同步真实光标** → `press/release/move_mouse` 必须先
+   `tree.root.warp_mouse(pos)` 再发事件。`hand_view._process` 与 `board_view` 松手读的是
+   `get_global_mouse_position()`（Viewport 真实光标），**`Input.parse_input_event` 不更新它**。
+   这是「拖上去但牌没出」的测试侧根因。
+2. **`board_view._pick_local()` 不查 `_hq_tiles`** → 总部「看得见点不到」，右键放总部技能
+   完全没反应（用户 m32861「有些角色技能不能释放」的**真因**）。`pick_at()` 早补了这段，
+   只有按下判定漏了。已修。
+3. **主菜单 `_start()` 无条件覆盖 seed/牌组** → 测试设的 `player_deck` 没生效，实际跑
+   `deck_01`（单位全 4~5 费），3 点能量一张出不起。已加 `GameState.seed_locked/deck_locked`。
+4. **流派技能走 A/B 按钮不是右键总部** → `nat_<nation>_a/b` 由 `_try_style()` 触发，
+   只有 `hq_<nation>` 才是右键总部。端口要按 id 前缀分流，否则 `ok=false` 死循环耗光回合。
+5. **PlayerPort 必须补 `PHASE_CAPS`**（对齐 core 的 `AI_HARD_CAPS`）：不限次时 AIBrain
+   会一直放最便宜的 1 费技能，指挥点全耗光、真牌一张出不去。
+6. **`_ui_attack` 判据放宽**：同归于尽 / 护盾全吃 / 引用失效三种正常结算原来都误判失败。
+7. **UI/core 判据漂移：指向总部的箭头永远灰**。`_scope_ok()` 无条件拒 `is_hq`，
+   但蒙德总部技能 `hq_mondstadt` 就是给自己总部加身材。已把判据交回 core：
+   `battle.gd` 的 `_hq_target_forbidden` → 公开 `hq_target_forbidden`（4 处同步），
+   `_scope_ok(scope, target, owner, effect = {})` 加第 4 参。**漂移条数现为 0**。
+8. **特效冷启动 27ms → 1.5ms**（用户 m42198）。大头是两件：
+   `CPUParticles2D` 的粒子 shader 首次编译（~27ms）和 `_nation_of_card()` 首次
+   `JSON.parse_string` 整张 cards.json（**25.7ms**，743 张）。
+   `fx_layer.warm_up()` 一次性做掉：缓存三张贴图 + 屏幕内几乎不可见的预热粒子 ×3
+   （**必须真的画一帧：屏幕外或 alpha=0 都不编译 shader**）+ 触发一次国家表解析。
+
+### 本轮新增的三个坑（务必记住）
+1. **`root.get_texture().get_image()` 是上一帧已渲染的画面**。同一个 `_process` 里
+   「先移动鼠标再截图」抓到的是移动之前的旧帧。**截图必须晚一帧**，否则 vision 会
+   把红箭头误判成灰色（本轮踩过，连错两次）。
+2. **`fx_layer` 基线 `get_child_count()` 恒为 10**（常驻伤害预览池：4 ColorRect + Label +
+   4 Polygon2D + 粒子）。「节点数变大」判「有没有播演出」**两头都错**：基线不为 0、短特效
+   会在两次采样之间收完。必须用累计计数器 `emit_count`（在 `_host()` 里 +1，
+   排除 `PREVIEW_META` 与 `WARM_META`）。
+3. **`hand_view` 拖拽是轮询式的**：位移必须 > `DRAG_THRESHOLD(10px)` 且再过一帧才会
+   emit `card_drag_started`。探针里「按下后只挪 6,6（=8.49px）」永远起不来，
+   会误判成「箭头没激活」。
+
+### 新的验收口径
+- **`tools/arrow_state_check.gd`（9/9）**：指向型指令箭头必须「起点在卡下沿 / 非法处灰 /
+  合法处红 / **UI 判据与 core 的 `legal_targets` 漂移 0 条**」。这是防「判据两处各写一份」
+  的专用门禁。
+- **`tools/ai_plays_via_port.gd`（12/12）**：AIBrain 只做决策，落地全部走真实鼠标；
+  `_fx["play"]` 用 `fx_emitted()` 判而不是 `fx_count()`。
+
 ## 第十八轮进行中（2026-12-12）：用户报「动画和特效都没做好」的收口
 
 用户 m40050 原话：「你的动画和特效都没有做好，检查你的移动攻击部署指令的动画，会有问题。

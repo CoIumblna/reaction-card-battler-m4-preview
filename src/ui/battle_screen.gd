@@ -581,6 +581,10 @@ func _build() -> void:
 	_fx_layer.call("set_enabled", bool(fx.call("is_enabled")))
 	add_child(_fx_layer)
 	_fx_layer.visible = true
+	# 【提前预制资源】三张粒子图 + 径向渐变是整套演出里唯一会走 load() 的东西。
+	# 不预热的话，全场第一次攻击要额外吃 31~35ms（开打瞬间卡一下），
+	# 预热后那一下被摊到进场阶段，玩家感知不到。见 fx_layer.warm_up() 的说明。
+	_fx_layer.call("warm_up")
 
 	# ---- 牌堆查看器（点顶栏「牌库 N」/「弃牌 N」打开）
 	_pile = load("res://src/ui/pile_view.gd").new()
@@ -868,7 +872,20 @@ func _update_result(sheet: Dictionary) -> void:
 	_result_box.add_theme_stylebox_override("panel", sb)
 	_result_box.position = Vector2(400, 280)
 	_result_box.custom_minimum_size = Vector2(480, 200)
+	_result_box.pivot_offset = Vector2(240, 100)
+	_result_box.scale = Vector2(0.86, 0.86)
+	var btw := create_tween()
+	btw.tween_property(_result_box, "scale", Vector2.ONE, 0.30)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_result_layer.add_child(_result_box)
+	# 【结算也要有出场】原来面板是「下一帧就整个怼在屏幕上」，和别的演出完全脱节：
+	# 玩家刚打赢，画面先静一帧再突然黑掉一半。这里给整层一个淡入 + 给面板一个
+	# 从 0.86 倍弹到 1.0 的缩放（BACK/EASE_OUT，和手牌、展示窗同一套手感）。
+	_result_layer.modulate = Color(1, 1, 1, 0.0)
+	var rtw := create_tween()
+	rtw.set_parallel(true)
+	rtw.tween_property(_result_layer, "modulate:a", 1.0, 0.26)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 18)
@@ -1635,7 +1652,7 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			var e := battle.effect_engine.get_effect(_drag_card.effect)
 			var sc := str(e.get("scope", ""))
 			if sc in ["enemy_unit", "friendly_unit", "ally_unit"]:
-				return _scope_ok(sc, tu, "player")
+				return _scope_ok(sc, tu, "player", e)
 			return true
 		# 老式指令卡（没有 effect）：draw / energy 不需要目标，拖到哪儿都合法；
 		# damage / shield / heal / buff 必须拖到单位上。
@@ -1659,15 +1676,29 @@ func _drag_valid(global_pos: Vector2) -> bool:
 		var sc2 := str(e2.get("scope", ""))
 		if not (sc2 in ["enemy_unit", "friendly_unit", "ally_unit"]):
 			return true      # 不需要目标的技能：拖出去松手就放
-		return _scope_ok(sc2, tu, "player")
+		return _scope_ok(sc2, tu, "player", e2)
 
 	return false
 
 
 ## scope 与目标的匹配（enemy_unit / friendly_unit / ally_unit 三种要指人）。
-func _scope_ok(scope: String, target: Unit, owner: String) -> bool:
-	if target == null or target.hp <= 0 or target.is_hq:
+##
+## 【总部能不能当目标，必须问 core，不能一刀切】
+## 旧版这里无条件 `target.is_hq → false`，于是**指向总部的箭头永远是灰的**，
+## 但 core 的 `legal_targets()` 会把总部一并返回 —— 两边判据漂移。
+## 实际情况分两种，只有 core 分得清：
+##   · 合法：蒙德总部「千风万福」(hq_mondstadt) 就是给自己总部加身材，
+##     kind=stat_mod / scope=friendly_unit / 目标 = 己方总部；
+##   · 非法：`_kind_is_hq_unsafe()` 那三个位移类（bounce / recall / push_back）
+##     会把总部从棋盘上摘掉 → 死局（core 有专门注释）。
+## 所以这里把判据交回 core（`hq_target_forbidden`），**单一真源仍在 core**。
+## effect 为空（老式指令卡 / 无 effect 字段）时按宽松处理：那种卡没有 kind，
+## core 侧也不会拿它去位移总部，拦下来只会造成「灰箭头但 core 认合法」。
+func _scope_ok(scope: String, target: Unit, owner: String, effect: Dictionary = {}) -> bool:
+	if target == null or target.hp <= 0:
 		return false
+	if target.is_hq:
+		return not bool(battle.call("hq_target_forbidden", effect, target))
 	if scope == "enemy_unit":
 		return target.owner != owner
 	return target.owner == owner
@@ -1879,7 +1910,7 @@ func _drag_valid_for(kind: String, u: Unit, eid: String, global_pos: Vector2) ->
 		if not (sc in ["enemy_unit", "friendly_unit", "ally_unit"]):
 			var sk := _hq_skill_of(u) if u.is_hq else _skill_of(u)
 			return not sk.is_empty() and bool(sk.get("ready", false))
-		return _scope_ok(sc, tu, u.owner)
+		return _scope_ok(sc, tu, u.owner, e)
 	return false
 
 
@@ -2316,6 +2347,12 @@ func _attack(a: Unit, t: Unit) -> void:
 		_fx_layer.call("attack_style", _to_fx(from), _to_fx(to), style, col, caster)
 		var dir: Vector2 = to - from
 		_fx_layer.call("attack_signature", _to_fx(to), dir, caster, col)
+		# 【音效也跟着「怎么打」分家】
+		# 原来所有攻击都只播 damage（= 挨打的声音），玩家听到的永远是「被打」，
+		# 听不出是谁在用什么打。刀刃类用 attack_slash（清脆划切），
+		# 钝器/炮弹/法术/突刺用 attack_hit（闷重命中）。两个 wav 早就躺在
+		# assets/audio 里，却一直没有调用点 —— 这就是它们「存在但没声音」的原因。
+		AudioBus.instance().play("attack_slash" if style == "slash" else "attack_hit")
 
 
 ## 这个单位攻击时该用哪种形态。判定优先级：角色专属 > 兵种。
@@ -2378,6 +2415,8 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 	var ash: Dictionary = after.get("shield", {})
 	var batk: Dictionary = before.get("attack", {})
 	var aatk: Dictionary = after.get("attack", {})
+	var baura: Dictionary = before.get("aura", {})
+	var aaura: Dictionary = after.get("aura", {})
 
 	# ---- 按「单位身份」对账，不按格子下标。
 	# 战线现在是居中排布、没有固定格子，用坐落下标取坐标会把数字飘到错的地方。
@@ -2425,6 +2464,24 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 		var datk: int = int(aatk.get(au, batk.get(au, 0))) - int(batk.get(au, 0))
 		if datk != 0:
 			_fx_layer.call("stat_change", pos, datk)
+		# ---- 元素附着：新出现了一层附着 → 该元素色的「吸附脉冲」+ 一圈元素碎屑。
+		# 【为什么需要】附着是纯状态变化，血量/护盾/攻击都不动，前面所有对账分支
+		# 全都命中不了 —— 之前玩家打完一张挂元素的牌，场上单位毫无反应，
+		# 只有卡面下方凭空多出一个小图标（用户 m34445「元素机制看不出发生什么」）。
+		# 同一回合叠第二层同元素（量增加但元素集合不变）不重播，避免刷屏；
+		# 真正的「反应」由下面独立的分支播（reaction 名 + 爆炸）。
+		var prev_els: Array = baura.get(au, [])
+		for el in (aaura.get(au, []) as Array):
+			if prev_els.has(el):
+				continue
+			var ec: Color = UiTheme.element_color(str(el))
+			_fx_layer.call("attach", pos, ec)
+			# 元素碎屑（fx_layer.element_burst）顺手有了真实调用点：
+			# 附着那一下要「有东西飞出来」，单一个光环读起来太素。
+			_fx_layer.call("element_burst", pos, str(el), 8)
+		if not (aaura.get(au, []) as Array).is_empty() \
+			and (baura.get(au, []) as Array).is_empty():
+			AudioBus.instance().play("shield")
 
 	# ---- 阵亡：旧快照里有、新快照里没有
 	for bu in before_units:
@@ -2433,6 +2490,23 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 		var p2: Vector2 = _unit_fx_pos(bu, before)
 		_fx_layer.call("death", p2)
 		AudioBus.instance().play("death")
+
+	# ---- 抽牌：手牌张数变多 → 从牌库位置飞一张卡到手牌区。
+	# 放在「反应」之前，因为下面 new_lines 为空时会 return，抽牌不该被那条早退吃掉。
+	var bhand: int = int(before.get("hand_n", -1))
+	var ahand: int = int(after.get("hand_n", -1))
+	if bhand >= 0 and ahand > bhand:
+		var got := ahand - bhand
+		var from_p := Vector2(1150, 44)
+		if _deck_label != null and is_instance_valid(_deck_label):
+			from_p = _deck_label.global_position + _deck_label.size * 0.5
+		var to_p := Vector2(640, HAND_Y + 70.0)
+		# 一次抽多张就横着摊开几个落点，避免所有卡影叠在同一个像素上。
+		for k in range(mini(got, 5)):
+			var off := float(k) * 54.0 - float(mini(got, 5) - 1) * 27.0
+			_fx_layer.call("card_draw", _to_fx(from_p),
+				_to_fx(to_p + Vector2(off, 0)), UiTheme.ACCENT)
+		AudioBus.instance().play("card_play")
 
 	# ---- 反应：日志增量里找 reaction 名字（名字来自数据表，不写死）
 	var new_lines: Array = []
@@ -2469,6 +2543,7 @@ func _fx_state() -> Dictionary:
 	var hp: Dictionary = {}
 	var sh: Dictionary = {}
 	var atk: Dictionary = {}
+	var aura: Dictionary = {}
 	var lines: Dictionary = sheet.get("lines", {})
 	for line in lines.keys():
 		var arr: Array = lines[line]
@@ -2476,6 +2551,14 @@ func _fx_state() -> Dictionary:
 			if x is Unit:
 				hp[x] = int((x as Unit).hp)
 				sh[x] = int((x as Unit).shield)
+				# 元素附着也进快照：附着是「新加了一层元素」这种状态变化，
+				# 和血量/护盾无关，光靠数值对账抓不到 —— 不抄它附着就完全没有演出。
+				var els: Array = []
+				for a in (x as Unit).auras:
+					var el := str(a.get("element", ""))
+					if el != "" and el != "none":
+						els.append(el)
+				aura[x] = els
 				# KARDS：攻击力变化也要飘字（buff 绿 / debuff 红）。
 				# 必须用 stat_of 的实际值，不能用 u.attack —— 否则卡面写着的数
 				# 和飘出来的差值不是同一个坐标系（用户报的「攻击力显示和实际不符」）。
@@ -2485,6 +2568,11 @@ func _fx_state() -> Dictionary:
 		"hp": hp,
 		"shield": sh,
 		"attack": atk,
+		"aura": aura,
+		# 【抽牌动画需要】手牌张数也抄进快照：两张快照一比就知道「这一批多抽了几张」。
+		# 单位/血量对账抓不到「手牌变化」，所以之前抽牌完全没有演出 ——
+		# 玩家看到的就是「牌库数字跳了一下，手里凭空多一张牌」。
+		"hand_n": (sheet.get("hand", []) as Array).size(),
 		"log_lines": (sheet.get("log_lines", []) as Array).duplicate(),
 		# 整份 sheet 也带上：_animate 需要 order 表来算「单位将会出现在哪」
 		# （unit_center_sheet 不依赖 board_view 是否已 refresh）。

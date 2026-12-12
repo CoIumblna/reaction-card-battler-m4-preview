@@ -49,6 +49,8 @@ const NUM_FONT_BIG := 40        # 大伤害飘字字号
 # 【r20 换贴图】原来用 Godot demo 的 spark_particle2.png —— 它是 16x16 的**十字形**，
 # 放大到屏幕上就是一个白方块。vision 复核原话：「更像是一个方形的白块，而不是圆形的光点」。
 # 现在用自己生成的 64x64 径向柔光（白色，靠 _burst 的 color 染色）。
+## 预热粒子的标记（warm_up 造的那三颗）。
+const WARM_META := "fx_warm"
 const ART_SPARK := "res://assets/fx/spark_soft.png"
 const ART_FIRE := "res://assets/fx/fire_particle.png"
 const ART_SMOKE := "res://assets/fx/smoke_particle.png"
@@ -101,6 +103,78 @@ func _fit_size() -> void:
 	size = want
 
 
+## 粒子贴图缓存：路径 → Texture2D。**只有 3 张图，全局只该 load 一次**。
+##
+## 【为什么必须缓存】第一次播攻击特效时 `load(ART_FIRE)` 会真读盘 + 导入，
+## 实测冷启动那一下 `attack_style` 要 31~35ms（用户体感就是「开打瞬间卡一下」），
+## 而热态中位数只有 2.1ms。三张图都是常量路径、永不改变，缓存后冷启动成本一次性摊掉。
+static var _particle_tex_cache: Dictionary = {}
+
+
+## 取粒子贴图（带缓存）。路径不存在 / 类型不对 → 返回 null，调用方自己退回纯色方块。
+func _particle_tex(path: String) -> Texture2D:
+	if _particle_tex_cache.has(path):
+		var hit = _particle_tex_cache[path]
+		return hit if hit is Texture2D else null
+	if not ResourceLoader.exists(path):
+		_particle_tex_cache[path] = null
+		return null
+	var res := load(path)
+	if res is Texture2D:
+		_particle_tex_cache[path] = res
+		return res
+	_particle_tex_cache[path] = null
+	return null
+
+
+## 预热：把三张粒子图 + 径向渐变一次性备好，并把粒子的着色器先编译一次。
+##
+## 【用户要求 m42198「特效很卡，能不能提前预制好然后选择时机播放」】
+## 实测冷启动那 27~40ms 里，**贴图 load 只占很小一部分**，大头是
+## CPUParticles2D 第一次被渲染时引擎要编译它的粒子 canvas shader。
+## 只缓存贴图的话，第一次攻击依然要 27ms（探针 A 组实测）；
+## 在屏幕外先造一颗「活过两帧」的粒子把 shader 编译掉之后，
+## 同样的第一次 attack_style 掉到 0.5ms（探针 B 组实测）。
+## 所以这里不只是缓存资源，还要真的把一颗粒子跑起来 —— 这是唯一能触发编译的办法。
+##
+## 至于演出节点本身必须每次新建（Tween/位置/颜色都不同，池化反而要管一堆状态），
+## 这里只预热资源与 shader，不预造节点。战斗场景 `_ready` 里调一次即可。
+func warm_up() -> void:
+	_particle_tex(ART_SPARK)
+	_particle_tex(ART_FIRE)
+	_particle_tex(ART_SMOKE)
+	_glow_texture()
+	_glow_material()
+	# 【真正的大头在这里】`attack_style` 末尾要查「这张卡是哪个国家」，
+	# 首次查询会把整张 cards.json（743 张、上百 KB）用 JSON.parse_string 全量解析一遍 ——
+	# 实测 **25.7ms**，占冷启动 27ms 的绝大部分（贴图 load 和粒子编译都只是零头）。
+	# 解析结果有缓存（`_nation_of` 字典 + `_nation_tbl_loaded` 标志），所以这里触发一次即可。
+	_nation_of_card("")
+	# 【离屏编译】三颗一次性的粒子，全部挪到屏幕外、alpha 0、只活 1 帧。
+	# 必须真的 add_child 并让引擎渲染一帧，否则 shader 不会编译（只 new 不出来）。
+	for path in [ART_SPARK, ART_FIRE, ART_SMOKE]:
+		var p := CPUParticles2D.new()
+		# 【必须真的画一帧】粒子 shader 是在**第一次实际绘制**时编译的：
+		#  · 放在屏幕外（-4000,-4000）→ 被视口裁掉，不绘制，白预热；
+		#  · modulate.a = 0 → 整项被丢弃，也不绘制；
+		# 两者都会让「预热」变成空操作（实测 A 组仍然 27ms）。
+		# 所以放在屏幕内、缩到几乎看不见、alpha 给一个极小的非零值 ——
+		# 这才是真的走一遍绘制管线，同时玩家肉眼绝对看不出来。
+		p.position = Vector2(640.0, 400.0)
+		p.scale = Vector2(0.02, 0.02)
+		p.modulate = Color(1, 1, 1, 0.004)
+		p.amount = 1
+		p.lifetime = 0.05
+		p.one_shot = false
+		p.emitting = true
+		p.texture = _particle_tex(path)
+		# 打标记：预热粒子不是「演出」，不能让 emit_count 在开场被凭空 +3，
+		# 也不能让验收脚本的「演出层收干净」在头 0.12 秒里数到残留。
+		p.set_meta(WARM_META, true)
+		_host(p)
+		_free_after(p, 0.12)
+
+
 func set_enabled(on: bool) -> void:
 	_enabled = on
 	if not on:
@@ -139,11 +213,21 @@ func is_enabled() -> bool:
 ## （order_fx / _order_nation_* 的签名一个都不能动）。
 var _stage: Node2D = null
 
+## 累计发射过的演出节点数（只增不减）。给测试/取证用：
+## 「这个动作到底播了演出没有」唯一可靠的判据，见 _host() 的说明。
+var emit_count: int = 0
+
 
 ## 把演出节点挂到「当前舞台」。所有造节点的工具函数都走这里，
 ## 于是 _stage 一设，整组形状就整体缩放、整体压暗（靠舞台的 scale/modulate 继承，
 ## 子节点自己的 alpha 不用动，也就不会和各家形状里已有的透明度打架）。
 func _host(node: Node) -> void:
+	# 【唯一的发射计数点】演出测试不能靠 get_child_count() 判断「有没有播动画」：
+	# 这一层常驻着伤害预览池（4 色块 + 数字 + 4 多边形 + 粒子 ≈ 10 个节点），
+	# 基线恒 >0，而短特效（<0.2s）可能在两次采样之间就收完了 → 一律漏判。
+	# 数「真正挂上去的演出节点」才是可靠口径；预览徽标不算演出，排除掉。
+	if not node.has_meta(PREVIEW_META) and not node.has_meta(WARM_META):
+		emit_count += 1
 	# 舞台有可能已经先被释放（clear_all_fx / 场景切换），而 _stage 还留着旧指针。
 	# 往已释放的节点上 add_child 会抛 "previously freed instance"，
 	# 所以挂之前先验一次；失效就退回本层，宁可少一层缩放也不能整条演出炸掉。
@@ -370,10 +454,7 @@ func _burst(pos: Vector2, color: Color, tex_path: String, count: int = 28,
 	if not _enabled:
 		return
 	var p := CPUParticles2D.new()
-	if ResourceLoader.exists(tex_path):
-		var res := load(tex_path)
-		if res is Texture2D:
-			p.texture = res
+	p.texture = _particle_tex(tex_path)
 	if p.texture == null:
 		# 没素材时退回一个纯色小方块，效果差一点但不会崩
 		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
@@ -1687,10 +1768,7 @@ func _deploy_natlan(at: Vector2, color: Color) -> void:
 		tw.chain().tween_callback(tongue.queue_free)
 	# 层3：火星 — 明确「向上」的速度场（重力为负，不往下掉）
 	var p := CPUParticles2D.new()
-	if ResourceLoader.exists(ART_FIRE):
-		var res := load(ART_FIRE)
-		if res is Texture2D:
-			p.texture = res
+	p.texture = _particle_tex(ART_FIRE)
 	p.position = at
 	p.amount = 34
 	p.lifetime = 0.80
@@ -4357,10 +4435,7 @@ func _order_nation_natlan(r: Rect2, _color: Color) -> void:
 		tw.chain().tween_callback(tongue.queue_free)
 	# 层3：火星 —— 负重力，只往上不落
 	var p := CPUParticles2D.new()
-	if ResourceLoader.exists(ART_FIRE):
-		var res := load(ART_FIRE)
-		if res is Texture2D:
-			p.texture = res
+	p.texture = _particle_tex(ART_FIRE)
 	p.position = Vector2(r.position.x + r.size.x * 0.5, base_y)
 	p.amount = 40
 	p.lifetime = 0.82

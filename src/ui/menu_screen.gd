@@ -256,12 +256,17 @@ func _pick_level(i: int) -> void:
 func _start() -> void:
 	var decks: Array = _menu.call("deck_entries")
 	var entries: Array = _menu.call("level_entries")
-	if _deck_index >= 0 and _deck_index < decks.size():
+	# deck_locked：测试要从「真实入口」进但指定牌组时必须锁住，
+	# 否则这里会用当前高亮的 deck_01 覆盖掉调用方设好的路径。
+	if not GameState.deck_locked and _deck_index >= 0 and _deck_index < decks.size():
 		GameState.selected_deck = str((decks[_deck_index] as Dictionary).get("path", ""))
 	if _level_index >= 0 and _level_index < entries.size():
 		GameState.selected_level = int(_level_index)
-	# 【真随机】每局用系统时间做种子。测试里要复现的话走 GameState.seed_value 的显式覆盖。
-	GameState.seed_value = int(Time.get_unix_time_from_system() * 1000.0) % 1000000007
+	# 【真随机】每局用系统时间做种子。测试里要复现的话走 GameState.seed_value 的显式覆盖
+	# （并且必须同时把 GameState.seed_locked 置 true，否则这一行会把你设的种子冲掉 ——
+	# 自动化测试走「真实点开始战斗」这条路时，不做这一步每一局都不同）。
+	if not GameState.seed_locked:
+		GameState.seed_value = int(Time.get_unix_time_from_system() * 1000.0) % 1000000007
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 

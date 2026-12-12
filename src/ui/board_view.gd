@@ -607,6 +607,16 @@ func _pick_local(line: String, local: Vector2) -> Unit:
 		if Rect2(t.position, t.size).has_point(local):
 			var u = t.get("unit")
 			return u if u is Unit else null
+	# 【总部必须单独查一次】HQ 已经从单位池里拆出来了（_hq_tiles 独立持有），
+	# 只查 _tiles 的话，鼠标**按下**在总部上永远命中不到 ——
+	# pick_at() 早就补了这一段（所以拖拽/落点能认总部），但按下的命中判定漏了，
+	# 结果就是：右键点总部放招牌技能完全没反应（用户报的「有些角色技能不能释放」），
+	# 左键点总部也选不中、看不到总部详情。
+	var ht = _hq_tiles.get(line, null)
+	if ht != null and is_instance_valid(ht) and (ht as Control).visible:
+		if Rect2((ht as Control).position, (ht as Control).size).has_point(local):
+			var hu = (ht as Control).get("unit")
+			return hu if hu is Unit else null
 	return null
 
 

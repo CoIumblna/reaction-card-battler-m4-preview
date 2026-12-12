@@ -1718,7 +1718,7 @@ func _kind_is_hq_unsafe(kind: String) -> bool:
 ## 真正会摘掉总部的只有「位移三兄弟」bounce / recall / push_back，
 ## 所以判据收敛为：**kind 属于 HQ_UNSAFE_KINDS 且目标是总部 → 拒**。
 ## 这仍然是「一处定义」的单一真源，只是比按 scope 一刀切更精确。
-func _hq_target_forbidden(e: Dictionary, target: Unit) -> bool:
+func hq_target_forbidden(e: Dictionary, target: Unit) -> bool:
 	if target == null or not target.is_hq:
 		return false
 	return _kind_is_hq_unsafe(str(e.get("kind", "")))
@@ -1882,7 +1882,7 @@ func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> boo
 	# `board.remove(hq)` 把 slots["player_support"][0] 摘掉：之后 _hq_dead() 拿到 null
 	# → is_over() 永远 false、总部技能全被拒、outcome() 永远 RUNNING，而总部血量仍显示 20。
 	# 这是**静默死局**：界面看起来一切正常，但这一局再也不可能结束。
-	if _hq_target_forbidden(e, target):
+	if hq_target_forbidden(e, target):
 		return false
 	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
 		if target == null or target.hp <= 0:
@@ -1930,9 +1930,9 @@ func use_unit_active(unit: Unit, effect_id: String, target: Unit = null) -> bool
 	# 目标需求按 scope 判（enemy_unit / friendly_unit / ally_unit 都要指人）
 	var scope := str(e.get("scope", ""))
 	var extra := {}
-	# 【bug 修复 · 第一道保险之二】与 use_hq_active **共用同一个 _hq_target_forbidden()**。
+	# 【bug 修复 · 第一道保险之二】与 use_hq_active **共用同一个 hq_target_forbidden()**。
 	# 触发点不止「玩家主动指总部」——自动选靶、追加效果、指令卡都会走到这里。
-	if _hq_target_forbidden(e, target):
+	if hq_target_forbidden(e, target):
 		return false
 	if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
 		if target == null or target.hp <= 0:
