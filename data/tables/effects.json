@@ -21846,7 +21846,7 @@
     {
       "id": "res_mondstadt_1_eff",
       "name": "自由之舞",
-      "desc": "抽 2 张牌，并让一个友军重新蓄势。",
+      "desc": "抽 2 张牌，使 1 个友军单位重新蓄势（可再行动一次）并攻击力 +1。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -21860,19 +21860,25 @@
           "kind": "reset_action",
           "scope": "friendly_unit",
           "value": 1
+        },
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
     {
       "id": "res_mondstadt_2_eff",
       "name": "风卷残云",
-      "desc": "抽 3 张牌，全体友军攻击力 +2 持续 2 回合。",
+      "desc": "抽 2 张牌；全体友军攻击力 +2（持续 2 回合），并对 1 个敌方单位造成 2 点风元素伤害（若在前线则逼回支援阵线）。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "order": true,
-      "value": 3,
+      "value": 2,
       "element": "wind",
       "src": "本项目（研发衍生）",
       "also": [
@@ -21882,13 +21888,19 @@
           "value": 2,
           "scope": "all_friendly",
           "duration": 2
+        },
+        {
+          "kind": "push_back",
+          "value": 2,
+          "scope": "enemy_unit",
+          "element": "wind"
         }
       ]
     },
     {
       "id": "res_mondstadt_3a_eff",
       "name": "自由之风",
-      "desc": "全体友军攻击力 +3、防御力 +2（永久）。",
+      "desc": "全体友军攻击力 +3、防御力 +2（永久），并使其重新蓄势（可再行动一次）。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
@@ -21898,7 +21910,14 @@
       "element": "wind",
       "src": "本项目（研发衍生）",
       "value_defense": 2,
-      "stat": "attack"
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "scope": "all_friendly",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "res_liyue_1_eff",
@@ -21948,7 +21967,7 @@
     {
       "id": "res_liyue_3a_eff",
       "name": "天星",
-      "desc": "对所有敌方单位造成 8 点岩元素伤害。",
+      "desc": "对所有敌方单位造成 8 点岩元素伤害，并使我方全体单位获得 2 点护盾。",
       "trigger": "on_deploy",
       "scope": "all_enemy",
       "kind": "damage",
@@ -21956,7 +21975,14 @@
       "order": true,
       "value": 8,
       "element": "geo",
-      "src": "本项目（研发衍生）"
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "res_inazuma_1_eff",
@@ -22001,7 +22027,7 @@
     {
       "id": "res_inazuma_3a_eff",
       "name": "无想的一刀",
-      "desc": "对一个敌方单位造成 16 点雷元素伤害（无视护盾）。",
+      "desc": "对一个敌方单位造成 16 点雷元素伤害（无视护盾），并封印它 1 回合。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -22010,12 +22036,19 @@
       "value": 16,
       "element": "lightning",
       "src": "本项目（研发衍生）",
-      "pierce": true
+      "pierce": true,
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "res_sumeru_1_eff",
       "name": "智慧的馈赠",
-      "desc": "抽 2 张牌，本回合指令卡费用 -1。",
+      "desc": "抽 3 张牌；本回合指令卡费用 -1，且下次虚空调取必出稀有。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -22062,7 +22095,7 @@
     {
       "id": "res_sumeru_3a_eff",
       "name": "梦境轮回",
-      "desc": "召唤 2 个 4/4 的「虚空造物」。",
+      "desc": "召唤 2 个 4/4 的「虚空造物」，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -22077,7 +22110,14 @@
         "name": "虚空造物",
         "hp": 4,
         "attack": 4
-      }
+      },
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "res_fontaine_1_eff",
@@ -22115,7 +22155,7 @@
     {
       "id": "res_fontaine_3a_eff",
       "name": "潮水审判",
-      "desc": "对所有敌方单位造成 9 点水元素伤害。",
+      "desc": "对所有敌方单位造成 9 点水元素伤害，并为所有敌方单位立案。",
       "trigger": "on_deploy",
       "scope": "all_enemy",
       "kind": "damage",
@@ -22123,7 +22163,14 @@
       "order": true,
       "value": 9,
       "element": "water",
-      "src": "本项目（研发衍生）"
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "mark",
+          "value": 1,
+          "scope": "all_enemy"
+        }
+      ]
     },
     {
       "id": "res_natlan_1_eff",
@@ -22170,7 +22217,7 @@
     {
       "id": "res_natlan_3a_eff",
       "name": "焚天之怒",
-      "desc": "对所有敌方单位造成 10 点火元素伤害。",
+      "desc": "对所有敌方单位造成 10 点火元素伤害，并使全体友军攻击力 +1。",
       "trigger": "on_deploy",
       "scope": "all_enemy",
       "kind": "damage",
@@ -22178,7 +22225,15 @@
       "order": true,
       "value": 10,
       "element": "fire",
-      "src": "本项目（研发衍生）"
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "res_snezhnaya_1_eff",
@@ -22289,6 +22344,258 @@
       "kind": "reduce_damage",
       "value": 1,
       "implemented": true
+    },
+    {
+      "id": "res_mondstadt_3b_0",
+      "name": "自由誓约",
+      "desc": "全体友军攻击力 +2，并重新蓄势（可再行动一次）。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "stat": "attack",
+      "value": 2,
+      "also": [
+        {
+          "kind": "reset_action",
+          "scope": "all_friendly",
+          "value": 1
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_mondstadt_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "wind"
+    },
+    {
+      "id": "res_mondstadt_3b_1",
+      "name": "不羁之风",
+      "desc": "该单位在前线时，全体友军攻击力 +1。",
+      "trigger": "passive",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "stat": "attack",
+      "value": 1,
+      "condition": "self_in_front",
+      "implemented": true,
+      "unique": true,
+      "owner": "res_mondstadt_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "wind"
+    },
+    {
+      "id": "res_liyue_3b_0",
+      "name": "千岩壁垒",
+      "desc": "为全体友军添加 4 点护盾，并获得重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "value": 4,
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_liyue_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "geo"
+    },
+    {
+      "id": "res_liyue_3b_1",
+      "name": "千岩不移",
+      "desc": "我方回合开始时，为全体友军添加 2 点护盾。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "value": 2,
+      "implemented": true,
+      "unique": true,
+      "owner": "res_liyue_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "geo"
+    },
+    {
+      "id": "res_inazuma_3b_0",
+      "name": "雷羽斩",
+      "desc": "对 1 个敌方单位造成 4 点雷元素伤害并封印 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "value": 4,
+      "element": "lightning",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_inazuma_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）"
+    },
+    {
+      "id": "res_inazuma_3b_1",
+      "name": "雷罚",
+      "desc": "攻击后，对敌方总部造成 2 点雷元素伤害。",
+      "trigger": "on_attack",
+      "scope": "enemy_hq",
+      "kind": "damage",
+      "value": 2,
+      "element": "lightning",
+      "implemented": true,
+      "unique": true,
+      "owner": "res_inazuma_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）"
+    },
+    {
+      "id": "res_sumeru_3b_0",
+      "name": "虚识流转",
+      "desc": "抽 2 张牌，并令全体友军附着草元素。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "value": 2,
+      "also": [
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_sumeru_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "dendro"
+    },
+    {
+      "id": "res_sumeru_3b_1",
+      "name": "智慧之环",
+      "desc": "我方回合开始时，抽 1 张牌。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "draw",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "res_sumeru_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "dendro"
+    },
+    {
+      "id": "res_fontaine_3b_0",
+      "name": "谕示立案",
+      "desc": "为一个敌方单位立案，并对其造成 4 点水元素伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "mark",
+      "value": 1,
+      "also": [
+        {
+          "kind": "verdict",
+          "value": 4,
+          "scope": "enemy_unit"
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_fontaine_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "water"
+    },
+    {
+      "id": "res_fontaine_3b_1",
+      "name": "终审",
+      "desc": "我方回合开始时，对一个已立案的敌方单位造成 3 点水元素伤害（无视护盾）。",
+      "trigger": "turn_start",
+      "scope": "enemy_unit",
+      "kind": "verdict",
+      "value": 3,
+      "implemented": true,
+      "unique": true,
+      "owner": "res_fontaine_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "water"
+    },
+    {
+      "id": "res_natlan_3b_0",
+      "name": "魂火加身",
+      "desc": "获得 2 层夜魂，全体友军攻击力 +2。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "nightsoul",
+      "value": 2,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 2,
+          "scope": "all_friendly"
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_natlan_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "fire"
+    },
+    {
+      "id": "res_natlan_3b_1",
+      "name": "焚灭",
+      "desc": "攻击后，对所有敌方单位造成 2 点火元素伤害。",
+      "trigger": "on_attack",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "value": 2,
+      "element": "fire",
+      "implemented": true,
+      "unique": true,
+      "owner": "res_natlan_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）"
+    },
+    {
+      "id": "res_snezhnaya_3b_0",
+      "name": "全面动员",
+      "desc": "全体友军攻击力 +2、防御力 +2，并获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "stat": "attack",
+      "value": 2,
+      "value_defense": 2,
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "all_friendly"
+        }
+      ],
+      "implemented": true,
+      "unique": true,
+      "owner": "res_snezhnaya_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "ice"
+    },
+    {
+      "id": "res_snezhnaya_3b_1",
+      "name": "凛冬威压",
+      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "suppress",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "res_snezhnaya_3b",
+      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "element": "ice"
     }
   ]
 }

@@ -337,3 +337,21 @@
 - 改了 `data/tables/cards.json`（仅 7 个 name）、`docs/第二十二轮-研发牌插画提示词.md`（7 行名字+提示词改为通用守卫，并加更正说明）、重新生成 `assets/cards/res_*_3b.png`（GLM cogview-3-flash，裁底部 64px）、
   `assets/cards_full/res_*_3b.webp`、`assets/mini/res_*_3b.webp`、`docs/卡牌归类.md`（gen_card_index.py）。`--import` 后 validate 0/0。
 - 3a 指令（`res_liyue_3a` 天星 / `res_inazuma_3a` 无想的一刀 等）**未改**（是借用的角色招式名而非角色卡）——已向用户告知可改。
+### 第二十二轮补记 2（2026-12-20）：研发家族效果重做（终极兵器去白板 + 七国特色）
+
+- 用户（m50557）「终极兵器不要是纯白板护卫」+（m50591）「每个研发特效都要复合国家特色和剧情，包括衍生指令卡」。
+- **7 张 `res_*_3b` 从白板 → 2 条专属技能 + 1 条国家词条**（6 费/身材不变）：
+  - 蒙德 守誓骑士（+blitz）自由誓约 on_deploy：全体友军 +2 攻 + 重新蓄势；不羁之风 passive（condition self_in_front）：前线时全体友军 +1 攻。
+  - 璃月 磐岳重卫（+entrench_kw）千岩壁垒：全体友军 +4 护盾 + 重嶂 1 层；千岩不移 turn_start：全体友军 +2 护盾。
+  - 稻妻 雷羽武士（+blitz）雷羽斩：1 敌 4 雷伤 + 封印 1 回合（enemy_unit → 指向性部署）；雷罚 on_attack：敌方总部 2 雷伤。
+  - 须弥 虚识守卫 虚识流转：抽 2 + 全体附着草；智慧之环 turn_start：抽 1。
+  - 枫丹 潮律骑士 谕示立案：1 敌立案 + verdict 4（enemy_unit → 指向性部署）；终审 turn_start verdict 3。
+  - 纳塔 炽魂战士（+fury）魂火加身：自身夜魂 2 + 全体友军 +2 攻；焚灭 on_attack：全体敌 2 火伤。
+  - 至冬 凛冬近卫（+veteran）全面动员：全体友军 +2 攻 +2 防 + 2 护盾；凛冬威压 on_attack：压制被攻击者 1 回合。
+- 新 effect id：`res_<nation>_3b_0`（部署/主动）、`res_<nation>_3b_1`（持续）；`cards.json` 的 3b 改为 `abilities`（旧的 `ability` 字段是死数据，已删）。
+- 21 条衍生指令补国家机制：蒙德2 加 push_back 风伤击退（抽 3→2）；蒙德1 友军 +1 攻；蒙德3a 全体重新蓄势；璃月3a +2 全体护盾；稻妻3a 封印 1；须弥3a 抽 1；枫丹3a 全体立案；纳塔3a 全体 +1 攻；
+  修正 `res_sumeru_1` 卡面 desc 与 effect desc 不一致（统一为 抽 3 张牌；本回合指令卡 -1 费，下次虚空调取必出稀有）。
+- 文档：`docs/第二十二轮-研发牌效果重做.md`（含国家特色来源表、旧→新表、剧情对应、验证记录）。
+- 49 张卡面用新 desc 重合成；gen_card_index.py 重生；validate_data 0/0；run_tests 43 ALL GREEN。
+- 测试注意：`b.energy=12` 只能给出牌能量，敌方部署需 `b.enemy_energy`；`_deploy_unit` 需扣能量；非 blitz 单位部署当回合 `block_actions()` → 要先 `reset_actions()` 才能 `move_unit`；`move_unit` 后 `has_moved=true` 不能再 attack（除非 tank），测试里 `reset_actions()` 即可。
+- 本会话早前的临时脚本 `tools/_tmp_res3b_check*.gd` 已删。
