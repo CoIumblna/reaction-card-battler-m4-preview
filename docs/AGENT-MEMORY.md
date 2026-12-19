@@ -328,3 +328,12 @@
   7 张 3b 单位 mini 图用 `gen_mini_art.compose(card)` 且把 `_PORTRAIT[name]` 预置为本地 art（避免 portrait_of 命中 wiki 缓存）；
   完成后 `--import`。vision 抽检 7×7 拼图：全部有图、无水印、无裁头、色调与元素呼应。提示词见 `docs/第二十二轮-研发牌插画提示词.md`。
 - 49 张 id：`res_/res2_/res3_<nation>`、`res_<nation>_1/_2/_3a/_3b`（nation=mondstadt/liyue/inazuma/sumeru/fontaine/natlan/snezhnaya）。
+### 第二十二轮补记（2026-12-20）：终极兵器 3b 单位去既有角色化
+
+- 用户指令（m50465）：「终极兵器不要放已有的角色卡」→ 7 张 `res_<国>_3b` 终极单位全部换成原创通用守卫名并重生成插画：
+  `res_mondstadt_3b` 四风守护→**守誓骑士**；`res_liyue_3b` 群玉阁→**磐岳重卫**；`res_inazuma_3b` 雷电将军→**雷羽武士**；
+  `res_sumeru_3b` 净善宫之影→**虚识守卫**；`res_fontaine_3b` 那维莱特→**潮律骑士**；`res_natlan_3b` 火神化身→**炽魂战士**；`res_snezhnaya_3b` 女皇亲卫→**凛冬近卫**。
+  （原因：雷电将军 g039、那维莱特 g066 本身已在卡池里有同名单位卡；其余 5 个也带既有角色/地名/组织指涉。）
+- 改了 `data/tables/cards.json`（仅 7 个 name）、`docs/第二十二轮-研发牌插画提示词.md`（7 行名字+提示词改为通用守卫，并加更正说明）、重新生成 `assets/cards/res_*_3b.png`（GLM cogview-3-flash，裁底部 64px）、
+  `assets/cards_full/res_*_3b.webp`、`assets/mini/res_*_3b.webp`、`docs/卡牌归类.md`（gen_card_index.py）。`--import` 后 validate 0/0。
+- 3a 指令（`res_liyue_3a` 天星 / `res_inazuma_3a` 无想的一刀 等）**未改**（是借用的角色招式名而非角色卡）——已向用户告知可改。

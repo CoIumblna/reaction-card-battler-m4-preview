@@ -16452,7 +16452,7 @@
     },
     {
       "id": "res_mondstadt_3b",
-      "name": "四风守护",
+      "name": "守誓骑士",
       "type": "unit",
       "cost": 6,
       "element": "wind",
@@ -16524,7 +16524,7 @@
     },
     {
       "id": "res_liyue_3b",
-      "name": "群玉阁",
+      "name": "磐岳重卫",
       "type": "unit",
       "cost": 6,
       "element": "geo",
@@ -16596,7 +16596,7 @@
     },
     {
       "id": "res_inazuma_3b",
-      "name": "雷电将军",
+      "name": "雷羽武士",
       "type": "unit",
       "cost": 6,
       "element": "lightning",
@@ -16668,7 +16668,7 @@
     },
     {
       "id": "res_sumeru_3b",
-      "name": "净善宫之影",
+      "name": "虚识守卫",
       "type": "unit",
       "cost": 6,
       "element": "dendro",
@@ -16740,7 +16740,7 @@
     },
     {
       "id": "res_fontaine_3b",
-      "name": "那维莱特",
+      "name": "潮律骑士",
       "type": "unit",
       "cost": 6,
       "element": "water",
@@ -16812,7 +16812,7 @@
     },
     {
       "id": "res_natlan_3b",
-      "name": "火神化身",
+      "name": "炽魂战士",
       "type": "unit",
       "cost": 6,
       "element": "fire",
@@ -16884,7 +16884,7 @@
     },
     {
       "id": "res_snezhnaya_3b",
-      "name": "女皇亲卫",
+      "name": "凛冬近卫",
       "type": "unit",
       "cost": 6,
       "element": "ice",
