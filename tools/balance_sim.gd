@@ -49,7 +49,14 @@ func _initialize() -> void:
 	var deck_b := str(args.get("deck-b", ""))
 	var hq_a: Dictionary = {}
 	var hq_b: Dictionary = {}
-	if deck_a != "":
+	# 【2026-12-12 修 bug】原来这里写完 base_deck/enemy_deck 之后把 real_decks 置 false，
+	# 而文件末尾有 `if not real_decks: base_deck = _build_deck(all_cards, true)` ——
+	# 于是 --deck-a/--deck-b **从来没生效过**：参数解析正确、牌组也读出来了，
+	# 紧接着就被全卡池覆盖。表现是「换任何两套牌组，胜率都一样」（我自己就被它骗过两次：
+	# deck_01 vs deck_02 和两个消融变体都报 43.3%，因为跑的根本是同一副 177 张单位牌堆）。
+	# 现在用一个独立标志 explicit_decks，谁都不许覆盖已解析的牌组。
+	var explicit_decks: bool = deck_a != ""
+	if explicit_decks:
 		base_deck = DataLoader.load_deck("res://data/decks/%s" % deck_a)
 		hq_a = DataLoader.load_deck_hq("res://data/decks/%s" % deck_a)
 		enemy_deck = DataLoader.load_deck("res://data/decks/%s" % (deck_b if deck_b != "" else deck_a))
@@ -71,7 +78,7 @@ func _initialize() -> void:
 		if base_deck.is_empty() or enemy_deck.is_empty():
 			printerr("[balance_sim] 真实牌组读不出来，回落到全卡池")
 			real_decks = false
-	if not real_decks:
+	if not real_decks and not explicit_decks:
 		base_deck = _build_deck(all_cards, true)
 		enemy_deck = base_deck
 	if base_deck.is_empty():
@@ -79,8 +86,8 @@ func _initialize() -> void:
 		quit(2)
 		return
 
-	print("[balance_sim] games=%d seed=%d max_turns=%d 玩家牌组=%d 张 敌方牌组=%d 张 units-only=%s" % [
-		games, seed0, max_turns, base_deck.size(), enemy_deck.size(), str(not real_decks)])
+	print("[balance_sim] games=%d seed=%d max_turns=%d 玩家牌组=%d 张 敌方牌组=%d 张 显式牌组=%s" % [
+		games, seed0, max_turns, base_deck.size(), enemy_deck.size(), str(explicit_decks)])
 	var win := 0
 	var lose := 0
 	var running := 0

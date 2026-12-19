@@ -74,6 +74,17 @@ func _try_one(c: Card, eid: String) -> String:
 	b.set("energy", Battle.KREDIT_CAP)
 	b.set("max_energy", Battle.KREDIT_CAP)
 
+	# 【靶子必须自己造】开局对面场上**只有总部**（`_new_battle` 不会预先给敌人上兵）。
+	# 之前这里直接去找 enemy 的非总部单位，于是所有 scope=enemy_unit 的技能都报
+	# 「找不到合法目标」——那是测试没摆靶，不是界面放不出技能（16/67 全假红）。
+	# 靶子给高攻（9）+ 高防（99）：既不会被 execute（阈值 ≤2）秒掉，
+	# 也不会被 bounce 送回手牌，还能扛住大部分指向伤害。
+	var _dummy = Card.from_dict({"id": "t_skill_dummy", "name": "训练靶", "type": "unit",
+		"cost": 0, "attack": 9, "defense": 99, "element": "none", "nation": "none"})
+	_dummy.cost = 0
+	b.set("enemy_energy", Battle.KREDIT_CAP)
+	b.call("_deploy_unit", _dummy, "enemy", 0)
+
 	var e: Dictionary = b.effect_engine.get_effect(eid)
 	var scope := str(e.get("scope", ""))
 

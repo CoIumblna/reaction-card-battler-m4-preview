@@ -93,7 +93,7 @@ COST_BUCKETS = [('0-1', lambda c: c <= 1), ('2', lambda c: c == 2),
 
 # ---------------------------------------------------------------- 读取
 def load(name):
-    with open(os.path.join(TABLES, name), encoding='utf-8') as f:
+    with open(os.path.join(TABLES, name), encoding='utf-8-sig') as f:
         return json.load(f)
 
 
@@ -108,7 +108,7 @@ def deck_files():
     out = []
     for fn in sorted(os.listdir(DECKS)):
         if fn.endswith('.json'):
-            with open(os.path.join(DECKS, fn), encoding='utf-8') as f:
+            with open(os.path.join(DECKS, fn), encoding='utf-8-sig') as f:
                 out.append((fn, json.load(f)))
     return out
 

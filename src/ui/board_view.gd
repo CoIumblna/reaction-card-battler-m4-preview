@@ -38,7 +38,11 @@ const LANE_LABEL_W := 62.0
 ## 必须 <= GAP/2（=6），否则相邻两条线会重叠：
 ## pick_at 按线序命中，重叠部分会被上面那条线吃掉，
 ## 于是「拖到前线上沿 18px」被判成敌方支援线。
+## 阵线内边距（只用于视觉缝隙计算，**不再扩大命中区**）。
+## 2026-12-13 起 lane 与底带严格同宽同高，见 _build() 里的说明。
 const LANE_PAD := 6.0
+## tile 在 lane 内的纵向起点。lane 与底带重合 → 0 就是底带上沿。
+const TILE_Y := 0.0
 ## 拖拽判定阈值：小于这个距离算「点」，大于算「拖」。
 const DRAG_THRESHOLD := 8.0
 ## 阵线底带贴图：直接用 KARDS 的桌布木纹（tools/gen_card_art.py 的同源素材裁出来的）。
@@ -122,14 +126,20 @@ func _build() -> void:
 
 		# ---- 命中区：整条线一块，单位是它的子节点
 		var lane := Control.new()
-		# 命中区纵向放宽：比可见底带上下各多 30px。KARDS 的判定区远比卡面大，
-		# 三条线之间的空隙也算 —— 不然拖到两线之间松手会「莫名失败」（用户原话
-		# 「部署判定区很令人费解，大小比较小」）。pick_at 按 lane 顺序命中，
-		# 相邻线重叠时先到先得，体验上无歧义。
-		# 命中区与底带**同宽同高**（用户要求：判定区要和实际贴图一样大）。
-		# 之前命中区只有 grid 宽 608，而底带视觉上横贯全桌，右半边看着能放其实是空的。
-		lane.position = Vector2(-_band_bleed, y - LANE_PAD)
-		lane.size = Vector2(_band_width(), _layout.SLOT_H + LANE_PAD * 2.0)
+		# 【命中区必须与底带同宽同高】用户 2026-12-13 明确要求：
+		# 「检查一下你的各种指向卡牌的操作的判定区是否和实际贴图一样大」。
+		#
+		# 历史：这里的 LANE_PAD 曾把命中区上下各放大 30px，本意是让「两条带子之间的
+		# 空隙」也能落牌（用户早期抱怨「部署判定区很令人费解，大小比较小」）。
+		# 但那样做的代价是判定区**比看到的贴图大一圈** —— 鼠标明明在桌布空白处、
+		# 看着不像能放牌，松手却真的放下去了；反过来也让人以为「带子外面也算」。
+		# 现在改成严格等大，空隙留给 `_drag_valid` 里那段「line == "" 且 y 在半场」
+		# 的兜底分支处理（同一份逻辑，但不靠扩大命中矩形来实现）。
+		#
+		# LANE_PAD 仍是 6（= 底带与相邻底带的视觉缝隙），但只用于**纵向定位**
+		# 的补偿计算（见 _tile_y / unit_center），不再扩大 lane 的 size。
+		lane.position = Vector2(-_band_bleed, y)
+		lane.size = Vector2(_band_width(), _layout.SLOT_H)
 		lane.custom_minimum_size = lane.size
 		lane.mouse_filter = Control.MOUSE_FILTER_STOP
 		lane.gui_input.connect(_on_lane_input.bind(line_s))
@@ -349,14 +359,16 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		t.visible = true
 		# 只取 x：lane 自己已经摆在那条线的 y 上了，rect.y 里的行偏移不能再加一次，
 		# 否则第 3 条线（我方支援）的单位会被推到棋盘下沿之外、被手牌盖住 = 「放上场看不见」。
-		# lane 为了放大命中区向上多伸了 LANE_PAD，子节点坐标是相对 lane 的，
-		# 所以这里必须补回 LANE_PAD，否则整排单位会比底带**高出 30px**
+		# 【2026-12-13】lane 现在与底带严格重合（不再向上多伸），
+		# 子节点的局部 y 直接用 0 就贴在底带上沿 —— 以前要补 LANE_PAD 是因为
+		# lane 上移过。这里保留 0 而不是删掉 y 分量，是为了让「对齐基准」
+		# 只有一处（TILE_Y），以后调阵线内边距只改这一个常量。
 		# （用户报的「卡牌单位整体偏上、和桌布背景没对齐」就是这个）。
 		# 先判断「这张 tile 上一次是不是同一个单位」，再滑位 ——
 		# 新上场的牌不该缓动（它是从手牌飞过来的，缓动会看起来像从隔壁挪过来）。
 		var was_known: bool = _tile_unit.get(t) == u
 		_tile_unit[t] = u
-		_slide_to(t, Vector2(r.position.x + _tile_x_off(), LANE_PAD), was_known)
+		_slide_to(t, Vector2(r.position.x + _tile_x_off(), TILE_Y), was_known)
 		t.size = r.size
 		t.custom_minimum_size = r.size
 		var marks: Array = _layout.action_marks(u)
@@ -383,7 +395,7 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 			# 单位被一路往右推、最后互相压住，松手后也不会自己回来。
 			# 必须从**目标格位**重算（r.position.x + 居中偏移 + dx），
 			# 这样重复调用是幂等的，鼠标停下就不再漂移。
-			t.position = Vector2(r.position.x + _tile_x_off() + dx, LANE_PAD)
+			t.position = Vector2(r.position.x + _tile_x_off() + dx, TILE_Y)
 		t.set("selected", u == _sel)
 		if _attack_set.has(u):
 			t.set("danger", true)
@@ -411,7 +423,7 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 			_hq_tiles[line] = ht
 		var hr: Rect2 = _layout.hq_rect(line, count)
 		ht.visible = true
-		ht.position = Vector2(hr.position.x + _tile_x_off(), LANE_PAD)
+		ht.position = Vector2(hr.position.x + _tile_x_off(), TILE_Y)
 		ht.size = hr.size
 		ht.custom_minimum_size = hr.size
 		ht.call("set_unit", hq, [], false)
@@ -716,7 +728,7 @@ func unit_center(unit: Unit, lines: Dictionary) -> Vector2:
 			if t.visible:
 				return t.global_position + t.size * 0.5
 		# 兜底分支也要和 _render_line 用同一套换算：row_rects 的 x 要补 _tile_x_off()，
-		# y 只用 LANE_PAD（行偏移已经在 lane 的位置里）。支援线 HQ 占第 0 位，要 +1。
+		# y 只用 TILE_Y（行偏移已经在 lane 的位置里）。支援线 HQ 占第 0 位，要 +1。
 		var lane: Control = _lanes.get(str(line), null)
 		if lane == null:
 			return Vector2.ZERO
@@ -725,7 +737,7 @@ func unit_center(unit: Unit, lines: Dictionary) -> Vector2:
 		var ri: int = i + off
 		if ri < rects.size():
 			var rr: Rect2 = rects[ri]
-			return lane.global_position + Vector2(rr.position.x + _tile_x_off(), LANE_PAD) + rr.size * 0.5
+			return lane.global_position + Vector2(rr.position.x + _tile_x_off(), TILE_Y) + rr.size * 0.5
 	return Vector2.ZERO
 
 
@@ -757,7 +769,7 @@ func unit_center_sheet(sheet: Dictionary, unit: Unit) -> Vector2:
 		if ri >= rects.size():
 			return Vector2.ZERO
 		var r: Rect2 = rects[ri]
-		return lane.global_position + Vector2(r.position.x + _tile_x_off(), LANE_PAD) + r.size * 0.5
+		return lane.global_position + Vector2(r.position.x + _tile_x_off(), TILE_Y) + r.size * 0.5
 	return Vector2.ZERO
 
 
@@ -765,8 +777,8 @@ func unit_center_sheet(sheet: Dictionary, unit: Unit) -> Vector2:
 ## 【必须和 _render_line 的 HQ 分支用同一套换算】
 ## hq_rect() 返回的是**棋盘坐标系**：x 从 0 起（没含居中偏移 _tile_x_off()），
 ## y 里已经含了「线序 × 行高」的行偏移（2 号线的 y 就是 336）。
-## 而 lane 自己已经摆在那一行的 y 上了（且向上多伸了 LANE_PAD）。
-## 所以这里：x 要补 _tile_x_off()，y 只能用 LANE_PAD —— 否则
+## 而 lane 自己已经摆在那一行的 y 上了（与底带严格重合）。
+## 所以这里：x 要补 _tile_x_off()，y 只能用 TILE_Y —— 否则
 ##   · x 少 312px → 总部技能特效落在整排左边一截（看起来「打到桌面空白处」）；
 ##   · y 再加一次 336 → 落到 y≈724，直接飞出牌桌下沿。
 ## 用户报的「你的攻击特效……」里，总部技能这一路就是这个原因。
@@ -776,7 +788,7 @@ func hq_center(line: String) -> Vector2:
 		return Vector2.ZERO
 	var arr: Array = _order.get(line, [])
 	var r: Rect2 = _layout.hq_rect(line, arr.size())
-	return lane.global_position + Vector2(r.position.x + _tile_x_off(), LANE_PAD) + r.size * 0.5
+	return lane.global_position + Vector2(r.position.x + _tile_x_off(), TILE_Y) + r.size * 0.5
 
 
 ## 落点反馈：拖拽时把可落的那条线高亮起来。

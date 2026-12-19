@@ -131,6 +131,21 @@ func _try_card(nat: String, c: Dictionary, e: Dictionary, DataLoader, CardScript
 		if not u.is_hq and u.hp > 0:
 			foe = u
 			break
+	# 【第二道保险】有些卡的 on_deploy 是 execute（g028 烟绯：消灭攻击力 ≤2 的敌方单位）
+	# 或 bounce（g036 蓝砚：把敌方单位退回支援阵线 → 支援线已满则回手牌）——
+	# 它们会把上面那个训练靶直接清掉。这时「技能没目标」不是技能坏了，
+	# 是**靶子被自己的部署特效先打死了**。补一个新的高攻靶（攻击 9 > execute 阈值 2，
+	# 且不会被 bounce 送走第二次）再把目标重新扫一遍。
+	if foe == null:
+		var dummy2 = CardScript.from_dict({"id": "t_dummy2", "name": "后备靶", "type": "unit",
+			"cost": 0, "attack": 9, "defense": 99, "element": "none", "nation": "none"})
+		dummy2.cost = 0
+		b.enemy_energy = 12
+		b.call("_deploy_unit", dummy2, "enemy", 0)
+		for u in b.units_on_board("enemy"):
+			if not u.is_hq and u.hp > 0:
+				foe = u
+				break
 	var scope := str(e.get("scope", ""))
 	var target: Unit = null
 	match scope:

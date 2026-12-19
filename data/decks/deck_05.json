@@ -1,122 +1,118 @@
 {
- "_note": "流派主题：法庭控场：反制牌吃掉对手关键牌，立案+处决逐个点名，治疗续航到最后。主国 fontaine / 盟国 snezhnaya。39 张，单位 9 种，盟国卡 3 张（上限 12）。",
- "name": "沫芒审判",
- "nation": "fontaine",
- "ally_nation": "snezhnaya",
- "hq": "hq_nat_fontaine",
- "win_condition": "法庭控场：反制牌吃掉对手关键牌，立案+处决逐个点名，治疗续航到最后",
- "cards": [
-  {
-   "id": "g066",
-   "count": 1
-  },
-  {
-   "id": "g068",
-   "count": 2
-  },
-  {
-   "id": "a031",
-   "count": 2
-  },
-  {
-   "id": "a027",
-   "count": 2
-  },
-  {
-   "id": "a013",
-   "count": 2
-  },
-  {
-   "id": "g074",
-   "count": 2
-  },
-  {
-   "id": "a037",
-   "count": 2
-  },
-  {
-   "id": "g064",
-   "count": 1
-  },
-  {
-   "id": "a026",
-   "count": 2
-  },
-  {
-   "id": "ct_dispute",
-   "count": 1
-  },
-  {
-   "id": "ct_recess",
-   "count": 1
-  },
-  {
-   "id": "ct_perjury",
-   "count": 2
-  },
-  {
-   "id": "ct_primordial",
-   "count": 1
-  },
-  {
-   "id": "ao372",
-   "count": 2
-  },
-  {
-   "id": "ao288",
-   "count": 2
-  },
-  {
-   "id": "ao096",
-   "count": 1
-  },
-  {
-   "id": "ao167",
-   "count": 1
-  },
-  {
-   "id": "ao398",
-   "count": 1
-  },
-  {
-   "id": "o071",
-   "count": 1
-  },
-  {
-   "id": "ao020",
-   "count": 1
-  },
-  {
-   "id": "o059",
-   "count": 1
-  },
-  {
-   "id": "f22",
-   "count": 2
-  },
-  {
-   "id": "dev_fontaine",
-   "count": 1
-  },
-  {
-   "id": "nx21",
-   "count": 1
-  },
-  {
-   "id": "nx22",
-   "count": 1
-  },
-  {
-   "id": "nx23",
-   "count": 1
-  },
-  {
-   "id": "nx24",
-   "count": 1
-  },
-  {
-   "id": "nx25",
-   "count": 1
-  }
- ]
+  "_note": "流派主题：法庭控场：反制牌吃掉对手关键牌，立案+处决逐个点名，治疗续航到最后。主国 fontaine / 盟国 snezhnaya。39 张，单位 9 种，盟国卡 3 张（上限 12）。",
+  "name": "沫芒审判",
+  "nation": "fontaine",
+  "ally_nation": "snezhnaya",
+  "hq": "hq_nat_fontaine",
+  "win_condition": "法庭控场：反制牌吃掉对手关键牌，立案+处决逐个点名，治疗续航到最后",
+  "cards": [
+    {
+      "id": "g066",
+      "count": 1
+    },
+    {
+      "id": "g068",
+      "count": 2
+    },
+    {
+      "id": "a031",
+      "count": 2
+    },
+    {
+      "id": "a027",
+      "count": 2
+    },
+    {
+      "id": "a013",
+      "count": 2
+    },
+    {
+      "id": "g074",
+      "count": 2
+    },
+    {
+      "id": "a037",
+      "count": 2
+    },
+    {
+      "id": "g064",
+      "count": 1
+    },
+    {
+      "id": "a026",
+      "count": 2
+    },
+    {
+      "id": "ct_dispute",
+      "count": 1
+    },
+    {
+      "id": "ct_recess",
+      "count": 1
+    },
+    {
+      "id": "ct_perjury",
+      "count": 2
+    },
+    {
+      "id": "ct_primordial",
+      "count": 1
+    },
+    {
+      "id": "ao372",
+      "count": 2
+    },
+    {
+      "id": "ao096",
+      "count": 1
+    },
+    {
+      "id": "ao167",
+      "count": 2
+    },
+    {
+      "id": "ao398",
+      "count": 1
+    },
+    {
+      "id": "o071",
+      "count": 1
+    },
+    {
+      "id": "ao020",
+      "count": 1
+    },
+    {
+      "id": "o059",
+      "count": 1
+    },
+    {
+      "id": "f22",
+      "count": 2
+    },
+    {
+      "id": "res_fontaine",
+      "count": 1
+    },
+    {
+      "id": "nx21",
+      "count": 1
+    },
+    {
+      "id": "nx22",
+      "count": 1
+    },
+    {
+      "id": "nx23",
+      "count": 1
+    },
+    {
+      "id": "nx24",
+      "count": 1
+    },
+    {
+      "id": "ao151",
+      "count": 2
+    }
+  ]
 }

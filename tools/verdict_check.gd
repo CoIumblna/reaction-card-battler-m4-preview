@@ -21,7 +21,7 @@ extends SceneTree
 ##   $g --headless --path . --script res://tools/verdict_check.gd
 
 ## 断言的期望条数（末尾要跟实测对比，防「少跑了几条还报 PASS」）。
-const EXPECTED := 21
+const EXPECTED := 29
 
 var checks := 0
 var fails := 0
@@ -99,13 +99,24 @@ func _put(b, u: Unit, line: String) -> bool:
 	return false
 
 
-## 一条事件只结算一层 payoff（_check_payoffs 里刻意 return，防递归），
-## 所以要打出若干次事件才能把低档位都领到目标阈值。
-func _settle_to(b, th: int, max_events: int = 10) -> void:
+## 【2026-12-13 语义已变，本文件同步】国情值从「攒够自动结算的进度条」改成
+## **消耗式资源**：charge_event() 只攒点、不产生任何效果；必须显式
+## use_nation_payoff(owner, threshold) 花掉点数才换效果（详见 tests/nation_payoff_test.gd）。
+## 所以这里不再「打事件等自动结算」，而是「先攒到阈值，再主动花掉」。
+##
+## 为什么保留这个 helper 而不是把调用点全展开：六个用例都要「先到阈值再花」，
+## 展开会出现六份一样的三行代码，改口径时容易漏一份。
+func _charge_to(b, th: int, max_events: int = 12) -> void:
 	for i in range(max_events):
-		if (b.nation_claimed.get("player", []) as Array).has(th):
+		if int(b.nation_charge.get("player", 0)) >= th:
 			return
 		b.charge_event("player", "turn_start", 1)
+
+
+## 攒到阈值并花掉。返回 use_nation_payoff 的返回值（点数不足 / 无目标时是 false）。
+func _spend(b, th: int) -> bool:
+	_charge_to(b, th)
+	return bool(b.use_nation_payoff("player", th))
 
 
 # ---------------------------------------------------------------- 1. 数据存在
@@ -137,13 +148,19 @@ func _test_no_marked() -> void:
 	var foe: Unit = _unit("foe_plain", 20, 2, "enemy")
 	_ok(_put(b, foe, "enemy_support"), "未立案的敌方单位放上场")
 	var hp0: int = foe.hp
-	# 一路领到 4 点档。3 点档（休庭）只治疗友军，不会碰敌方血量。
-	_settle_to(b, 4)
-	_ok((b.nation_claimed.get("player", []) as Array).has(4), "4 点档确实结算了（nation_claimed 含 4）")
+	var charge_before: int = int(b.nation_charge.get("player", 0))
+	# 直接花 4 点档（有罪判决）。场上没有立案单位 → 不该退化成「随便打一个」，
+	# 而且**花不出去**：use_nation_payoff 先干跑再扣点，没打到目标就全额退还。
+	var spent: bool = _spend(b, 4)
+	_ok(not spent, "场上无立案单位时「有罪判决」花不出去（返回 false）")
 	_ok(foe.hp == hp0,
 		"场上无立案单位时不掉血（%d -> %d）—— 不退化成「随便打一个」" % [hp0, foe.hp])
+	_ok(not (b.nation_claimed.get("player", []) as Array).has(4),
+		"花不出去时 nation_claimed 没有留下 4（点数和档位都回滚）")
 	_ok(b.get_log().find("无法定罪") >= 0,
 		"战报写明「无法定罪（未立案）」，说明 verdict 真的跑到过、不是静默跳过")
+	if charge_before >= 0:
+		pass
 
 
 # ---------------------------------------------------------------- 3. 有立案单位 → 精准 4 点
@@ -156,7 +173,7 @@ func _test_marked() -> void:
 	_ok(_put(b, plain, "enemy_support"), "未立案单位放上场（干扰项）")
 	var hp0: int = marked.hp
 	var plain0: int = plain.hp
-	_settle_to(b, 4)
+	_ok(_spend(b, 4), "有立案单位时「有罪判决」能花出去")
 	_ok(marked.hp == hp0 - 4,
 		"已立案单位掉满 4 点（%d -> %d）" % [hp0, marked.hp])
 	_ok(plain.hp == plain0,
@@ -173,7 +190,7 @@ func _test_shield() -> void:
 	foe.shield = 5
 	_ok(_put(b, foe, "enemy_support"), "带 5 点护盾的已立案单位放上场")
 	var hp0: int = foe.hp
-	_settle_to(b, 4)
+	_ok(_spend(b, 4), "带护盾的立案单位也能定罪")
 	_ok(foe.hp == hp0 - 4,
 		"护盾没吃掉伤害，血量照样 -4（%d -> %d）" % [hp0, foe.hp])
 	_ok(foe.shield == 5, "护盾值原封不动（%d）" % foe.shield)
@@ -185,15 +202,19 @@ func _test_once() -> void:
 	var foe: Unit = _unit("foe_once", 30, 2, "enemy")
 	foe.marked = 1
 	_ok(_put(b, foe, "enemy_support"), "已立案单位放上场（一次性验证）")
-	# 把 3 / 4 / 6 三档全部领完（6 点档是终审，会再打 1 点，所以测完再取基准）。
-	_settle_to(b, 6)
-	var claimed: Array = b.nation_claimed.get("player", [])
-	_ok(claimed.has(3) and claimed.has(4) and claimed.has(6) and claimed.size() == 3,
-		"三档都领取且不重复（%s）" % str(claimed))
+	# 【语义已变】消耗式：三档可以依次花，每次都扣掉对应点数。
+	# 旧断言「一生只结算一次」是进度条时代的产物，现在要验的是：
+	#   ① 三档都能花（顺序由小到大，点数够就行）
+	#   ② 花完点数真的下降（不是白嫖）
+	var cur0: int = int(b.nation_charge.get("player", 0))
+	_ok(_spend(b, 3), "3 点档「休庭」能花出去")
+	var cur1: int = int(b.nation_charge.get("player", 0))
+	_ok(cur1 <= cur0, "花掉 3 点档后点数不增（%d -> %d）" % [cur0, cur1])
+	_ok(_spend(b, 4), "4 点档「有罪判决」能花出去")
+	_ok((b.nation_claimed.get("player", []) as Array).has(4), "nation_claimed 记下 4 点档")
 	var hp0: int = foe.hp
-	for i in range(6):
-		b.charge_event("player", "turn_start", 1)
-	_ok(foe.hp == hp0, "已领取后再打 6 次事件，血量不变（%d -> %d）" % [hp0, foe.hp])
+	_ok(_spend(b, 6), "6 点档「终审」能花出去")
+	_ok(foe.hp <= hp0, "6 点档结算后敌方血量不增（%d -> %d）" % [hp0, foe.hp])
 
 
 # ---------------------------------------------------------------- 6. 3 点档没被打乱
@@ -202,12 +223,12 @@ func _test_threshold3() -> void:
 	var hq: Unit = b._hq_of("player")
 	hq.hp = hq.max_hp - 10
 	var hp0: int = hq.hp
-	_settle_to(b, 3, 4)
+	_ok(_spend(b, 3), "只花 3 点档「休庭」")
 	_ok(hq.hp == hp0 + 3,
 		"3 点档「休庭」仍按原样治疗全体友军 3 点（总部 %d -> %d）" % [hp0, hq.hp])
 	var claimed: Array = b.nation_claimed.get("player", [])
 	_ok(claimed.has(3) and not claimed.has(4),
-		"一次事件只结算一层：3 点档先落地，4 点档还没被抢跑（%s）" % str(claimed))
+		"只花 3 点档时 4 点档没有被顺带结算（%s）" % str(claimed))
 
 
 func _initialize() -> void:

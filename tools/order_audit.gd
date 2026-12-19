@@ -124,6 +124,16 @@ func _pick_target(b, e: Dictionary) -> Unit:
 
 ## 判断这张卡是不是「必须指定目标才能结算」。
 ## 新卡看 effect 的 scope；老卡（没有 effect）看 kind —— damage/shield/heal/buff 都要目标。
+## 这条特效（含 also）里有没有「必须已立案才生效」的 verdict。
+func _needs_mark_precondition(e: Dictionary) -> bool:
+	if str(e.get("kind", "")) == "verdict":
+		return true
+	for sub in _arr(e.get("also")):
+		if typeof(sub) == TYPE_DICTIONARY and str((sub as Dictionary).get("kind", "")) == "verdict":
+			return true
+	return false
+
+
 func _needs_target(e: Dictionary) -> bool:
 	return str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
 
@@ -149,6 +159,12 @@ func _audit_orders(orders: Array) -> void:
 				for u in b.board.units_in("player_support"):
 					if u != null and u.owner == "player" and not u.is_hq:
 						tgt = u
+		# 【verdict 类卡的合法前提】枫丹「有罪判决 / 终审判决」只能打**已立案**的敌人
+		# （core 里这条是硬语义：没有立案对象就直接 false 并退款，不偷偷改打别人）。
+		# 审计台上没有任何人先给人立案，于是这两张永远打不出去 —— 那是夹具缺前提，
+		# 不是数据 bug。这里补一个「先立案」的前置，模拟枫丹正常的 mark → verdict 连招。
+		if _needs_mark_precondition(e) and tgt != null and not tgt.is_hq:
+			tgt.marked = 1
 		var e0: int = int(b.energy)
 		var d0: int = (b._discard_of("player") as Array).size()
 		var l0: int = (b.log_lines as Array).size()

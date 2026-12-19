@@ -114,6 +114,14 @@ func _run() -> void:
 	_finish()
 
 
+## 找一张「指向**敌方**单位」的指令。
+##
+## 【为什么必须限定 enemy_unit】本文件后面把箭头拖到敌方靶子（`foe`）身上松手。
+## 旧写法只要求「scope 是三种指向之一」，于是摸到一张 friendly_unit 的增益指令
+## （例如 nx26）时，拖到敌人身上判非法 → 手牌没少、靶子没掉血，
+## 两条断言直接红。而牌库是**每局随机洗**的，所以它是一份**随机假红**：
+## 换个 seed 就绿。这就是它以前「有时过有时不过」的原因。
+## 修法不是放宽断言，而是让夹具挑一张语义真的对得上的卡。
 func _find_targeted_order(bt) -> int:
 	var hand: Array = bt.get("hand")
 	var eng = bt.get("effect_engine")
@@ -122,7 +130,7 @@ func _find_targeted_order(bt) -> int:
 		if c == null or c.type != "order" or str(c.effect) == "":
 			continue
 		var e: Dictionary = eng.call("get_effect", str(c.effect))
-		if str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]:
+		if str(e.get("scope", "")) == "enemy_unit":
 			return i
 	return -1
 

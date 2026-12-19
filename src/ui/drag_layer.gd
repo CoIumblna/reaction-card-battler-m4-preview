@@ -25,6 +25,11 @@ var _to: Vector2 = Vector2.ZERO
 var _valid: bool = true
 var _pulse: float = 0.0
 var _tint: Color = ARROW_COLOR
+## 【悬停模式】部署 / 第 2 个以后的指令目标：用户原话「箭头绘画应当是在鼠标悬空的
+## 时候就开始绘画，左键点击选定，因为部署需要松开鼠标」。这时根本没有按住状态，
+## 箭头只能由外部每帧喂 update_to()。这一位只影响绘制细节（呼吸慢一点、圆环亮一点），
+## 好让玩家一眼看出「现在不用按住，点一下就行」。
+var _hover_mode: bool = false
 
 
 func _ready() -> void:
@@ -77,6 +82,7 @@ func _fit_size() -> void:
 
 
 func begin(from: Vector2, skill: bool = false) -> void:
+	_hover_mode = false
 	_tint = SKILL_COLOR if skill else ARROW_COLOR
 	_active = true
 	_from = from
@@ -85,6 +91,23 @@ func begin(from: Vector2, skill: bool = false) -> void:
 	_pulse = 0.0
 	visible = true
 	queue_redraw()
+
+
+## 悬停模式：没有「按住」这个状态，箭头一出现就亮着，终点由外部每帧更新。
+## 和 begin() 的唯一区别是 _hover_mode 那一位 —— 箭头长得一样，手感不同。
+func begin_hover(from: Vector2) -> void:
+	begin(from, false)
+	_hover_mode = true
+	queue_redraw()
+
+
+func is_hover_mode() -> bool:
+	return _hover_mode
+
+
+## 当前起点（外部要在「松手后接着画」时用它接上，别去读私有 _from）。
+func from_point() -> Vector2:
+	return _from
 
 
 ## 拖动中实时更新起点（手牌拖拽时，卡跟着鼠标走，箭头也得从卡底跟着走）。
@@ -105,6 +128,7 @@ func update_to(to: Vector2, valid: bool = true) -> void:
 
 func end() -> void:
 	_active = false
+	_hover_mode = false
 	visible = false
 	queue_redraw()
 
@@ -126,8 +150,11 @@ func _draw() -> void:
 	var col := _tint if _valid else Color(0.55, 0.55, 0.58, 0.75)
 	var d := _to - _from
 	var len := d.length()
-	# 起点圆环：呼吸一点，表明「你是从这里拎起来的」
+	# 起点圆环：呼吸一点，表明「你是从这里拎起来的」。
+	# 悬停模式压慢一倍 + 抬高底噪：不用按住键，圆环要更「亮着」，别让人误以为是拖拽残留。
 	var ring_a := 0.55 + 0.25 * sin(_pulse * 6.0)
+	if _hover_mode:
+		ring_a = 0.72 + 0.18 * sin(_pulse * 3.0)
 	draw_arc(_from, RING_R, 0.0, TAU, 28, Color(col.r, col.g, col.b, ring_a), 2.5, true)
 	if len < HEAD_LEN + 6.0:
 		return

@@ -1,110 +1,110 @@
 {
- "_note": "流派主题：草元素绽放滚雪球：召唤物铺场 + 虚空检索找核心，草伤清场后推进。主国 sumeru / 盟国 fontaine。39 张，单位 11 种，盟国卡 3 张（上限 12）。",
- "name": "净善生长",
- "nation": "sumeru",
- "ally_nation": "fontaine",
- "hq": "hq_nat_sumeru",
- "win_condition": "草元素绽放滚雪球：召唤物铺场 + 虚空检索找核心，草伤清场后推进",
- "cards": [
-  {
-   "id": "g056",
-   "count": 1
-  },
-  {
-   "id": "g052",
-   "count": 1
-  },
-  {
-   "id": "a009",
-   "count": 2
-  },
-  {
-   "id": "a043",
-   "count": 2
-  },
-  {
-   "id": "a055",
-   "count": 2
-  },
-  {
-   "id": "a047",
-   "count": 2
-  },
-  {
-   "id": "a014",
-   "count": 2
-  },
-  {
-   "id": "s010",
-   "count": 2
-  },
-  {
-   "id": "a017",
-   "count": 2
-  },
-  {
-   "id": "a048",
-   "count": 2
-  },
-  {
-   "id": "o001",
-   "count": 2
-  },
-  {
-   "id": "ao079",
-   "count": 2
-  },
-  {
-   "id": "ao009",
-   "count": 2
-  },
-  {
-   "id": "ao145",
-   "count": 1
-  },
-  {
-   "id": "ao004",
-   "count": 1
-  },
-  {
-   "id": "ao025",
-   "count": 1
-  },
-  {
-   "id": "ao034",
-   "count": 1
-  },
-  {
-   "id": "o022",
-   "count": 1
-  },
-  {
-   "id": "a027",
-   "count": 2
-  },
-  {
-   "id": "ao096",
-   "count": 1
-  },
-  {
-   "id": "f08",
-   "count": 2
-  },
-  {
-   "id": "dev_sumeru",
-   "count": 1
-  },
-  {
-   "id": "nx16",
-   "count": 2
-  },
-  {
-   "id": "nx17",
-   "count": 1
-  },
-  {
-   "id": "nx18",
-   "count": 1
-  }
- ]
+  "_note": "流派主题：草元素绽放滚雪球：召唤物铺场 + 虚空检索找核心，草伤清场后推进。主国 sumeru / 盟国 fontaine。39 张，单位 11 种，盟国卡 3 张（上限 12）。",
+  "name": "净善生长",
+  "nation": "sumeru",
+  "ally_nation": "fontaine",
+  "hq": "hq_nat_sumeru",
+  "win_condition": "草元素绽放滚雪球：召唤物铺场 + 虚空检索找核心，草伤清场后推进",
+  "cards": [
+    {
+      "id": "g056",
+      "count": 1
+    },
+    {
+      "id": "g052",
+      "count": 1
+    },
+    {
+      "id": "a009",
+      "count": 2
+    },
+    {
+      "id": "a043",
+      "count": 2
+    },
+    {
+      "id": "a055",
+      "count": 2
+    },
+    {
+      "id": "a047",
+      "count": 2
+    },
+    {
+      "id": "a014",
+      "count": 2
+    },
+    {
+      "id": "s010",
+      "count": 2
+    },
+    {
+      "id": "a017",
+      "count": 2
+    },
+    {
+      "id": "a048",
+      "count": 2
+    },
+    {
+      "id": "o001",
+      "count": 2
+    },
+    {
+      "id": "ao079",
+      "count": 2
+    },
+    {
+      "id": "ao009",
+      "count": 2
+    },
+    {
+      "id": "ao145",
+      "count": 1
+    },
+    {
+      "id": "ao025",
+      "count": 1
+    },
+    {
+      "id": "ao034",
+      "count": 1
+    },
+    {
+      "id": "o022",
+      "count": 1
+    },
+    {
+      "id": "a027",
+      "count": 2
+    },
+    {
+      "id": "ao096",
+      "count": 1
+    },
+    {
+      "id": "f08",
+      "count": 2
+    },
+    {
+      "id": "res_sumeru",
+      "count": 1
+    },
+    {
+      "id": "nx16",
+      "count": 2
+    },
+    {
+      "id": "nx17",
+      "count": 1
+    },
+    {
+      "id": "nx18",
+      "count": 1
+    },
+    {
+      "id": "ao186",
+      "count": 1
+    }
+  ]
 }

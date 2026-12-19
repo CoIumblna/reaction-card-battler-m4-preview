@@ -14,6 +14,15 @@ const STATE_UNIT_SELECTED := "unit_selected"
 
 var selected: Unit = null
 
+## 【部署多目标】和 play_controller 的多目标记账同一套：默认 1 = 老行为。
+## 部署要指几个目标由外部传入（core 目前只有单目标接口，见 battle_screen 的注释）。
+var deploy_need: int = 1
+var deploy_got: Array = []
+
+## 部署目标也必须「只认 core 给的集合」：界面把 pending_deploy_targets() 塞进
+## sheet["legal_deploy_targets"]，controller 只读它，不自己推规则。
+const KEY_DEPLOY_LEGAL := "legal_deploy_targets"
+
 
 func state() -> String:
 	return STATE_UNIT_SELECTED if selected != null else STATE_IDLE
@@ -76,10 +85,12 @@ func click_unit(sheet: Dictionary, target: Unit) -> Dictionary:
 
 func click_blank() -> void:
 	selected = null
+	clear_deploy_targets()
 
 
 func cancel() -> void:
 	selected = null
+	clear_deploy_targets()
 
 
 func _moves_of(sheet: Dictionary, unit: Unit) -> Array:
@@ -96,3 +107,53 @@ func _attacks_of(sheet: Dictionary, unit: Unit) -> Array:
 		return []
 	var arr = table[unit]
 	return arr if typeof(arr) == TYPE_ARRAY else []
+
+
+# ---------------------------------------------------------------- 部署多目标（逐个指定）
+#
+# 部署的指向和指令不同：卡已经落到桌面上了，玩家只是「挑目标」。
+# 所以这里不用 selected（那是场上单位），而是另记一份 deploy_got。
+
+func begin_deploy_targets(count: int = 1) -> void:
+	deploy_need = maxi(1, count)
+	deploy_got = []
+
+
+func deploy_progress() -> Dictionary:
+	var total: int = maxi(1, deploy_need)
+	return {"index": deploy_got.size(), "total": total,
+		"remaining": maxi(0, total - deploy_got.size())}
+
+
+## 收一个部署目标。返回照抄 play_controller.accept_target 的三种形状：
+## none / target_collected / resolve_deploy（凑齐了，界面再去调 core）。
+func accept_deploy_target(sheet: Dictionary, target: Unit) -> Dictionary:
+	if target == null:
+		return {"action": "none"}
+	var legal: Array = sheet.get(KEY_DEPLOY_LEGAL, [])
+	if typeof(legal) != TYPE_ARRAY or not legal.has(target):
+		return {"action": "none"}
+	if deploy_got.has(target):
+		return {"action": "none"}
+	deploy_got.append(target)
+	var total: int = maxi(1, deploy_need)
+	if deploy_got.size() < total:
+		return {
+			"action": "target_collected",
+			"target": target,
+			"index": deploy_got.size(),
+			"total": total,
+			"remaining": total - deploy_got.size(),
+		}
+	return {
+		"action": "resolve_deploy",
+		"target": deploy_got[0],
+		"targets": deploy_got.duplicate(),
+		"index": deploy_got.size(),
+		"total": total,
+	}
+
+
+func clear_deploy_targets() -> void:
+	deploy_need = 1
+	deploy_got = []

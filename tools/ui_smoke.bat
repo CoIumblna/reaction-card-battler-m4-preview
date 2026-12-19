@@ -7,9 +7,10 @@ chcp 65001 >nul
 
 set "PROJ=%~dp0.."
 set "GODOT=%GODOT%"
-if "%GODOT%"=="" (
-  echo [ui_smoke] GODOT env not set. Set it first:
-  echo   $env:GODOT="C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+if "%GODOT%"=="" set "GODOT=%~dp0..\godot\Godot_v4.7.2-stable_win64_console.exe"
+if not exist "%GODOT%" (
+  echo [ui_smoke] Godot not found: %GODOT%
+  echo   Set the GODOT environment variable to a Godot console exe.
   exit /b 2
 )
 if not exist "%PROJ%\logs" mkdir "%PROJ%\logs"

@@ -232,6 +232,8 @@ ST = {
     'heal': lambda d: plus(d),
     'death': lambda d: star(d, r=5),
     'skill': lambda d: spark(d),
+    'rally': lambda d: arrow_right(d),
+    'sealed': lambda d: chains(d),
 }
 
 

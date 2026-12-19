@@ -44,7 +44,7 @@ extends RefCounted
 ## 同样的 20 局，攻击升到每局 3.9 次、平均回合从 13.9 降到 12.4，且指令卡照样打得出。
 ## 反制排在最前（counter）：它是「留着等对手回合」的牌，不占当回合节奏，早埋早生效。
 const ACTION_ORDER: Array[String] = [
-	"hq_skill", "skill", "counter", "attack", "move", "deploy", "order", "field",
+	"hq_skill", "payoff", "skill", "counter", "attack", "move", "deploy", "order", "field",
 ]
 
 ## 会受 leak 影响的阶段（可选动作）。技能 / 攻击不在内。
@@ -174,6 +174,8 @@ func decide_phase(battle, owner: String, phase: String) -> Dictionary:
 	match phase:
 		"hq_skill":
 			return _pick_hq_skill(battle, owner, prof, usage)
+		"payoff":
+			return _pick_payoff(battle, owner, prof, usage)
 		"skill":
 			return _pick_unit_skill(battle, owner, prof, usage)
 		"deploy":
@@ -443,6 +445,74 @@ func rank_attack_targets(battle, owner: String) -> Array:
 
 ## 总部主动技能（含七国流派 style_a / style_b —— 它们就挂在 hq.abilities 里）。
 ## 每回合最多 1 次：技能不消耗行动，但能量只有一份。
+## 花国情值换 payoff（2026-12-13 消耗式）。
+##
+## 【为什么 AI 要单独一个阶段】旧版国情值是自动结算的进度条，AI 什么都不用做；
+## 改成消耗式之后，「花不花、花哪一档」成了真实决策。不写这个分支 = AI 永远不花，
+## 等于只有玩家单方面享受国家收益 —— 平衡矩阵会把这条直接量成偏差。
+##
+## 打分口径与 _effect_score 完全复用：payoff 的 effect 就是一条普通特效，
+## 直接喂进去，能打几分就值几分。再按「这一档要花多少点」做性价比折算：
+## 花 3 点拿到 8 分的效果 → 2.67 分/点。只花**当前攒得起的最高性价比那一档**。
+##
+## 一回合最多花 AI_HARD_CAPS["payoffs"] 次（battle 侧也会再拦一次）。
+func _pick_payoff(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
+	if int(usage.get("payoffs", 0)) >= int(battle.AI_HARD_CAPS.get("payoffs", 2)):
+		return {}
+	if battle.has_method("payoff_options") == false:
+		return {}
+	var opts: Array = battle.payoff_options(owner)
+	if opts.is_empty():
+		return {}
+	var best_th := 0
+	var best_ratio := 0.0
+	for o in opts:
+		if typeof(o) != TYPE_DICTIONARY:
+			continue
+		if not bool(o.get("affordable", false)):
+			continue
+		var th := int(o.get("threshold", 0))
+		if th <= 0:
+			continue
+		# 找到 nations.json 里这一档的原始 effect 字典来打分。
+		var e := _payoff_effect(battle, owner, th)
+		if e.is_empty():
+			continue
+		var sc := _effect_score(battle, owner, prof, e)
+		if sc <= 0.0:
+			continue
+		var ratio := sc / float(th)
+		if ratio > best_ratio:
+			best_ratio = ratio
+			best_th = th
+	# 性价比太差的档位宁可留着点数（例如「全体治疗 2」在全员满血时是 0 分）。
+	if best_th <= 0 or best_ratio < 0.8:
+		return {}
+	return {"action": "payoff", "threshold": best_th}
+
+
+## 从 nations.json 取某一档 payoff 的主 effect 字典（供打分用）。
+## 找不到返回 {}。只读，不改任何状态。
+func _payoff_effect(battle, owner: String, threshold: int) -> Dictionary:
+	var nid := str(battle.nation_id.get(owner, ""))
+	if nid == "":
+		return {}
+	var n: Dictionary = battle.nation_table.get_nation(nid)
+	if n.is_empty():
+		return {}
+	for p in n.get("payoffs", []):
+		if typeof(p) == TYPE_DICTIONARY and int(p.get("threshold", 0)) == threshold:
+			var e: Dictionary = p.get("effect", {})
+			if e.is_empty():
+				return {}
+			var out: Dictionary = (e as Dictionary).duplicate()
+			var also: Array = (p.get("also", []) as Array).duplicate()
+			if not also.is_empty():
+				out["also"] = also
+			return out
+	return {}
+
+
 func _pick_hq_skill(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
 	if int(usage.get("hq_skills", 0)) >= 1:
 		return {}
@@ -746,6 +816,44 @@ func _deploy_score(battle, owner: String, card: Card, prof: String) -> float:
 				s += 2.5
 			elif el != "" and el != Element.NONE:
 				s += 1.0
+			# 【组合技的独占判据：能凑反应的元素】2026-12-13 加。
+			# 为什么必须加：中速与组合技的评分函数在真实牌组上会**完全同序**，
+			# 于是前 20 个动作一模一样，`tools/ai_profile_check.gd` 的
+			# 「5 个 profile 两两不同」直接红（实测 midrange == combo）。
+			# 真正的流派差异不该靠调权重凑 —— 组合技的定义就是「凑同线多元素打反应」，
+			# 所以给它一条别人没有的判据：这张卡的元素能否和「手牌里的其他卡」或
+			# 「场上友军 / 敌方附着」触发一条真实反应（查 ReactionTable，不写死元素表）。
+			# 手牌那一半是关键：开局场上没人，只查棋盘的话五个 profile 前几步仍然同序。
+			if el != "" and el != Element.NONE and battle.reaction_table != null:
+				var react_targets := 0
+				# (a) 手牌里能和它配对打反应的其它卡（含指令卡的元素）
+				for c2 in battle._hand_of(owner):
+					var card2: Card = c2
+					if card2 == null or card2 == card:
+						continue
+					var el2 := str(card2.element)
+					if el2 != "" and el2 != Element.NONE and el2 != el \
+							and battle.reaction_table.has_reaction(el, el2):
+						react_targets += 1
+				# (b) 场上友军的元素
+				for u in battle.units_on_board(owner):
+					if u == null or u.hp <= 0 or u.is_hq:
+						continue
+					var uel := str(u.element)
+					if uel != "" and uel != Element.NONE and uel != el \
+							and battle.reaction_table.has_reaction(el, uel):
+						react_targets += 1
+				# (c) 敌方身上的元素附着（附着才是真正能引爆的那一半）
+				for line in Board.LINES:
+					for t in battle.board.units_in(str(line)):
+						if t == null or t.owner == owner:
+							continue
+						for a in t.auras:
+							var ael := str(a.get("element", ""))
+							if ael != "" and ael != Element.NONE \
+									and battle.reaction_table.has_reaction(el, ael):
+								react_targets += 1
+				s += minf(10.0, float(react_targets) * 3.5)
 		"reactive":
 			# 反击：护住场面第一位，守护/高防单位优先
 			s = def * 1.7 + atk * 0.4 + cost * 0.5

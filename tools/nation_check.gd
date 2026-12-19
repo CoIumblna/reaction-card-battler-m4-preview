@@ -177,9 +177,10 @@ func _test_charge() -> void:
 	_ok(c0 >= 1, "回合开始给 1 点国情值（实际 %d）" % c0)
 	b.charge_event("player", "move_front")
 	var c1: int = int(b.nation_charge["player"])
-	# 蒙德 move_front = 2，但攒到 3 会立刻结算「疾风」并清阈值，
-	# 所以这里只能断言「涨了或刚被阈值花掉」，不能断言精确值。
-	_ok(c1 != c0 or (b.hand as Array).size() > 0, "移动到前线会推进国情值（%d → %d）" % [c0, c1])
+	# 蒙德 move_front = 1（2026-12-12 从 3 降下来：一步跨 3 点等于「动一下就到阈值」，
+	# 用户在 m46075 点名的「动一步就加攻击力太恐怖」根因就在这）。
+	# 国情值不清空、阈值只领一次，所以这里断言「涨了」而不是精确值。
+	_ok(c1 == c0 + 1, "移动到前线 +1 自由（%d → %d）" % [c0, c1])
 	var before_unknown: int = int(b.nation_charge["player"])
 	b.charge_event("player", "不存在的event")
 	_ok(int(b.nation_charge["player"]) == before_unknown, "未知事件不涨（不报错也不算错）")
@@ -200,21 +201,33 @@ func _test_payoff() -> void:
 	b.charge_event("player", "move_front")
 	b.charge_event("player", "recall")
 	b.charge_event("player", "swap_hand")
-	# 【2026-12-09 用户定稿：国情值不清空】旧语义是结算时扣掉阈值，等于永远
-	# 只有第一档可用；现在国情值只增不减，每个阈值一生只结算一次（nation_claimed）。
-	_ok(int(b.nation_charge["player"]) >= 3,
-		"国情值不清空，结算后仍 >=3（实际 %d）" % int(b.nation_charge["player"]))
-	_ok((b.nation_claimed.get("player", []) as Array).has(3), "3 点档标记为已领取")
-	_ok((b.hand as Array).size() >= before, "疾风付了抽牌（手牌 %d -> %d）" % [before, (b.hand as Array).size()])
-	_ok(int(b.nation_charge["player"]) <= int(b.nation_state("player").get("max", 6)),
-		"国情值被 max_charge 卡住（实际 %d）" % int(b.nation_charge["player"]))
-	# 6 点档是另一个阈值，仍然会结算
+	# 【2026-12-13 用户定稿：国情值改为**消耗式**】
+	# 攒点本身不产生任何收益；必须显式 use_nation_payoff() 花掉才换效果。
+	var charged: int = int(b.nation_charge["player"])
+	_ok(charged >= 3, "打点后攒够 3 点（实际 %d）" % charged)
+	# 关键回归点：攒够 ≠ 自动生效。旧版到这里就已经白送了。
+	_ok(not (b.nation_claimed.get("player", []) as Array).has(3),
+		"攒够但没花 → 不产生任何 payoff（消耗式的核心）")
+	_ok((b.hand as Array).size() == before,
+		"攒着不花时手牌没变（%d -> %d）" % [before, (b.hand as Array).size()])
+	# 花掉 3 点：抽 1 + 重置行动
+	_ok(b.use_nation_payoff("player", 3), "攒够 3 点时能花掉")
+	_ok(int(b.nation_charge["player"]) == charged - 3,
+		"花掉后点数回落 3（%d -> %d）" % [charged, int(b.nation_charge["player"])])
+	_ok((b.nation_claimed.get("player", []) as Array).has(3), "3 点档记为已领过一次")
+	_ok((b.hand as Array).size() > before,
+		"疾风真的付了抽牌（手牌 %d -> %d）" % [before, (b.hand as Array).size()])
+	# 点数不够时不能花（花完 3 点后只剩 0，再花 3 点档必须失败）
+	_ok(not b.use_nation_payoff("player", 3), "点数不足时拒绝花（不能白拿）")
+	# 6 点档：攒满 6 点后可以花
 	var b3 = _battle("mondstadt")
 	b3.charge_event("player", "turn_start", 10)
-	# 一次事件只结算一层（_check_payoffs 的 return），所以 3 点档先落地；
-	# 再打一次事件，6 点档才轮到 —— 这是刻意设计的防递归，不是 bug。
-	b3.charge_event("player", "turn_start", 1)
-	_ok((b3.nation_claimed.get("player", []) as Array).has(6), "6 点档也能领到")
+	_ok(int(b3.nation_charge["player"]) == 6, "攒点被 max_charge=6 卡住")
+	_ok(b3.use_nation_payoff("player", 6), "6 点档也能花")
+	_ok(int(b3.nation_charge["player"]) == 0, "花 6 点后清零")
+	# 消耗式的关键性质：可以反复花（不是「一生一次」）
+	b3.charge_event("player", "turn_start", 10)
+	_ok(b3.use_nation_payoff("player", 6), "攒回来之后能再花一次（消耗式可重复）")
 	# 稻妻 3 点 -> 对一个敌方单位造成 1 点伤害。
 	# 断言口径必须是「敌方总血量下降」，不能盯着自己新放的那个假人：
 	# scope=enemy_unit 只要求「场上有敌方单位」，选谁由结算决定 —— 实际它选中了
@@ -225,6 +238,10 @@ func _test_payoff() -> void:
 	_put(b2, foe, "enemy_support")
 	var hp0 := _enemy_hp_total(b2)
 	b2.charge_event("player", "turn_start", 3)
+	# 【消耗式】攒到 3 点不再自动开火，必须显式花掉。
+	var hp_charged := _enemy_hp_total(b2)
+	_ok(hp_charged == hp0, "攒够 3 点但没花 → 敌方没掉血（%d -> %d）" % [hp0, hp_charged])
+	_ok(b2.use_nation_payoff("player", 3), "稻妻 3 点档能花")
 	var hp1 := _enemy_hp_total(b2)
 	_ok(hp1 < hp0, "稻妻雷罚·壹 对敌方单位造成伤害（敌方总血 %d -> %d）" % [hp0, hp1])
 func _test_hq_styles() -> void:

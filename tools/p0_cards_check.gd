@@ -49,25 +49,42 @@ func _process(_d: float) -> bool:
 	var byid := {}
 	for c in raw.get("cards", []):
 		byid[str(c.get("id",""))] = c
-	var cases := [
-		{"card": "g051", "val": 3},
-		{"card": "g079", "val": 2},
-		{"card": "a019", "val": 2},
-		{"card": "a045", "val": 2},
-	]
-	for cs in cases:
-		var c: Dictionary = byid[str(cs["card"])]
+	# 【2026-12-13 改成动态发现】旧版硬编码四张「mark 卡」（g051/g079/a019/a045），
+	# 这四张全在 12-13 的卡牌流派施工里被重做（nightsoul / intel_pick / on_destroyed
+	# shield / 纯 damage），已不带 mark → 断言变成「对着一张不再立案的卡要求掉血」，
+	# 必然红且修不了。判据改成：**全库扫出所有带 mark / verdict 的卡，逐张验结算**。
+	# 这样以后有人新增立案卡，回归会自动覆盖；某张卡被重做掉，也不会假红。
+	var eng := EffectEngine.new()
+	eng.load_from_file()
+	var has_mark := func(c: Dictionary) -> bool:
+		for a in (c.get("abilities", []) as Array):
+			var e: Dictionary = eng.get_effect(str(a))
+			if e.is_empty():
+				continue
+			if str(e.get("kind", "")) in ["mark", "verdict"]:
+				return true
+			for sub in (e.get("also", []) as Array):
+				if typeof(sub) == TYPE_DICTIONARY and str(sub.get("kind", "")) in ["mark", "verdict"]:
+					return true
+		return false
+	var mark_cards: Array = []
+	for c in raw.get("cards", []):
+		if str(c.get("type", "")) != "unit":
+			continue
+		if has_mark.call(c):
+			mark_cards.append(c)
+	_ok(not mark_cards.is_empty(), "全库至少有 1 张带 mark/verdict 的单位卡（%d 张）" % mark_cards.size())
+	var CardScript = load("res://src/core/card.gd")
+	for c in mark_cards:
 		var b = _mk(str(c.get("nation", "mondstadt")))
-		# 先放一个 99 血靶子（on_deploy 的 mark 会打它）
-		var CardScript = load("res://src/core/card.gd")
+		# 先放一个 99 血靶子
 		var dummy = CardScript.from_dict({"id":"t_dummy","name":"靶子","type":"unit",
 			"cost":0,"attack":0,"defense":99,"element":"none","nation":"none"})
 		dummy.cost = 0
 		b.enemy_energy = 12
 		b.call("_deploy_unit", dummy, "enemy", 0)
-		# 【不能用「我指定的那个靶子」当判据】on_deploy 是自动结算的：
-		# _auto_target 会自己挑（优先低血），敌方总部开局还会召唤一个 2 血空降兵，
-		# 所以打掉的往往不是那个 99 血靶子。判据改成「敌方非总部单位总血量下降」。
+		# 判据改成「敌方非总部单位总血量下降」：on_deploy 是自动结算的，
+		# _auto_target 会自己挑（优先低血），打掉的往往不是那个 99 血靶子。
 		var tot0 := 0
 		for u in b.units_on_board("enemy"):
 			if not u.is_hq:
@@ -75,14 +92,19 @@ func _process(_d: float) -> bool:
 		var card = CardScript.from_dict(c)
 		card.cost = 0
 		b.play_card(card, null)
-		# 主动技能类的卡（a019）还要手动放一次技能
-		if str(cs["card"]) == "a019":
-			var mu = null
-			for u in b.units_on_board("player"):
-				if not u.is_hq and str(u.id) == "a019":
-					mu = u
-			if mu != null:
-				# 主动技能要给一个明确目标：挑敌方血最少的非总部单位
+		# 主动技形态（如 g071「拘捕令」）要手动放一次技能
+		var mu = null
+		for u in b.units_on_board("player"):
+			if not u.is_hq and str(u.id) == str(c.get("id", "")):
+				mu = u
+		if mu != null:
+			for a in (c.get("abilities", []) as Array):
+				var e2: Dictionary = eng.get_effect(str(a))
+				if str(e2.get("trigger", "")) != "active":
+					continue
+				if str(e2.get("kind", "")) != "mark" and str(e2.get("kind", "")) != "verdict":
+					continue
+				# 挑敌方血最少的非总部单位当目标
 				var pick = null
 				var best_hp := 999999
 				for u in b.units_on_board("enemy"):
@@ -90,26 +112,17 @@ func _process(_d: float) -> bool:
 						best_hp = u.hp
 						pick = u
 				if pick != null:
-					b.use_unit_active(mu, "lk_a019_1", pick)
-		# a045 的 mark 挂在 on_destroyed 上 —— 单位不死就不触发，手动杀掉再测
-		if str(cs["card"]) == "a045":
-			var mine = null
-			for u in b.units_on_board("player"):
-				if not u.is_hq and str(u.id) == "a045":
-					mine = u
-			if mine != null:
-				mine.hp = 0
-				b.call("_sweep_dead")
+					b.energy = Battle.KREDIT_CAP
+					b.use_unit_active(mu, str(a), pick)
 		var tot1 := 0
 		for u in b.units_on_board("enemy"):
 			if not u.is_hq:
 				tot1 += maxi(0, u.hp)
-		# 【判据用「至少掉 1」而不是「至少掉 val」】自动选靶会挑血最少的单位，
-		# 3 点伤害打在 2 血空降兵身上只会体现为 2 点（溢出部分算不到总血量里）。
-		# 这里验的是「mark/verdict 到底结不结算伤害」，不是精确数值。
+		# 判据「至少掉 1」而不是「至少掉 value」：自动选靶会挑血最少的单位，
+		# 伤害打在 2 血空降兵上只体现为 2 点（溢出算不进总血量）。
 		_ok(tot0 - tot1 >= 1,
 			"%s %s：敌方非总部单位总血 %d -> %d（掉 %d，应 >=1）" % [
-				cs["card"], str(c.get("name","")), tot0, tot1, tot0 - tot1])
+				str(c.get("id", "")), str(c.get("name", "")), tot0, tot1, tot0 - tot1])
 
 	# --- 2) bounce 指向敌方总部：不能把总部从棋盘摘掉
 	var b2 = _mk("inazuma")

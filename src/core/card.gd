@@ -36,6 +36,12 @@ var effect: String = ""
 var duration: int = 0
 # 卡面规则说明（KARDS 语言风格，cards.json 的 desc 字段）。界面直接显示这一行。
 var desc: String = ""
+## 【抉择】打出这张卡后不立刻生效，而是让玩家从若干选项里选一个。
+## 每项 {"label": String, "desc": String, "add_card": String} 或 {"label","desc","effect": String}。
+## 目前只支持这两种选项 —— 三阶研发链需要的正好就是它们（前两阶加牌、终极给兵器卡），
+## 所以不做通用的「选项 = 任意任意效果」，避免这一层变成第二个特效引擎。
+## 空数组 = 普通卡，走原来的一次性结算路径。
+var choice: Array = []
 # 同一套牌组里这张卡最多能带几张。缺省 4（= 老规则 MAX_SAME_CARD）；
 # 想限制某张（例如 key 卡只许 1 张）就在 cards.json 里给它写 "limit": 1。
 var limit: int = DEFAULT_LIMIT
@@ -68,6 +74,7 @@ static func from_dict(d: Dictionary) -> Card:
 	c.effect = str(d.get("effect", ""))
 	c.duration = int(d.get("duration", 0))
 	c.desc = str(d.get("desc", ""))
+	c.choice = (d.get("choice", []) as Array).duplicate(true)
 	var default_target := "enemy" if c.kind == "damage" else "self"
 	c.target = str(d.get("target", default_target))
 	for x in d.get("keywords",[]):

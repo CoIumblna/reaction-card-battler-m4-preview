@@ -1,102 +1,98 @@
 {
- "_note": "流派主题：高防反击：护盾与重嶂堆到打不动，靠处决和岩伤慢慢磨。主国 liyue / 盟国 无。39 张，单位 9 种，盟国卡 0 张（上限 12）。",
- "name": "岩傀儡的壁垒",
- "nation": "liyue",
- "ally_nation": "",
- "hq": "hq_nat_liyue",
- "win_condition": "高防反击：护盾与重嶂堆到打不动，靠处决和岩伤慢慢磨",
- "cards": [
-  {
-   "id": "a051",
-   "count": 2
-  },
-  {
-   "id": "g022",
-   "count": 1
-  },
-  {
-   "id": "ret",
-   "count": 1
-  },
-  {
-   "id": "a060",
-   "count": 2
-  },
-  {
-   "id": "a049",
-   "count": 2
-  },
-  {
-   "id": "g030",
-   "count": 2
-  },
-  {
-   "id": "g020",
-   "count": 2
-  },
-  {
-   "id": "g019",
-   "count": 2
-  },
-  {
-   "id": "a058",
-   "count": 2
-  },
-  {
-   "id": "ao011",
-   "count": 2
-  },
-  {
-   "id": "ao109",
-   "count": 2
-  },
-  {
-   "id": "ao388",
-   "count": 2
-  },
-  {
-   "id": "ao283",
-   "count": 2
-  },
-  {
-   "id": "ao165",
-   "count": 2
-  },
-  {
-   "id": "o062",
-   "count": 2
-  },
-  {
-   "id": "o017",
-   "count": 2
-  },
-  {
-   "id": "ao432",
-   "count": 2
-  },
-  {
-   "id": "ao239",
-   "count": 1
-  },
-  {
-   "id": "ao163",
-   "count": 1
-  },
-  {
-   "id": "ao342",
-   "count": 1
-  },
-  {
-   "id": "f23",
-   "count": 2
-  },
-  {
-   "id": "dev_liyue",
-   "count": 1
-  },
-  {
-   "id": "nx06",
-   "count": 1
-  }
- ]
+  "_note": "流派主题：高防反击：护盾与重嶂堆到打不动，靠处决和岩伤慢慢磨。主国 liyue / 盟国 无。39 张，单位 9 种，盟国卡 0 张（上限 12）。",
+  "name": "岩傀儡的壁垒",
+  "nation": "liyue",
+  "ally_nation": "",
+  "hq": "hq_nat_liyue",
+  "win_condition": "高防反击：护盾与重嶂堆到打不动，靠处决和岩伤慢慢磨",
+  "cards": [
+    {
+      "id": "a051",
+      "count": 2
+    },
+    {
+      "id": "g022",
+      "count": 1
+    },
+    {
+      "id": "ret",
+      "count": 1
+    },
+    {
+      "id": "a060",
+      "count": 2
+    },
+    {
+      "id": "a049",
+      "count": 2
+    },
+    {
+      "id": "g030",
+      "count": 2
+    },
+    {
+      "id": "g020",
+      "count": 2
+    },
+    {
+      "id": "g019",
+      "count": 2
+    },
+    {
+      "id": "a058",
+      "count": 2
+    },
+    {
+      "id": "ao109",
+      "count": 4
+    },
+    {
+      "id": "ao388",
+      "count": 2
+    },
+    {
+      "id": "ao283",
+      "count": 2
+    },
+    {
+      "id": "ao165",
+      "count": 2
+    },
+    {
+      "id": "o062",
+      "count": 2
+    },
+    {
+      "id": "o017",
+      "count": 2
+    },
+    {
+      "id": "ao432",
+      "count": 2
+    },
+    {
+      "id": "ao239",
+      "count": 1
+    },
+    {
+      "id": "ao163",
+      "count": 1
+    },
+    {
+      "id": "ao342",
+      "count": 1
+    },
+    {
+      "id": "f23",
+      "count": 2
+    },
+    {
+      "id": "res_liyue",
+      "count": 1
+    },
+    {
+      "id": "nx06",
+      "count": 1
+    }
+  ]
 }

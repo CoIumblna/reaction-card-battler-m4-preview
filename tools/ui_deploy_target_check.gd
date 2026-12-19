@@ -43,6 +43,15 @@ func _initialize() -> void:
 		_finish()
 		return
 
+	# 【必须先给敌方摆一个单位】否则「指向敌方单位」的部署特效没有合法目标
+	# （只剩总部，而 scope=enemy_unit 的合法集合不含总部），core 会**自动结算**、
+	# 直接清掉 pending —— 于是 [4]/[4b]/[4c]/[4d]/[4e] 全红，看起来像「指向性部署坏了」。
+	# 实测就是这么发生的：凯亚的「霜袭」对西风大教堂造成 2 点伤害，pending 立刻被吃掉。
+	var dummy := Unit.from_dict({"id": "t_ui_dummy", "name": "界面靶", "hp": 40,
+		"attack": 1, "owner": "enemy", "unit_class": "infantry", "element": "none"})
+	_battle.get("board").call("place", dummy, "enemy_support", 1)
+	_battle.set("enemy_energy", 10)
+
 	# 走真实 _play 路径
 	_scene.call("_play", pick, null)
 	await process_frame

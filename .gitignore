@@ -19,3 +19,7 @@ export/
 # Python 生成器缓存（tools/*.py 被 gen_cards.py import 时会生成）
 __pycache__/
 *.pyc
+
+# 便携引擎（173M）与 Android 导出模板（207M）不入库，留在本地即可
+/godot/
+/android/

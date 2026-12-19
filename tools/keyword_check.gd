@@ -175,18 +175,23 @@ func _k_alpine() -> void:
 
 
 func _k_pincer() -> void:
+	# 【新语义（第二十一轮重做）】钳击不再是「左右都有友军就 +2」的站位奖励，
+	# 而是 KARDS 式「部署时指定一个友方单位当搭档，两者共享 X；任一方离场即同时失效」。
+	# 旧断言检查的是已经被删掉的站位逻辑，永远不可能绿 —— 这里改成验新语义。
+	# 逐条细节（X 取发起方、离场归零、AI 自动挑搭档、cancel）在 tests/pincer_test.gd。
 	var b = _battle()
 	var p := _u("pin", 5, 2, ["pincer"])
-	var l := _u("l", 5, 1, [])
-	var r := _u("r", 5, 1, [])
-	# 【按入场顺序摆】相邻改按显示顺序算之后，要「左右都有友军」就必须
-	# 先放左边、再放中间、最后放右边 —— 入场顺序 = 屏幕上从左到右。
-	b.board.place(l, "front", 0)
-	b.board.place(p, "front", 1)
-	var base := b.stat_of(p, "attack")
-	b.board.place(r, "front", 2)
-	var both: int = b.stat_of(p, "attack")
-	_ok(both == base + 2, "[钳击] 左右都有友军时 +2（%d → %d）" % [base, both])
+	var mate := _u("mate", 5, 1, [])
+	# support 线的 0 号格永远是总部，普通单位从 1 号格起放（放 0 号格会被 HQ 顶掉、
+	# 于是 units_on_board 里查不到这个单位，_link_pincer 的「必须在场上」检查会拒绝）。
+	b.board.place(p, "player_support", 1)
+	b.board.place(mate, "player_support", 2)
+	var before := b.stat_of(p, "attack")
+	_ok(b.set_pincer_partner_unit(p, mate), "[钳击] 能指定友方单位当搭档")
+	var after_p: int = b.stat_of(p, "attack")
+	var after_m: int = b.stat_of(mate, "attack")
+	_ok(after_p == before + 2, "[钳击] 钳击方获得 +2（%d → %d）" % [before, after_p])
+	_ok(after_m == 3, "[钳击] 搭档共享同一个 X（%d → %d）" % [1, after_m])
 
 
 func _k_intel() -> void:

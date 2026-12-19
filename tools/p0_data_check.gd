@@ -5,7 +5,8 @@ extends SceneTree
 ##   A1 召唤物血量：19 张 order 卡的 desc 写 1/2，effect.unit.hp 却是 3
 ##   A2 断抽方向：o043/o044 的 scope 写 self → 断的是玩家自己
 ##   A3 穿透语义：g026「穿透伤害」走 damage 分支，被护盾全吃
-##   A4 压制丢失：g011 主动技只立案不压制；g069 用 extra（单位卡路径不读）
+##   A4 压制丢失：主动技里挂的 suppress 没生效（原用 g011，2026-12-13 换 g023）；
+##      g069 用 extra（单位卡路径不读）
 ##   A5 单体变全体：ao155/ao163/ao311 scope 写 all_friendly → 全体 +1
 ##   A6 隐藏效果：g060/g038 卡面没写的那段效果（选 (b) 删掉）
 ##   A7 指令卡双路径：_play_order_for 没有 extra 处理 → AI 打牌少一段
@@ -18,7 +19,7 @@ extends SceneTree
 ##
 ## 用法：godot --headless --path . --script res://tools/p0_data_check.gd
 
-const EXPECTED_CHECKS := 81
+const EXPECTED_CHECKS := 82
 
 ## A1：desc 写「召唤 1 个 1/2 的召唤物」但 effect.unit.hp = 3 的 19 张。
 const A1_IDS := [
@@ -55,7 +56,7 @@ func _initialize() -> void:
 	_section("A1 召唤物血量与卡面一致", _a1)
 	_section("A2 断抽方向（断对手，不断自己）", _a2)
 	_section("A3 g026 穿透伤害不被护盾吃掉", _a3)
-	_section("A4 压制真的挂上（g011 / g069）", _a4)
+	_section("A4 压制真的挂上（g023 主动技 / g069 部署）", _a4)
 	_section("A5 单体 +1 不变成全体 +1", _a5)
 	_section("A6 隐藏效果已删除（卡面即事实）", _a6)
 	_section("A7 指令卡双路径一致（_play_order_for 也要结算 extra）", _a7)
@@ -149,17 +150,39 @@ func _a3() -> void:
 
 
 # ================================================================ A4
+
+## 从 cards.json 里读某张卡的**主动技** effect id（trigger == "active"）。
+## 写死 id 会让测试在数据重构后静默失效（g011 就是这么坏的），所以按 trigger 查。
+func _active_id_of(cid: String) -> String:
+	var raw: Dictionary = load("res://src/core/data_loader.gd").load_json(
+		"res://data/tables/cards.json")
+	var eng := EffectEngine.new()
+	eng.load_from_file()
+	for c in raw.get("cards", []):
+		if str(c.get("id", "")) != cid:
+			continue
+		for a in (c.get("abilities", []) as Array):
+			var e: Dictionary = eng.get_effect(str(a))
+			if str(e.get("trigger", "")) == EffectEngine.TRIGGER_ACTIVE:
+				return str(a)
+	return ""
+
 func _a4() -> void:
-	# g011 主动技：mark 之外还要压制
+	# 【2026-12-13 换人】原来用 g011 菲谢尔的主动技验「主动技里的压制」，
+	# 但她在原神背景故事重构里被改成了 bounce（逼退），不再带压制 ——
+	# 断言自然失效。换 g023 重云：主动技 kind=suppress，是真的压制型主动技。
+	# （判据不变：验「主动技的 suppress 到底有没有挂上 buff」，不是验某张卡。）
 	var b := _battle(51)
-	var foe := _unit("g011_foe", 20, 1, "enemy")
+	var foe := _unit("g023_foe", 20, 1, "enemy")
 	_place(b, foe, "front", 1)
-	b._deploy_unit(_card_obj("g011"), "player")
-	var gu := _find(b, "g011", "player")
+	b._deploy_unit(_card_obj("g023"), "player")
+	var gu := _find(b, "g023", "player")
 	b.energy = Battle.KREDIT_CAP
-	var okc: bool = b.use_unit_active(gu, "lk_g011_1", foe)
-	_ok(okc, "[A4] g011 主动技「断罪的判决」开不出来")
-	_ok(_has_buff(foe, "suppressed"), "[A4] g011 主动技后目标应被压制（suppressed）")
+	var eid := _active_id_of("g023")
+	_ok(eid != "", "[A4] g023 有主动技（id=%s）" % eid)
+	var okc: bool = b.use_unit_active(gu, eid, foe)
+	_ok(okc, "[A4] g023 主动技「%s」能开出来" % eid)
+	_ok(_has_buff(foe, "suppressed"), "[A4] g023 主动技后目标应被压制（suppressed）")
 
 	# g069 on_deploy：damage 之外还要压制（原来写 extra:"suppress"，单位卡路径不读）
 	var b2 := _battle(53)

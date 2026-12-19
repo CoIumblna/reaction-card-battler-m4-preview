@@ -24,7 +24,9 @@ extends SceneTree
 
 ## 本文件的检查项总数。改断言就同步改这里 —— 这个常量存在的意义是
 ## 防止「某个检查段被运行期脚本报错打断，后半截静默跳过」时测试还显示 PASS。
-const EXPECTED_CHECKS := 80
+## 2026-12-13：国情值改消耗式后多了 "payoff" 阶段（8 → 9 个），
+## 逐字比对循环因此多跑 1 项、又新加 1 条「payoff 排在部署之前」的断言 → 80 → 82。
+const EXPECTED_CHECKS := 82
 
 var _checks := 0
 var _fails := 0
@@ -165,6 +167,10 @@ func _check_phase_contract() -> void:
 	_check(skill_i >= 0 and atk_i >= 0 and deploy_i >= 0, "三个关键阶段都在列表里")
 	_check(skill_i < deploy_i, "总部技能排在部署之前（早用早收益，避免能量被指令卡花光）")
 	_check(skill_i < atk_i, "总部技能排在攻击之前")
+	# 国情值（消耗式）也必须在部署之前花掉：留着点数不花不会生利息，
+	# 而部署/指令会把指挥点吃光 —— 排在后面等于 AI 永远花不出来。
+	var payoff_i: int = Battle.AI_PHASES.find("payoff")
+	_check(payoff_i >= 0 and payoff_i < deploy_i, "国情值阶段排在部署之前")
 
 
 # ---------------------------------------------------------------- [2] profile 目录

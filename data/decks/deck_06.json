@@ -1,118 +1,118 @@
 {
- "_note": "流派主题：纳塔火群攻：夜魂/战意叠攻，群体火伤扫场后一波推平总部。主国 natlan / 盟国 mondstadt。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
- "name": "圣火燎原",
- "nation": "natlan",
- "ally_nation": "mondstadt",
- "hq": "hq_nat_natlan",
- "win_condition": "纳塔火群攻：夜魂/战意叠攻，群体火伤扫场后一波推平总部",
- "cards": [
-  {
-   "id": "fire_mage",
-   "count": 2
-  },
-  {
-   "id": "a052",
-   "count": 2
-  },
-  {
-   "id": "a046",
-   "count": 2
-  },
-  {
-   "id": "a050",
-   "count": 2
-  },
-  {
-   "id": "g076",
-   "count": 1
-  },
-  {
-   "id": "g077",
-   "count": 1
-  },
-  {
-   "id": "a006",
-   "count": 2
-  },
-  {
-   "id": "a005",
-   "count": 2
-  },
-  {
-   "id": "o039",
-   "count": 2
-  },
-  {
-   "id": "o041",
-   "count": 1
-  },
-  {
-   "id": "ao052",
-   "count": 1
-  },
-  {
-   "id": "ao001",
-   "count": 1
-  },
-  {
-   "id": "ao012",
-   "count": 1
-  },
-  {
-   "id": "ao019",
-   "count": 1
-  },
-  {
-   "id": "ao066",
-   "count": 1
-  },
-  {
-   "id": "o036",
-   "count": 1
-  },
-  {
-   "id": "g009",
-   "count": 2
-  },
-  {
-   "id": "a011",
-   "count": 2
-  },
-  {
-   "id": "a029",
-   "count": 2
-  },
-  {
-   "id": "f02",
-   "count": 2
-  },
-  {
-   "id": "f11",
-   "count": 1
-  },
-  {
-   "id": "dev_natlan",
-   "count": 1
-  },
-  {
-   "id": "nx26",
-   "count": 2
-  },
-  {
-   "id": "nx27",
-   "count": 1
-  },
-  {
-   "id": "nx28",
-   "count": 1
-  },
-  {
-   "id": "nx29",
-   "count": 1
-  },
-  {
-   "id": "nx30",
-   "count": 1
-  }
- ]
+  "_note": "流派主题：纳塔火群攻：夜魂/战意叠攻，群体火伤扫场后一波推平总部。主国 natlan / 盟国 mondstadt。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
+  "name": "圣火燎原",
+  "nation": "natlan",
+  "ally_nation": "mondstadt",
+  "hq": "hq_nat_natlan",
+  "win_condition": "纳塔火群攻：夜魂/战意叠攻，群体火伤扫场后一波推平总部",
+  "cards": [
+    {
+      "id": "fire_mage",
+      "count": 2
+    },
+    {
+      "id": "a052",
+      "count": 2
+    },
+    {
+      "id": "a046",
+      "count": 2
+    },
+    {
+      "id": "a050",
+      "count": 2
+    },
+    {
+      "id": "g076",
+      "count": 1
+    },
+    {
+      "id": "g077",
+      "count": 1
+    },
+    {
+      "id": "a006",
+      "count": 2
+    },
+    {
+      "id": "a005",
+      "count": 2
+    },
+    {
+      "id": "o039",
+      "count": 2
+    },
+    {
+      "id": "o041",
+      "count": 1
+    },
+    {
+      "id": "ao052",
+      "count": 1
+    },
+    {
+      "id": "ao001",
+      "count": 1
+    },
+    {
+      "id": "ao012",
+      "count": 1
+    },
+    {
+      "id": "ao019",
+      "count": 1
+    },
+    {
+      "id": "ao066",
+      "count": 1
+    },
+    {
+      "id": "o036",
+      "count": 1
+    },
+    {
+      "id": "g009",
+      "count": 2
+    },
+    {
+      "id": "a011",
+      "count": 2
+    },
+    {
+      "id": "a029",
+      "count": 2
+    },
+    {
+      "id": "f02",
+      "count": 2
+    },
+    {
+      "id": "f11",
+      "count": 1
+    },
+    {
+      "id": "res_natlan",
+      "count": 1
+    },
+    {
+      "id": "nx26",
+      "count": 2
+    },
+    {
+      "id": "nx27",
+      "count": 1
+    },
+    {
+      "id": "nx28",
+      "count": 1
+    },
+    {
+      "id": "nx29",
+      "count": 1
+    },
+    {
+      "id": "nx30",
+      "count": 1
+    }
+  ]
 }

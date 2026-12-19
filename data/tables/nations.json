@@ -16,7 +16,7 @@
 				},
 				{
 					"event": "move_front",
-					"value": 3
+					"value": 1
 				},
 				{
 					"event": "recall",
@@ -31,7 +31,7 @@
 				{
 					"threshold": 3,
 					"name": "疾风",
-					"desc": "抽 1 张牌，一个友军单位攻击力 +1。",
+					"desc": "抽 1 张牌，并让一个友军单位重置行动（本回合可以再动一次）。",
 					"effect": {
 						"kind": "draw",
 						"value": 1,
@@ -39,17 +39,16 @@
 					},
 					"also": [
 						{
-							"kind": "stat_mod",
-							"stat": "attack",
-							"value": 1,
-							"scope": "friendly_unit"
+							"kind": "reset_action",
+							"scope": "friendly_unit",
+							"value": 1
 						}
 					]
 				},
 				{
 					"threshold": 6,
 					"name": "自由之风",
-					"desc": "抽 2 张牌，全体友军攻击力 +1。",
+					"desc": "抽 2 张牌，全体友军攻击力 +1，持续 2 回合（鼓舞）。",
 					"effect": {
 						"kind": "draw",
 						"value": 2,
@@ -60,7 +59,8 @@
 							"kind": "stat_mod",
 							"stat": "attack",
 							"value": 1,
-							"scope": "all_friendly"
+							"scope": "all_friendly",
+							"duration": 2
 						}
 					]
 				}

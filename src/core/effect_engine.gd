@@ -51,6 +51,27 @@ func load_from_file(path: String = DEFAULT_PATH) -> bool:
 	return not effects.is_empty()
 
 
+## 运行时注入一条特效（测试 / 工坊 / 将来的自定义卡用）。
+##
+## 【为什么需要】测试不该依赖 effects.json 里「某条 id 恰好是想要的那个 scope」——
+## 那份表由数据线在改，id 一变测试就假红。手工注射两条特效，夹具才稳定。
+## 已存在同 id 时覆盖（先摘掉旧的那条，避免 effects 数组里出现两个同 id、
+## 而 _by_id 只指向后一个 —— 那种半覆盖状态最难查）。
+func put_effect(e: Dictionary) -> bool:
+	var eid := str(e.get("id", ""))
+	if eid == "":
+		return false
+	if _by_id.has(eid):
+		var old: Dictionary = _by_id[eid]
+		var idx := effects.find(old)
+		if idx >= 0:
+			effects.remove_at(idx)
+	var copy: Dictionary = e.duplicate(true)
+	effects.append(copy)
+	_by_id[eid] = copy
+	return true
+
+
 func get_effect(id: String) -> Dictionary:
 	var v = _by_id.get(id, {})
 	if typeof(v) != TYPE_DICTIONARY:

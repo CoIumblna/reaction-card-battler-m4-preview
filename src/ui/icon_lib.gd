@@ -43,6 +43,11 @@ const ST_ICON := {
 	"immobilized": "immobilized",
 	"defense_down": "defense_down",
 	"suppressed": "suppressed",
+	# 封印此前没登记：unit_tile 的 buff 图标循环拿到 null 就 continue，
+	# 于是「眼狩令/封印」在卡面上完全看不见（core 里明明是生效的）。
+	"sealed": "sealed",
+	# 鼓舞（临时攻击力）：七国 T3/T6 的 +攻 payoff 改走它，需要图标。
+	"rally": "rally",
 	"shield": "shield",
 	"attach": "attach",
 	"heal": "heal",

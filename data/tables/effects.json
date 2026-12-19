@@ -235,1286 +235,39 @@
     {
       "id": "bc1",
       "name": "「曾如磐石抵挡黑水奔流…」",
-      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
           "kind": "deny_draw",
           "scope": "self",
           "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "all_friendly"
         }
       ]
     },
     {
       "id": "bc10",
       "name": "嵴锋龙",
-      "desc": "使 1 个友军单位攻击力 +4，并对 1 个敌方单位造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "value": 2,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc11",
-      "name": "异色猎刀鳐",
-      "desc": "使 1 个友军单位攻击力 +4，并封印一个敌方单位 1 回合。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "seal",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc12",
-      "name": "无常之面",
-      "trigger": "on_deploy",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "kind": "stat_mod",
-      "stat": "attack",
-      "value": 4,
-      "scope": "friendly_unit",
-      "also": [
-        {
-          "kind": "heal",
-          "value": 2,
-          "scope": "friendly_unit"
-        }
-      ],
-      "desc": "使1个友军单位攻击力 +4，并为1个友军单位恢复2点生命。"
-    },
-    {
-      "id": "bc13",
-      "name": "暝视龙",
-      "desc": "使 1 个友军单位攻击力 +4，并本回合获得 1 点指挥点。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "ramp",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc14",
-      "name": "森林王器",
-      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc15",
-      "name": "毁裂风涡",
-      "desc": "使 1 个友军单位攻击力 +4，并给它 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "shield",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc16",
-      "name": "水仙之梦",
-      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc17",
-      "name": "深林的记忆",
-      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc18",
-      "name": "猜先有方",
-      "desc": "使 1 个友军单位攻击力 +4，并重新蓄势。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reset_action",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc19",
-      "name": "祭礼大剑",
-      "desc": "全体友军攻击力 +4；我方总部受到 3 点伤害",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 3
-        }
-      ]
-    },
-    {
-      "id": "bc2",
-      "name": "不动玄石之相",
-      "desc": "使 1 个友军单位攻击力 +4，并本回合它受伤 -1。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reduce_damage",
-          "value": 1,
-          "duration": 1
-        }
-      ]
-    },
-    {
-      "id": "bc20",
-      "name": "终末嗟叹之诗",
-      "desc": "使 1 个友军单位攻击力 +4，并压制一个敌方单位。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc21",
-      "name": "绪风之拥",
-      "desc": "使 1 个友军单位攻击力 +4，并本回合它受伤 -1。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reduce_damage",
-          "value": 1,
-          "duration": 1
-        }
-      ]
-    },
-    {
-      "id": "bc22",
-      "name": "翠绿之影",
-      "desc": "全体友军攻击力 +4；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc23",
-      "name": "翠绿的猎人之冠",
-      "desc": "使 1 个友军单位攻击力 +4，并给它加夜魂（再 +1 攻）。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "nightsoul",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc24",
-      "name": "落羽的裁择",
-      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc25",
-      "name": "角斗士的凯旋",
-      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc26",
-      "name": "重铸：岩盔",
-      "desc": "使 1 个友军单位攻击力 +4，并给它 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "shield",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc27",
-      "name": "霹雳连霄",
-      "desc": "使 1 个友军单位攻击力 +4，并重新蓄势。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reset_action",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc28",
-      "name": "鸦羽弓",
-      "desc": "使 1 个友军单位攻击力 +4，并弃掉对手牌库顶 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "mill",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc29",
-      "name": "「究极霸王超级魔剑」",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc3",
-      "name": "不灭月华",
-      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc30",
-      "name": "丛山锻火驰行",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc31",
-      "name": "千夜浮梦",
-      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "smoke",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc32",
-      "name": "和璞鸢",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc33",
-      "name": "天空之刃",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 3 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 3
-        }
-      ]
-    },
-    {
-      "id": "bc34",
-      "name": "寒天宣命祝词",
-      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc35",
-      "name": "抵天雷罚",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc36",
-      "name": "星天的花雨",
-      "desc": "使 1 个友军单位攻击力 +7；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc37",
-      "name": "月桂的宝冠",
-      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "nightsoul",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc38",
-      "name": "沉沦之心",
-      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reduce_damage",
-          "value": 1,
-          "duration": 1
-        }
-      ]
-    },
-    {
-      "id": "bc39",
-      "name": "知是留云僊",
-      "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "seal",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc4",
-      "name": "代行裁判",
-      "desc": "使 1 个友军单位攻击力 +4，并给它 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "shield",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc40",
-      "name": "砰砰礼物",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc41",
-      "name": "祭礼弓",
-      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "shield",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc42",
-      "name": "突角龙",
-      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reset_action",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc43",
-      "name": "缠忆君影梦相见",
-      "desc": "使 1 个友军单位攻击力 +3，并对敌方总部造成 2 点伤害。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "value": 2,
-          "scope": "enemy_hq"
-        }
-      ]
-    },
-    {
-      "id": "bc44",
-      "name": "膨膨兽",
-      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "mill",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc45",
-      "name": "诸圣的礼冠",
-      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "ramp",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc46",
-      "name": "酒渍船帽",
-      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc47",
-      "name": "重力场域",
-      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "smoke",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc48",
-      "name": "镜锢之笼",
-      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "bulwark",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc49",
-      "name": "「人之名」解放",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc5",
-      "name": "依随的策援",
-      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc50",
-      "name": "僚佐的才巧",
-      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "shield",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc51",
-      "name": "吐纳真定",
-      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reset_action",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc52",
-      "name": "地狱里摇摆",
-      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "smoke",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc53",
-      "name": "天才之为构造之责任",
-      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc54",
-      "name": "天空之翼",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 3 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 3
-        }
-      ]
-    },
-    {
-      "id": "bc55",
-      "name": "天空之脊",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc56",
-      "name": "恶龙的单片镜",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc57",
-      "name": "悠古的磐岩",
-      "desc": "使 1 个友军单位攻击力 +3，并给它添加辩护（抵挡 1 次伤害）。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "advocate",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc58",
-      "name": "暗巷的黠慧",
-      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "nightsoul",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc59",
-      "name": "机巧神通",
-      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "mill",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc6",
-      "name": "奇想天开捕物帐",
-      "desc": "全体友军攻击力 +4；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc60",
-      "name": "沉没的预言",
-      "desc": "使 1 个友军单位攻击力 +8；我方下回合少抽 1 张牌",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 8,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc61",
-      "name": "沿途百景会心",
-      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "ramp",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc62",
-      "name": "狼的末路",
-      "desc": "使 1 个友军单位攻击力 +8；我方总部受到 3 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 8,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 3
-        }
-      ]
-    },
-    {
-      "id": "bc63",
-      "name": "白铁大剑",
-      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 7,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc64",
-      "name": "破冰踏雪的回音",
-      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reset_action",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc65",
-      "name": "破夜的明焰",
-      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc66",
-      "name": "神篱之御荫",
-      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "smoke",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc67",
-      "name": "祭礼剑",
-      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "bulwark",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc68",
-      "name": "脉冲的魔女",
-      "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "seal",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc69",
-      "name": "苍雷奔涌",
       "desc": "使 1 个友军单位攻击力 +3，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
@@ -1533,282 +286,8 @@
       ]
     },
     {
-      "id": "bc7",
-      "name": "如影流露的冷刃",
-      "desc": "使 1 个友军单位攻击力 +8；我方总部受到 3 点伤害",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 8,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 3
-        }
-      ]
-    },
-    {
-      "id": "bc70",
-      "name": "若水",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc71",
-      "name": "血之灶火",
-      "desc": "使 1 个友军单位攻击力 +3，并给它添加辩护（抵挡 1 次伤害）。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "advocate",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc72",
-      "name": "被浸染的缨盔",
-      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "nightsoul",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc73",
-      "name": "裁叶萃光",
-      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reduce_damage",
-          "value": 1,
-          "duration": 1
-        }
-      ]
-    },
-    {
-      "id": "bc74",
-      "name": "贯月矢",
-      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "mill",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc75",
-      "name": "赌徒的耳环",
-      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "ramp",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc76",
-      "name": "轻盈水沫",
-      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "shield",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc77",
-      "name": "辰砂往生录",
-      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "reset_action",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc78",
-      "name": "镜华风姿",
-      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "smoke",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc79",
-      "name": "降魔·护法夜叉",
-      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
-    },
-    {
-      "id": "bc8",
-      "name": "孢子增殖",
-      "desc": "全体友军攻击力 +4；我方总部受到 2 点伤害",
-      "trigger": "on_deploy",
-      "scope": "all_friendly",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "damage",
-          "scope": "friendly_hq",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "bc80",
-      "name": "魔导绪论",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ]
-    },
-    {
-      "id": "bc81",
-      "name": "鳍游龙",
-      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "stat_mod",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "stat": "attack",
-      "also": [
-        {
-          "kind": "bulwark",
-          "value": 1
-        }
-      ]
-    },
-    {
-      "id": "bc82",
-      "name": "黄金剧团",
+      "id": "bc11",
+      "name": "异色猎刀鳐",
       "desc": "使 1 个友军单位攻击力 +3，并封印一个敌方单位 1 回合。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
@@ -1827,16 +306,1650 @@
       ]
     },
     {
-      "id": "bc83",
-      "name": "重攻击",
-      "desc": "使 1 个友军单位攻击力 +9；我方总部受到 3 点伤害",
+      "id": "bc12",
+      "name": "无常之面",
+      "trigger": "on_deploy",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "kind": "stat_mod",
+      "stat": "attack",
+      "value": 3,
+      "scope": "friendly_unit",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ],
+      "desc": "使1个友军单位攻击力 +3，并为1个友军单位恢复2点生命。"
+    },
+    {
+      "id": "bc13",
+      "name": "暝视龙",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 9,
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc14",
+      "name": "森林王器",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc15",
+      "name": "毁裂风涡",
+      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc16",
+      "name": "水仙之梦",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc17",
+      "name": "深林的记忆",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc18",
+      "name": "猜先有方",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc19",
+      "name": "祭礼大剑",
+      "desc": "全体友军攻击力 +3；我方总部受到 3 点伤害",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "bc2",
+      "name": "不动玄石之相",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc20",
+      "name": "终末嗟叹之诗",
+      "desc": "使 1 个友军单位攻击力 +3，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc21",
+      "name": "绪风之拥",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc22",
+      "name": "翠绿之影",
+      "desc": "全体友军攻击力 +3；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc23",
+      "name": "翠绿的猎人之冠",
+      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc24",
+      "name": "落羽的裁择",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc25",
+      "name": "角斗士的凯旋",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc26",
+      "name": "重铸：岩盔",
+      "desc": "使 1 个友军单位攻击力 +3，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc27",
+      "name": "霹雳连霄",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc28",
+      "name": "鸦羽弓",
+      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc29",
+      "name": "「究极霸王超级魔剑」",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc3",
+      "name": "不灭月华",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "bc30",
+      "name": "丛山锻火驰行",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc31",
+      "name": "千夜浮梦",
+      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc32",
+      "name": "和璞鸢",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc33",
+      "name": "天空之刃",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 3 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "bc34",
+      "name": "寒天宣命祝词",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc35",
+      "name": "抵天雷罚",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc36",
+      "name": "星天的花雨",
+      "desc": "使 1 个友军单位攻击力 +5；我方下回合少抽 1 张牌",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc37",
+      "name": "月桂的宝冠",
+      "desc": "使 1 个友军单位攻击力 +2，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc38",
+      "name": "沉沦之心",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc39",
+      "name": "知是留云僊",
+      "desc": "使 1 个友军单位攻击力 +2，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc4",
+      "name": "代行裁判",
+      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc40",
+      "name": "砰砰礼物",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc41",
+      "name": "祭礼弓",
+      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc42",
+      "name": "突角龙",
+      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc43",
+      "name": "缠忆君影梦相见",
+      "desc": "使 1 个友军单位攻击力 +2，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc44",
+      "name": "膨膨兽",
+      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc45",
+      "name": "诸圣的礼冠",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc46",
+      "name": "酒渍船帽",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc47",
+      "name": "重力场域",
+      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc48",
+      "name": "镜锢之笼",
+      "desc": "使 1 个友军单位攻击力 +2，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc49",
+      "name": "「人之名」解放",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc5",
+      "name": "依随的策援",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "bc50",
+      "name": "僚佐的才巧",
+      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc51",
+      "name": "吐纳真定",
+      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc52",
+      "name": "地狱里摇摆",
+      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc53",
+      "name": "天才之为构造之责任",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc54",
+      "name": "天空之翼",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 3 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "bc55",
+      "name": "天空之脊",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc56",
+      "name": "恶龙的单片镜",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc57",
+      "name": "悠古的磐岩",
+      "desc": "使 1 个友军单位攻击力 +2，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc58",
+      "name": "暗巷的黠慧",
+      "desc": "使 1 个友军单位攻击力 +2，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc59",
+      "name": "机巧神通",
+      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc6",
+      "name": "奇想天开捕物帐",
+      "desc": "全体友军攻击力 +3；我方总部受到 2 点伤害，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
+    },
+    {
+      "id": "bc60",
+      "name": "沉没的预言",
+      "desc": "使 1 个友军单位攻击力 +6；我方下回合少抽 1 张牌",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "scope": "self",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc61",
+      "name": "沿途百景会心",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc62",
+      "name": "狼的末路",
+      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 3 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "bc63",
+      "name": "白铁大剑",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc64",
+      "name": "破冰踏雪的回音",
+      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc65",
+      "name": "破夜的明焰",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc66",
+      "name": "神篱之御荫",
+      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc67",
+      "name": "祭礼剑",
+      "desc": "使 1 个友军单位攻击力 +2，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc68",
+      "name": "脉冲的魔女",
+      "desc": "使 1 个友军单位攻击力 +2，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc69",
+      "name": "苍雷奔涌",
+      "desc": "使 1 个友军单位攻击力 +2，并对 1 个敌方单位造成 2 点伤害。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 2,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc7",
+      "name": "如影流露的冷刃",
+      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 3 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "bc70",
+      "name": "若水",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc71",
+      "name": "血之灶火",
+      "desc": "使 1 个友军单位攻击力 +2，并给它添加辩护（抵挡 1 次伤害）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "advocate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc72",
+      "name": "被浸染的缨盔",
+      "desc": "使 1 个友军单位攻击力 +2，并给它加夜魂（再 +1 攻）。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "nightsoul",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc73",
+      "name": "裁叶萃光",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合它受伤 -1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "bc74",
+      "name": "贯月矢",
+      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc75",
+      "name": "赌徒的耳环",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc76",
+      "name": "轻盈水沫",
+      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bc77",
+      "name": "辰砂往生录",
+      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "reset_action",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc78",
+      "name": "镜华风姿",
+      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "smoke",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc79",
+      "name": "降魔·护法夜叉",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc8",
+      "name": "孢子增殖",
+      "desc": "全体友军攻击力 +3；我方总部受到 2 点伤害，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 3,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "friendly_hq",
+          "value": 2
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
+    },
+    {
+      "id": "bc80",
+      "name": "魔导绪论",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "bc81",
+      "name": "鳍游龙",
+      "desc": "使 1 个友军单位攻击力 +2，并给它重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bc82",
+      "name": "黄金剧团",
+      "desc": "使 1 个友军单位攻击力 +2，并封印一个敌方单位 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 2,
+      "stat": "attack",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
+    },
+    {
+      "id": "bc83",
+      "name": "重攻击",
+      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 3 点伤害",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 6,
       "stat": "attack",
       "also": [
         {
@@ -1849,14 +1962,14 @@
     {
       "id": "bc84",
       "name": "元素共鸣：粉碎之冰",
-      "desc": "使 1 个友军单位攻击力 +4，并使它进入烟幕（下一次攻击不触发反击）。",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕（下一次攻击不触发反击）。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -1868,14 +1981,14 @@
     {
       "id": "bc85",
       "name": "元素共鸣：热诚之火",
-      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -1888,14 +2001,14 @@
     {
       "id": "bc86",
       "name": "宝石闪闪",
-      "desc": "使 1 个友军单位攻击力 +4，并令该单位重新蓄势。",
+      "desc": "使 1 个友军单位攻击力 +3，并令该单位重新蓄势。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -1907,14 +2020,14 @@
     {
       "id": "bc9",
       "name": "完场喝彩",
-      "desc": "使 1 个友军单位攻击力 +4，并给它添加辩护（抵挡 1 次伤害）。",
+      "desc": "使 1 个友军单位攻击力 +3，并给它添加辩护（抵挡 1 次伤害）。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -2030,7 +2143,7 @@
     {
       "id": "dc1",
       "name": "「魔女的课业」",
-      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1。",
+      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2044,13 +2157,26 @@
           "value": 1,
           "stat": "attack",
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc10",
       "name": "夜域赐礼·团结炉心",
-      "desc": "抽 2 张牌，并使 1 个友军单位进入烟幕。",
+      "desc": "抽 2 张牌，并使 1 个友军单位进入烟幕，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2063,13 +2189,26 @@
           "kind": "smoke",
           "value": 1,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc11",
       "name": "夜域赐礼·索报皆偿",
-      "desc": "抽 2 张牌，并重新蓄势（1 个友军单位恢复行动）。",
+      "desc": "抽 2 张牌，并重新蓄势（1 个友军单位恢复行动），并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2082,6 +2221,19 @@
           "kind": "reset_action",
           "value": 1,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -2146,7 +2298,7 @@
     {
       "id": "dc15",
       "name": "悲号回唱",
-      "desc": "抽 2 张牌，并压制一个敌方单位。",
+      "desc": "抽 2 张牌，并压制一个敌方单位，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2159,6 +2311,13 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ]
     },
@@ -2241,7 +2400,7 @@
     {
       "id": "dc2",
       "name": "为「死」而战",
-      "desc": "抽 2 张牌，并本回合获得 1 点指挥点。",
+      "desc": "抽 2 张牌，并本回合获得 1 点指挥点，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2252,6 +2411,19 @@
       "also": [
         {
           "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
           "value": 1,
           "scope": "self"
         }
@@ -2404,7 +2576,7 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 4,
+      "value": 3,
       "scope": "friendly_unit",
       "also": [
         {
@@ -2413,7 +2585,7 @@
           "scope": "self"
         }
       ],
-      "desc": "使1个友军单位攻击力 +4，并抽1张牌。"
+      "desc": "使1个友军单位攻击力 +3，并抽1张牌。"
     },
     {
       "id": "dc28",
@@ -2457,7 +2629,7 @@
     {
       "id": "dc3",
       "name": "乐园遗落之花",
-      "desc": "抽 2 张牌，并给友方总部恢复 2 点生命。",
+      "desc": "抽 2 张牌，并给友方总部恢复 2 点生命，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2470,6 +2642,19 @@
           "kind": "heal",
           "value": 2,
           "scope": "friendly_hq"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -2495,7 +2680,7 @@
     {
       "id": "dc31",
       "name": "草与智慧",
-      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1。",
+      "desc": "抽 2 张牌，并使 1 个友军单位攻击力 +1，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2509,13 +2694,20 @@
           "value": 1,
           "stat": "attack",
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ]
     },
     {
       "id": "dc4",
       "name": "亡草蔽日",
-      "desc": "抽 2 张牌，并弃掉对手牌库顶 1 张牌。",
+      "desc": "抽 2 张牌，并弃掉对手牌库顶 1 张牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2528,13 +2720,26 @@
           "kind": "mill",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc5",
       "name": "亡雷凝蓄",
-      "desc": "抽 2 张牌，并压制一个敌方单位。",
+      "desc": "抽 2 张牌，并压制一个敌方单位，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2547,13 +2752,26 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc6",
       "name": "便携动力锯",
-      "desc": "抽 2 张牌，并对敌方总部造成 2 点伤害。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2565,14 +2783,20 @@
         {
           "kind": "damage",
           "value": 2,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc7",
       "name": "决胜于逆转之时",
-      "desc": "抽 2 张牌，并封印一个敌方单位 1 回合。",
+      "desc": "抽 2 张牌，并封印一个敌方单位 1 回合，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2585,13 +2809,26 @@
           "kind": "seal",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc8",
       "name": "勘探钻机",
-      "desc": "抽 2 张牌，并给 1 个友军单位 2 点护盾。",
+      "desc": "抽 2 张牌，并给 1 个友军单位 2 点护盾，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2604,13 +2841,26 @@
           "kind": "shield",
           "value": 2,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "dc9",
       "name": "塞塔蕾",
-      "desc": "抽 2 张牌，并立案一个敌方单位。",
+      "desc": "抽 2 张牌，并立案一个敌方单位，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -2623,6 +2873,19 @@
           "kind": "mark",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -2792,9 +3055,9 @@
     {
       "id": "deploy_strike",
       "name": "突袭",
-      "desc": "部署：对敌方总部造成 2 点伤害。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
-      "scope": "enemy_hq",
+      "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "value": 2,
@@ -2868,17 +3131,24 @@
           "kind": "shield",
           "scope": "all_friendly",
           "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
       "implemented": true,
       "src": "七国流派研发（KARDS R&D 参考）",
-      "desc": "每回合开始：我方总部恢复2点生命，并为全体友军添加1点护盾。"
+      "desc": "每回合开始：我方总部恢复2点生命，并为全体友军添加1点护盾，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）"
     },
     {
       "id": "fld_dev_inazuma",
       "name": "研发·天领奉行",
       "trigger": "turn_start",
-      "scope": "enemy_hq",
+      "scope": "enemy_unit",
       "kind": "damage",
       "value": 1,
       "element": "lightning",
@@ -2892,7 +3162,7 @@
       ],
       "implemented": true,
       "src": "七国流派研发（KARDS R&D 参考）",
-      "desc": "每回合开始：对敌方总部造成1点雷伤害，并对1个敌方单位造成1点雷伤害。"
+      "desc": "每回合开始：对 1 个敌方单位造成1点雷伤害，并对1个敌方单位造成1点雷伤害。"
     },
     {
       "id": "fld_dev_liyue",
@@ -2906,11 +3176,18 @@
           "kind": "ramp",
           "scope": "all_friendly",
           "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
       "implemented": true,
       "src": "七国流派研发（KARDS R&D 参考）",
-      "desc": "每回合开始：为全体友军添加2点护盾，并获得1点指挥点。"
+      "desc": "每回合开始：为全体友军添加2点护盾，并获得1点指挥点，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）"
     },
     {
       "id": "fld_dev_mondstadt",
@@ -2924,23 +3201,30 @@
           "kind": "ramp",
           "scope": "all_friendly",
           "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
       "implemented": true,
       "src": "七国流派研发（KARDS R&D 参考）",
-      "desc": "每回合开始：抽1张牌，并获得1点指挥点。"
+      "desc": "每回合开始：抽1张牌，并获得1点指挥点，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）"
     },
     {
       "id": "fld_dev_natlan",
       "name": "研发·夜魂铸兵",
       "trigger": "turn_start",
-      "scope": "enemy_hq",
+      "scope": "enemy_unit",
       "kind": "damage",
       "value": 1,
       "element": "fire",
       "implemented": true,
       "src": "七国流派研发（KARDS R&D 参考）",
-      "desc": "每回合开始：对敌方总部造成1点火伤害"
+      "desc": "每回合开始：对 1 个敌方单位造成1点火伤害"
     },
     {
       "id": "fld_dev_natlan_deploy",
@@ -3016,13 +3300,22 @@
     {
       "id": "fld_f02",
       "name": "「沃陆之邦」",
-      "desc": "恢复 1 个友军 1 点生命。",
+      "desc": "恢复 1 个友军 1 点生命，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "turn_start",
       "scope": "friendly_hq",
       "kind": "heal",
       "implemented": true,
       "value": 1,
-      "src": "七圣召唤·场地牌"
+      "src": "七圣召唤·场地牌",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f03",
@@ -3121,13 +3414,22 @@
     {
       "id": "fld_f11",
       "name": "圣火竞技场",
-      "desc": "恢复 1 个友军 2 点生命。",
+      "desc": "恢复 1 个友军 2 点生命，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "turn_start",
       "scope": "friendly_hq",
       "kind": "heal",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·场地牌"
+      "src": "七圣召唤·场地牌",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f12",
@@ -3149,13 +3451,22 @@
     {
       "id": "fld_f13",
       "name": "天守阁",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 2 点指挥点，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "ramp",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·场地牌"
+      "src": "七圣召唤·场地牌",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f14",
@@ -3199,7 +3510,7 @@
     {
       "id": "fld_f17",
       "name": "晨曦酒庄",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -3211,7 +3522,16 @@
         "name": "据点",
         "attack": 1,
         "hp": 3
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f18",
@@ -3260,13 +3580,22 @@
     {
       "id": "fld_f22",
       "name": "欧庇克莱歌剧院",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
-      "src": "七圣召唤·场地牌"
+      "src": "七圣召唤·场地牌",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f23",
@@ -3367,11 +3696,12 @@
       "name": "自体自身之塔",
       "desc": "对 1 个敌方单位造成 1 点伤害。",
       "trigger": "turn_start",
-      "scope": "enemy_hq",
+      "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "value": 1,
-      "src": "七圣召唤·场地牌"
+      "src": "七圣召唤·场地牌",
+      "element": "fire"
     },
     {
       "id": "fld_f32",
@@ -3400,16 +3730,17 @@
       "name": "那夏镇",
       "desc": "对 1 个敌方单位造成 2 点伤害。",
       "trigger": "turn_start",
-      "scope": "enemy_hq",
+      "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·场地牌"
+      "src": "七圣召唤·场地牌",
+      "element": "geo"
     },
     {
       "id": "fld_f35",
       "name": "银月之庭",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -3421,12 +3752,21 @@
         "name": "据点",
         "attack": 1,
         "hp": 3
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f36",
       "name": "镇守之森",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -3438,7 +3778,16 @@
         "name": "据点",
         "attack": 1,
         "hp": 3
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "fld_f37",
@@ -3571,6 +3920,12 @@
           "kind": "shield",
           "value": 2,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3590,6 +3945,12 @@
           "kind": "seal",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3607,6 +3968,12 @@
       "also": [
         {
           "kind": "reset_action",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
           "value": 1,
           "scope": "friendly_unit"
         }
@@ -3628,6 +3995,12 @@
           "kind": "mill",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3647,13 +4020,19 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
     {
       "id": "hc14",
       "name": "公义的酬报",
-      "desc": "恢复 1 个友军 5 点生命，并给敌方总部 2 点伤害。",
+      "desc": "恢复 1 个友军 5 点生命，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
@@ -3665,7 +4044,13 @@
         {
           "kind": "damage",
           "value": 2,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3704,6 +4089,12 @@
           "kind": "damage",
           "value": 2,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3716,16 +4107,22 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 3,
+      "value": 2,
       "scope": "friendly_unit",
       "also": [
         {
           "kind": "element_shift",
           "element": "ice",
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc": "使1个友军单位攻击力 +3，并把1个友军单位的攻击元素染成冰。"
+      "desc": "使1个友军单位攻击力 +2，并把1个友军单位的攻击元素染成冰。"
     },
     {
       "id": "hc18",
@@ -3736,16 +4133,22 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 3,
+      "value": 2,
       "scope": "friendly_unit",
       "also": [
         {
           "kind": "smoke",
           "scope": "friendly_unit",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc": "使1个友军单位攻击力 +3，并令1个友军单位进入烟幕（下一次攻击不触发反击）。"
+      "desc": "使1个友军单位攻击力 +2，并令1个友军单位进入烟幕（下一次攻击不触发反击）。"
     },
     {
       "id": "hc19",
@@ -3763,6 +4166,12 @@
           "kind": "mark",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3783,6 +4192,12 @@
           "value": 1,
           "stat": "attack",
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3802,6 +4217,12 @@
           "kind": "damage",
           "value": 3,
           "scope": "enemy_hq"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3821,6 +4242,12 @@
           "kind": "shield",
           "value": 3,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3838,6 +4265,12 @@
       "also": [
         {
           "kind": "nightsoul",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
           "value": 1,
           "scope": "friendly_unit"
         }
@@ -3859,6 +4292,12 @@
           "kind": "advocate",
           "value": 1,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3878,6 +4317,12 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -3903,14 +4348,14 @@
     {
       "id": "hc26",
       "name": "天空之傲",
-      "desc": "为 1 个友军单位 +5 攻击，并使它获得重嶂 1 层。",
+      "desc": "为 1 个友军单位 +4 攻击，并使它获得重嶂 1 层。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 4,
       "also": [
         {
           "kind": "bulwark",
@@ -3993,6 +4438,12 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -4204,6 +4655,12 @@
           "value": 1,
           "duration": 1,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -4229,7 +4686,7 @@
     {
       "id": "hc41",
       "name": "所有的仇与债皆由我偿…",
-      "desc": "恢复 1 个友军 5 点生命，并对敌方总部造成 3 点伤害。",
+      "desc": "恢复 1 个友军 5 点生命，并对 1 个敌方单位造成 3 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
@@ -4241,7 +4698,7 @@
         {
           "kind": "damage",
           "value": 3,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
         }
       ]
     },
@@ -4414,6 +4871,12 @@
           "kind": "shield",
           "value": 2,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -4517,7 +4980,7 @@
     {
       "id": "hc55",
       "name": "炽烈的炎之魔女",
-      "desc": "恢复 1 个友军 5 点生命，并对敌方总部造成 3 点伤害。",
+      "desc": "恢复 1 个友军 5 点生命，并对 1 个敌方单位造成 3 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
@@ -4529,7 +4992,7 @@
         {
           "kind": "damage",
           "value": 3,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
         }
       ]
     },
@@ -4625,6 +5088,12 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -4835,6 +5304,12 @@
           "kind": "smoke",
           "value": 1,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -5025,6 +5500,12 @@
           "kind": "heal",
           "value": 3,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "water"
@@ -5045,6 +5526,12 @@
           "kind": "ramp",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -5111,13 +5598,13 @@
     {
       "id": "hq_fontaine",
       "name": "审判之愈",
-      "desc": "主动（1 点，每回合一次）：恢复全体友军 2 点生命。",
+      "desc": "主动（2 费，每回合一次）：恢复全体友军 2 点生命。",
       "trigger": "active",
       "scope": "all_friendly",
       "kind": "heal",
       "implemented": true,
       "value": 2,
-      "cost": 1,
+      "cost": 2,
       "once_per_turn": true,
       "src": "本项目（枫丹总部）"
     },
@@ -5148,10 +5635,10 @@
     {
       "id": "hq_liyue",
       "name": "契约之利",
-      "desc": "我方每 2 个回合开始时，获得 1 点指挥点。",
+      "desc": "我方每 2 个回合开始时，抽 1 张牌。",
       "trigger": "turn_start",
       "scope": "self",
-      "kind": "ramp",
+      "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "本项目（璃月总部）",
@@ -5160,7 +5647,7 @@
     {
       "id": "hq_mondstadt",
       "name": "自由之风",
-      "desc": "主动（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。",
+      "desc": "主动（1 费，每回合一次）：一个友军单位攻击力 +2，持续 2 回合（鼓舞）。",
       "trigger": "active",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -5169,7 +5656,8 @@
       "stat": "attack",
       "cost": 1,
       "once_per_turn": true,
-      "src": "本项目（蒙德总部）"
+      "src": "本项目（蒙德总部）",
+      "duration": 2
     },
     {
       "id": "hq_natlan",
@@ -5330,15 +5818,14 @@
     },
     {
       "id": "kak1",
-      "name": "虚空调取",
-      "desc": "弃掉 1 张手牌，从知识池随机获得 1 张卡。",
+      "name": "先遣情报",
+      "desc": "查看对手手牌 2 张，弃掉其中费用最高的 1 张。",
       "trigger": "on_deploy",
       "scope": "self",
-      "kind": "akasha",
+      "kind": "intel_pick",
+      "value": 1,
       "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 1
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）"
     },
     {
       "id": "kb1",
@@ -5397,6 +5884,12 @@
         {
           "kind": "suppress",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "fire"
@@ -5417,6 +5910,12 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "lightning"
@@ -5443,7 +5942,7 @@
     {
       "id": "kc12",
       "name": "异兽侵蚀",
-      "desc": "对 1 个敌方单位造成 4 点伤害，并对敌方总部造成 1 点伤害。",
+      "desc": "对 1 个敌方单位造成 4 点伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
@@ -5455,7 +5954,7 @@
         {
           "kind": "damage",
           "value": 1,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
         }
       ],
       "element": "geo"
@@ -5611,6 +6110,12 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "fire"
@@ -5815,6 +6320,12 @@
         {
           "kind": "mark",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "wind"
@@ -5860,14 +6371,14 @@
     {
       "id": "kc32",
       "name": "龙龙饼干",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 2,
       "stat": "attack",
       "also": [
         {
@@ -5958,19 +6469,25 @@
     {
       "id": "kc4",
       "name": "健身的成果",
-      "desc": "使 1 个友军单位攻击力 +3，并恢复 2 点生命。",
+      "desc": "使 1 个友军单位攻击力 +2，并恢复 2 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 2,
       "stat": "attack",
       "also": [
         {
           "kind": "heal",
           "value": 2,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
           "scope": "friendly_unit"
         }
       ]
@@ -5990,6 +6507,12 @@
         {
           "kind": "seal",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "dendro"
@@ -6009,6 +6532,12 @@
         {
           "kind": "splash",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "lightning"
@@ -6028,6 +6557,12 @@
         {
           "kind": "suppress",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "fire"
@@ -6047,6 +6582,12 @@
         {
           "kind": "mark",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "ice"
@@ -6067,6 +6608,12 @@
           "kind": "ramp",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "ice"
@@ -6224,7 +6771,7 @@
     {
       "id": "khd1",
       "name": "两线作战",
-      "desc": "为我方总部恢复 4 点生命，并对敌方总部造成 3 点伤害。",
+      "desc": "为我方总部恢复 4 点生命，并对敌方总部造成 3 点伤害，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "friendly_hq",
       "kind": "heal",
@@ -6237,6 +6784,13 @@
           "kind": "damage",
           "value": 3,
           "scope": "enemy_hq"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ]
     },
@@ -6249,7 +6803,7 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 3,
+      "value": 2,
       "scope": "friendly_unit",
       "also": [
         {
@@ -6258,19 +6812,26 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc": "使1个友军单位攻击力 +3，并为1个友军单位添加2点护盾。"
+      "desc": "使1个友军单位攻击力 +2，并为1个友军单位添加2点护盾。"
     },
     {
       "id": "kin1",
       "name": "灵光乍现",
-      "desc": "本回合指令费用 -1，下次虚空调取必出稀有。",
+      "desc": "本回合指令费用 -1，下次虚空调取必出稀有，抽 2 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "insight",
+      "value": 1,
+      "also": [
+        {
+          "kind": "draw",
+          "scope": "self",
+          "value": 2,
+          "name": "抽牌"
+        }
+      ],
       "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 1
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）"
     },
     {
       "id": "kip1",
@@ -6281,7 +6842,7 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 3,
+      "value": 2,
       "scope": "friendly_unit",
       "also": [
         {
@@ -6290,7 +6851,7 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc": "使1个友军单位攻击力 +3，并给1个友军单位重嶂1层。"
+      "desc": "使1个友军单位攻击力 +2，并给1个友军单位重嶂1层。"
     },
     {
       "id": "km1",
@@ -6580,14 +7141,20 @@
     {
       "id": "ksw1",
       "name": "调整部署",
-      "desc": "弃掉 1 张手牌，再抽 1 张牌。",
+      "desc": "弃掉 1 张手牌，再抽 2 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "swap_hand",
+      "value": 1,
+      "also": [
+        {
+          "kind": "draw",
+          "scope": "self",
+          "value": 1
+        }
+      ],
       "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 1
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）"
     },
     {
       "id": "kt1",
@@ -6625,14 +7192,20 @@
     {
       "id": "kth1",
       "name": "孤注一掷",
-      "desc": "弃掉 1 张手牌，从牌库抽出费用最高的卡加入手牌。",
+      "desc": "为 1 个友军单位恢复 5 点生命，并为它添加 3 点护盾。",
       "trigger": "on_deploy",
-      "scope": "self",
-      "kind": "tutor_high",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "value": 5,
+      "also": [
+        {
+          "kind": "shield",
+          "scope": "friendly_unit",
+          "value": 3
+        }
+      ],
       "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 1
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）"
     },
     {
       "id": "kv1",
@@ -6804,7 +7377,7 @@
     {
       "id": "lk_a005_0",
       "name": "熔石健体",
-      "desc": "我方回合开始时，全体友军回复 1 点生命。",
+      "desc": "我方回合开始时，全体友军回复 1 点生命，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "heal",
@@ -6812,7 +7385,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a005",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a005_1",
@@ -6896,7 +7478,7 @@
     {
       "id": "lk_a009_1",
       "name": "妙论的构思",
-      "desc": "部署：抽 1 张牌。",
+      "desc": "部署：抽 1 张牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -6904,15 +7486,24 @@
       "implemented": true,
       "unique": true,
       "owner": "a009",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a010_0",
       "name": "宝石的护佑",
-      "desc": "部署：给 1 个友军单位添加辩护 2（抵挡 2 次伤害）。",
+      "desc": "给 1 个友军单位加夜魂 2（+2 攻）。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
-      "kind": "advocate",
+      "kind": "nightsoul",
       "value": 2,
       "implemented": true,
       "unique": true,
@@ -6976,7 +7567,7 @@
     {
       "id": "lk_a012_1",
       "name": "明昼",
-      "desc": "我方回合开始时，全体友军回复 1 点生命。",
+      "desc": "我方回合开始时，全体友军回复 1 点生命，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "heal",
@@ -6984,7 +7575,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a012",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a013_0",
@@ -7002,7 +7602,7 @@
     {
       "id": "lk_a013_1",
       "name": "深秘的吞噬",
-      "desc": "部署：对手弃掉牌库顶 3 张牌。",
+      "desc": "部署：对手弃掉牌库顶 3 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "mill",
@@ -7010,7 +7610,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a013",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a014_0",
@@ -7109,7 +7718,7 @@
     {
       "id": "lk_a017_1",
       "name": "翱翔",
-      "desc": "部署：抽 1 张牌。",
+      "desc": "部署：抽 1 张牌，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -7117,7 +7726,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a017",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a018_0",
@@ -7161,24 +7779,17 @@
     {
       "id": "lk_a019_1",
       "name": "湮沙的问罪",
-      "desc": "主动（2 费，每回合一次）：立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。",
+      "desc": "虚空调取 1 次（弃 1 张手牌，从知识池随机获得 1 张卡）。",
       "trigger": "active",
-      "scope": "enemy_unit",
-      "kind": "mark",
+      "scope": "self",
+      "kind": "akasha",
       "value": 1,
+      "cost": 2,
+      "once_per_turn": true,
       "implemented": true,
       "unique": true,
       "owner": "a019",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "cost": 2,
-      "once_per_turn": true,
-      "also": [
-        {
-          "kind": "verdict",
-          "value": 2,
-          "scope": "enemy_unit"
-        }
-      ]
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_a020_0",
@@ -7250,10 +7861,10 @@
     {
       "id": "lk_a022_1",
       "name": "死债不可免",
-      "desc": "攻击后，对被攻击的敌方单位立案。",
+      "desc": "压制被攻击的敌方单位 1 回合。",
       "trigger": "on_attack",
       "scope": "enemy_unit",
-      "kind": "mark",
+      "kind": "suppress",
       "value": 1,
       "implemented": true,
       "unique": true,
@@ -7302,10 +7913,10 @@
     {
       "id": "lk_a025_1",
       "name": "寒霜的节拍",
-      "desc": "攻击后，敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "desc": "压制被攻击的敌方单位 1 回合。",
       "trigger": "on_attack",
       "scope": "enemy_unit",
-      "kind": "siphon",
+      "kind": "suppress",
       "value": 1,
       "implemented": true,
       "unique": true,
@@ -7448,7 +8059,7 @@
     {
       "id": "lk_a031_0",
       "name": "水的重聚",
-      "desc": "受击后，自身回复 2 点生命。",
+      "desc": "受击后，自身回复 2 点生命，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_damaged",
       "scope": "self",
       "kind": "heal",
@@ -7456,7 +8067,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a031",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a031_1",
@@ -7594,10 +8214,10 @@
     {
       "id": "lk_a036_0",
       "name": "灵觉的封锁",
-      "desc": "部署：封印 1 个敌方单位 1 回合。",
+      "desc": "压制 1 个敌方单位 1 回合。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
-      "kind": "seal",
+      "kind": "suppress",
       "value": 1,
       "implemented": true,
       "unique": true,
@@ -7756,11 +8376,11 @@
     {
       "id": "lk_a044_0",
       "name": "永月的祀歌",
-      "desc": "部署：我方全体单位回复 1 点生命。",
+      "desc": "为全体友军恢复 2 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
-      "value": 1,
+      "value": 2,
       "implemented": true,
       "unique": true,
       "owner": "a044",
@@ -7782,22 +8402,15 @@
     {
       "id": "lk_a045_0",
       "name": "引向深邃之暗",
-      "desc": "阵亡时，立案 1 个敌方单位并造成 2 点伤害（无视护盾）。",
+      "desc": "为全体友军单位添加 2 点护盾。",
       "trigger": "on_destroyed",
-      "scope": "enemy_unit",
-      "kind": "mark",
-      "value": 1,
+      "scope": "all_friendly",
+      "kind": "shield",
+      "value": 2,
       "implemented": true,
       "unique": true,
       "owner": "a045",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "also": [
-        {
-          "kind": "verdict",
-          "value": 2,
-          "scope": "enemy_unit"
-        }
-      ]
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_a045_1",
@@ -7868,10 +8481,10 @@
     {
       "id": "lk_a048_0",
       "name": "慧心",
-      "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
+      "desc": "虚空调取 1 次（弃 1 张手牌，从知识池随机获得 1 张卡）。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "siphon",
+      "scope": "self",
+      "kind": "akasha",
       "value": 1,
       "implemented": true,
       "unique": true,
@@ -7881,7 +8494,7 @@
     {
       "id": "lk_a048_1",
       "name": "慧业",
-      "desc": "部署：抽 1 张牌。",
+      "desc": "部署：抽 1 张牌，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -7889,7 +8502,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a048",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a049_0",
@@ -8098,7 +8720,7 @@
     {
       "id": "lk_a055_1",
       "name": "最后的绿洲",
-      "desc": "阵亡时，全体友军获得 2 点护盾。",
+      "desc": "阵亡时，全体友军获得 2 点护盾，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_destroyed",
       "scope": "all_friendly",
       "kind": "shield",
@@ -8106,7 +8728,16 @@
       "implemented": true,
       "unique": true,
       "owner": "a055",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）"
+      "src": "2026-12-08 原神背景故事重构（lore-designer）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "lk_a056_0",
@@ -8237,10 +8868,10 @@
     {
       "id": "lk_a061_1",
       "name": "钺锋的封锁",
-      "desc": "攻击后，被攻击的敌方单位被封印 1 回合。",
+      "desc": "攻击后，自身获得重嶂 1 层（受到伤害 -1）。",
       "trigger": "on_attack",
-      "scope": "enemy_unit",
-      "kind": "seal",
+      "scope": "self",
+      "kind": "bulwark",
       "value": 1,
       "implemented": true,
       "unique": true,
@@ -8442,17 +9073,26 @@
     {
       "id": "lk_g003_1",
       "name": "蔷薇的秘术",
-      "desc": "主动（2 费，每回合一次）：封印 1 个敌方单位 1 回合。",
+      "desc": "将 1 个敌方单位逼退回其支援阵线，并对它造成 1 点雷元素伤害。",
       "trigger": "active",
       "scope": "enemy_unit",
-      "kind": "seal",
+      "kind": "bounce",
       "value": 1,
+      "cost": 2,
+      "once_per_turn": true,
+      "also": [
+        {
+          "kind": "damage",
+          "scope": "enemy_unit",
+          "value": 1,
+          "element": "lightning",
+          "name": "雷元素伤害"
+        }
+      ],
       "implemented": true,
       "unique": true,
       "owner": "g003",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "cost": 2,
-      "once_per_turn": true
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g007_0",
@@ -8500,24 +9140,17 @@
     {
       "id": "lk_g011_1",
       "name": "断罪的判决",
-      "desc": "主动（1 费，每回合一次）：立案 1 个敌方单位并压制它 1 回合。",
+      "desc": "将 1 个敌方单位逼退回其支援阵线。",
       "trigger": "active",
       "scope": "enemy_unit",
-      "kind": "mark",
+      "kind": "bounce",
       "value": 1,
+      "cost": 1,
+      "once_per_turn": true,
       "implemented": true,
       "unique": true,
       "owner": "g011",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "cost": 1,
-      "once_per_turn": true,
-      "also": [
-        {
-          "kind": "suppress",
-          "value": 1,
-          "scope": "enemy_unit"
-        }
-      ]
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g013_0",
@@ -8580,11 +9213,19 @@
     {
       "id": "lk_g022_0",
       "name": "璇玑屏",
-      "desc": "部署：为 1 个友军单位提供 3 点护盾。",
+      "desc": "部署：为 1 个友军单位提供 3 点护盾，并使自己获得重嶂 1 层（受到伤害 -1）。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "value": 3,
+      "also": [
+        {
+          "kind": "bulwark",
+          "scope": "self",
+          "value": 1,
+          "name": "重嶂"
+        }
+      ],
       "implemented": true,
       "unique": true,
       "owner": "g022",
@@ -8819,22 +9460,24 @@
     {
       "id": "lk_g051_0",
       "name": "造生缠藤箭",
-      "desc": "部署：立案 1 个敌方单位，并对它造成 3 点伤害（无视护盾）。",
+      "desc": "对 1 个敌方单位造成 3 点草元素伤害，本回合指令费用 -1，下次虚空调取必出稀有。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
-      "kind": "mark",
-      "value": 1,
+      "kind": "damage",
+      "value": 3,
+      "element": "dendro",
+      "also": [
+        {
+          "kind": "insight",
+          "scope": "self",
+          "value": 1,
+          "name": "洞察"
+        }
+      ],
       "implemented": true,
       "unique": true,
       "owner": "g051",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "also": [
-        {
-          "kind": "verdict",
-          "value": 3,
-          "scope": "enemy_unit"
-        }
-      ]
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g051_1",
@@ -8949,17 +9592,25 @@
     {
       "id": "lk_g071_1",
       "name": "拘捕令",
-      "desc": "主动（2 费，每回合一次）：封印 1 个敌方单位 1 回合。",
+      "desc": "立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。",
       "trigger": "active",
       "scope": "enemy_unit",
-      "kind": "seal",
+      "kind": "mark",
       "value": 1,
+      "cost": 2,
+      "once_per_turn": true,
+      "also": [
+        {
+          "kind": "verdict",
+          "scope": "enemy_unit",
+          "value": 2,
+          "name": "定罪"
+        }
+      ],
       "implemented": true,
       "unique": true,
       "owner": "g071",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "cost": 2,
-      "once_per_turn": true
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g075_0",
@@ -9004,52 +9655,53 @@
     {
       "id": "lk_g077_1",
       "name": "悬木之契",
-      "desc": "主动（2 费，每回合一次）：自身失去 2 点生命，使 1 个友军单位攻击力 +4。",
+      "desc": "献祭 1 个友军单位，抽 2 张牌，并使 1 个友军单位攻击力 +4。",
       "trigger": "active",
       "scope": "friendly_unit",
-      "kind": "blood_pact",
-      "value": 2,
+      "kind": "sacrifice",
+      "value": 1,
+      "cost": 2,
+      "once_per_turn": true,
+      "also": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "scope": "friendly_unit",
+          "value": 4
+        }
+      ],
       "implemented": true,
       "unique": true,
       "owner": "g077",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "cost": 2,
-      "once_per_turn": true
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g079_0",
       "name": "索魂命袭",
-      "desc": "部署：立案 1 个敌方单位，并对它造成 2 点伤害（无视护盾）。",
+      "desc": "给 1 个友军单位加夜魂（+1 攻）。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
-      "kind": "mark",
+      "scope": "friendly_unit",
+      "kind": "nightsoul",
       "value": 1,
       "implemented": true,
       "unique": true,
       "owner": "g079",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "also": [
-        {
-          "kind": "verdict",
-          "value": 2,
-          "scope": "enemy_unit"
-        }
-      ]
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g079_1",
       "name": "巡宇的调整",
-      "desc": "主动（1 费，每回合一次）：弃 1 张手牌，再抽 1 张牌。",
+      "desc": "献祭 1 个友军单位，抽 2 张牌。",
       "trigger": "active",
-      "scope": "self",
-      "kind": "swap_hand",
+      "scope": "friendly_unit",
+      "kind": "sacrifice",
       "value": 1,
+      "cost": 1,
+      "once_per_turn": true,
       "implemented": true,
       "unique": true,
       "owner": "g079",
-      "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "cost": 1,
-      "once_per_turn": true
+      "src": "2026-12-08 原神背景故事重构（lore-designer）"
     },
     {
       "id": "lk_g080_0",
@@ -9231,12 +9883,12 @@
     {
       "id": "nat_fontaine_a",
       "name": "传唤",
-      "desc": "主动（1 费，每回合一次）：对一个敌方单位立案并压制 1 回合；有罪判决只能打已立案的敌人。",
+      "desc": "主动（2 费，每回合一次）：对一个敌方单位立案（有罪判决只能打已立案的敌人），并压制它 1 回合。",
       "trigger": "active",
       "scope": "enemy_unit",
       "kind": "mark",
-      "value": 2,
-      "cost": 1,
+      "value": 1,
+      "cost": 2,
       "once_per_turn": true,
       "implemented": true,
       "src": "本项目（枫丹流派A）",
@@ -9251,12 +9903,12 @@
     {
       "id": "nat_fontaine_b",
       "name": "辩护",
-      "desc": "主动（2 费，每回合一次）：一个友军获得「辩护」：抵挡下一次伤害。",
+      "desc": "主动（1 费，每回合一次）：一个友军获得「辩护」，抵挡接下来 2 次伤害。",
       "trigger": "active",
       "scope": "friendly_unit",
       "kind": "advocate",
-      "value": 1,
-      "cost": 2,
+      "value": 2,
+      "cost": 1,
       "once_per_turn": true,
       "implemented": true,
       "src": "本项目（枫丹流派B）"
@@ -9264,11 +9916,11 @@
     {
       "id": "nat_inazuma_a",
       "name": "眼狩令",
-      "desc": "主动（2 费，每回合一次）：封印一个敌方单位 1 回合（关键词与主动技能失效、不能行动）。",
+      "desc": "主动（2 费，每回合一次）：封印一个敌方单位 2 回合（关键词与主动技能失效、不能行动）。",
       "trigger": "active",
       "scope": "enemy_unit",
       "kind": "seal",
-      "value": 1,
+      "value": 2,
       "cost": 2,
       "once_per_turn": true,
       "implemented": true,
@@ -9303,24 +9955,31 @@
     {
       "id": "nat_liyue_b",
       "name": "商路",
-      "desc": "主动（1 费，每回合一次）：获得 2 点指挥点。",
+      "desc": "主动（2 费，每回合一次）：获得 2 点指挥点，抽 1 张牌。",
       "trigger": "active",
       "scope": "self",
       "kind": "ramp",
       "value": 2,
-      "cost": 1,
+      "cost": 2,
       "once_per_turn": true,
       "implemented": true,
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ],
       "src": "本项目（璃月流派B）"
     },
     {
       "id": "nat_mondstadt_a",
       "name": "空降突袭",
-      "desc": "主动（1 费，每回合一次）：召唤 1 个 1/2 闪击步兵衍生物。",
+      "desc": "主动（2 费，每回合一次）：召唤 1 个 1/2 闪击步兵衍生物。",
       "trigger": "active",
       "scope": "self",
       "kind": "summon",
-      "cost": 1,
+      "cost": 2,
       "once_per_turn": true,
       "implemented": true,
       "unit": {
@@ -9354,11 +10013,11 @@
     {
       "id": "nat_natlan_a",
       "name": "献祭",
-      "desc": "主动（1 费，每回合一次）：消灭一个友军，抽 2 张，并获得 2 点魂火。",
+      "desc": "主动（1 费，每回合一次）：消灭一个友军，抽 2 张，并获得 1 点魂火。",
       "trigger": "active",
       "scope": "friendly_unit",
       "kind": "sacrifice",
-      "value": 2,
+      "value": 1,
       "cost": 1,
       "once_per_turn": true,
       "implemented": true,
@@ -9381,7 +10040,7 @@
     {
       "id": "nat_snezhnaya_a",
       "name": "制式装备",
-      "desc": "主动（1 费，每回合一次）：全体友军攻击力 +1。",
+      "desc": "主动（1 费，每回合一次）：全体友军攻击力 +1，持续 2 回合（鼓舞）。",
       "trigger": "active",
       "scope": "all_friendly",
       "kind": "stat_mod",
@@ -9390,12 +10049,13 @@
       "cost": 1,
       "once_per_turn": true,
       "implemented": true,
-      "src": "本项目（至冬流派A）"
+      "src": "本项目（至冬流派A）",
+      "duration": 2
     },
     {
       "id": "nat_snezhnaya_b",
       "name": "总攻令",
-      "desc": "主动（2 费，每回合一次）：全体友军攻击力 +2。",
+      "desc": "主动（2 费，每回合一次）：本回合全体友军攻击力 +2（总攻）。",
       "trigger": "active",
       "scope": "all_friendly",
       "kind": "stat_mod",
@@ -9404,7 +10064,8 @@
       "cost": 2,
       "once_per_turn": true,
       "implemented": true,
-      "src": "本项目（至冬流派B）"
+      "src": "本项目（至冬流派B）",
+      "duration": 1
     },
     {
       "id": "nat_snezhnaya_c",
@@ -9451,12 +10112,12 @@
     {
       "id": "nat_sumeru_b",
       "name": "因论推演",
-      "desc": "主动（2 费，每回合一次）：弃 1 张手牌，定向抽费用最高的那张。",
+      "desc": "主动（1 费，每回合一次）：弃 1 张手牌，定向抽费用最高的那张。",
       "trigger": "active",
       "scope": "self",
       "kind": "tutor_high",
       "value": 1,
-      "cost": 2,
+      "cost": 1,
       "once_per_turn": true,
       "implemented": true,
       "src": "本项目（须弥流派B）"
@@ -9590,13 +10251,19 @@
           "kind": "deny_draw",
           "scope": "self",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
     {
       "id": "ord_ao010",
       "name": "「流泉之众」",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -9608,7 +10275,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao011",
@@ -9636,6 +10312,12 @@
           "kind": "draw",
           "scope": "self",
           "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "fire"
@@ -9643,7 +10325,7 @@
     {
       "id": "ord_ao013",
       "name": "「狂欢节奏」",
-      "desc": "抽 5 张牌；我方总部受到 3 点伤害",
+      "desc": "抽 5 张牌；我方总部受到 3 点伤害，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -9655,6 +10337,19 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 3
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -9684,18 +10379,33 @@
     {
       "id": "ord_ao016",
       "name": "「穿越晨霭的冒险」",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·事件牌自动转译"
+      "src": "七圣召唤·事件牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao017",
       "name": "「花羽会」",
-      "desc": "抽 4 张牌；我方下回合少抽 1 张牌",
+      "desc": "抽 4 张牌；我方下回合少抽 1 张牌，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -9707,6 +10417,19 @@
           "kind": "deny_draw",
           "scope": "self",
           "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -9764,12 +10487,20 @@
       "implemented": true,
       "value": 4,
       "src": "七圣召唤·装备牌自动转译",
-      "element": "fire"
+      "element": "fire",
+      "also": [
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao023",
       "name": "七循之理",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -9781,7 +10512,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao024",
@@ -9797,7 +10537,7 @@
     {
       "id": "ord_ao025",
       "name": "万千子嗣",
-      "desc": "召唤 1 个 1/2 的召唤物，抽 2 张牌。",
+      "desc": "召唤 1 个 1/2 的召唤物，抽 2 张牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -9815,6 +10555,13 @@
           "kind": "draw",
           "scope": "self",
           "value": 2
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ]
     },
@@ -9844,13 +10591,28 @@
     {
       "id": "ord_ao028",
       "name": "不明流通渠道",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·装备牌自动转译"
+      "src": "七圣召唤·装备牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao029",
@@ -9879,7 +10641,7 @@
     {
       "id": "ord_ao031",
       "name": "严寒蔓延",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -9891,7 +10653,16 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao032",
@@ -9907,13 +10678,28 @@
     {
       "id": "ord_ao033",
       "name": "中央实验室遗址",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao034",
@@ -9940,7 +10726,7 @@
     {
       "id": "ord_ao036",
       "name": "乐平波琳",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -9952,7 +10738,16 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao037",
@@ -9974,12 +10769,20 @@
       "kind": "suppress",
       "implemented": true,
       "value": 1,
-      "src": "七圣召唤·装备牌自动转译"
+      "src": "七圣召唤·装备牌自动转译",
+      "also": [
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao039",
       "name": "亚瑟先生",
-      "desc": "抽 6 张牌；我方下 2 个回合各少抽 1 张牌",
+      "desc": "抽 6 张牌；我方下 2 个回合各少抽 1 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -9991,6 +10794,19 @@
           "kind": "deny_draw",
           "scope": "self",
           "value": 2
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -10042,6 +10858,12 @@
           "kind": "draw",
           "value": 2,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
       "desc": "为1个友军单位恢复3点生命，并抽2张牌。"
@@ -10118,6 +10940,12 @@
           "kind": "ramp",
           "scope": "self",
           "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -10135,13 +10963,22 @@
     {
       "id": "ord_ao051",
       "name": "便携营养袋",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao052",
@@ -10157,7 +10994,7 @@
     {
       "id": "ord_ao053",
       "name": "偷懒的新方法",
-      "desc": "抽 6 张牌；我方总部受到 3 点伤害",
+      "desc": "抽 6 张牌；我方总部受到 3 点伤害，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -10169,6 +11006,19 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 3
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -10198,13 +11048,22 @@
     {
       "id": "ord_ao056",
       "name": "元素共鸣：强能之雷",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·事件牌自动转译"
+      "src": "七圣召唤·事件牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao057",
@@ -10220,13 +11079,28 @@
     {
       "id": "ord_ao058",
       "name": "元素共鸣：迅捷之风",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·事件牌自动转译"
+      "src": "七圣召唤·事件牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao059",
@@ -10243,6 +11117,12 @@
           "kind": "heal",
           "scope": "friendly_unit",
           "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "ice"
@@ -10250,29 +11130,47 @@
     {
       "id": "ord_ao060",
       "name": "元素幻变：水风祝佑",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao061",
       "name": "元素幻变：火岩祝佑",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao062",
       "name": "元素幻变：燃烧祝佑",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10284,18 +11182,42 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao063",
       "name": "元素幻变：绽放祝佑",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao064",
@@ -10333,29 +11255,47 @@
     {
       "id": "ord_ao067",
       "name": "元素幻变：雷草祝佑",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao068",
       "name": "元素幻变：雷风祝佑",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao069",
       "name": "元素晶球·逸散",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10367,7 +11307,16 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao070",
@@ -10471,7 +11420,7 @@
     {
       "id": "ord_ao079",
       "name": "净觉花",
-      "desc": "抽 4 张牌；我方总部受到 2 点伤害",
+      "desc": "抽 4 张牌；我方总部受到 2 点伤害，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -10483,19 +11432,41 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 2
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
     {
       "id": "ord_ao080",
       "name": "刘苏",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao081",
@@ -10522,7 +11493,7 @@
     {
       "id": "ord_ao083",
       "name": "化种匣",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10534,12 +11505,21 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao084",
       "name": "匣中玉栉",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10551,7 +11531,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao085",
@@ -10612,13 +11601,22 @@
     {
       "id": "ord_ao090",
       "name": "华饰之兜",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·装备牌自动转译"
+      "src": "七圣召唤·装备牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao091",
@@ -10645,24 +11643,42 @@
     {
       "id": "ord_ao093",
       "name": "另一侧的霜月",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·事件牌自动转译"
+      "src": "七圣召唤·事件牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao094",
       "name": "叮铃哐啷军团",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·事件牌自动转译"
+      "src": "七圣召唤·事件牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao095",
@@ -10691,6 +11707,12 @@
           "kind": "shield",
           "scope": "friendly_unit",
           "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "water"
@@ -10755,6 +11777,12 @@
           "kind": "draw",
           "scope": "self",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "enemy_unit"
         }
       ],
       "element": "wind"
@@ -10762,7 +11790,7 @@
     {
       "id": "ord_ao102",
       "name": "噩梦的预兆",
-      "desc": "抽 6 张牌；我方下 2 个回合各少抽 1 张牌",
+      "desc": "抽 6 张牌；我方下 2 个回合各少抽 1 张牌，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
@@ -10774,6 +11802,19 @@
           "kind": "deny_draw",
           "scope": "self",
           "value": 2
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "self"
         }
       ]
     },
@@ -10791,7 +11832,7 @@
     {
       "id": "ord_ao104",
       "name": "噬枝之麋",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10803,7 +11844,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao105",
@@ -10819,7 +11869,7 @@
     {
       "id": "ord_ao106",
       "name": "困困冥想术",
-      "desc": "全体友军恢复 5 点生命；我方下回合少抽 1 张牌",
+      "desc": "全体友军恢复 5 点生命；我方下回合少抽 1 张牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
@@ -10831,6 +11881,19 @@
           "kind": "deny_draw",
           "scope": "self",
           "value": 1
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "all_friendly"
         }
       ]
     },
@@ -10882,13 +11945,28 @@
     {
       "id": "ord_ao111",
       "name": "地脉异常·充盈阵势",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao112",
@@ -10900,7 +11978,15 @@
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "element": "fire"
+      "element": "fire",
+      "also": [
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "all_enemy"
+        }
+      ]
     },
     {
       "id": "ord_ao113",
@@ -10927,7 +12013,7 @@
     {
       "id": "ord_ao115",
       "name": "地脉异常·掠阵气势",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10939,12 +12025,21 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao116",
       "name": "地脉异常·蔓生",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -10956,18 +12051,36 @@
         "name": "据点",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao117",
       "name": "地脉异常·迅捷风场",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao118",
@@ -10983,24 +12096,54 @@
     {
       "id": "ord_ao119",
       "name": "地脉异常·霆雷",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao120",
       "name": "地脉异常·高热",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao121",
@@ -11016,7 +12159,7 @@
     {
       "id": "ord_ao122",
       "name": "墨色酒馆",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -11028,7 +12171,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao123",
@@ -11044,7 +12196,7 @@
     {
       "id": "ord_ao124",
       "name": "夜域赐礼·波涛顶底",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -11056,7 +12208,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao125",
@@ -11072,13 +12233,22 @@
     {
       "id": "ord_ao126",
       "name": "天守阁",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao127",
@@ -11186,7 +12356,7 @@
     {
       "id": "ord_ao136",
       "name": "太郎丸",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -11198,7 +12368,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao137",
@@ -14073,12 +15252,12 @@
     {
       "id": "ord_ao368",
       "name": "西风剑",
-      "desc": "使 1 个友军单位攻击力 +3。",
+      "desc": "使 1 个友军单位攻击力 +2。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
-      "value": 3,
+      "value": 2,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack"
     },
@@ -14551,9 +15730,9 @@
       "src": "七圣召唤·装备牌自动转译",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 5,
+      "value": 4,
       "scope": "friendly_unit",
-      "desc": "使1个友军单位攻击力 +5。"
+      "desc": "使1个友军单位攻击力 +4。"
     },
     {
       "id": "ord_ao408",
@@ -14874,13 +16053,22 @@
     {
       "id": "ord_ao432",
       "name": "黄金屋",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
-      "src": "七圣召唤·支援牌自动转译"
+      "src": "七圣召唤·支援牌自动转译",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_ao433",
@@ -14920,9 +16108,16 @@
           "scope": "friendly_hq",
           "value": 2,
           "name": "代价·自伤总部"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "抽3张牌；对我方总部造成2点伤害"
+      "desc": "抽3张牌；对我方总部造成2点伤害，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）"
     },
     {
       "id": "ord_nx02",
@@ -14940,9 +16135,16 @@
           "scope": "self",
           "value": 2,
           "name": "代价·自断外通"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "获得3点指挥点；我方下回合不抽牌"
+      "desc": "获得3点指挥点；我方下回合不抽牌，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）"
     },
     {
       "id": "ord_nx03",
@@ -14960,9 +16162,16 @@
           "scope": "self",
           "value": 1,
           "name": "代价·弃手牌"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "抽4张牌；弃 1 张手牌，再抽 1 张牌"
+      "desc": "抽4张牌；弃 1 张手牌，再抽 1 张牌，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）"
     },
     {
       "id": "ord_nx04",
@@ -14987,13 +16196,11 @@
     {
       "id": "ord_nx05",
       "name": "风纪的代价",
+      "desc": "本回合指令卡费用 -1，下次虚空调取必出稀有，抽 3 张牌；弃 1 张手牌，再抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "insight",
       "value": 1,
-      "implemented": true,
-      "order": true,
-      "src": "高收益·高代价批次（负面条件卡）",
       "also": [
         {
           "kind": "draw",
@@ -15001,24 +16208,14 @@
           "value": 3
         },
         {
-          "kind": "ramp",
-          "scope": "self",
-          "value": 2
-        },
-        {
           "kind": "swap_hand",
           "scope": "self",
           "value": 1,
-          "name": "代价·弃手牌"
-        },
-        {
-          "kind": "deny_draw",
-          "scope": "self",
-          "value": 1,
-          "name": "代价·自断外通"
+          "name": "弃手牌"
         }
       ],
-      "desc": "本回合指令卡费用 -1，抽3张牌，获得2点指挥点；弃 1 张手牌，再抽 1 张牌，我方下回合不抽牌"
+      "implemented": true,
+      "src": "高收益·高代价批次（负面条件卡）"
     },
     {
       "id": "ord_nx06",
@@ -15102,9 +16299,16 @@
           "scope": "self",
           "value": 1,
           "name": "代价·自断外通"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "获得4点指挥点；我方下回合不抽牌"
+      "desc": "获得4点指挥点；我方下回合不抽牌，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）"
     },
     {
       "id": "ord_nx10",
@@ -15133,9 +16337,16 @@
           "scope": "friendly_hq",
           "value": 3,
           "name": "代价·自伤总部"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "geo",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "抽5张牌，为全体友军添加8点护盾；弃 1 张手牌，再抽 1 张牌，对我方总部造成3点伤害"
+      "desc": "抽5张牌，为全体友军添加8点护盾；弃 1 张手牌，再抽 1 张牌，对我方总部造成3点伤害，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）"
     },
     {
       "id": "ord_nx11",
@@ -15210,7 +16421,7 @@
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
-      "value": 8,
+      "value": 6,
       "implemented": true,
       "order": true,
       "src": "高收益·高代价批次（负面条件卡）",
@@ -15229,7 +16440,7 @@
           "name": "代价·疲惫"
         }
       ],
-      "desc": "使1个友军单位攻击力 +8；对我方总部造成2点伤害，压制1个友军单位"
+      "desc": "使1个友军单位攻击力 +6；对我方总部造成2点伤害，压制1个友军单位"
     },
     {
       "id": "ord_nx15",
@@ -15273,9 +16484,16 @@
           "scope": "friendly_hq",
           "value": 3,
           "name": "代价·自伤总部"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "虚空调取1次，抽3张牌；对我方总部造成3点伤害"
+      "desc": "虚空调取1次，抽3张牌；对我方总部造成3点伤害，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）"
     },
     {
       "id": "ord_nx17",
@@ -15304,9 +16522,16 @@
           "scope": "self",
           "value": 1,
           "name": "代价·自断外通"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "从牌库检索1张指令牌，抽2张牌，获得1点指挥点；我方下回合不抽牌"
+      "desc": "从牌库检索1张指令牌，抽2张牌，获得1点指挥点；我方下回合不抽牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）"
     },
     {
       "id": "ord_nx18",
@@ -15345,9 +16570,16 @@
           "scope": "self",
           "value": 2,
           "name": "代价·自断外通"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "抽5张牌；我方下回合不抽牌"
+      "desc": "抽5张牌；我方下回合不抽牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）"
     },
     {
       "id": "ord_nx20",
@@ -15402,9 +16634,16 @@
           "scope": "friendly_hq",
           "value": 4,
           "name": "代价·自伤总部"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "为全体友军恢复8点生命；对我方总部造成4点伤害"
+      "desc": "为全体友军恢复8点生命；对我方总部造成4点伤害，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）"
     },
     {
       "id": "ord_nx22",
@@ -15519,7 +16758,7 @@
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
-      "value": 6,
+      "value": 4,
       "implemented": true,
       "order": true,
       "src": "高收益·高代价批次（负面条件卡）",
@@ -15532,7 +16771,7 @@
           "name": "代价·自伤总部"
         }
       ],
-      "desc": "使1个友军单位攻击力 +6；对我方总部造成3点伤害"
+      "desc": "使1个友军单位攻击力 +4；对我方总部造成3点伤害"
     },
     {
       "id": "ord_nx27",
@@ -15608,7 +16847,7 @@
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
-      "value": 5,
+      "value": 4,
       "implemented": true,
       "order": true,
       "src": "高收益·高代价批次（负面条件卡）",
@@ -15628,7 +16867,7 @@
           "name": "代价·自伤总部"
         }
       ],
-      "desc": "使全体友军攻击力 +5；使全体友军攻击力 -2，对我方总部造成3点伤害"
+      "desc": "使全体友军攻击力 +4；使全体友军攻击力 -2，对我方总部造成3点伤害。"
     },
     {
       "id": "ord_nx31",
@@ -15677,9 +16916,16 @@
           "scope": "friendly_hq",
           "value": 2,
           "name": "代价·自伤总部"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "观看对手手牌 2 张，弃掉其中费用最高的 1 张，抽2张牌；对我方总部造成2点伤害"
+      "desc": "观看对手手牌 2 张，弃掉其中费用最高的 1 张，抽2张牌；对我方总部造成2点伤害，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）"
     },
     {
       "id": "ord_nx33",
@@ -15702,9 +16948,16 @@
           "scope": "self",
           "value": 1,
           "name": "代价·自断外通"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "对手弃掉牌库顶5张牌，抽2张牌；我方下回合不抽牌"
+      "desc": "对手弃掉牌库顶5张牌，抽2张牌；我方下回合不抽牌，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）"
     },
     {
       "id": "ord_nx34",
@@ -15970,14 +17223,23 @@
     {
       "id": "ord_o017",
       "name": "黄油蟹蟹",
-      "desc": "全体友军获得 3 点护盾。",
+      "desc": "全体友军获得 3 点护盾，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3
+      "value": 3,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_o018",
@@ -16066,14 +17328,23 @@
     {
       "id": "ord_o025",
       "name": "白垩之术",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3
+      "value": 3,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "lightning",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_o026",
@@ -16187,27 +17458,27 @@
     {
       "id": "ord_o035",
       "name": "重攻击",
-      "desc": "一个友军单位攻击力 +5。",
+      "desc": "一个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 5,
+      "value": 4,
       "stat": "attack"
     },
     {
       "id": "ord_o036",
       "name": "仙跳墙",
-      "desc": "使 1 个友军单位攻击力 +6。",
+      "desc": "使 1 个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 6,
+      "value": 4,
       "stat": "attack"
     },
     {
@@ -16226,20 +17497,20 @@
     {
       "id": "ord_o038",
       "name": "唐杜尔烤鸡",
-      "desc": "全体友军攻击力 +3。",
+      "desc": "全体友军攻击力 +2。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
+      "value": 2,
       "stat": "attack"
     },
     {
       "id": "ord_o039",
       "name": "浮槃之歌",
-      "desc": "全体友军攻击力 +2，并抽 1 张牌。",
+      "desc": "全体友军攻击力 +2，并抽 1 张牌，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
@@ -16248,32 +17519,41 @@
       "src": "七圣召唤·事件牌转译",
       "value": 2,
       "stat": "attack",
-      "extra": "draw"
+      "extra": "draw",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "fire",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_o040",
       "name": "元素共鸣：粉碎之冰",
-      "desc": "一个友军单位攻击力 +5。",
+      "desc": "一个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 5,
+      "value": 4,
       "stat": "attack"
     },
     {
       "id": "ord_o041",
       "name": "元素共鸣：热诚之火",
-      "desc": "一个友军单位攻击力 +5。",
+      "desc": "一个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 5,
+      "value": 4,
       "stat": "attack"
     },
     {
@@ -16519,14 +17799,21 @@
           "kind": "heal",
           "value": 1,
           "scope": "all_friendly"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "dendro",
+          "scope": "enemy_unit",
+          "name": "元素附着"
         }
       ],
-      "desc": "抽3张牌，并为全体友军恢复1点生命。"
+      "desc": "抽3张牌，并为全体友军恢复1点生命，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）"
     },
     {
       "id": "ord_o059",
       "name": "水仙十字的馈赠",
-      "desc": "全体友军恢复 3 点生命，并获得 1 点护盾。",
+      "desc": "全体友军恢复 3 点生命，并获得 1 点护盾，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
@@ -16534,7 +17821,16 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 3,
-      "extra": "shield1"
+      "extra": "shield1",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_o060",
@@ -16602,14 +17898,14 @@
     {
       "id": "ord_o065",
       "name": "宝石闪闪",
-      "desc": "一个友军单位攻击力 +5。",
+      "desc": "一个友军单位攻击力 +4。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 5,
+      "value": 4,
       "stat": "attack"
     },
     {
@@ -16675,14 +17971,23 @@
     {
       "id": "ord_o071",
       "name": "封锁令",
-      "desc": "对手下个回合不能抽牌。",
+      "desc": "对手下个回合不能抽牌，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "all_enemy",
       "kind": "deny_draw",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 1
+      "value": 1,
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "ice",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_o072",
@@ -16735,7 +18040,7 @@
     {
       "id": "ord_o076",
       "name": "愉舞欢游",
-      "desc": "召唤 1 个 5/5 的幻影。",
+      "desc": "召唤 1 个 4/4 的幻影，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16746,9 +18051,18 @@
       "unit": {
         "id": "token_phantom",
         "name": "幻影",
-        "attack": 5,
-        "hp": 5
-      }
+        "attack": 4,
+        "hp": 4
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "ord_o077",
@@ -16888,6 +18202,12 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -16900,16 +18220,22 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 3,
+      "value": 2,
       "scope": "friendly_unit",
       "also": [
         {
           "kind": "shield",
           "value": 3,
           "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc": "使1个友军单位攻击力 +3，并为1个友军单位添加3点护盾。"
+      "desc": "使1个友军单位攻击力 +2，并为1个友军单位添加3点护盾。"
     },
     {
       "id": "sc11",
@@ -16926,6 +18252,12 @@
         {
           "kind": "reset_action",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -16943,6 +18275,12 @@
       "also": [
         {
           "kind": "advocate",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
           "value": 1,
           "scope": "friendly_unit"
         }
@@ -16964,6 +18302,12 @@
         {
           "kind": "nightsoul",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -16982,13 +18326,19 @@
         {
           "kind": "heal",
           "value": 3
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
     {
       "id": "sc15",
       "name": "在地为化",
-      "desc": "为 1 个友军单位添加 6 点护盾，并对敌方总部造成 2 点伤害。",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
@@ -17000,7 +18350,13 @@
         {
           "kind": "damage",
           "value": 2,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17020,6 +18376,12 @@
           "kind": "mark",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17039,6 +18401,12 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "wind",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17050,7 +18418,7 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
-      "value": 5,
+      "value": 4,
       "scope": "friendly_unit",
       "also": [
         {
@@ -17059,7 +18427,7 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc": "为 1 个友军单位 +5 攻击，并为 1 个友军单位添加 3 点护盾。",
+      "desc": "为 1 个友军单位 +4 攻击，并为 1 个友军单位添加 3 点护盾。",
       "stat": "attack"
     },
     {
@@ -17097,6 +18465,12 @@
           "kind": "reduce_damage",
           "value": 1,
           "duration": 1
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17303,6 +18677,12 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "fire",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17327,7 +18707,7 @@
     {
       "id": "sc31",
       "name": "浪船",
-      "desc": "为 1 个友军单位添加 6 点护盾，并对敌方总部造成 2 点伤害。",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
@@ -17339,7 +18719,7 @@
         {
           "kind": "damage",
           "value": 2,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
         }
       ]
     },
@@ -17509,6 +18889,12 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17671,7 +19057,7 @@
     {
       "id": "sc48",
       "name": "风龙废墟",
-      "desc": "为 1 个友军单位添加 6 点护盾，并对敌方总部造成 2 点伤害。",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
@@ -17683,7 +19069,7 @@
         {
           "kind": "damage",
           "value": 2,
-          "scope": "enemy_hq"
+          "scope": "enemy_unit"
         }
       ]
     },
@@ -17721,6 +19107,12 @@
         {
           "kind": "smoke",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "water",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17740,6 +19132,12 @@
           "kind": "seal",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "attach",
+          "element": "lightning",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17758,6 +19156,12 @@
         {
           "kind": "bulwark",
           "value": 1
+        },
+        {
+          "kind": "attach",
+          "element": "ice",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17796,6 +19200,12 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 2
+        },
+        {
+          "kind": "attach",
+          "element": "geo",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ]
     },
@@ -17813,12 +19223,15 @@
     {
       "id": "sk_a007",
       "name": "涤净模式·稳态载频",
-      "desc": "给 1 个友军 2 点护盾。",
+      "desc": "部署：全军步兵获得 +1 攻（占用 1 个制式装备槽）。",
       "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "shield",
+      "scope": "self",
+      "kind": "equip",
+      "value": 1,
+      "unit_class": "infantry",
+      "equip_attack": 1,
+      "equip_defense": 0,
       "implemented": true,
-      "value": 2,
       "src": "七圣召唤·元素战技自动转译"
     },
     {
@@ -17841,7 +19254,7 @@
     {
       "id": "sk_a041",
       "name": "纯水幻造",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17853,7 +19266,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "water",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "sk_a042",
@@ -17869,7 +19291,7 @@
     {
       "id": "sk_a059",
       "name": "孤风刀势",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17881,7 +19303,16 @@
         "name": "召唤物",
         "attack": 1,
         "hp": 2
-      }
+      },
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "element": "wind",
+          "scope": "enemy_unit",
+          "name": "元素附着"
+        }
+      ]
     },
     {
       "id": "sk_g001",
@@ -18230,15 +19661,15 @@
     {
       "id": "sk_g015",
       "name": "阳华",
-      "desc": "部署：全体友军获得 2 点护盾。",
+      "desc": "部署：为全体友军添加重嶂 1 层（受到伤害 -1）。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
-      "kind": "shield",
+      "kind": "bulwark",
+      "value": 1,
       "implemented": true,
       "unique": true,
       "owner": "g015",
-      "src": "七圣召唤·原技能转译",
-      "value": 2
+      "src": "七圣召唤·原技能转译"
     },
     {
       "id": "sk_g015_a",
@@ -18781,7 +20212,7 @@
     {
       "id": "sk_g038",
       "name": "焰硝庭火舞",
-      "desc": "该单位攻击后，相邻友军攻击力 +3。",
+      "desc": "该单位攻击后，相邻友军攻击力 +2。",
       "trigger": "on_attack",
       "scope": "adjacent_friendly",
       "kind": "stat_mod",
@@ -18789,7 +20220,7 @@
       "unique": true,
       "owner": "g038",
       "src": "七圣召唤·原技能转译",
-      "value": 3,
+      "value": 2,
       "stat": "attack"
     },
     {
@@ -19504,10 +20935,10 @@
     {
       "id": "sk_g060_a",
       "name": "炎啸狮子咬",
-      "desc": "被动：本单位受到的伤害减 1。",
+      "desc": "该单位在场时，敌方单位必须优先攻击它。",
       "trigger": "passive",
       "scope": "self",
-      "kind": "reduce_damage",
+      "kind": "taunt",
       "value": 1,
       "implemented": true,
       "unique": true,
@@ -20411,6 +21842,453 @@
       "value": 5,
       "element": "fire",
       "aura_amount": 2.0
+    },
+    {
+      "id": "res_mondstadt_1_eff",
+      "name": "自由之舞",
+      "desc": "抽 2 张牌，并让一个友军重新蓄势。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "value": 2,
+      "element": "wind",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "reset_action",
+          "scope": "friendly_unit",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "res_mondstadt_2_eff",
+      "name": "风卷残云",
+      "desc": "抽 3 张牌，全体友军攻击力 +2 持续 2 回合。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "value": 3,
+      "element": "wind",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 2,
+          "scope": "all_friendly",
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "res_mondstadt_3a_eff",
+      "name": "自由之风",
+      "desc": "全体友军攻击力 +3、防御力 +2（永久）。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "value": 3,
+      "element": "wind",
+      "src": "本项目（研发衍生）",
+      "value_defense": 2,
+      "stat": "attack"
+    },
+    {
+      "id": "res_liyue_1_eff",
+      "name": "千岩之壁",
+      "desc": "全体友军获得 4 点护盾并重嶂 1 层。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "value": 4,
+      "element": "geo",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "res_liyue_2_eff",
+      "name": "磐岩之约",
+      "desc": "全体友军获得 6 点护盾、重嶂 2 层，总部恢复 4 点。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "shield",
+      "implemented": true,
+      "order": true,
+      "value": 6,
+      "element": "geo",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "bulwark",
+          "value": 2,
+          "scope": "all_friendly"
+        },
+        {
+          "kind": "heal",
+          "value": 4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "res_liyue_3a_eff",
+      "name": "天星",
+      "desc": "对所有敌方单位造成 8 点岩元素伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 8,
+      "element": "geo",
+      "src": "本项目（研发衍生）"
+    },
+    {
+      "id": "res_inazuma_1_eff",
+      "name": "雷霆之怒",
+      "desc": "对所有敌方单位造成 4 点雷元素伤害并封印 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 4,
+      "element": "lightning",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "seal",
+          "value": 1,
+          "scope": "all_enemy"
+        }
+      ]
+    },
+    {
+      "id": "res_inazuma_2_eff",
+      "name": "雷罚天降",
+      "desc": "对所有敌方单位造成 6 点雷元素伤害，总部受到 4 点。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 6,
+      "element": "lightning",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 4,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "res_inazuma_3a_eff",
+      "name": "无想的一刀",
+      "desc": "对一个敌方单位造成 16 点雷元素伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 16,
+      "element": "lightning",
+      "src": "本项目（研发衍生）",
+      "pierce": true
+    },
+    {
+      "id": "res_sumeru_1_eff",
+      "name": "智慧的馈赠",
+      "desc": "抽 2 张牌，本回合指令卡费用 -1。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "value": 3,
+      "element": "dendro",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "insight",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "res_sumeru_2_eff",
+      "name": "虚空流转",
+      "desc": "抽 4 张牌，全体友军攻击力 +2 并附着草元素。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "order": true,
+      "value": 4,
+      "element": "dendro",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 2,
+          "scope": "all_friendly"
+        },
+        {
+          "kind": "attach",
+          "element": "dendro",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "res_sumeru_3a_eff",
+      "name": "梦境轮回",
+      "desc": "召唤 2 个 4/4 的「虚空造物」。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "summon",
+      "implemented": true,
+      "order": true,
+      "value": 2,
+      "element": "dendro",
+      "src": "本项目（研发衍生）",
+      "count": 2,
+      "unit": {
+        "id": "tok_dream",
+        "name": "虚空造物",
+        "hp": 4,
+        "attack": 4
+      }
+    },
+    {
+      "id": "res_fontaine_1_eff",
+      "name": "有罪判决·改",
+      "desc": "对一个已立案的敌方单位造成 8 点伤害（无视护盾）。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "verdict",
+      "implemented": true,
+      "order": true,
+      "value": 8,
+      "element": "water",
+      "src": "本项目（研发衍生）"
+    },
+    {
+      "id": "res_fontaine_2_eff",
+      "name": "终审判决",
+      "desc": "对一个已立案的敌方单位造成 14 点伤害，全体友军恢复 4 点。",
+      "trigger": "on_deploy",
+      "scope": "enemy_unit",
+      "kind": "verdict",
+      "implemented": true,
+      "order": true,
+      "value": 14,
+      "element": "water",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 4,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "res_fontaine_3a_eff",
+      "name": "潮水审判",
+      "desc": "对所有敌方单位造成 9 点水元素伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 9,
+      "element": "water",
+      "src": "本项目（研发衍生）"
+    },
+    {
+      "id": "res_natlan_1_eff",
+      "name": "魂火的馈赠",
+      "desc": "一个友军获得 2 点夜魂，全体友军攻击力 +1。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "nightsoul",
+      "implemented": true,
+      "order": true,
+      "value": 2,
+      "element": "fire",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "res_natlan_2_eff",
+      "name": "不灭战意",
+      "desc": "全体友军攻击力 +3，并重置行动。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "value": 3,
+      "element": "fire",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "reset_action",
+          "scope": "all_friendly",
+          "value": 1
+        }
+      ],
+      "stat": "attack"
+    },
+    {
+      "id": "res_natlan_3a_eff",
+      "name": "焚天之怒",
+      "desc": "对所有敌方单位造成 10 点火元素伤害。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 10,
+      "element": "fire",
+      "src": "本项目（研发衍生）"
+    },
+    {
+      "id": "res_snezhnaya_1_eff",
+      "name": "军令如山",
+      "desc": "全体友军攻击力 +2，并获得 2 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "value": 2,
+      "element": "ice",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "all_friendly"
+        }
+      ],
+      "stat": "attack"
+    },
+    {
+      "id": "res_snezhnaya_2_eff",
+      "name": "战争机器",
+      "desc": "全体友军攻击力 +4、防御力 +3（永久），召唤 1 个 3/3 愚人众。",
+      "trigger": "on_deploy",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "implemented": true,
+      "order": true,
+      "value": 4,
+      "element": "ice",
+      "src": "本项目（研发衍生）",
+      "value_defense": 3,
+      "also": [
+        {
+          "kind": "summon",
+          "unit": {
+            "id": "tok_fatui",
+            "name": "愚人众先遣队",
+            "hp": 3,
+            "attack": 3
+          }
+        }
+      ],
+      "stat": "attack"
+    },
+    {
+      "id": "res_snezhnaya_3a_eff",
+      "name": "至冬之怒",
+      "desc": "对所有敌方单位造成 8 点冰元素伤害并压制 1 回合。",
+      "trigger": "on_deploy",
+      "scope": "all_enemy",
+      "kind": "damage",
+      "implemented": true,
+      "order": true,
+      "value": 8,
+      "element": "ice",
+      "src": "本项目（研发衍生）",
+      "also": [
+        {
+          "kind": "suppress",
+          "value": 1,
+          "scope": "all_enemy"
+        }
+      ]
+    },
+    {
+      "id": "lk_g038_1",
+      "name": "琉金云间草·焰硝庭火舞",
+      "desc": "攻击后，对 1 个敌方单位造成 2 点火元素伤害。",
+      "trigger": "on_attack",
+      "scope": "enemy_unit",
+      "kind": "damage",
+      "value": 2,
+      "element": "fire",
+      "implemented": true
+    },
+    {
+      "id": "pincer_atk1",
+      "name": "钳击·攻击 +1",
+      "desc": "钳击：与搭档共享「攻击力 +1」。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "stat_mod",
+      "value": 1,
+      "stat": "attack",
+      "implemented": true
+    },
+    {
+      "id": "pincer_atk2",
+      "name": "钳击·攻击 +2",
+      "desc": "钳击：与搭档共享「攻击力 +2」。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "stat_mod",
+      "value": 2,
+      "stat": "attack",
+      "implemented": true
+    },
+    {
+      "id": "pincer_red1",
+      "name": "钳击·受伤 -1",
+      "desc": "钳击：与搭档共享「受到伤害 -1」。",
+      "trigger": "passive",
+      "scope": "self",
+      "kind": "reduce_damage",
+      "value": 1,
+      "implemented": true
     }
   ]
 }

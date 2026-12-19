@@ -172,7 +172,11 @@ func _test_replace() -> void:
 	var r2 := CardLib.read(TMP)
 	var tank2 := CardLib.find_card(r2["cards"], "tank")
 	_check(int(tank2.get("defense", 0)) == 9, "defense 改成 9 生效")
-	_check(int(tank2.get("attack", 0)) == 4, "其它字段没丢（attack 仍 4）")
+	# 坦克的攻/防是活数据（第二十一轮数值曲线把它从 4 攻调成 3 攻），
+	# 断言不能写死数值 —— 改成「与源数据一致」，否则一调平衡这个自检就假红。
+	var src_tank := CardLib.find_card(r["cards"], "tank")
+	_check(int(tank2.get("attack", -1)) == int(src_tank.get("attack", -2)),
+		"其它字段没丢（attack 仍 %d）" % int(src_tank.get("attack", 0)))
 
 	var missing := tank.duplicate(true)
 	missing["id"] = "no_such_card"

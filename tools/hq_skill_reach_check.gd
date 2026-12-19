@@ -90,8 +90,11 @@ func _prep(b, e: Dictionary) -> void:
 		for u in b.units_on_board("player"):
 			if not u.is_hq and u.hp > 1:
 				u.hp = maxi(1, u.hp / 2)
-	# 压制/伤害类要敌方有非总部单位
-	if kind in ["damage", "suppress", "bounce", "execute", "seal"]:
+	# 压制/伤害/立案类要敌方有非总部单位
+	# 【2026-12-13 补 mark】枫丹总部的「传唤」是 kind=mark、scope=enemy_unit：
+	# 没有敌方单位时空目标 → use_hq_active 返回 false，看起来像「技能放不出」。
+	# 这是夹具没摆靶，不是卡坏了（同一类问题在 skill_reach_check 里也踩过）。
+	if kind in ["damage", "suppress", "bounce", "execute", "seal", "mark", "verdict"]:
 		var has_enemy := false
 		for u in b.units_on_board("enemy"):
 			if not u.is_hq:

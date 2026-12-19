@@ -1,118 +1,118 @@
 {
- "_note": "流派主题：雷超载连锁：雷伤挂附着，超载祝佑连续压制，单位技能收尾。主国 inazuma / 盟国 natlan。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
- "name": "雷霆天守",
- "nation": "inazuma",
- "ally_nation": "natlan",
- "hq": "hq_nat_inazuma",
- "win_condition": "雷超载连锁：雷伤挂附着，超载祝佑连续压制，单位技能收尾",
- "cards": [
-  {
-   "id": "a057",
-   "count": 2
-  },
-  {
-   "id": "a028",
-   "count": 2
-  },
-  {
-   "id": "a008",
-   "count": 2
-  },
-  {
-   "id": "g039",
-   "count": 1
-  },
-  {
-   "id": "g041",
-   "count": 1
-  },
-  {
-   "id": "g050",
-   "count": 1
-  },
-  {
-   "id": "a030",
-   "count": 2
-  },
-  {
-   "id": "a059",
-   "count": 2
-  },
-  {
-   "id": "a042",
-   "count": 2
-  },
-  {
-   "id": "ao228",
-   "count": 2
-  },
-  {
-   "id": "ao404",
-   "count": 2
-  },
-  {
-   "id": "ao353",
-   "count": 1
-  },
-  {
-   "id": "ao366",
-   "count": 1
-  },
-  {
-   "id": "ao149",
-   "count": 1
-  },
-  {
-   "id": "ao179",
-   "count": 1
-  },
-  {
-   "id": "o025",
-   "count": 1
-  },
-  {
-   "id": "a052",
-   "count": 2
-  },
-  {
-   "id": "fire_mage",
-   "count": 2
-  },
-  {
-   "id": "ao066",
-   "count": 1
-  },
-  {
-   "id": "ao012",
-   "count": 1
-  },
-  {
-   "id": "f13",
-   "count": 2
-  },
-  {
-   "id": "dev_inazuma",
-   "count": 1
-  },
-  {
-   "id": "nx11",
-   "count": 2
-  },
-  {
-   "id": "nx12",
-   "count": 1
-  },
-  {
-   "id": "nx13",
-   "count": 1
-  },
-  {
-   "id": "nx14",
-   "count": 1
-  },
-  {
-   "id": "nx15",
-   "count": 1
-  }
- ]
+  "_note": "流派主题：雷超载连锁：雷伤挂附着，超载祝佑连续压制，单位技能收尾。主国 inazuma / 盟国 natlan。39 张，单位 11 种，盟国卡 6 张（上限 12）。",
+  "name": "雷霆天守",
+  "nation": "inazuma",
+  "ally_nation": "natlan",
+  "hq": "hq_nat_inazuma",
+  "win_condition": "雷超载连锁：雷伤挂附着，超载祝佑连续压制，单位技能收尾",
+  "cards": [
+    {
+      "id": "a057",
+      "count": 2
+    },
+    {
+      "id": "a028",
+      "count": 2
+    },
+    {
+      "id": "g039",
+      "count": 1
+    },
+    {
+      "id": "g041",
+      "count": 1
+    },
+    {
+      "id": "g050",
+      "count": 1
+    },
+    {
+      "id": "a030",
+      "count": 2
+    },
+    {
+      "id": "a059",
+      "count": 2
+    },
+    {
+      "id": "a042",
+      "count": 2
+    },
+    {
+      "id": "ao228",
+      "count": 2
+    },
+    {
+      "id": "ao404",
+      "count": 2
+    },
+    {
+      "id": "ao353",
+      "count": 1
+    },
+    {
+      "id": "ao366",
+      "count": 1
+    },
+    {
+      "id": "ao149",
+      "count": 1
+    },
+    {
+      "id": "ao179",
+      "count": 1
+    },
+    {
+      "id": "o025",
+      "count": 1
+    },
+    {
+      "id": "a052",
+      "count": 2
+    },
+    {
+      "id": "fire_mage",
+      "count": 2
+    },
+    {
+      "id": "ao066",
+      "count": 1
+    },
+    {
+      "id": "ao012",
+      "count": 1
+    },
+    {
+      "id": "f13",
+      "count": 2
+    },
+    {
+      "id": "res_inazuma",
+      "count": 1
+    },
+    {
+      "id": "nx11",
+      "count": 2
+    },
+    {
+      "id": "nx12",
+      "count": 1
+    },
+    {
+      "id": "nx13",
+      "count": 1
+    },
+    {
+      "id": "nx14",
+      "count": 1
+    },
+    {
+      "id": "nx15",
+      "count": 1
+    },
+    {
+      "id": "a008",
+      "count": 2
+    }
+  ]
 }

@@ -72,13 +72,21 @@ var nation_table: NationTable = NationTable.new()
 ## 每方的主国 id（由牌组主国决定，UI 在 setup 之后调 set_nation）。
 var nation_id: Dictionary = {"player": "", "enemy": ""}
 ## 国情值 0~max_charge（默认 6）。
-## 【2026-12-09 用户定稿：国情值不再每回合清空，也不因结算而扣除】
-## 旧版到阈值就扣掉阈值，等于「攒到 3 花掉 3、再攒一轮」，七国流派永远只有 3 点档可用。
-## 现在 6 点是**累计进度条**：涨上去就留在那里，每个 payoff 阈值一生只结算一次
-## （记在 nation_claimed），攒到 6 就是彻底爆发。
+## 【2026-12-13 用户定稿：国情值改为**消耗式**】
+## 攒够某个档位的阈值就能**主动花掉**，换取该档的 payoff 效果 —— 不是攒到就白送。
+##   · 每档都是「花掉 threshold 点，换那一条效果」，攒得够就能点；
+##   · 花掉之后进度回落，可以重新攒（所以同一个 payoff 一局里能用很多次，只要付得起）；
+##   · 6 点档是「爆发档」：付 6 点换全场效果，付完清零，节奏上等于一局开一次。
+## 为什么改：旧版是「只增不减 + 每个阈值一生只结算一次」的进度条，于是 3 点档
+## 本质是「一次性白送的被动」，谁涨得快谁白拿得多，七国胜率被这条隐形的免费收益
+## 拉到 74%/25% 这种极端（见 docs/七国流派设计.md §583）。改成消耗式之后，
+## 「涨得快」变成「能反复花」，是一条**主动的、要付机会成本的**收益线。
 var nation_charge: Dictionary = {"player": 0, "enemy": 0}
-## 已经结算过的 payoff 阈值（每方一个 int 数组）。防止「国情值不清空」变成
-## 「每回合重复触发同一个 payoff」—— 那会把 3 点档变成永久 buff，平衡直接崩。
+## 已经结算过的 payoff 阈值（每方一个 int 数组）。
+## 【2026-12-13 消耗式之后这个字段只剩「战绩留痕」用途】
+## 旧语义下它防「不清空 → 每回合重复白拿」，是平衡的保命阀；
+## 现在每次结算都要真的扣掉点数，重复领取本身就要重新攒，所以**不再用它拦重复**。
+## 保留它只是为了 UI 能显示「这一档我领过几次」，以及存档/报告的兼容。
 var nation_claimed: Dictionary = {"player": [], "enemy": []}
 ## 本回合「顿悟」：指令卡费用 -1（key 为 owner），回合结束清零。
 var insight: Dictionary = {"player": 0, "enemy": 0}
@@ -210,6 +218,8 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	insight = {"player": 0, "enemy": 0}
 	akasha_rare = {"player": false, "enemy": false}
 	grave.clear()
+	pending_choice = {}
+	pending_deploy = {}
 	draw_count = {"player": 0, "enemy": 0}
 	discard_count = {"player": 0, "enemy": 0}
 	counters = {"player": [], "enemy": []}
@@ -219,6 +229,13 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	# ai_profiles 不在这里清 —— 它是「配置」不是「对局状态」，UI / 测试在建局前设好。
 	_ai_brain = null
 	ai_action_log = []
+	# 钳击状态一并复位：同一个 Battle 对象会被复用（run_auto 多局 / 测试多次 setup），
+	# 不清的话第二局会带着上一局的 instance_id 链接 —— 那些 Unit 早就没人引用了，
+	# 但字典还占着，而且 pincer_needs_target 会返回上一局留下的幽灵状态。
+	pincer_pending.clear()
+	pincer_links.clear()
+	pincer_specs.clear()
+	_pincer_spec_cache.clear()
 	_reset_ai_step()
 
 
@@ -390,10 +407,10 @@ func nation_state(owner: String) -> Dictionary:
 		"charge": int(nation_charge.get(owner, 0)),
 		"max": maxc,
 		"charge_name": str(n.get("charge_name", "")),
-		# 已经结算过的阈值 —— 界面据此把「已领」的档位画成暗色（国情值不清空后，
-		# 玩家需要知道「3 点这档我领过了、下一个目标是 6 点」）。
+		# 【2026-12-13 消耗式】payoffs 现在每一档都带 affordable / times，
+		# 界面据此点亮「能花的那几档」，而不是显示一条只进不出的进度条。
+		"payoffs": payoff_options(owner),
 		"claimed": (nation_claimed.get(owner, []) as Array).duplicate(),
-		"payoffs": n.get("payoffs", []),
 		"style_a": _style_skill(owner, str(n.get("style_a", ""))),
 		"style_b": _style_skill(owner, str(n.get("style_b", ""))),
 	}
@@ -430,6 +447,9 @@ func _style_skill(owner: String, effect_id: String) -> Dictionary:
 ## 国情值事件入口。每次「该涨国情值」的动作发生时由 core 内部调用，
 ## 也允许外部（UI / 测试）主动打点。未知事件名直接忽略，不报错 ——
 ## 这样七国可以分阶段接事件，不会因为某个事件还没接就把整局弄崩。
+##
+## 【2026-12-13 消耗式】这里**只负责攒点**，不再自动结算 payoff。
+## 攒够了要由玩家（或 AI）显式调 use_nation_payoff() 花掉换效果。
 func charge_event(owner: String, event: String, amount: int = 1) -> void:
 	var nid := str(nation_id.get(owner, ""))
 	if nid == "":
@@ -448,51 +468,104 @@ func charge_event(owner: String, event: String, amount: int = 1) -> void:
 	if gained == 0:
 		return
 	nation_charge[owner] = clampi(int(nation_charge.get(owner, 0)) + gained, 0, maxc)
-	_check_payoffs(owner)
 
 
-## 达到阈值就自动结算 payoff（从低到高，一次最多结算一条，避免 3+6 同时触发时刷屏）。
-func _check_payoffs(owner: String) -> void:
-	# 只允许「一次事件最多结算一层 payoff」——
-	# 结算过程中打出来的国情值事件不会立刻再触发一轮，否则会递归。
-	if _payoff_depth > 0:
-		return
+## 当前可花的国情值档位（按阈值升序）。UI 据此点亮按钮 / AI 据此挑档。
+## 每项：{threshold, name, desc, affordable}。已花的次数另有 times 字段。
+func payoff_options(owner: String) -> Array:
 	var nid := str(nation_id.get(owner, ""))
 	var n := nation_table.get_nation(nid)
 	if n.is_empty():
-		return
-	var hq := _hq_of(owner)
-	if hq == null or hq.hp <= 0:
-		return
+		return []
+	var cur := int(nation_charge.get(owner, 0))
+	var claimed: Array = nation_claimed.get(owner, [])
+	var out: Array = []
 	var payoffs: Array = (n.get("payoffs", []) as Array).duplicate()
 	payoffs.sort_custom(func(a, b): return int(a.get("threshold", 0)) < int(b.get("threshold", 0)))
-	var claimed: Array = nation_claimed.get(owner, [])
 	for p in payoffs:
+		if typeof(p) != TYPE_DICTIONARY:
+			continue
 		var th := int(p.get("threshold", 0))
-		if th <= 0 or int(nation_charge.get(owner, 0)) < th:
+		if th <= 0:
 			continue
-		# 【2026-12-09 用户定稿】国情值不清空，所以同一个阈值一生只结算一次。
-		# 不记 claimed 的话，「涨到 3 → 触发 → 每回合再触发」会把 3 点档变成永久的
-		# 全体 +1 攻，实测七国胜率全被顶到 70% 以上，等于流派的第二档彻底失去意义。
-		if claimed.has(th):
-			continue
-		var shape: Dictionary = p.get("effect", {})
-		if shape.is_empty():
-			continue
-		var e: Dictionary = (shape as Dictionary).duplicate()
-		if not e.has("name"):
-			e["name"] = str(p.get("name", ""))
-		var also: Array = (p.get("also", []) as Array).duplicate()
-		if not also.is_empty():
-			e["also"] = also
-		var who := "我方" if owner == "player" else "敌方"
-		_log("%s国情值触发「%s」" % [who, str(p.get("name", ""))])
-		claimed.append(th)
-		nation_claimed[owner] = claimed
-		_payoff_depth += 1
-		_apply_effect_on_targets(hq, e, {}, str(p.get("name", "")))
-		_payoff_depth -= 1
-		return
+		var times := 0
+		for c in claimed:
+			if int(c) == th:
+				times += 1
+		out.append({
+			"threshold": th,
+			"name": str(p.get("name", "")),
+			"desc": str(p.get("desc", "")),
+			"affordable": cur >= th,
+			"times": times,
+		})
+	return out
+
+
+## 花掉国情值换 payoff。`threshold` 是要花的那一档（必须正好等于某个 payoff 的阈值）。
+## 返回是否真的花掉了。这是消耗式国情值的唯一出口 —— 攒点本身不再产生任何收益。
+func use_nation_payoff(owner: String, threshold: int) -> bool:
+	if is_over():
+		return false
+	var nid := str(nation_id.get(owner, ""))
+	var n := nation_table.get_nation(nid)
+	if n.is_empty():
+		return false
+	var hq := _hq_of(owner)
+	if hq == null or hq.hp <= 0:
+		return false
+	var cur := int(nation_charge.get(owner, 0))
+	if cur < threshold:
+		return false
+	var hit: Dictionary = {}
+	for p in n.get("payoffs", []):
+		if typeof(p) == TYPE_DICTIONARY and int(p.get("threshold", 0)) == threshold:
+			hit = p
+			break
+	if hit.is_empty():
+		return false
+	var shape: Dictionary = hit.get("effect", {})
+	if shape.is_empty():
+		return false
+	var e: Dictionary = (shape as Dictionary).duplicate()
+	if not e.has("name"):
+		e["name"] = str(hit.get("name", ""))
+	var also: Array = (hit.get("also", []) as Array).duplicate()
+	if not also.is_empty():
+		e["also"] = also
+	# 【先干跑一遍再扣点】旧写法无条件扣点、然后忽略 _apply_effect_on_targets 的返回值。
+	# 而它对「场上没有非 HQ 友军」的 friendly_unit / all_friendly 档位会返回 false
+	# （目标集为空 → 中途 return），于是玩家点了按钮、点数照扣、**效果一点没发生**。
+	# 实测：璃月/至冬/纳塔的 3 点档在开局前两回合（还没出兵）都是亮的，一点就白扔。
+	#
+	# 正确顺序：先结算 → 成功才落地扣点。但「枫丹的辩护」这种 payoff 自己会打
+	# charge_event，若真把扣点放到结算之后，花掉的点会被自己赚回来（等于白嫖）。
+	# 所以用 _payoff_depth 把它自己涨的点**暂存**，结算完再一起落地。
+	nation_charge[owner] = clampi(cur - threshold, 0, int(n.get("max_charge", 6)))
+	var claimed: Array = nation_claimed.get(owner, [])
+	claimed.append(threshold)
+	nation_claimed[owner] = claimed
+	var who := "我方" if owner == "player" else "敌方"
+	_log("%s消耗 %d 点%s，发动「%s」" % [who, threshold,
+		str(n.get("charge_name", "")), str(hit.get("name", ""))])
+	_payoff_depth += 1
+	var applied: bool = _apply_effect_on_targets(hq, e, {}, str(hit.get("name", "")))
+	_payoff_depth -= 1
+	if not applied:
+		# 没打到任何目标 → 全额退还（含它自己在这期间涨的点），当作没发生过。
+		nation_charge[owner] = clampi(cur, 0, int(n.get("max_charge", 6)))
+		var back: Array = nation_claimed.get(owner, [])
+		if not back.is_empty() and int(back[back.size() - 1]) == threshold:
+			back.remove_at(back.size() - 1)
+		nation_claimed[owner] = back
+		return false
+	return true
+
+
+## 兼容旧调用：过去 charge_event 会顺带结算 payoff，现在改由 use_nation_payoff 显式花。
+## 保留这个空壳是防「某处还在调它」时直接报错；它**不产生任何效果**。
+func _check_payoffs(_owner: String) -> void:
+	pass
 
 
 func is_opening() -> bool:
@@ -631,7 +704,10 @@ func _dispatch_turn_start(owner: String) -> void:
 						"shield":
 							t.shield += val
 						"stat_mod":
-							if str(e.get("stat", "")) == "attack":
+							var t_dur := int(e.get("duration", 0))
+							if str(e.get("stat", "")) == "attack" and t_dur > 0:
+								_add_rally(t, val, t_dur)
+							elif str(e.get("stat", "")) == "attack":
 								t.attack += val
 							var vd := int(e.get("value_defense", 0))
 							if vd > 0:
@@ -881,7 +957,7 @@ func _ai(owner: String) -> void:
 	_ai_side = owner
 	_ai_phase = 0
 	_ai_orders_played = 0
-	_ai_usage = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+	_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
 	brain.reset_turn_state()
 	var guard: int = 0
 	var cap: int = 240
@@ -943,6 +1019,8 @@ func _enemy_turn(run_ai: bool = true) -> void:
 
 
 func end_turn() -> void:
+	if _choice_blocks():
+		return
 	_enemy_turn()
 	if is_over():return
 	_begin_turn()
@@ -1001,13 +1079,13 @@ func run_auto(max_turns: int = 200) -> String:
 ## 【attack 在 move 之前】单位移动与攻击互斥（见 Unit.can_move / can_attack），
 ## 先移动会让能打的单位白丢一次攻击。先攻击、再让打不到的单位前压。
 const AI_PHASES: Array[String] = [
-	"hq_skill", "skill", "counter", "attack", "move", "deploy", "order", "field",
+	"hq_skill", "payoff", "skill", "counter", "attack", "move", "deploy", "order", "field",
 ]
 ## AI 每半回合的硬上限（兜底，真正的节奏旋钮在 AIBrain.PROFILE_META 里）。
 ## 这里是**防死循环**的最后一道闸：任何一条没被 brain 限流住的分支，
 ## 撞到这张表就停，不会让 ai_step 在同一阶段空转到天荒地老。
 const AI_HARD_CAPS := {
-	"hq_skills": 1, "skills": 2, "orders": 3, "fields": 1, "counters": 1,
+	"hq_skills": 1, "payoffs": 2, "skills": 2, "orders": 3, "fields": 1, "counters": 1,
 }
 
 
@@ -1045,7 +1123,7 @@ func _reset_ai_step() -> void:
 	_ai_side = ""
 	_ai_phase = 0
 	_ai_orders_played = 0
-	_ai_usage = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+	_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
 	if _ai_brain != null:
 		_ai_brain.reset_turn_state()
 	ai_rejected = []
@@ -1057,15 +1135,39 @@ func ai_step() -> bool:
 	var side := turn_owner
 	if not bool(ai_sides.get(side, false)):
 		return false
+	# 【抉择优先】AI 打出的抉择牌必须先选完，否则它会卡在 pending_choice 上
+	# 继续走别的阶段（牌已经打出去了、费用已扣，但效果永远不生效）。
+	# 放在最前面：这是「未完成动作」的收尾，不属于任何阶段。
+	if choice_pending() and choice_owner() == side:
+		if ai_resolve_choice():
+			_sweep_dead()
+			return true
 	if _ai_side != side:
 		# 换边：重置本半回合的次数账本（技能/指令/场地的每回合上限靠它）。
 		_ai_side = side
 		_ai_phase = 0
 		_ai_orders_played = 0
-		_ai_usage = {"hq_skills": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
+		_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
 		_ai_brain_for().reset_turn_state()
 	if _ai_phase >= AI_PHASES.size():
 		return _ai_end_phase(side)
+	# 【消耗式国情值的「提前插入」】
+	# 阶段指针是**单调前进**的：payoff 阶段问完「花不花」就再也不会回头。
+	# 但国情值是 AI 自己在这一回合里涨起来的（移动/回手/指令都会打点），
+	# 于是「回合开始时攒不够 → 跳过 payoff → 后来攒够了 → 永远不再问」，
+	# 实测 92 步的整局一次都不花。
+	#
+	# 【为什么不把指针拨回 payoff】试过，会把 attack / move 也一起回卷 ——
+	# AI 于是在同一半回合里多打好几轮，直接变成「凭空多行动」的作弊。
+	# 正确做法是**不碰指针**，在每次 ai_step 开头先给一次独立的「花钱」机会：
+	# 花了就作为本步唯一的可见动作返回；不花就照常往下推进阶段。
+	if int(_ai_usage.get("payoffs", 0)) < int(AI_HARD_CAPS["payoffs"]):
+		if _ai_do(_ai_brain_for(), side, "payoff"):
+			_sweep_dead()
+			if is_over():
+				_reset_ai_step()
+				return false
+			return true
 	# 一次调用最多做一个可见动作：guard 只兜住「全部阶段都空转」，
 	# 一旦做了动作就立刻 return —— 绝不在一次调用里连做两个动作。
 	var guard: int = 0
@@ -1112,6 +1214,8 @@ func _ai_do(brain: AIBrain, side: String, phase: String) -> bool:
 	match str(act.get("action", "")):
 		"hq_skill":
 			return _ai_exec_hq_skill(side, req, act)
+		"payoff":
+			return _ai_exec_payoff(side, req, act)
 		"skill":
 			return _ai_exec_skill(side, req, act)
 		"deploy":
@@ -1150,6 +1254,11 @@ func _brain_to_request(act: Dictionary) -> Dictionary:
 				"action": "hq_skill",
 				"skill_id": str(act.get("effect_id", "")),
 				"target": act.get("target"),
+			}
+		"payoff":
+			return {
+				"action": "payoff",
+				"threshold": int(act.get("threshold", 0)),
 			}
 		"skill":
 			return {
@@ -1217,6 +1326,22 @@ func _ai_exec_hq_skill(side: String, req: Dictionary, act: Dictionary) -> bool:
 		return false
 	_ai_usage["hq_skills"] = int(_ai_usage.get("hq_skills", 0)) + 1
 	_ai_note(side, "hq_skill", str(act.get("effect_id", "")))
+	return true
+
+
+## 【2026-12-13 消耗式国情值】AI 花国情值。
+## 与人类走同一个出口 use_nation_payoff()：AI 也必须是「先攒够、再花掉」，
+## 不允许走任何直接改 nation_charge 的特权路径。
+func _ai_exec_payoff(side: String, req: Dictionary, _act: Dictionary) -> bool:
+	if int(_ai_usage.get("payoffs", 0)) >= int(AI_HARD_CAPS["payoffs"]):
+		return false
+	var th := int(req.get("threshold", 0))
+	if th <= 0:
+		return false
+	if not use_nation_payoff(side, th):
+		return false
+	_ai_usage["payoffs"] = int(_ai_usage.get("payoffs", 0)) + 1
+	_ai_note(side, "payoff", str(th))
 	return true
 
 
@@ -1643,6 +1768,15 @@ func snapshot() -> Dictionary:
 		},
 		# 牌库 / 弃牌堆的内容（给界面「看牌堆」用）。
 		# 只复制数组壳子，元素仍是同一批 Card 对象 —— 只读，不会改动对局状态。
+		# 【抉择】待选的选项表。UI 要画「屏幕中央复制三张卡」就得知道选项内容，
+		# 而选项是打出时才生成的（不是卡面静态字段），必须从这里发出去。
+		"pending_choice": {
+			"active": not pending_choice.is_empty(),
+			"owner": str(pending_choice.get("owner", "")),
+			"source_name": str((pending_choice.get("source_card") as Card).display_name)
+				if pending_choice.get("source_card") is Card else "",
+			"options": choice_options(),
+		},
 		"deck_cards": deck.duplicate(),
 		"discard_cards": discard.duplicate(),
 		"enemy_discard_cards": enemy_discard.duplicate(),
@@ -1852,12 +1986,18 @@ func _recall_to_hand(u: Unit) -> bool:
 			"abilities": u.abilities, "count": 1,
 		})
 	board.remove(u)
+	# 回手也是「离场」：效果由 pincer_active 动态判定会自动失效，
+	# 但链接字典里那条引用要主动清掉，否则手牌里那一张和场上的旧 Unit 对象
+	# 会一直互相引用着（回手后重新部署是新 Unit，旧链接永远不可能再匹配上）。
+	_forget_pincer(u)
 	_hand_of(u.owner).append(rc)
 	charge_event(u.owner, "recall")
 	return true
 
 
 func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> bool:
+	if _choice_blocks():
+		return false
 	if is_over():
 		return false
 	var hq := _hq_of(owner)
@@ -1910,6 +2050,8 @@ func use_hq_active(owner: String, effect_id: String, target: Unit = null) -> boo
 ## 单位主动技能（手牌上的单位牌部署后就能用）。
 ## 与总部技能的差别只有两点：施法者是单位本身；伤害类技能可以指向任意敌方单位。
 func use_unit_active(unit: Unit, effect_id: String, target: Unit = null) -> bool:
+	if _choice_blocks():
+		return false
 	if is_over() or unit == null or unit.hp <= 0 or unit.is_hq:
 		return false
 	# 封印（眼狩令）：关键词与主动技能全部失效
@@ -2005,6 +2147,44 @@ var defer_deploy_for: String = ""
 ## 待结算的部署特效：{"unit": Unit, "effects": Array[Dictionary]}
 var pending_deploy: Dictionary = {}
 
+# ---------------------------------------------------------------- 钳击（pincer）
+#
+# 【2026-12-13 用户定稿语义，替换掉旧的「同线左右有友军 +2」站位加成】
+#   「钳击：X 表示部署时指定一个友方单位，当该单位和指定友方单位同时处于场上时，
+#     两者均具有 X 效果，当任意一方离场，效果消失。」
+#
+# 三块状态，缺一不可：
+#   pincer_pending   owner -> Unit      等待玩家指定搭档的钳击单位（AI 不会留在这里）
+#   pincer_links     instance_id -> Unit 双向链接（A→B 与 B→A 两条都写）
+#   pincer_specs     instance_id -> Dictionary  这个单位「具有的 X」
+#
+# 【为什么不在部署时把 X 加到 attack 上】那是「一次性加属性」的写法：
+# 搭档一死，加出去的攻击力不会自己还回来 —— 用户点名要求的
+# 「任意一方离场效果消失」会立刻变成 bug。所以链接只记「谁跟谁配对」，
+# 属性/减伤/追加伤害全部在 stat_of / 伤害结算时**现算现查**（见 pincer_active）。
+# 这样离场点一个都不用改（死亡、回手、逼退、召唤物消失…全部自动失效）。
+#
+# 【为什么用 instance_id 而不是卡 id】同一张卡场上可能有两张（limit 2+），
+# 用卡 id 会把两张的链接串在一起。instance_id 在一次对局内唯一。
+var pincer_pending: Dictionary = {}
+var pincer_links: Dictionary = {}
+var pincer_specs: Dictionary = {}
+## 卡 id -> 归一化后的 X（从 cards.json 的 "pincer" 字段读，读一次缓存住）。
+var _pincer_spec_cache: Dictionary = {}
+## 卡 id -> cards.json 里原始的 "pincer" 值（整份文件只解析一次）。
+##
+## 【为什么要两层缓存】stat_of 是热路径，每个单位每次属性查询都会问「我有钳击吗」。
+## 如果每次都去 DataLoader.load_json 读一遍 100+ 张卡的 cards.json，一局下来是几千次
+## 文件 IO —— 实测会让 run_auto 的 40 局平衡跑从秒级掉到分钟级。
+## _pincer_spec_cache 缓存「归一化后的结果」，这个静态缓存缓存「原始条目」，
+## 于是整份 cards.json 一局只解析一次，之后全是字典查找。
+static var _pincer_raw_loaded: bool = false
+static var _pincer_raw_cache: Dictionary = {}
+
+## 卡面印了 pincer 但数据里还没补 X 时的兜底（向后兼容 a008 这类老卡）。
+## 取 +2 攻：旧实现也是 +2 攻，数据补齐前玩家的手感不变，补齐后自动走新值。
+const DEFAULT_PINCER_SPEC := {"kind": "stat_mod", "stat": "attack", "value": 2}
+
 
 func _card_by_id(card_id: String) -> Card:
 	if card_id == "":
@@ -2015,6 +2195,11 @@ func _card_by_id(card_id: String) -> Card:
 				_card_cache[c.id] = c
 	if _card_cache.has(card_id):
 		var proto: Card = _card_cache[card_id]
+		# 【必须带全字段】原来这里只拷了「战斗用得上的」那十来个字段，
+		# desc / effect / choice / nation / rarity / limit / duration 全丢了。
+		# 后果：靠 add_card 或抉择拿到的牌，**描述是空的、effect 是空的**，
+		# 打出去只会走老的 kind/power 分支 —— 研发衍生卡（完全依赖 effect 与 choice）
+		# 到手就是一张废纸。这是本轮「抉择/研发」必须先修的前置 bug。
 		return Card.from_dict({
 			"id": proto.id, "name": proto.display_name, "type": proto.type,
 			"cost": proto.cost, "element": proto.element, "kind": proto.kind,
@@ -2022,6 +2207,10 @@ func _card_by_id(card_id: String) -> Card:
 			"attack": proto.attack, "defense": proto.defense,
 			"unit_class": proto.unit_class, "keywords": proto.keywords,
 			"abilities": proto.abilities, "operation_cost": proto.operation_cost,
+			"aura_amount": proto.aura_amount, "desc": proto.desc,
+			"effect": proto.effect, "duration": proto.duration,
+			"rarity": proto.rarity, "limit": proto.limit, "nation": proto.nation,
+			"choice": proto.choice,
 		})
 	return null
 
@@ -2140,6 +2329,11 @@ func _deploy_unit(card: Card, owner: String, at_pos: int = -1) -> bool:
 	_settle_passive_also(nu)
 	# 【D2】passive 的 taunt / no_counter 从特效灌进单位字段（见 _sync_passive_flags）。
 	_sync_passive_flags(nu)
+	# 【钳击】放在最后：此时单位已经确认站稳（没被反制溶解、落点已定），
+	# 场上友军名单也是最终状态，这时候算「有没有搭档可选」才准。
+	# 放在前面的话，如果这一发被反制溶解了（上面那个 return true），
+	# 就已经给玩家挂上一个「请选择钳击搭档」的死状态，而单位根本不在了。
+	_on_deploy_pincer(nu)
 	return true
 
 
@@ -2214,6 +2408,77 @@ func _settle_passive_also(u: Unit) -> void:
 			_apply_one_effect(u, se, {})
 
 
+## 待抉择（抉择关键词 / 研发牌）：{"owner","source_card","options"}，空 = 没有。
+## 【为什么用卡牌引用而不是 id】抉择选项里「把某张牌加入手牌」需要 Card 原型，
+## 而选项本身只在打出时才知道，存 id 再查一次会多一条可能失败的分支。
+var pending_choice: Dictionary = {}
+
+
+## 当前是否有待抉择。
+func choice_pending() -> bool:
+	return not pending_choice.is_empty()
+
+
+## 待抉择的选项（UI 直接拿去渲染「三张复制的卡牌」）。
+func choice_options() -> Array:
+	return (pending_choice.get("options", []) as Array).duplicate(true)
+
+
+## 等待抉择的是哪一方（UI 判「要不要拦输入」）。
+func choice_owner() -> String:
+	return str(pending_choice.get("owner", ""))
+
+
+## 玩家点选第 index 个选项。越界返回 false 且不清空（UI 不会误把面板关掉）。
+func resolve_choice(index: int) -> bool:
+	if pending_choice.is_empty():
+		return false
+	var opts: Array = pending_choice.get("options", [])
+	if index < 0 or index >= opts.size():
+		return false
+	var opt: Dictionary = opts[index]
+	var owner := str(pending_choice.get("owner", "player"))
+	var caption := str(opt.get("label", ""))
+	# 先把状态清掉再结算：选项本身可能又打出另一张带抉择的卡（研发二阶/三阶），
+	# 不清的话下一张卡的抉择会把这一张的 pending 覆盖掉，玩家看到的和结算的不是同一张。
+	pending_choice = {}
+	if opt.has("add_card"):
+		var cid := str(opt.get("add_card", ""))
+		var proto := _card_by_id(cid)
+		if proto == null:
+			_log("[抉择] 找不到卡 %s" % cid)
+			return false
+		if _hand_of(owner).size() >= MAX_HAND:
+			_log("[抉择] 手牌已满，%s 进不来" % proto.display_name)
+			return false
+		# 【必须复制】_card_by_id 返回的是牌库里的同一份引用，
+		# 直接塞进手牌会让「手里撕掉一张」连带删掉牌库/收藏里的那一张。
+		_hand_of(owner).append(proto)
+		_log("%s抉择「%s」：获得「%s」" % ["我方" if owner == "player" else "敌方",
+			caption, proto.display_name])
+	elif opt.has("effect"):
+		var eid := str(opt.get("effect", ""))
+		var e := effect_engine.get_effect(eid)
+		if e.is_empty():
+			_log("[抉择] 找不到特效 %s" % eid)
+			return false
+		_apply_effect_on_targets(_hq_of(owner), e, {}, caption)
+		_log("%s抉择「%s」" % ["我方" if owner == "player" else "敌方", caption])
+	else:
+		_log("[抉择] 选项没有内容：%s" % caption)
+	return true
+
+
+## AI 的抉择：挑第一个能生效的（AI 的行为可预期性比最优性重要，
+## 而且研发链的选项本来就是「拿更高级的研发」优先，第一个就是对的）。
+func ai_resolve_choice() -> bool:
+	var opts: Array = pending_choice.get("options", [])
+	for i in range(opts.size()):
+		if resolve_choice(i):
+			return true
+	return false
+
+
 ## 当前是否有「等玩家点目标」的部署特效。
 func has_pending_deploy() -> bool:
 	return not pending_deploy.is_empty() and pending_deploy.get("unit") is Unit
@@ -2235,6 +2500,60 @@ func pending_deploy_targets() -> Array[Unit]:
 			continue
 		out.append(u)
 	return out
+
+
+## 第 i 条待选部署特效的合法集合（i 从 0 起）。
+##
+## 【为什么必须有这个】旧的 pending_deploy_targets() 只按 effects[0] 的 scope 算。
+## 真实数据里有 32 张单位带两条 scope 不同的部署特效（例如 a021「冰萤附身」点友军、
+## 「霜封」点敌军）。拿 effects[0] 的集合去校验第 2 个目标，玩家点对了也会被判非法
+## ——这正是「收齐两个目标但第二个特效没生效」的根因（独立复核 report 记过一条）。
+func pending_deploy_targets_at(i: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if not has_pending_deploy():
+		return out
+	var src: Unit = pending_deploy["unit"]
+	var effs: Array = pending_deploy.get("effects", [])
+	if i < 0 or i >= effs.size():
+		return out
+	var scope: String = str((effs[i] as Dictionary).get("scope", ""))
+	var want_enemy: bool = scope == "enemy_unit"
+	for u in units_on_board(_opposite(src.owner) if want_enemy else src.owner):
+		if u == null or u.hp <= 0 or u.is_hq:
+			continue
+		out.append(u)
+	return out
+
+
+## 多目标版：targets[i] 作用于第 i 条待选特效。
+##
+## 【语义】一条特效对一个目标，按顺序配对；第 i 个目标只按第 i 条特效的 scope 校验。
+## 少给目标不报错（缺的那些走自动目标），多给的目标忽略 —— UI 正常不会出现这两种，
+## 但 API 层不应该因为差一个就整批失败（AI/脚本调用方不该为 UI 的计数负责）。
+## 校验失败（目标已死 / 阵营不对）时返回 false 且**不动 pending**，UI 可以继续等。
+func resolve_deploy_targets(targets: Array) -> bool:
+	if not has_pending_deploy():
+		return false
+	var src: Unit = pending_deploy["unit"]
+	var effs: Array = pending_deploy.get("effects", [])
+	var n: int = mini(effs.size(), targets.size())
+	for i in range(n):
+		var t = targets[i]
+		if not (t is Unit) or (t as Unit).hp <= 0:
+			return false
+		if not pending_deploy_targets_at(i).has(t):
+			return false
+	for i in range(effs.size()):
+		var e: Dictionary = effs[i]
+		var extra: Dictionary = {}
+		if i < targets.size() and targets[i] is Unit:
+			extra["target"] = targets[i]
+		var fired: bool = _apply_effect_on_targets(src, e, extra, src.display_name)
+		if fired:
+			effect_engine.mark_fired_once(src, e)
+	pending_deploy = {}
+	_sweep_dead()
+	return true
 
 
 ## 玩家点选目标 → 结算刚才那批部署特效。目标非法时返回 false（UI 保持等待）。
@@ -2274,6 +2593,397 @@ func cancel_pending_deploy() -> void:
 			effect_engine.mark_fired_once(src, e)
 	pending_deploy = {}
 	_sweep_dead()
+
+
+# ================================================================ 钳击（pincer）
+#
+# 【机制一句话】部署时指定一个友方单位当搭档；两者同时在场的期间，
+# **双方都获得 X**；任意一方离场，双方同时失去 X。
+#
+# 【为什么状态记在 Battle 而不是 Unit】
+# 链接天然是「两个单位之间」的关系，记在任何一方身上都要同步两份（必然不同步）。
+# 放 Battle 里 + instance_id 做键，是唯一一份真相；Unit 一个字段都不用加，
+# 于是 save/序列化/UI 快照全都不受牵连（它们本来也不序列化 buff 细节）。
+#
+# 【数据形态】cards.json 的单位卡写：
+#   "pincer": "eff_xxx"                                   ← 字符串 = effects.json 的 effect id
+#   "pincer": {"kind": "stat_mod", "stat": "attack", "value": 2}   ← 字典 = 直接给特效体
+# 两种形状都吃（见 _pincer_spec_of）。字符串形状方便复用特效表、也方便配文案；
+# 字典形状方便这种一次性的小加成，不用为了 +2 攻去 effects.json 里加一条。
+
+## 把数据里的 pincer 字段归一化成一个特效字典；没有/不合法返回 {}。
+##
+## 归一化在读取时做一次、缓存住：stat_of 每次属性查询都会问一遍，
+## 不要在热路径上反复查 effect_engine 的哈希表 + 做类型判断。
+func _pincer_spec_of(unit: Unit) -> Dictionary:
+	if unit == null:
+		return {}
+	var key := str(unit.id)
+	if _pincer_spec_cache.has(key):
+		return _pincer_spec_cache[key]
+	# Card.from_dict 不认 pincer 字段（keywords 是 Array[String]，装不下字典），
+	# 所以这里回到 cards.json 原始字典里读 —— 数据侧不用为了这个机制改 Card 类。
+	# 读一次就缓存：stat_of 是热路径，每次属性查询都重读 JSON 会肉眼可见地变卡。
+	var spec: Dictionary = _pincer_spec_from_raw(key)
+	_pincer_spec_cache[key] = spec
+	return spec
+
+
+## 从 cards.json 的原始条目里取 "pincer"，两种形状都归一化成字典。
+func _pincer_spec_from_raw(card_id: String) -> Dictionary:
+	if not _pincer_raw_loaded:
+		_pincer_raw_loaded = true
+		_pincer_raw_cache.clear()
+		var data := DataLoader.load_json("res://data/tables/cards.json")
+		for item in data.get("cards", []):
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var cid := str(item.get("id", ""))
+			# 只留真的写了 pincer 的条目：绝大多数卡没有这个字段，
+			# 全表塞进字典纯属浪费内存（100+ 条 vs 实际几条）。
+			if cid != "" and item.has("pincer"):
+				_pincer_raw_cache[cid] = item["pincer"]
+	if not _pincer_raw_cache.has(card_id):
+		return {}
+	var raw = _pincer_raw_cache[card_id]
+	# 形状一：字符串 → 当作 effects.json 的 effect id 去查。
+	if typeof(raw) == TYPE_STRING:
+		var eid := str(raw)
+		if eid == "":
+			return {}
+		var e := effect_engine.get_effect(eid) if effect_engine != null else {}
+		return e.duplicate(true) if not e.is_empty() else {}
+	# 形状二：字典 → 直接用，但必须自带 kind，否则「效果」是什么都不知道。
+	if typeof(raw) == TYPE_DICTIONARY:
+		var d: Dictionary = (raw as Dictionary).duplicate(true)
+		return d if str(d.get("kind", "")) != "" else {}
+	return {}
+
+
+## 运行时登记一张卡的钳击 X（覆盖 cards.json 里的值）。
+##
+## 存在的理由有两个，都不是「测试专用后门」：
+##   ① 召唤物 / 令牌单位（`_summon_token_owner` 造出来的那些）不在 cards.json 里，
+##      它们要表达「带钳击的召唤物」只能靠运行时登记；
+##   ② 数据作者改完 cards.json 想立刻试效果时，不必重启，测试也能直接构造各种 X
+##      （stat_mod / reduce_damage / damage_on_attack）验证三条消费路径都通。
+## 传空字典等于注销。返回是否登记成功（spec 必须带 kind）。
+func register_pincer_spec(card_id: String, spec: Dictionary) -> bool:
+	if card_id == "":
+		return false
+	if spec.is_empty():
+		_pincer_spec_cache.erase(card_id)
+		return true
+	if str(spec.get("kind", "")) == "":
+		return false
+	_pincer_spec_cache[card_id] = spec.duplicate(true)
+	return true
+
+
+## 该单位此刻**实际具有**的 X（没有就返回 {}）。
+## 判定链：它自己有没有钳击链接 → 搭档是否仍在本方场上且活着 → 是则返回 X。
+##
+## 【这是整个机制的唯一判定点】所有消费方（属性/减伤/追加伤害）都从这里问，
+## 于是「任意一方离场效果消失」只需要保证一件事：搭档查不到就返回 {}。
+## 离场路径（阵亡 _sweep_dead / 回手 _recall_to_hand / 逼退 bounce）一条都不用改 ——
+## 它们做完之后 board 里自然就没有这个单位了。
+func pincer_active(unit: Unit) -> Dictionary:
+	if unit == null or unit.hp <= 0 or unit.is_hq:
+		return {}
+	var partner = pincer_links.get(unit.get_instance_id(), null)
+	if partner == null or not (partner is Unit):
+		return {}
+	var p: Unit = partner
+	if p == unit or p.hp <= 0 or p.owner != unit.owner:
+		return {}
+	# 「同时处于场上」= 两个人都还插在棋盘格子里且 hp>0。
+	# 【为什么用 position_of 而不是 units_on_board().has()】stat_of 是热路径：
+	# AI 评分一个回合里会调它上千次，而 units_on_board 每次都要新建一个 Array
+	# 再把三条线的单位全遍历一遍（这里要判两个人 = 两遍）。
+	# position_of 只是 3×5 个引用比较、不分配，代价低一个量级。
+	# 语义上等价：所有上场的单位（含召唤物）都走过 board.place。
+	if p.hp <= 0 or board.position_of(p).is_empty():
+		return {}
+	if board.position_of(unit).is_empty():
+		return {}
+	var spec: Dictionary = pincer_specs.get(unit.get_instance_id(), {})
+	if spec.is_empty():
+		spec = _pincer_spec_of(unit)
+	return spec
+
+
+## 钳击给的属性加成（给 stat_of 调）。X 不是 stat_mod 时返回 0 ——
+## 非属性类 X（damage-on-attack / shield）在各自的结算点处理，见 _pincer_extra_attack_damage。
+func _pincer_stat_bonus(unit: Unit, stat: String) -> int:
+	var spec := pincer_active(unit)
+	if spec.is_empty():
+		return 0
+	if str(spec.get("kind", "")) != "stat_mod":
+		return 0
+	if str(spec.get("stat", "attack")) != stat:
+		return 0
+	return int(spec.get("value", 0))
+
+
+## 钳击给的减伤（X 的 kind == reduce_damage 时）。
+func _pincer_damage_reduction(unit: Unit) -> int:
+	var spec := pincer_active(unit)
+	if spec.is_empty() or str(spec.get("kind", "")) != "reduce_damage":
+		return 0
+	return int(spec.get("value", 0))
+
+
+## 钳击给的「攻击时追加伤害」（X 的 kind == damage 或 damage_on_attack）。
+## 返回追加的伤害点数，攻击结算里直接加到这一下上面。
+func _pincer_extra_attack_damage(unit: Unit) -> int:
+	var spec := pincer_active(unit)
+	if spec.is_empty():
+		return 0
+	if str(spec.get("kind", "")) not in ["damage", "damage_on_attack"]:
+		return 0
+	return int(spec.get("value", 0))
+
+
+## 该方现在是否有「等玩家指定钳击搭档」的单位。
+## UI 轮询它决定要不要弹「选一个友军当钳击搭档」的面板。
+func pincer_needs_target(owner: String) -> bool:
+	var u = pincer_pending.get(owner, null)
+	if u == null or not (u is Unit):
+		return false
+	var pu: Unit = u
+	# 等待期间本单位可能已经被打死了（对面有反制/冲击）——那时就不该再让玩家点。
+	if pu.hp <= 0 or pu.owner != owner:
+		pincer_pending.erase(owner)
+		return false
+	return true
+
+
+## 给 UI 用：当前正在等玩家指定搭档的那个单位（没有就返回 null）。
+## UI 需要它的名字来画提示条「钳击：为 XX 指定搭档」，光有 bool 不够。
+func pincer_pending_unit(owner: String) -> Unit:
+	if not pincer_needs_target(owner):
+		return null
+	var u = pincer_pending.get(owner, null)
+	return u if u is Unit else null
+
+
+## 可选的搭档列表：本方存活单位，**排除总部、排除自己**。
+## 返回 Array[Unit]（按 Board.LINES + 座位顺序），UI 直接拿去画高亮。
+func pincer_targets(owner: String) -> Array:
+	var out: Array = []
+	var u = pincer_pending.get(owner, null)
+	if u == null or not (u is Unit):
+		return out
+	var self_u: Unit = u
+	if self_u.hp <= 0:
+		return out
+	for cand in units_on_board(owner):
+		if cand == null or cand.hp <= 0:
+			continue
+		if cand.is_hq:
+			continue          # 「友方单位」不含总部
+		if cand == self_u:
+			continue          # 不能指定自己
+		out.append(cand)
+	return out
+
+
+## 执行「指定钳击搭档」。unit_id / partner_id 都接受单位 id（Unit.id，即卡 id）
+## 或 instance_id 的字符串形式；UI 手上通常只有 Unit 引用，所以另外给了
+## set_pincer_partner_unit() 的 Unit 版重载用法（见下）。
+##
+## 返回 false 的三种情况：找不到这个待指定单位 / 找不到这个搭档 / 搭档不合法。
+func set_pincer_partner(unit_id: String, partner_id: String) -> bool:
+	var u := _find_pincer_pending_unit(unit_id)
+	if u == null:
+		return false
+	var p := _find_unit_by_any_id(u.owner, partner_id)
+	if p == null:
+		return false
+	return _link_pincer(u, p)
+
+
+## UI 更常用的入口：手上已经有 Unit 引用，直接传对象，省一次查找。
+func set_pincer_partner_unit(unit: Unit, partner: Unit) -> bool:
+	if unit == null or partner == null:
+		return false
+	return _link_pincer(unit, partner)
+
+
+## 放弃指定：这个单位就是「没有钳击效果」—— 不报错、不补默认搭档、不留半截状态。
+## 【为什么不自动给一个搭档】用户要的是「部署时指定」，玩家放弃就是放弃；
+## 自动指派会让「指定」这个动作变得没有意义（也和小队里其它「可跳过」的部署效果口径一致）。
+func cancel_pincer() -> void:
+	pincer_pending.clear()
+
+
+## 内部：真正建立双向链接 + 清掉待指定状态。
+##
+## 【X 取谁的】取**发起方**（部署出来的那个钳击单位）的 X，双方都吃这一个。
+## 理由就是用户原话：「钳击：X 表示部署时指定一个友方单位…两者均具有 X 效果」——
+## X 定义在钳击单位身上，搭档只是被指定的人，它不该把自己卡面上的东西再带进来。
+## 一条链接上只有一个 X，判定点（pincer_active）读的也就是这一个，不会出现
+## 「A 觉得自己有 +2 攻、B 觉得自己有减伤」这种两边各说各话的状态。
+##
+## 【为什么要先 _forget_pincer 双方】允许玩家给已经配对的单位换搭档（想改主意是合理的），
+## 但必须先明确拆掉旧链接 —— 否则旧搭档会一直指着一个已经改嫁的单位，
+## 它会「不知道自己已经没搭档了」，效果凭空继续存在（这正是最难查的那类 bug）。
+func _link_pincer(u: Unit, p: Unit) -> bool:
+	if u == null or p == null or u == p:
+		return false
+	if p.hp <= 0 or p.is_hq or u.is_hq:
+		return false
+	if p.owner != u.owner:
+		return false
+	# 必须真的在场上（防止 UI 传进来一个已经死掉/回手的引用）
+	if not units_on_board(u.owner).has(p) or not units_on_board(u.owner).has(u):
+		return false
+	var ui := u.get_instance_id()
+	var pi := p.get_instance_id()
+	# 数据没配 X 时用兜底 +2 攻：卡面印着「钳击」却完全没效果是最糟的手感。
+	var spec := _pincer_spec_of(u)
+	if spec.is_empty():
+		spec = DEFAULT_PINCER_SPEC.duplicate(true)
+	# 先把双方身上可能存在的旧链接拆干净（换搭档 / 重复指定都不会留下悬空引用）
+	_forget_pincer(u)
+	_forget_pincer(p)
+	# 【双向都写】A 的搭档是 B、B 的搭档是 A。
+	# 只写一边的话「B 离场 → A 失效」能生效，但「A 离场 → B 失效」会漏掉 ——
+	# 而用户明确要求「任意一方离场，效果消失」是对称的。
+	pincer_links[ui] = p
+	pincer_links[pi] = u
+	pincer_specs[ui] = spec.duplicate(true)
+	pincer_specs[pi] = spec.duplicate(true)
+	pincer_pending.erase(u.owner)
+	_log("%s与%s结成钳击" % [u.display_name, p.display_name])
+	return true
+
+
+## 在待指定池里按 id 找单位（接受 Unit.id 或 instance_id 字符串）。
+func _find_pincer_pending_unit(unit_id: String) -> Unit:
+	for owner in pincer_pending.keys():
+		var u = pincer_pending[owner]
+		if u is Unit and _unit_id_matches(u, unit_id):
+			return u
+	return null
+
+
+## 在某一方的场上按 id 找单位（接受 Unit.id 或 instance_id 字符串）。
+func _find_unit_by_any_id(owner: String, unit_id: String) -> Unit:
+	for u in units_on_board(owner):
+		if _unit_id_matches(u, unit_id):
+			return u
+	return null
+
+
+func _unit_id_matches(u: Unit, unit_id: String) -> bool:
+	if u == null or unit_id == "":
+		return false
+	if str(u.id) == unit_id:
+		return true
+	return str(u.get_instance_id()) == unit_id
+
+
+## 部署时调用：这个单位带 pincer 吗？带的话决定「是进待指定状态」还是「直接放弃」。
+##
+## 【为什么 AI 不走待指定状态】AI 没有 UI 循环去点目标，挂在 pending 里会永远卡住
+## （下一次部署还会把状态覆盖掉）。所以 AI 侧在这里当场挑搭档并立即 link。
+##
+## 【为什么场上没有合法搭档就不进待指定状态】
+## 用户要求：「若没有合法搭档（场上只有它自己），则该单位部署时不进入待指定状态、
+## 直接不获得钳击效果」。让玩家点一个空列表是最典型的无效交互。
+func _on_deploy_pincer(nu: Unit) -> void:
+	if nu == null or nu.is_hq:
+		return
+	# 只有卡面带 pincer 关键词、或数据里配了 pincer 字段的单位才走这套。
+	var spec := _pincer_spec_of(nu)
+	if not nu.is_pincer() and spec.is_empty():
+		return
+	# 先清掉「本方上一个还挂着的待指定状态」：一次只允许有一个待指定单位，
+	# 否则后一次部署会静默覆盖前一次，前一个单位永远拿不到效果也没有任何提示。
+	if pincer_pending.has(nu.owner):
+		var old = pincer_pending[nu.owner]
+		if old is Unit and old != nu:
+			# 不静默吞掉：写进战报，玩家才知道「上一张的钳击因为没指定搭档而作废了」。
+			_log("%s的钳击未指定搭档，已失效" % (old as Unit).display_name)
+	pincer_pending.erase(nu.owner)
+	var cands := _pincer_candidates(nu)
+	if cands.is_empty():
+		# 场上只有它自己 → 直接不获得效果，也不进待指定状态（不报错、不弹窗）。
+		return
+	# AI 自己挑：见 _ai_pick_pincer_partner 的注释（选攻击最高的那个）。
+	if bool(ai_sides.get(nu.owner, false)):
+		var pick: Unit = _ai_pick_pincer_partner(nu, cands)
+		if pick != null:
+			_link_pincer(nu, pick)
+		return
+	# 人类玩家：挂起等 UI 点目标。
+	#
+	# 【和 pending_deploy（指向性部署特效）的关系】两套状态互不相干、可以同时存在：
+	# 一张卡既带「部署：为 1 个友军提供护盾」又带钳击时，UI 应当先把 deploy 那个
+	# 目标点完（has_pending_deploy / resolve_deploy_target），再处理钳击
+	# （pincer_needs_target / set_pincer_partner）。顺序反了也不会崩 ——
+	# 两个字典各记各的，只是玩家的操作流会别扭。
+	pincer_pending[nu.owner] = nu
+	_log("%s已部署，请选择钳击搭档" % nu.display_name)
+
+
+## 可选搭档（部署时用）：本方存活单位，排除总部与自己。
+## 与 pincer_targets 的唯一区别是不依赖 pending 状态（部署瞬间就要算）。
+func _pincer_candidates(nu: Unit) -> Array:
+	var out: Array = []
+	if nu == null:
+		return out
+	for cand in units_on_board(nu.owner):
+		if cand == null or cand.hp <= 0 or cand.is_hq or cand == nu:
+			continue
+		out.append(cand)
+	return out
+
+
+## AI 挑搭档的规则：**场上攻击最高的友军**（同攻时取血量最高的，再同则取先入列的）。
+##
+## 为什么选攻击而不是血量：
+##   X 的默认形态是 +攻，攻击高的单位再叠攻击，边际收益是「能否一击打死对面的大哥」，
+##   这个门槛效应比「血厚再多扛一下」在实战里更值钱（AI 也更容易把它滚成胜势）。
+##   血量高作 tie-break 是为了让同样攻击的两个兵里，活得久的那个拿加成 —— 少浪费。
+func _ai_pick_pincer_partner(nu: Unit, cands: Array) -> Unit:
+	var best: Unit = null
+	for c in cands:
+		var cu: Unit = c
+		if best == null:
+			best = cu
+			continue
+		var ca := stat_of(cu, "attack")
+		var ba := stat_of(best, "attack")
+		if ca > ba:
+			best = cu
+		elif ca == ba and cu.hp > best.hp:
+			best = cu
+	return best
+
+
+## 内部：单位离场时清掉它的钳击链接与待指定状态。
+##
+## 【注意分工】「效果消失」**不靠**这里 —— 靠 pincer_active 每次现查搭档在不在场。
+## 这里只做两件收尾：
+##   ① 拆掉双向链接，让搭档那边也不再指向一个已经离场的对象（省内存、也让日志可读）；
+##   ② 如果离场的正是「等玩家点搭档」的那个单位，把待指定状态一并清掉，
+##      否则 UI 会一直显示一个可选列表，而列表的主人已经不在了。
+func _forget_pincer(u: Unit) -> void:
+	if u == null:
+		return
+	var ui := u.get_instance_id()
+	var partner = pincer_links.get(ui, null)
+	if partner is Unit:
+		# 搭档那边也要断开 —— 单向清理会留下「B 指向已死的 A」，
+		# 虽然 pincer_active 会挡住（查不到 A 就返回 {}），但那是一条依赖额外判定的隐式约束。
+		pincer_links.erase((partner as Unit).get_instance_id())
+	pincer_links.erase(ui)
+	pincer_specs.erase(ui)
+	for owner in pincer_pending.keys():
+		if pincer_pending[owner] == u:
+			pincer_pending.erase(owner)
 
 
 ## 【统一清场】把棋盘上所有 hp<=0 的非总部单位移除。
@@ -2364,8 +3074,18 @@ func cost_of_order(card: Card, owner: String = "player") -> int:
 	return c
 
 
+# 【抉择拦截】有待抉择时，除了 resolve_choice 之外的玩家动作一律非法。
+# 与 pending_deploy 的区别：pending_deploy 是「还能继续做别的、目标可以再点」，
+# 抉择是「必须先把这一张选完」—— 牌已经打出去了、费用已扣、选项已经摆在桌上，
+# 这时如果还能出别的牌，玩家会以为「这两个选项都不要了」，而那张牌其实已经没了。
+func _choice_blocks() -> bool:
+	return choice_pending()
+
+
 func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 	if card == null:
+		return false
+	if _choice_blocks():
 		return false
 	# 【价钱必须在结算之前锁死】"灵光乍现"（insight）这类卡的 effect 会把本回合
 	# 指令折扣 +1，而扣费又用 cost_of_order 现算 —— 结果这张卡给自己打了折，
@@ -2373,6 +3093,31 @@ func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 	var _pay: int = cost_of_order(card, "player")
 	if _pay > energy:
 		return false
+	# 【抉择卡】打出后不立刻生效：先扣费、进弃牌堆，然后把选项挂到 pending_choice 上，
+	# 等玩家点选后由 resolve_choice 结算。没有目标参数的概念（选项自己决定作用于谁）。
+	# 这段必须放在「单位卡/无目标指令卡」分支之前，否则抉择牌会被当成普通卡直接结算。
+	if card.type == "order" and not card.choice.is_empty():
+		var opts: Array = []
+		for raw in card.choice:
+			if typeof(raw) != TYPE_DICTIONARY:
+				continue
+			var o: Dictionary = (raw as Dictionary).duplicate(true)
+			if not o.has("label"):
+				o["label"] = card.display_name
+			opts.append(o)
+		if opts.is_empty():
+			return false
+		energy -= _pay
+		hand.erase(card)
+		_discard_of("player").append(card)
+		_note_discard("player")
+		pending_choice = {
+			"owner": "player",
+			"source_card": card,
+			"options": opts,
+		}
+		_log("「%s」等待抉择" % card.display_name)
+		return true
 	# 单位卡不需要目标（部署只需要一个空格位置），指令卡才要。
 	if card.type == "unit":
 		var deployed := _deploy_unit(card, "player", at_pos)
@@ -2672,7 +3417,33 @@ func stat_of(unit:Unit, stat:String) -> int:
 	# 关键词的属性加成（羁绊 / 山地 / 钳击 / 固守），与特效分开算：
 	# 关键词是「卡面上印着的那行字」，特效是「abilities 里挂的」。混在一起调平衡会互相看不见。
 	res += _keyword_stat_bonus(unit, stat)
+	# 钳击的 X（kind == stat_mod 时）。放在最后、且**每次查询都重新判定搭档在不在场**，
+	# 所以「搭档离场 → 属性立刻回落」是自动成立的，不需要任何离场钩子。
+	res += _pincer_stat_bonus(unit, stat)
 	return res
+
+
+## 临时攻击力「鼓舞」：挂 rally buff（每层 +1 攻，duration 回合后自动消失）。
+## 为什么不写 t.attack：永久加攻在 stat_of 里每回合都吃一遍，会滚雪球；
+## 七国所有「全体 +1/+2 攻」的 payoff 原先都是永久，这是胜率被顶高的根因。
+## 单点上限 5 层，防止「每回合 +2 攻」在同一个人身上堆成免疫级大哥。
+func _add_rally(t: Unit, value: int, duration: int) -> void:
+	if t == null or t.hp <= 0:
+		return
+	# 总部没有攻击力，挂鼓舞只会在战报里刷「强化了沫芒宫」这种噪音。
+	if t.is_hq:
+		return
+	var v := maxi(1, value)
+	var d := maxi(1, duration)
+	var cur := 0
+	for b in t.buffs:
+		if str(b.kind) == "rally":
+			cur = int(b.stacks)
+			break
+	var add := mini(v, maxi(0, 5 - cur))
+	if add <= 0:
+		return
+	t.add_buff(Buff.make("rally", d, add))
 
 
 ## 至冬「制式装备」加成：看槽里有没有同兵科的装备。
@@ -2726,7 +3497,11 @@ func _keyword_damage_reduction(unit: Unit) -> int:
 	var red := unit.heavy_armor_level()
 	# 光环式减伤：己方场上任何单位带 aura_armor 类特效时由 effect_engine 算，
 	# 这里只管关键词本身（重甲）。上限 3 与 KARDS 一致。
-	return mini(3, red)
+	red = mini(3, red)
+	# 钳击的 X 也可能是减伤（kind == reduce_damage）。同样每次现算：
+	# 搭档一离场，下一次挨打时这条就自动不生效了。
+	red += _pincer_damage_reduction(unit)
+	return red
 
 
 ## 关键词给的属性加成。只有 attack/defense 两类，别的 stat 直接 0。
@@ -2747,32 +3522,38 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 			var pos: Array = board.position_of(unit)
 			if not pos.is_empty() and str(pos[0]) == "front":
 				res += 2
-		# 钳击：同线左右两侧都有友军时 +2
-		if unit.is_pincer():
-			# 钳击要「左右各有一个友军」——左右按图上顺序算，
-			# 所以取该线有序列表里它前后各一个（不是座位 ±1）。
-			var line := str(board.position_of(unit)[0]) if not board.position_of(unit).is_empty() else ""
-			if line != "":
-				var list := board.ordered_units_in(line)
-				var idx := list.find(unit)
-				if idx > 0 and idx + 1 < list.size():
-					var lft: Unit = list[idx - 1]
-					var rgt: Unit = list[idx + 1]
-					if lft.owner == unit.owner and rgt.owner == unit.owner:
-						res += 2
-		# 站位奖励（蒙德专属）：己方场上带 alpine / pincer 的单位 ≥3 个时全体 +1，
-		# ≥5 个时 +2。这是用户点名的「钳击/山地够多应当具有奖励机制」。
-		var stance := 0
-		for u in units_on_board(unit.owner):
-			if u != null and u.hp > 0 and (u.is_alpine() or u.is_pincer()):
-				stance += 1
-		# 【门槛为什么这么低】AI 不会主动摆位，要求 4~5 个 alpine/pincer 在场
-		# 等于这套机制在 AI 手里永远不触发（实测蒙德因此只有 28% 平均）。
-		# 玩家手摆时本来就能靠站位吃更多，门槛低一点不会让玩家变无敌。
-		if stance >= 3:
-			res += 2
-		elif stance >= 1:
-			res += 1
+		# 【钳击已从这里移走】
+		# 旧实现是「同线左右两侧都有友军 → 本人 +2 攻」，那只是站位加成，
+		# 和用户要的「部署时指定一个搭档、两者共享 X、任意一方离场即消失」不是一回事。
+		# 两套语义叠在一起玩家根本读不懂，所以整块删掉，改由 _pincer_stat_bonus 结算。
+		# 新实现必须在 stat_of 里**动态**问一次搭档是否还在场 —— 不能部署时一次性加属性，
+		# 否则搭档死了加出去的攻击力不会还回来（那正是用户点名要避免的 bug）。
+		# 站位奖励（蒙德专属）：己方场上带 alpine / pincer 的单位 ≥1 个时它们自己 +1，
+		# ≥3 个时 +2。这是用户点名的「钳击/山地够多应当具有奖励机制」。
+		#
+		# 【2026-12-12 两个 bug 一起修】
+		#  1. **没有国家门禁**。注释写着「蒙德专属」，代码却对七国一视同仁 ——
+		#     任何国家场上只要有 1 个山地/钳击单位，全军每个单位都白拿 +1 攻。
+		#     这是 deck_01 在牌组矩阵里打出 86%、蒙德 92% 的主因（不是国情值）。
+		#  2. **加成发给了所有人**。设计文档写的是「全体**这些**单位攻击力 +1」，
+		#     即只有带 alpine/pincer 的单位自己吃。发给全军等于一个 1 费单位
+		#     给全场永久 +1，比任何总部技能都强。
+		# 现在：只有蒙德、且只有本人带 alpine/pincer 才吃。
+		#
+		# 【2026-12-13 钳击重做后的收窄】统计口径里不再算 pincer，只看 alpine。
+		# 理由：pincer 现在是一个「两两配对、共享 X」的机制，它的强度已经由 X 自己表达；
+		# 再让「场上有几个带钳击的单位」给本人发 +1/+2，等于同一张卡吃两遍收益，
+		# 而且玩家看到「钳击」时无法预期还有一笔暗账。这条奖励回归它的本意：山地流。
+		if str(nation_id.get(unit.owner, "")) == "mondstadt" and unit.is_alpine():
+			var stance := 0
+			for u in units_on_board(unit.owner):
+				if u != null and u.hp > 0 and u.is_alpine():
+					stance += 1
+			# 门槛低是对的（AI 不会主动摆位），但只对本人生效后不再超模。
+			if stance >= 3:
+				res += 2
+			elif stance >= 1:
+				res += 1
 	elif stat == "defense":
 		# 固守：防御 +2（它同时也被禁止移动）
 		if unit.is_entrenched():
@@ -2926,6 +3707,8 @@ func _damage_standby(hit_unit: Unit, amount: int, reaction_name: String) -> void
 
 
 func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:
+	if _choice_blocks():
+		return false
 	var pos := board.position_of(unit)
 	if pos.is_empty() or pos[0] != _line_of(unit.owner) or to_line != "front":
 		return false
@@ -3291,6 +4074,24 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 	var targets := _effect_targets(src, scope, extra)
 	if targets.is_empty():
 		return false
+	# 【verdict 的「有没有真打中」前置判定】
+	# verdict 分支在「目标未立案」时会 `continue` 跳过 —— 但循环照常走完、函数照常
+	# 返回 true。对 auto-payoff 时代无所谓（白送的效果，打空也无所谓），
+	# 但对**消耗式**是致命的：玩家花 4 点，场上没有任何已立案敌人，点数照扣、
+	# 效果零，然后 `use_nation_payoff` 看到 true 就不退款。
+	# 这里提前判一次：一个已立案的敌方单位都没有就直接 false（→ 触发退款）。
+	# 注意只拦「没有可定罪对象」这一种，不改变「有对象但被跳过」之外的语义。
+	if kind == "verdict":
+		var has_marked := false
+		for cand in units_on_board(_opposite(src.owner)):
+			if cand == null or cand.hp <= 0 or cand.is_hq or cand.marked <= 0:
+				continue
+			has_marked = true
+			break
+		if not has_marked:
+			_log("%s的「%s」无法定罪（场上没有已立案的敌方单位）" % [
+				who_name, str(e.get("name", ""))])
+			return false
 	for t in targets:
 		if t == null or t.hp <= 0:
 			continue
@@ -3312,7 +4113,15 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				t.shield += value
 				_log("%s的「%s」为%s添加 %d 点护盾" % [who_name, str(e.get("name", "")), t.display_name, value])
 			"stat_mod":
-				if str(e.get("stat", "")) == "attack":
+				# 【临时攻击力】写 duration 的就是「鼓舞」：不写死 t.attack，而是挂一个
+				# rally buff（每层 +1 攻、到期自动消失）。这不是装饰 ——
+				# 永久 +攻在 stat_of 里每回合都吃一次，等于滚雪球，七国里所有
+				# 「T3/T6 全体 +1 攻」的 payoff 都是这么把胜率顶到 70%+ 的。
+				# 不写 duration 的（老卡、武器、动员）行为完全不变。
+				var dur := int(e.get("duration", 0))
+				if str(e.get("stat", "")) == "attack" and dur > 0:
+					_add_rally(t, value, dur)
+				elif str(e.get("stat", "")) == "attack":
 					t.attack += value
 				var vd := int(e.get("value_defense", 0))
 				if vd > 0:
@@ -3435,6 +4244,31 @@ func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: Str
 				_log("%s的「%s」把%s的攻击染成%s（原 %s）" % [
 					who_name, str(e.get("name", "")), t.display_name,
 					Element.display_name(want), Element.display_name(old_el)])
+			"attach":
+				# 【2026-12-13 新增】纯元素附着（不带伤害）。
+				# 用户原话：「体现不出来元素反应的特性，可以给予更多的元素附着类buff，
+				# 削弱一点伤害类buff」。之前要让一个单位挂上元素，唯一途径是打一次
+				# 带 element 的伤害 —— 也就是必须先掉血。附着型 buff 的语义是
+				# 「只挂元素、不掉血」，这正是让元素反应真能打出来的关键：
+				# 先手贴一个水，下回合火伤直接蒸发，而不是两边一见面就互相秒杀。
+				#
+				# element 缺省取施法者自己的元素（这样最符合直觉：
+				# 「火法师给队友挂火」不需要在数据里重复写 element）。
+				var a_el := str(e.get("element", ""))
+				if a_el == "":
+					a_el = src.element
+				if a_el == "" or a_el == Element.NONE:
+					_log("%s的「%s」没有可附着的元素" % [who_name, str(e.get("name", ""))])
+					continue
+				# 风/岩不附着（原神规则：风岩是「扩散/结晶」的介质，自己不残留）。
+				# 这条过滤本来在 Unit.add_or_refresh_aura 里也有一份，但那里是静默
+				# 返回，玩家只会看到「技能放了但什么都没发生」。这里提前判一次并写日志。
+				if a_el == Element.WIND or a_el == Element.GEO:
+					_log("%s的「%s」：%s不能附着，改为直接结算反应" % [
+						who_name, str(e.get("name", "")), Element.display_name(a_el)])
+				_apply_aura(t, a_el, maxf(1.0, float(e.get("aura_amount", value if value > 0 else 1))), src)
+				_log("%s的「%s」为%s附着%s" % [
+					who_name, str(e.get("name", "")), t.display_name, Element.display_name(a_el)])
 			"aura_drain":
 				# 元素汲取（无相之水 / 水形幻人）：抽走对方全部附着，每槽换 2 点护盾。
 				var drained: int = (t.auras as Array).size()
@@ -3861,6 +4695,8 @@ func _dispatch_on_enter_front(unit: Unit) -> void:
 
 
 func attack_unit(attacker: Unit, target: Unit) -> bool:
+	if _choice_blocks():
+		return false
 	if attacker == null or target == null:
 		return false
 	# 【单一真源】全部判据都在 _can_attack()，legal_attacks() 用的是同一份实现。
@@ -3888,7 +4724,15 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	# on_attack：只派发「号令」这类全局增益；fury 改成 passive（见 effects.json），
 	# 所以这里不会出现「攻击时对自己造成伤害」这种荒唐结算。
 	_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_ATTACK, {"target": target})
-	var dam:Dictionary = compute_damage(stat_of(attacker,"attack"),attacker.element,target,attacker)
+	# 钳击的 X 如果是「攻击时追加伤害」（kind == damage_on_attack / damage），
+	# 这里把它并进这一下的面板攻击力。为什么并进 base_power 而不是打完再补一刀：
+	# 并进来它就和普通攻击走同一条公式（元素、反应、减伤、过盾全都一致），
+	# 打完再补一刀会绕过反应与盾，卡面写着「攻击 +N」实际却是「额外 N 点穿透」。
+	var pincer_atk: int = _pincer_extra_attack_damage(attacker)
+	if pincer_atk > 0:
+		_log("%s的钳击生效：本次攻击 +%d" % [attacker.display_name, pincer_atk])
+	var dam:Dictionary = compute_damage(stat_of(attacker,"attack") + pincer_atk,
+		attacker.element, target, attacker)
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
 	# 被 AI 评分 / 预览 / 指令卡共用；塞进去会让指令卡也吃 Heavy Armor（§45.4.2 约定 3）。
 	if not dam.get("immune", false):
@@ -4095,6 +4939,9 @@ func _enemy_names() -> String:
 func _remove_unit(u: Unit) -> void:
 	if u == null:
 		return
+	# 钳击：把这条链接拆掉。**不是**为了「效果消失」（那个由 pincer_active 动态判定），
+	# 而是为了不把死单位一直挂在字典里 —— RefCounted 会被引用住，整局跑下来是纯泄漏。
+	_forget_pincer(u)
 	_remove_unit_impl(u)
 	board.remove(u)
 

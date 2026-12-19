@@ -1,102 +1,98 @@
 {
- "_note": "流派主题：岩水结晶守转攻：先靠护盾与减伤站住，再抽干敌方元素附着反打。主国 liyue / 盟国 fontaine。39 张，单位 9 种，盟国卡 9 张（上限 12）。",
- "name": "岩水守望",
- "nation": "liyue",
- "ally_nation": "fontaine",
- "hq": "hq_nat_liyue",
- "win_condition": "岩水结晶守转攻：先靠护盾与减伤站住，再抽干敌方元素附着反打",
- "cards": [
-  {
-   "id": "a051",
-   "count": 2
-  },
-  {
-   "id": "g022",
-   "count": 1
-  },
-  {
-   "id": "ret",
-   "count": 1
-  },
-  {
-   "id": "a060",
-   "count": 2
-  },
-  {
-   "id": "a049",
-   "count": 2
-  },
-  {
-   "id": "g030",
-   "count": 2
-  },
-  {
-   "id": "a027",
-   "count": 2
-  },
-  {
-   "id": "a031",
-   "count": 2
-  },
-  {
-   "id": "a041",
-   "count": 2
-  },
-  {
-   "id": "ao011",
-   "count": 2
-  },
-  {
-   "id": "ao109",
-   "count": 2
-  },
-  {
-   "id": "ao388",
-   "count": 2
-  },
-  {
-   "id": "ao283",
-   "count": 2
-  },
-  {
-   "id": "ao165",
-   "count": 2
-  },
-  {
-   "id": "o017",
-   "count": 2
-  },
-  {
-   "id": "o006",
-   "count": 2
-  },
-  {
-   "id": "ao204",
-   "count": 1
-  },
-  {
-   "id": "ao239",
-   "count": 1
-  },
-  {
-   "id": "ao342",
-   "count": 1
-  },
-  {
-   "id": "f23",
-   "count": 2
-  },
-  {
-   "id": "dev_liyue",
-   "count": 1
-  },
-  {
-   "id": "nx09",
-   "count": 2
-  },
-  {
-   "id": "nx10",
-   "count": 1
-  }
- ]
+  "_note": "流派主题：岩水结晶守转攻：先靠护盾与减伤站住，再抽干敌方元素附着反打。主国 liyue / 盟国 fontaine。39 张，单位 9 种，盟国卡 9 张（上限 12）。",
+  "name": "岩水守望",
+  "nation": "liyue",
+  "ally_nation": "fontaine",
+  "hq": "hq_nat_liyue",
+  "win_condition": "岩水结晶守转攻：先靠护盾与减伤站住，再抽干敌方元素附着反打",
+  "cards": [
+    {
+      "id": "a051",
+      "count": 2
+    },
+    {
+      "id": "g022",
+      "count": 1
+    },
+    {
+      "id": "ret",
+      "count": 1
+    },
+    {
+      "id": "a060",
+      "count": 2
+    },
+    {
+      "id": "a049",
+      "count": 2
+    },
+    {
+      "id": "g030",
+      "count": 2
+    },
+    {
+      "id": "a027",
+      "count": 2
+    },
+    {
+      "id": "a031",
+      "count": 2
+    },
+    {
+      "id": "a041",
+      "count": 2
+    },
+    {
+      "id": "ao109",
+      "count": 4
+    },
+    {
+      "id": "ao388",
+      "count": 2
+    },
+    {
+      "id": "ao283",
+      "count": 2
+    },
+    {
+      "id": "ao165",
+      "count": 2
+    },
+    {
+      "id": "o017",
+      "count": 2
+    },
+    {
+      "id": "o006",
+      "count": 2
+    },
+    {
+      "id": "ao204",
+      "count": 1
+    },
+    {
+      "id": "ao239",
+      "count": 1
+    },
+    {
+      "id": "ao342",
+      "count": 1
+    },
+    {
+      "id": "f23",
+      "count": 2
+    },
+    {
+      "id": "res_liyue",
+      "count": 1
+    },
+    {
+      "id": "nx09",
+      "count": 2
+    },
+    {
+      "id": "nx10",
+      "count": 1
+    }
+  ]
 }

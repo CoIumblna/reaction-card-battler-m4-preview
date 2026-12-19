@@ -197,15 +197,21 @@ func take_damage(amount: int) -> int:
 		hp -= amount
 		hp = max(0,hp)
 		# 【璃月·契约】累计受伤 4 点 → 1 层重嶂（上限 1 层）。
-		# 门槛 3→4：3 点时璃月对全国家平均 58.6%，是全七国最高的一个。
+		# 口径见 docs/七国流派设计.md §2「专属特效·重嶂」与 §552 的实装记录：
+		# **1 层、只受伤 -1、不加攻击**。2 层版本实测把璃月顶到 74%，已砍掉。
 		# 放在这里而不是 battle 的 6 个伤害入口，是因为「受了多少伤」只有这里知道真值
 		# （护盾吸收、辩护抵消、重嶂减免都已经算过，进不来就不会误记）。
 		# 总部不吃重嶂（HQ 没有 bulwark 语义），所以跳过 is_hq。
+		#
+		# 【2026-12-12 修 bug】这里原来写 `while progress >= 4: progress -= 3`——
+		# 门槛与消耗不一致，白送 1 点进度（每次只需再挨 3 点就能多攒一层）。
+		# 上限 1 层时这个 bug 不会显形（拿到第 1 层就不再累计），但它是个定时炸弹：
+		# 谁把上限改到 2 就会立刻变成「3 点一层」。现在扣满阈值。
 		if bulwark_enabled and not is_hq and bulwark < 1:
 			damage_taken += amount
 			bulwark_progress += amount
-			while bulwark_progress >= 4 and bulwark < 2:
-				bulwark_progress -= 3
+			while bulwark_progress >= 4 and bulwark < 1:
+				bulwark_progress -= 4
 				bulwark += 1
 				bulwark_gained = true
 		return amount
@@ -219,7 +225,10 @@ func heal(amount: int) -> void:
 func add_buff(buff: Buff) -> void:
 	for b in buffs:
 		if b.kind == buff.kind:
-			b.stacks += 1
+			# 【必须加 buff.stacks 而不是 +1】「鼓舞」这类一次加 N 点攻击的临时 buff
+			# 会把数值放在 stacks 里（N 层 = +N 攻）；写死 +1 的话 value=2 只能加 1，
+			# 数据里写多少都白写。既有的 buff 全部用 stacks=1，改成 += buff.stacks 不改变行为。
+			b.stacks += maxi(1, buff.stacks)
 			b.duration = max(b.duration,buff.duration)
 			return
 	buffs.append(buff)

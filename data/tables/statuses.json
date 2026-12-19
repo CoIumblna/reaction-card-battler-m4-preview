@@ -89,6 +89,18 @@
           "timing": "turn_start"
         }
       ]
+    },
+    "rally": {
+      "name": "鼓舞",
+      "desc": "临时攻击力加成：每层 +1 攻，到期自动消失。",
+      "effects": [
+        {
+          "kind": "stat_mod",
+          "stat": "attack",
+          "value": 1.0,
+          "timing": "passive"
+        }
+      ]
     }
   }
 }

@@ -264,3 +264,50 @@
 - `align_audit` 实测：band / lane 均 x=0..1280、宽 1280 = 背景图宽 1280；lane 上下各多 6px（`LANE_PAD`）。
 - vision 原话（`align_probe.png`）：「所有单位卡都没有明显的错开现象，红色线和青色线基本重合」「卡片本身稳稳地落在木纹条带里」。
 - 结论：**「单位整体偏上」已不存在**。之前 vision 判「偏上」是因为旧版底带纵向 TILE 在 y=110 处接了一条重复边，把「亮带」的视觉中心抬高了，不是卡真的偏。
+
+## 第二十一轮（2026-12-13）：流派体系重构 + 判定区/门禁收口（lead 收尾）
+
+**详见 `docs/第二十一轮-卡牌流派施工报告.md`（archetype-builder 交付）与 `docs/流派体系重构.md`（设计）。**
+
+- **143 张唯一卡重构**（去重施工 152 张，跳过 9 张）：`element` 59 / `nation` 48 / `desc` 31 / `keywords` 23 /
+  `pincer` 6 / `cost` 5 / `abilities` 4；`effects.json` 1367→1371（新增 4 条、改写 32 条）；
+  5 套牌组 7 处换卡。施工前备份 `logs/.bak_r21/`，逐字段 diff 已复核。
+- **新机制**（core）：消耗式国情值 `payoff_options(owner)` / `use_nation_payoff(owner, threshold)`（`nation_claimed`、
+  多档可重复次）；多目标指向部署 `pending_deploy_targets_at(i)` / `resolve_deploy_targets(targets)`（a021/a030/a037/a049 双指向）；
+  研发三阶段抉择 `pending_choice` / `choice_options()` / `resolve_choice(index)` / `ai_resolve_choice()`；
+  钳击 `pincer`（部署时指定同阵线搭档共享 X 效果）；`bulwark` 重嶂、`rally` 集结、`sealed` 封印、`stance` 姿态。
+- **新测试**（tests/）：`pincer_test`(43) `rally_test`(18) `bulwark_test`(6) `stance_test`(5) `deploy_multi_test`(38)
+  `nation_payoff_test`(42) `research_choice_test`(98)。主套 43 files ALL GREEN。
+- **门禁修复**：`skill_reach_check`(63/63) `ui_skill_check`(67/67) `verdict_check`(29/29) `hq_skill_reach_check`(40/40)
+  `real_input_check`(8/8) `ui_deploy_target_check`(10/10) `p0_data_check`(82/82) `p0_cards_check`(4/4) `hitbox_audit`(24/24)。
+- **判定区专项（本轮改）**：`src/ui/board_view.gd` 的 lane 之前上下各多 `LANE_PAD=6px`（156 vs 底带 144），
+  用户要求「判定区要和实际贴图一样大」→ lane 改为 `position=(-_band_bleed, y)`、`size=(_band_width(), SLOT_H)`，
+  新增 `const TILE_Y := 0.0` 替换 tile/HT 定位里的 `LANE_PAD` 纵向补偿。实测：三条阵线判定区 == 底带 == 1280×144，
+  横向 0..1280 == 背景图宽 1280；卡面上下沿与底带偏差 0.0px；每个单位 `unit_center` 都在自己矩形内且 `pick_at` 命中自己。
+  新工具 `tools/hitbox_audit.gd`（24 项，必须非 headless 真渲染）。
+- **`docs/卡牌归类.md` 重生成**：`tools/gen_card_index.py` 读文件改 `utf-8-sig`（数据带 BOM），产出 1626 行 / 827 卡 / 1371 特效。
+- **环境坑（严重，务必记住）**：**`M4-preview\godot\` 下的 exe 不能用来跑测试** —— 项目路径含中文「资料」，
+  该 exe 打开 `user://` 会 `ERR_FILE_CANT_OPEN(12)`，导致 `save_test`/`save_migrate_test`/`settings_test`/`deck_build_test`
+  假红（`save_game() 返回 true` 等 8~9 项失败）。**必须用** `C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe`。
+  `run_tests.bat` 默认 `%~dp0godot\…` 就是这个坑 → 跑前必须 `$env:GODOT` 指到 Desktop 那个。
+  （`play_game.bat` 已自带规避：检测到非 ASCII 路径会把 exe 复制到 `%LOCALAPPDATA%\whk-preview-godot\` 再启动。）
+- **当前验收状态（2026-12-19 复测）**：`run_tests.bat` 43 files ALL GREEN（前置 `$env:GODOT` 正确）；
+  `preflight` 31 项 PASS；`ui_check` 5/5 PASS；`validate_data` 0 错 0 警；`nation_check` 110/0；
+  `lore_check` P0:0 P1:0 P2:15 CHECKED:827；`order_audit` 3250/0；`keyword_check` PASS。
+- **遗留（已如实记录）**：`lore_check` P2=15（同费强度离群提示，不阻断）；C 类 75 张「desc 带元素字」的元素卡未动（要改须连效果一起重写）；
+  `g051` 的「查看对手牌库顶」用 `insight` 替代；钳击备用特效 3 条暂无卡引用；`bulwark` 未升格为词条。
+- 主工作区 `C:\Users\LD\Desktop\资料\whk\reaction-card-battler` 全程未动。
+
+### 第二十一轮收尾补记（2026-12-19，独立复核后）
+
+- **平衡复测（balance-final）**：默认镜像口径 200 局 45.5%（seed42）/52.0%（seed1042）勉强过线，但**先手侧 62–66%** 超标；
+  **真实对阵口径 `--deck-a player_deck.json --deck-b enemy_deck.json` 玩家胜率 23.5%**（7 套主国牌组 6 套 <30%，仅 deck_01 56%；
+  蒙德 95% / 至冬 22%）。对照 HEAD `64ae29e` 同参数 31% → 不是本轮引入但本轮更差。**未修，待决策**。
+  注意：`balance_sim.gd` 的 `--vs-enemy` 必须写 `--vs-enemy true`；默认 real_decks 路径不 set_nation/不读 HQ，
+  只有 `--deck-a/--deck-b` 是带国家的真实对阵。
+- **修了 5 处研发卡 desc/effect 不一致**（final-qa 查出）：res_mondstadt_3a 删「抽 2 张牌」；res_sumeru_2 改「全体友军附着草」
+  + effect.desc 抽 3→4；res_liyue_1 改「全体友军」；res_snezhnaya_1 改「获得 2 点护盾」；res_snezhnaya_2「动员兵」→「愚人众先遣队」。
+- **补了 49 张研发家族占位卡面 + 7 张 3b 新单位 mini 图**（`tools/gen_card_art.compose(c, None)` 路径，非 wiki 抓图）；需 `--import`。
+- **视觉复核（vision-final）**：battle / main menu / mechanic_lab / deckbuilder 四张截图 vision 判定「无重叠/错位/裁切/乱码」；
+  小瑕疵：手牌扇形略叠（设计如此）、顶栏字偏小；`tools/deck_builder.gd:165/342` 有既有 add_child ERROR 噪声。
+- **汇总报告**：`docs/第二十一轮-收尾与验收报告.md`。

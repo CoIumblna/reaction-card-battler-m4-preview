@@ -1,94 +1,60 @@
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions
 REM ============================================================
-REM  M4 preview - launch the game in a normal window
+REM  M4 preview -- launch the game in a normal window.
 REM
-REM  Usage: double-click, or run "play_game.bat" from anywhere
-REM         (including a shortcut placed on the Desktop).
+REM  Usage: double-click, or run from anywhere (shortcut friendly).
 REM
-REM  Godot exe lookup order:
-REM    1) tools\godot_path.txt  (one line: full path to a Godot exe)
-REM    2) environment variable GODOT (only if it is the WINDOWED build)
-REM    3) walking up from this folder looking for a Godot install:
-REM       <folder>\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe
-REM       <folder>\Godot_v4.7.2-stable_win64.exe
-REM       (up to 8 levels, so it works wherever the repo is copied to)
-REM    4) a few common install locations
+REM  WHY THIS FILE NOW DELEGATES TO POWERSHELL
+REM  -----------------------------------------
+REM  The portable engine shipped inside godot\ cannot write user:// when its
+REM  own path contains non-ASCII characters (e.g. the Chinese folder name). Godot then fails
+REM  every save/settings write with ERR_FILE_CANT_OPEN(12) -- the game runs,
+REM  but saving silently does nothing. Proven by probe: same exe copied to
+REM  an ASCII folder writes fine; from this folder it never does.
+REM  So we resolve the engine, and if its path is non-ASCII we copy it once
+REM  to %LOCALAPPDATA%\whk-preview-godot\ (pure ASCII) and launch from there.
+REM  Pure batch cannot inspect characters above 127 reliably, hence PowerShell.
 REM
-REM  NOTE: this launcher uses the WINDOWED exe (no _console suffix).
-REM  The console build keeps a black cmd window on top of the game and
-REM  steals focus for a second at start-up; for actually playing you
-REM  want the windowed one. Tests and tools still use _console because
-REM  they need stdout.
-REM
-REM  FIX 2026-12-10: the old version only tried a fixed 5-levels-up
-REM  relative path, which is one level too many for this copy
-REM  (Desktop\...\whk\test\M4-preview -> Desktop is FOUR levels up),
-REM  so it only ever worked thanks to the hard-coded absolute path.
-REM  Now it walks up and stops at the first real install.
+REM  Engine lookup order (first hit wins):
+REM    1) tools\godot_path.txt   one line, absolute or relative to this folder
+REM    2) %GODOT%                environment variable
+REM    3) godot\Godot_v4.7.2-stable_win64.exe   (bundled, windowed build)
+REM    4) walk up to 8 levels for a Godot install folder / bare exe
 REM ============================================================
 
 set "HERE=%~dp0"
-set "CFG=%HERE%tools\godot_path.txt"
+if "%HERE:~-1%"=="\" set "HERE=%HERE:~0,-1%"
 
-REM ---- 1) explicit config file (highest priority) ----
-if exist "%CFG%" (
-    for /f "usebackq delims=" %%L in ("%CFG%") do (
-        if not defined GODOT call :try "%%~L"
-    )
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ErrorActionPreference='Stop';" ^
+  "$here='%HERE%';" ^
+  "$cands=@();" ^
+  "$cfg=Join-Path $here 'tools\godot_path.txt';" ^
+  "if (Test-Path $cfg) { foreach ($l in (Get-Content $cfg)) { $t=$l.Trim(); if ($t -ne '' -and -not $t.StartsWith('#')) { if ($t -notmatch '^[A-Za-z]:' -and -not $t.StartsWith('\\')) { $t = Join-Path $here $t }; $cands += $t } } }" ^
+  "if ($env:GODOT) { $cands += $env:GODOT }" ^
+  "$cands += (Join-Path $here 'godot\Godot_v4.7.2-stable_win64.exe');" ^
+  "$w=$here; for ($i=0; $i -lt 8; $i++) { $cands += (Join-Path $w 'Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe'); $cands += (Join-Path $w 'Godot_v4.7.2-stable_win64.exe'); $w = Join-Path $w '..' }" ^
+  "$exe=$null;" ^
+  "foreach ($c in $cands) { if ($exe) { break }; if ($c -and (Test-Path $c -PathType Leaf) -and ($c -notmatch '_console')) { $exe=(Resolve-Path $c).Path } }" ^
+  "if (-not $exe) { Write-Host '[ERROR] Godot 4.7 windowed exe not found.' -ForegroundColor Red; Write-Host '  Fix: create tools\godot_path.txt with one line pointing at Godot_v4.7.2-stable_win64.exe'; Write-Host '       or set the GODOT environment variable.' -ForegroundColor Yellow; exit 2 }" ^
+  "$nonAscii = $false; foreach ($ch in $exe.ToCharArray()) { if ([int]$ch -gt 127) { $nonAscii = $true; break } }" ^
+  "if ($nonAscii) {" ^
+  "  $dir = Join-Path $env:LOCALAPPDATA 'whk-preview-godot';" ^
+  "  if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }" ^
+  "  $dst = Join-Path $dir 'Godot_v4.7.2-stable_win64.exe';" ^
+  "  $need = $true;" ^
+  "  if (Test-Path $dst) { if ((Get-Item $dst).Length -eq (Get-Item $exe).Length) { $need = $false } }" ^
+  "  if ($need) { Write-Host ('[INFO] Engine path has non-ASCII chars, copying once to ' + $dst) -ForegroundColor Yellow; Copy-Item $exe $dst -Force }" ^
+  "  $exe = $dst" ^
+  "}" ^
+  "Write-Host ('[INFO] Godot  : ' + $exe);" ^
+  "Write-Host ('[INFO] Project: ' + $here);" ^
+  "Start-Process -FilePath $exe -ArgumentList @('--path', $here)"
+
+if errorlevel 2 (
+    echo.
+    pause
+    exit /b 2
 )
-
-REM ---- 2) GODOT environment variable (windowed build only) ----
-if defined GODOT call :try "%GODOT%"
-
-REM ---- 3) walk up the tree looking for a Godot install ----
-set "WALK=%HERE%"
-for /L %%I in (1,1,8) do (
-    if not defined GODOT call :try "!WALK!Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
-    if not defined GODOT call :try "!WALK!Godot_v4.7.2-stable_win64.exe"
-    if not defined GODOT call :try "!WALK!Godot_v4.7.2-stable_win64\Godot_v4.7.2-stable_win64.exe"
-    set "WALK=!WALK!..\"
-)
-
-REM ---- 4) the known-good absolute path on this machine ----
-call :try "C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
-
-REM ---- 5) other common install locations ----
-call :try "C:\Godot\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
-call :try "D:\Godot\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
-call :try "C:\Program Files\Godot\Godot_v4.7.2-stable_win64.exe"
-
-if not defined GODOT goto :not_found
-
-:have_exe
-if not exist "!GODOT!" goto :not_found
-echo [INFO] Godot  : !GODOT!
-echo [INFO] Project: %HERE%.
-start "" "!GODOT!" --path "%HERE%."
-exit /b 0
-
-:not_found
-echo [ERROR] Godot 4.7 windowed exe not found.
-echo.
-echo   Fix it either way:
-echo     a) create tools\godot_path.txt containing one line:
-echo        C:\path\to\Godot_v4.7.2-stable_win64.exe
-echo     b) or set the GODOT environment variable
-echo     c) or install Godot so that this exists:
-echo        %HERE%....\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe
-pause
-exit /b 2
-
-REM ---------------------------------------------------------------
-REM  :try <path>
-REM  Accept the path only if it exists AND is the windowed build.
-REM  A _console exe is rejected here so that step 1 never picks the
-REM  test build when GODOT points at it.
-REM ---------------------------------------------------------------
-:try
-if defined GODOT exit /b 0
-if "%~1"=="" exit /b 0
-if not exist "%~1" exit /b 0
-echo %~nx1 | findstr /I "_console" >nul && exit /b 0
-set "GODOT=%~1"
 exit /b 0

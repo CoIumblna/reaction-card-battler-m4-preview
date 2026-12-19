@@ -33,6 +33,9 @@ if ($Godot -eq "") {
         # 于是 tools\preflight.bat 直接报「找不到 Godot」。改成逐层向上找，
         # 哪一层命中就用哪一层（副本被复制到别的目录也能用），最后才回落到写死路径。
         $Godot = ""
+        # Portable bundled engine first (same folder layout as play_game.bat).
+        $bundled = Join-Path $PSScriptRoot "..\godot\Godot_v4.7.2-stable_win64_console.exe"
+        if (Test-Path $bundled) { $Godot = $bundled }
         $walk = $PSScriptRoot
         for ($i = 0; $i -lt 8; $i++) {
             foreach ($cand in @(
@@ -45,7 +48,7 @@ if ($Godot -eq "") {
             $walk = Join-Path $walk ".."
         }
         if (-not $Godot) {
-            $Godot = Join-Path $PSScriptRoot "..\..\..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+            $Godot = Join-Path $PSScriptRoot "..\godot\Godot_v4.7.2-stable_win64_console.exe"
         }
     }
 }

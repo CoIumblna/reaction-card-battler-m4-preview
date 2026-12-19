@@ -55,6 +55,10 @@ var _pending_effect: String = ""   # 右键拖技能时正在施放的特效 id
 ## 国家部署特效要等它走完再放，否则两段演出糊在一起。
 const CARD_LAND_TIME := 0.26
 
+## 【钳击】部署带 pincer 词条的单位后，core 会等玩家指定一个搭档。
+## 与 _deploy_pending 并行但互斥使用：两者都在「落桌之后」发生，先处理部署目标
+## （那是这张卡自己的效果），再处理钳击（那是词条的附带选择）。
+var _pincer_pending: bool = false
 var _deploy_pending: bool = false
 
 # ---- 指令卡展示（双方都展示，用户要求「双方指令触发的时候都要像 kards 一样在侧面展示卡牌及效果」）
@@ -109,12 +113,37 @@ const CAST_W := 252.0
 const CAST_CARD_W := 132.0
 const CAST_H := 284.0
 const CAST_SECONDS := 2.6
+
+## 国情值「可花档位」区的版面（单位 px）。
+## 左栏可用区 x 8..274 / y 62..178，棋盘的界桩在 x=280 —— 下面每个数都是
+## 拿来卡住这条边界的，改之前先确认新的和仍然 < 274、底边仍然 <= 178。
+const NATION_BOX_W := 170.0
+## 盒子底边必须停在 178（场地展示区从 y=178 开始铺）：62 + 116 = 178。
+const NATION_BOX_H := 116.0
+## 两列布局下每个按钮的宽：(170 - 4) / 2 = 83
+const NATION_BTN_W := 83.0
+## 档位按钮高 20，行距 3 → 两行共 43。七国最多 3 档，2 列正好两行。
+const PAYOFF_BTN_H := 20.0
+## 档位按钮字号比流派键再小一档：加上 "(6) ×10" 后缀后，
+## 11 号字最长的「有罪判决 (4) ×3」实测 79px，83 宽的按钮放不下 11 号 + 内边距。
+const PAYOFF_FONT := 10
+## 一次最多画几个档位按钮。nations.json 现在最多 3 档（枫丹），
+## 给到 4 是给以后加档留位置；多出来的档位在 _refresh_payoffs 里会挤掉，
+## 不会越出盒子（宁可少显示也不许压棋盘）。
+const PAYOFF_SLOTS := 4
 var _end_btn: Button
 var _mulligan_btn: Button
 ## 国家流派：顶栏的国情点数条 + 总部两个流派按键。
 var _nation_label: Label
 var _style_a_btn: Button
 var _style_b_btn: Button
+## 国情值「可花档位」按钮区。国情值 2026-12-13 起是**消耗式资源**：
+## 攒够点数必须由玩家显式花掉才生效（core 的 use_nation_payoff），
+## 而之前界面上一个能花的入口都没有 —— 点数只涨不花，整个系统等于不存在。
+## 这两组节点在 build 里建容器、在 _refresh_nation 里**复用**填充（每帧都会走进来）。
+var _payoff_grid: GridContainer
+var _style_row: HBoxContainer
+var _payoff_btns: Array[Button] = []
 ## 需要指向目标的流派技能：点按钮后进入「等待点目标」状态，下次点场上单位就施放。
 var _await_style: String = ""
 ## 反制席（枫丹）：顶栏一个小标签「反制 1/3」，点开看已发动的是哪几张。
@@ -122,6 +151,10 @@ var _await_style: String = ""
 var _counter_label: Label
 ## 国情/流派/知识池/反制 的容器（从顶栏搬到左栏，给敌方手牌腾顶部中央）。
 var _nation_box: VBoxContainer
+## 抉择面板（研发牌 / 抉择关键词）：屏幕中央复制若干张卡让玩家点选。
+## 用独立的 Control 而不是把逻辑塞进 _result_layer —— 两者生命周期完全不同：
+## 结算面板是「对局结束」的一次性产物，抉择是每回合都可能弹的常规交互。
+var _choice_layer: Control
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
@@ -276,6 +309,31 @@ func _confirm_mulligan() -> void:
 
 
 # ================================================================ 静态界面
+
+## 把主题里给 Button 的样式（纸纹 StyleBoxTexture / 纯色 StyleBoxFlat）复制一份、
+## 收紧内边距再挂回去。
+##
+## 为什么需要：主题的按钮内边距是 10/10/6/6（横向各 10px 是给顶栏那些
+## 「牌库 24」大按钮留的），一个 83x20 的小按钮横向光内边距就吃掉 20px，
+## 文字根本没地方放。Godot 的 Button 没有 per-button 的 padding 属性，
+## 只能逐状态覆盖 stylebox —— 而且必须**整套**覆盖，只改 normal 的话
+## 鼠标移上去会换上没改过的 hover，按钮会突然变高、把整列顶歪。
+func _tighten_button(btn: Button, margin_x: int, margin_y: int) -> void:
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		# 从**本界面**的 theme 取，而不是 btn.get_theme_stylebox()：
+		# 调用点都在 _build 里，那时 btn 还没进树，Godot 会解析不到 self.theme
+		# 而退回引擎默认主题（默认按钮内边距 4/4，看起来「好像也生效了」），
+		# 之后一进树又会换成纸纹样式 —— 尺寸在这一进一出之间跳变。
+		var src: StyleBox = get_theme_stylebox(state, "Button")
+		if src == null:
+			continue
+		var cp: StyleBox = src.duplicate()
+		cp.content_margin_left = margin_x
+		cp.content_margin_right = margin_x
+		cp.content_margin_top = margin_y
+		cp.content_margin_bottom = margin_y
+		btn.add_theme_stylebox_override(state, cp)
+
 
 func _build() -> void:
 	var bg := ColorRect.new()
@@ -486,6 +544,13 @@ func _build() -> void:
 	# 【P2-1b】236 起（反制标签底边 233 + 3px 空隙），底边 259，展示窗 260 起。
 	_hint.position = Vector2(LOG_X, 236.0)
 	_hint.size = Vector2(LOG_W, 22)
+	# 【单行硬裁】提示行只有 252 宽、22 高（上下都被战报面板和展示窗夹着，
+	# 既不能换行也不能变高）。而档位悬停要贴 payoff 的 desc —— 那是整句
+	# 「对一个已立案的敌人造成…」，比这行长得多，不裁就会一直画到窗口右边界
+	# 以外（实测截图里文字直接溢出屏幕）。所以这里改成超长即省略号截断：
+	# 完整描述另有按钮 tooltip 兜底，提示行只负责「一眼看懂这一档干什么」。
+	_hint.clip_text = true
+	_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	# ---- 场地栏：贴在棋盘左边缘，各自一条（敌上我下）----
 	_field_enemy = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
@@ -511,36 +576,87 @@ func _build() -> void:
 	# 一直放不到「顶部中央」的直接原因。
 	# 落点：左栏 x104..274 / y62..174 —— 正好是敌方指挥点框（8..100 x 64..174）
 	# 右侧的空白，上不压顶栏、下不压场地展示区（y178 起）、右不压棋盘（x280 起）。
+	#
+	# 【2026-12-13 空间重排：国情值改成消耗式后必须塞进「可花档位」按钮】
+	# 原来这盒子只有 112 高，装 label(34) + 两个流派键(28*2) + 间隔 3*2 就已经
+	# 112 —— 一个像素都不剩，所以档位按钮当时无处可放。
+	# 现在按「一行一条、靠左对齐」重算（所有高度都是实测值，不是估的）：
+	#   label 23 + 流派行 22 + 两行档位 20+3+20 = 88，+ 三处间隔 2*3 = 94，
+	#   须弥再加知识池那一行 18+2 = 114。盒子 116 高（62+116=178）刚好收得下。
+	# 底边 178 = 场地展示区上沿（FIELD_ZONE_POS.y），所以**不能**再高；
+	# 右边 274 = 棋盘左沿 280 留 6px，也**不能**再宽。
 	_nation_box = VBoxContainer.new()
 	_nation_box.position = Vector2(104.0, 62.0)
-	_nation_box.size = Vector2(170.0, 112.0)
-	_nation_box.add_theme_constant_override("separation", 3)
+	_nation_box.size = Vector2(NATION_BOX_W, NATION_BOX_H)
+	_nation_box.add_theme_constant_override("separation", 2)
 	_nation_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_nation_box)
 
 	_nation_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_nation_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_nation_label.custom_minimum_size = Vector2(170, 34)
+	# 单行就够（「蒙德·自由 3/6」实测 98 宽 < 170）。原来开了 autowrap + 34 高，
+	# 那是给「国情值条 + 说明」两行预留的，现在要让位给档位按钮。
+	_nation_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_nation_label.custom_minimum_size = Vector2(NATION_BOX_W, 23)
 	_nation_box.add_child(_nation_label)
+
+	# 两个流派键并排：170 拆成 83 + 4 + 83。原来各占一整行（28 高），
+	# 合并成一行后省下 30px —— 正好够放第一行档位按钮。
+	_style_row = HBoxContainer.new()
+	_style_row.add_theme_constant_override("separation", 4)
+	_style_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nation_box.add_child(_style_row)
 
 	_style_a_btn = Button.new()
 	_style_a_btn.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
-	_style_a_btn.custom_minimum_size = Vector2(170, 28)
+	_style_a_btn.custom_minimum_size = Vector2(NATION_BTN_W, 22)
+	# 名字 + 费用最长的是「游击重整 2」(54px @11)，83 宽够；仍留 clip 兜底，
+	# 将来数据里冒出超长技能名时宁可截断也不要撑破左栏去压棋盘。
+	_style_a_btn.clip_text = true
+	_tighten_button(_style_a_btn, 4, 2)
 	_style_a_btn.pressed.connect(_on_style_a)
 	_style_a_btn.mouse_entered.connect(_on_style_hover.bind(_style_a_btn))
-	_nation_box.add_child(_style_a_btn)
+	_style_row.add_child(_style_a_btn)
 
 	_style_b_btn = Button.new()
 	_style_b_btn.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
-	_style_b_btn.custom_minimum_size = Vector2(170, 28)
+	_style_b_btn.custom_minimum_size = Vector2(NATION_BTN_W, 22)
+	_style_b_btn.clip_text = true
+	_tighten_button(_style_b_btn, 4, 2)
 	_style_b_btn.pressed.connect(_on_style_b)
 	_style_b_btn.mouse_entered.connect(_on_style_hover.bind(_style_b_btn))
-	_nation_box.add_child(_style_b_btn)
+	_style_row.add_child(_style_b_btn)
+
+	# 可花档位按钮区（国情值 = 消耗式资源，这里是它唯一的出口）。
+	# 2 列 × 83 宽：七国现在最多 3 档（枫丹），2 列刚好排成两行 43 高。
+	# 按钮在 build 里一次性建好，_refresh_payoffs() 只改 text/disabled/visible ——
+	# _refresh 每帧都跑，这里 new()/free() 会让刚按下去的鼠标事件丢掉。
+	_payoff_grid = GridContainer.new()
+	_payoff_grid.columns = 2
+	_payoff_grid.add_theme_constant_override("h_separation", 4)
+	_payoff_grid.add_theme_constant_override("v_separation", 3)
+	_payoff_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nation_box.add_child(_payoff_grid)
+	for _i in range(PAYOFF_SLOTS):
+		var pb := Button.new()
+		pb.add_theme_font_size_override("font_size", PAYOFF_FONT)
+		pb.custom_minimum_size = Vector2(NATION_BTN_W, PAYOFF_BTN_H)
+		pb.clip_text = true
+		pb.visible = false
+		_tighten_button(pb, 4, 2)
+		pb.pressed.connect(_on_payoff_pressed.bind(pb))
+		pb.mouse_entered.connect(_on_payoff_hover.bind(pb))
+		_payoff_grid.add_child(pb)
+		_payoff_btns.append(pb)
 
 	_akasha_label = Button.new()
 	_akasha_label.flat = true
-	_akasha_label.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
+	_akasha_label.add_theme_font_size_override("font_size", PAYOFF_FONT)
 	_akasha_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
+	# 须弥这一行是第 4 行，盒子只剩 116-94=22px 给它，所以同样收紧内边距 +
+	# 写死 18 高。不收紧的话它按主题的 6/6 内边距要 31 高，整列会溢出到
+	# y=178 以下的场地展示区（那里是禁区）。
+	_akasha_label.custom_minimum_size = Vector2(NATION_BOX_W, 18)
+	_tighten_button(_akasha_label, 4, 1)
 	_akasha_label.pressed.connect(_on_akasha_pressed)
 	_akasha_label.visible = false
 	_nation_box.add_child(_akasha_label)
@@ -616,9 +732,31 @@ var _say_text: String = ""
 var _say_until: int = 0
 const SAY_MS := 2600
 
-var _drag_kind: String = ""    # "" / "card" / "unit"
+var _drag_kind: String = ""    # "" / "card" / "unit" / "skill" / "deploy_target" / "order_target"
 var _drag_card: Card = null
 var _drag_unit: Unit = null
+
+## 【多目标指向】用户原话：「有些单位部署时可能需要指向两个目标，但是你只做了一次判定，
+## 我提议对有需要指定多个目标的时候（包括部署和指令）分开进行指定」。
+##
+## 这里只放「这次要指定几个」，N 由**外部**传入（AI / 教程 / 将来的 core 都能设）：
+##   · deploy_target_count = 1（默认）→ 完全保持原来的单目标行为，一个字节都不变
+##   · deploy_target_count > 1        → 逐个指定，第 1 个之后继续等下一个
+##   · deploy_target_count = 0        → 自动：core 的 pending_deploy.effects 里
+##                                      每条「指向单位」的特效算一个目标
+var deploy_target_count: int = 0
+var order_target_count: int = 1
+## 悬停模式的箭头起点（部署 = 新单位中心，指令 = 卡的下沿）。
+## 存下来是因为「第 2 个目标起」没有按住状态，箭头要自己续上，不能重新 begin。
+var _hover_src: Vector2 = Vector2.ZERO
+## 指令多目标进行中的那张卡：凑齐 N 个才真正 _play。
+var _multi_card: Card = null
+## 【常驻指向提示】和 _say 的区别：
+##   · _say 是「刚才那一下怎么样」的 2.6 秒反馈；
+##   · _target_hint 是「你现在正在挑哪个目标」的状态灯，只要还在等目标就一直挂着。
+## 必须常驻的原因：_refresh() 每次都会把 hint 重写成「点手牌出牌…」，
+## 而「等目标」可能等很久（玩家在犹豫），中途被常态文案盖掉就等于没提示。
+var _target_hint: String = ""
 var _last_turn_owner: String = ""
 var _banner_shown_turn: int = -1
 
@@ -731,7 +869,8 @@ func _refresh_fields(sheet: Dictionary) -> void:
 	var fe: Array = sheet.get("fields", {}).get("enemy", [])
 	var parts: Array[String] = []
 	for f in fp:
-		parts.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
+		parts.append(UiText.tf("battle_field_fmt", [str(f.get("name", "")),
+			int(f.get("turns", 0))]))
 	# 制式装备挂同一行：它也是「我方阵营里常驻的东西」，
 	# 单开一行会让左侧空隙更碎，所以拼在场地后面。
 	var eq: Array = sheet.get("equips", {}).get("player", [])
@@ -746,7 +885,8 @@ func _refresh_fields(sheet: Dictionary) -> void:
 		_field_player.visible = true
 	var parts2: Array[String] = []
 	for f in fe:
-		parts2.append("%s·%d" % [str(f.get("name", "")), int(f.get("turns", 0))])
+		parts2.append(UiText.tf("battle_field_fmt", [str(f.get("name", "")),
+			int(f.get("turns", 0))]))
 	var eq2: Array = sheet.get("equips", {}).get("enemy", [])
 	for e3 in eq2:
 		parts2.append(U("battle_equip_short") + str(e3.get("name", "")))
@@ -812,6 +952,9 @@ func _refresh() -> void:
 		_hint.text = U("battle_mulligan")
 	else:
 		_hint.text = U("battle_hint_idle")
+	# 多目标指定中：这条必须一直挂着（「正在指定：<特效名>（第 2/3 个目标）」）。
+	if _target_hint != "":
+		_hint.text = _target_hint
 	# 上一步操作的反馈优先显示（未过期时压过常态文案）。
 	if _say_text != "" and Time.get_ticks_msec() < _say_until:
 		_hint.text = _say_text
@@ -819,6 +962,7 @@ func _refresh() -> void:
 		_say_text = ""
 
 	_update_result(sheet)
+	_update_choice(sheet)
 	_check_turn_banner(sheet)
 
 	# 钉住的牌效优先：刷新时用最新的快照重画（手牌可能已经变了）
@@ -838,6 +982,129 @@ func _refresh() -> void:
 				_hover.call("show_card", hh[hi])
 			else:
 				_hover.call("hide_card")
+
+
+## 抉择面板：屏幕中央把选项各画成一张卡，玩家点一张生效。
+##
+## 【为什么是「复制的卡牌」】用户对研发牌的原话是「在屏幕中央复制三个该卡牌，
+## 卡牌描述分别改为需要抉择的不同特效，玩家点选」。所以这里不是普通按钮列表：
+## 每张都是一个立着的卡面（有名字 + 描述），横排居中，像三张牌摊在桌上。
+func _update_choice(sheet: Dictionary) -> void:
+	var pc: Dictionary = sheet.get("pending_choice", {})
+	var active := bool(pc.get("active", false)) and str(pc.get("owner", "")) == "player"
+	if not active:
+		if _choice_layer != null and is_instance_valid(_choice_layer):
+			_choice_layer.queue_free()
+		_choice_layer = null
+		return
+	if _choice_layer != null and is_instance_valid(_choice_layer):
+		return   # 已经画好了就别每帧重建（会被玩家点到一半的 tween 重置）
+	var opts: Array = pc.get("options", [])
+	if opts.is_empty():
+		return
+	_choice_layer = Control.new()
+	_choice_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_choice_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_choice_layer)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.52)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_choice_layer.add_child(dim)
+
+	var title := UiTheme.label(U("choice_title"), UiTheme.FONT_LG, UiTheme.ACCENT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(0, 150)
+	title.size = Vector2(size.x, 26)
+	_choice_layer.add_child(title)
+
+	var sub := UiTheme.label(str(pc.get("source_name", "")), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.position = Vector2(0, 176)
+	sub.size = Vector2(size.x, 20)
+	_choice_layer.add_child(sub)
+
+	# 横排居中：卡宽 200，间距 24
+	var card_w := 200.0
+	var gap := 24.0
+	var total := float(opts.size()) * card_w + float(maxi(0, opts.size() - 1)) * gap
+	var x0 := (size.x - total) * 0.5
+	var row_y := 216.0
+	for i in range(opts.size()):
+		var o: Dictionary = opts[i]
+		var holder := Control.new()
+		holder.position = Vector2(x0 + float(i) * (card_w + gap), row_y)
+		holder.custom_minimum_size = Vector2(card_w, 300)
+		holder.size = Vector2(card_w, 300)
+		_choice_layer.add_child(holder)
+		_build_choice_card(holder, i, o, card_w)
+
+
+## 画一张抉择选项卡（立牌样式，点击生效）。
+func _build_choice_card(holder: Control, index: int, opt: Dictionary, w: float) -> void:
+	var btn := Button.new()
+	btn.flat = true
+	btn.position = Vector2.ZERO
+	btn.size = Vector2(w, 300)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(func() -> void: _on_choice_pressed(index))
+	holder.add_child(btn)
+
+	var panel := PanelContainer.new()
+	panel.position = Vector2.ZERO
+	panel.size = Vector2(w, 300)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiTheme.PANEL
+	sb.border_color = UiTheme.ACCENT
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", sb)
+	holder.add_child(panel)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(col)
+
+	var nm := UiTheme.label(str(opt.get("label", "")), UiTheme.FONT_LG, UiTheme.TEXT)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(nm)
+
+	var sep := HSeparator.new()
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(sep)
+
+	var ds := UiTheme.label(str(opt.get("desc", "")), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	ds.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	ds.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ds.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(ds)
+
+	# 悬停整张卡微微抬起来，给出「这是可以点的牌」的反馈
+	btn.mouse_entered.connect(func() -> void:
+		if is_instance_valid(holder):
+			holder.position.y -= 10.0)
+	btn.mouse_exited.connect(func() -> void:
+		if is_instance_valid(holder):
+			holder.position.y += 10.0)
+
+
+func _on_choice_pressed(index: int) -> void:
+	if battle == null:
+		return
+	if not battle.resolve_choice(index):
+		_say(U("choice_failed"))
+		return
+	if _choice_layer != null and is_instance_valid(_choice_layer):
+		_choice_layer.queue_free()
+		_choice_layer = null
+	_fx_layer.call("card_drop", Vector2(size.x * 0.5, 300.0), Color(1, 1, 1, 1))
+	_refresh()
 
 
 func _update_result(sheet: Dictionary) -> void:
@@ -1033,14 +1300,66 @@ func _hq_skill_of(hq: Unit) -> Dictionary:
 
 
 ## 指向性部署：玩家点中目标 → 结算部署特效 → 收起箭头。
+##
+## 【多目标】用户原话要求「分开进行指定」。所以这里不再一次判定就完事，
+## 而是每点一下交给 board_controller 记一笔：
+##   · 还不够（target_collected）→ 箭头保持、提示切到「第 i+1/N 个」、继续等
+##   · 凑齐了（resolve_deploy）→ 才真的调 core
+## N == 1 时第一次点击就返回 resolve_deploy，与老路径完全一致。
 func _resolve_deploy_pick(target: Unit) -> void:
 	if not _deploy_pending or battle == null:
 		return
+	var sheet := _sheet_with_targets(battle.snapshot())
+	sheet["legal_deploy_targets"] = _deploy_legal_targets()
+	var resp: Dictionary = board_ctl.call("accept_deploy_target", sheet, target)
+	var act := str(resp.get("action", "none"))
+	if act == "none":
+		# 非法目标：不能把等待态吃掉，也不能把「正在指定」的提示顶掉。
+		# 用 _say 而不是直接写 _hint —— _refresh() 会把 _target_hint 贴回去，
+		# 直接写等于没写（这条老 bug 在本轮一起修）。
+		_say(U("deploy_invalid_target"))
+		_refresh()
+		return
+	if act == "target_collected":
+		var idx := int(resp.get("index", 1))
+		var total := int(resp.get("total", 1))
+		# 【不能把玩家卡住】下一轮那条特效可能一个合法目标都没有（对方空场 /
+		# 我方没有别的单位）。这时没有东西可点，直接把已收的目标交给 core 收摊，
+		# 否则玩家会看到一个永远红不起来的箭头、点哪儿都没反应。
+		if _deploy_legal_targets().is_empty():
+			_finish_deploy_multi(resp.get("target", target))
+			return
+		_deploy_pending = true
+		_drag_kind = "deploy_target"
+		_target_hint = _multi_hint(_deploy_effect_name(idx + 1), idx + 1, total)
+		# 收到一个就清掉上一轮的短反馈，让「正在指定」立刻可见。
+		_say_text = ""
+		# 起点不重新算（新单位没动），只用悬停模式把箭头续上。
+		_enter_hover_mode(_hover_src if _hover_src != Vector2.ZERO else _deploy_arrow_src())
+		_refresh()
+		return
 	var before := _fx_state()
-	var ok: bool = battle.resolve_deploy_target(target)
+	# 【core 缺口】Battle 目前只有 resolve_deploy_target(Unit)：它把 pending 里那批
+	# 特效**全部**按这一个目标结算一次，没有「第 i 条特效用第 i 个目标」的接口，
+	# 而且它内部还用 effects[0] 的 scope 校验目标 —— 所以 N > 1 时第 2 个目标
+	# （scope 往往不同）会被 core 判非法。
+	# 这里做前向兼容：core 一旦补上 resolve_deploy_targets(Array)，这一行自动切过去，
+	# 界面代码不用再动。缺口清单写在报告里。
+	var collected: Array = resp.get("targets", [])
+	if collected.is_empty():
+		collected = [resp.get("target", target)]
+	var ok: bool = false
+	if battle.has_method("resolve_deploy_targets"):
+		ok = bool(battle.call("resolve_deploy_targets", collected))
+	else:
+		ok = battle.resolve_deploy_target(collected[0])
 	if ok:
 		_deploy_pending = false
 		_drag_kind = ""
+		_target_hint = ""
+		if _hint != null:
+			_hint.tooltip_text = ""
+		board_ctl.call("clear_deploy_targets")
 		_drag_layer.call("end")
 		_drag_layer.visible = false
 		_animate(before, _fx_state(), target)
@@ -1057,6 +1376,14 @@ func _on_unit_clicked(u: Unit) -> void:
 	# 指向性部署：等玩家点目标（优先级最高，不触发选中/看详情）
 	if _deploy_pending:
 		_resolve_deploy_pick(u)
+		return
+	# 【钳击】等玩家选搭档：点合法搭档 = 建链，点别的 = 取消。
+	if _pincer_pending:
+		_resolve_pincer_pick(u)
+		return
+	# 指令多目标的第 2 个起：悬停+左键点击（和部署同一种手势）
+	if _multi_card != null:
+		_collect_multi_target(u)
 		return
 	if _await_style != "":
 		_consume_await_style(u)
@@ -1359,6 +1686,12 @@ func _on_card_unhovered() -> void:
 
 ## 手牌开始拖（左键）。
 func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> void:
+	# 正在挑目标时又去拖别的牌：先放弃这次指定（否则 begin() 会把悬停箭头掐掉，
+	# 旧的等待态又留在原地，两套状态打架）。
+	if _deploy_pending or _multi_card != null:
+		_abort_targeting("multi_target_cleared")
+	if _await_style != "":
+		return
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
 	var sheet := battle.snapshot()
@@ -1387,6 +1720,8 @@ func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> voi
 		_drag_layer.call("begin", global_pos, false)
 		_hand_view.call("pin_drag_anchored", index)
 		_drag_layer.visible = true
+		# 第一次指向的手势说明：按住拖动、松手选定（第 2 个目标起改成悬停点击）。
+		_gesture_tip("multi_target_hold_tip")
 	else:
 		_drag_layer.visible = false
 	_refresh()
@@ -1394,6 +1729,10 @@ func _on_card_drag_started(index: int, global_pos: Vector2, _button: int) -> voi
 
 ## 场上单位开始拖：左键 = 移动/攻击，右键 = 技能。
 func _on_drag_started(unit: Unit, global_pos: Vector2, button: int) -> void:
+	# 等目标期间又去拖场上单位 = 玩家改主意了：先放弃这次指定，再照常拖。
+	# （不能直接 return —— 会把玩家锁死在「只能点目标」里，见 _abort_targeting）
+	if _deploy_pending or _multi_card != null:
+		_abort_targeting("multi_target_cleared")
 	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
 		return
 	if unit == null or unit.owner != "player":
@@ -1527,6 +1866,9 @@ func _update_damage_preview(global_pos: Vector2) -> void:
 				(not target.is_hq) and target.hp - d <= 0, false)
 		return
 
+	# ---- 2.5) 钳击等搭档（同一种手势）
+	if _pincer_pending:
+		return
 	# ---- 3) 指向性部署等目标
 	if _deploy_pending:
 		var pd: Dictionary = battle.pending_deploy if battle.pending_deploy != null else {}
@@ -1803,6 +2145,55 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		_refresh()
 		return
 	elif valid and t is Unit:
+		# 【多目标指令】N > 1 时这一下「松手」只是**第 1 个目标**，不立刻出牌：
+		# 记下之后进入悬停模式，第 2 个起改成「移动鼠标画箭头 + 左键点击」。
+		# 用户原话：「指令第一次指向的时候，箭头绘画应该是按住的时候开始绘画，
+		# 松手选定，第二次及以后指向就应该是与单位部署的方式相同」。
+		var nt := _order_target_n()
+		if nt > 1:
+			var sheet_m := _sheet_with_targets(battle.snapshot())
+			if not bool(play_ctl.call("begin_targets", sheet_m, card, nt)):
+				play_ctl.call("click_card", sheet_m, card)
+				play_ctl.call("begin_targets", sheet_m, card, nt)
+			var rm: Dictionary = play_ctl.call("accept_target", sheet_m, t)
+			if str(rm.get("action", "")) == "target_collected":
+				# 【别把人晾在灰箭头上】收下一个之后场上已经没有别的合法目标时，
+				# 继续等下去箭头永远是灰的、点哪都不生效。按已收到的目标收摊。
+				_multi_card = card
+				if _multi_legal_targets().is_empty():
+					var got0: Array = play_ctl.call("targets_collected")
+					_multi_card = null
+					_drag_kind = ""
+					_drag_card = null
+					_target_hint = ""
+					if _hint != null:
+						_hint.tooltip_text = ""
+					_drag_layer.call("end")
+					_drag_layer.visible = false
+					play_ctl.call("notify_played")
+					hand_ctl.call("clear_selection")
+					_pin_card(null)
+					_board_view.call("set_deploy_hint", {})
+					var first0: Unit = null
+					if not got0.is_empty() and got0[0] is Unit:
+						first0 = got0[0]
+					if first0 != null:
+						_play(card, first0)
+					_refresh()
+					return
+				var im := int(rm.get("index", 1))
+				var tm := int(rm.get("total", 1))
+				_drag_card = card
+				_drag_kind = "order_target"
+				_target_hint = _multi_hint(_order_effect_name(card, im + 1), im + 1, tm)
+				_say_text = ""
+				_gesture_tip("multi_target_hover_tip")
+				# 箭头从松手前那一刻的起点续上（_drag_layer 记着最后一次 set_from）。
+				_enter_hover_mode(_drag_layer.call("from_point"))
+				hand_ctl.call("clear_selection")
+				_board_view.call("set_deploy_hint", {})
+				_refresh()
+				return
 		var sheet := _sheet_with_targets(battle.snapshot())
 		var resp: Dictionary = play_ctl.call("click_target", sheet, t)
 		var played := false
@@ -1835,6 +2226,8 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 
 ## 场上松手（移动 / 攻击 / 技能三选一，由 _drag_kind 决定）。
 func _on_drag_released(global_pos: Vector2, _button: int) -> void:
+	if _deploy_pending or _multi_card != null:
+		return
 	if _fx_layer != null:
 		_fx_layer.call("clear_damage_previews")
 	_drag_layer.call("end")
@@ -1938,9 +2331,15 @@ func _on_blank_clicked() -> void:
 		battle.cancel_pending_deploy()
 		_deploy_pending = false
 		_drag_kind = ""
+		_target_hint = ""
+		board_ctl.call("clear_deploy_targets")
 		_drag_layer.call("end")
 		_drag_layer.visible = false
 		_animate(before, _fx_state())
+	# 指令多目标：点空地取消剩下的目标（已经收下的也一起丢，不出牌）
+	if _multi_card != null:
+		_clear_multi()
+		_say(U("multi_target_cleared"))
 	_refresh()
 	board_ctl.call("cancel")
 	play_ctl.call("cancel")
@@ -1992,7 +2391,8 @@ func _refresh_counters(sheet: Dictionary) -> void:
 	for c in battle.counters_of("player"):
 		names.append(str(c.get("name", "")))
 	_counter_label.text = UiText.tf("battle_counter_slot", [n, cap])
-	_counter_label.tooltip_text = "、".join(names)
+	# 顿号也是文案：拼在 tooltip 里一样属于界面文字，走 key 而不是字面量。
+	_counter_label.tooltip_text = UiText.t("battle_list_sep").join(names)
 
 
 # ================================================================ 国家流派（P1）
@@ -2016,14 +2416,15 @@ func _refresh_nation(sheet: Dictionary) -> void:
 		_nation_label.text = ""
 		_style_a_btn.visible = false
 		_style_b_btn.visible = false
+		_refresh_payoffs(sheet, st)
 		return
 	var names := {"mondstadt": "nation_mondstadt", "liyue": "nation_liyue",
 		"inazuma": "nation_inazuma", "sumeru": "nation_sumeru",
 		"fontaine": "nation_fontaine", "natlan": "nation_natlan",
 		"snezhnaya": "nation_snezhnaya"}
 	var disp := U(names.get(nid, "nation_none"))
-	_nation_label.text = "%s·%s %d/%d" % [disp, str(st.get("charge_name", "")),
-		int(st.get("charge", 0)), int(st.get("max", 6))]
+	_nation_label.text = UiText.tf("battle_nation_charge_line", [disp,
+		str(st.get("charge_name", "")), int(st.get("charge", 0)), int(st.get("max", 6))])
 	# 「知识池」只在须弥出现（别的国家没有这个公共池，按钮摆着只会误导）。
 	if _akasha_label != null:
 		_akasha_label.visible = nid == "sumeru"
@@ -2031,6 +2432,125 @@ func _refresh_nation(sheet: Dictionary) -> void:
 			_akasha_label.text = U("battle_akasha_pool")
 	_set_style_button(_style_a_btn, _style_skill(st, "a"))
 	_set_style_button(_style_b_btn, _style_skill(st, "b"))
+	_refresh_payoffs(sheet, st)
+
+
+## 国情值「可花档位」按钮区（消耗式国情值的唯一出口）。
+##
+## 【为什么必须复用节点】这个函数被 _refresh 牵着**每帧**跑一遍：AI 每一步、
+## 每次日志增长、每帧状态变化都会进来。在里面 new()/queue_free() 按钮的话，
+## 一是每帧生成/销毁十几个控件（帧时间抖动），二是玩家刚按下去、还没有抬手
+## 的那个按钮会被 free 掉 —— 鼠标松开时目标已经不在，点击直接丢失。
+## 所以节点在 _build 里一次建好（PAYOFF_SLOTS 个），这里只改
+## text / disabled / visible。
+func _refresh_payoffs(sheet: Dictionary, st: Dictionary) -> void:
+	if _payoff_grid == null:
+		return
+	var opts = st.get("payoffs", [])
+	if typeof(opts) != TYPE_ARRAY:
+		opts = []
+	# 不是自己回合（AI 在动 / 已经结束）时，档位键一律灰掉：
+	# 花点数是即时结算的动作，让它在对手回合生效会打乱回合制。
+	# 用 _refresh 已经算好的 sheet 判，不再额外打一次 snapshot()。
+	var allowed: bool = bool(turn_ctl.call("input_allowed", sheet))
+	var shown := 0
+	for i in range(_payoff_btns.size()):
+		var btn: Button = _payoff_btns[i]
+		var p = opts[i] if i < opts.size() else null
+		if typeof(p) != TYPE_DICTIONARY:
+			btn.visible = false
+			continue
+		var th := int(p.get("threshold", 0))
+		var nm := str(p.get("name", ""))
+		var times := int(p.get("times", 0))
+		var afford := bool(p.get("affordable", false))
+		# 文字：名字 + 花费点数；已经花过 N 次的档位在末尾补 ×N。
+		# 两个模板都放在 ui_text.json 里 —— 这里的 × 也是文案，不能写死。
+		if times > 0:
+			btn.text = UiText.tf("battle_nation_payoff_label_times", [nm, th, times])
+		else:
+			btn.text = UiText.tf("battle_nation_payoff_label", [nm, th])
+		btn.disabled = not (afford and allowed)
+		# 攒不够时整体压暗一档，让「哪一档现在能花」在一堆灰键里也一眼看得出。
+		btn.modulate = Color(1, 1, 1, 1) if afford else Color(0.62, 0.62, 0.62, 1)
+		# 悬停要用的数据挂到节点上，_on_payoff_hover 就不必每次再翻快照。
+		btn.set_meta("threshold", th)
+		btn.set_meta("payoff_name", nm)
+		btn.set_meta("payoff_desc", str(p.get("desc", "")))
+		btn.set_meta("affordable", afford)
+		btn.tooltip_text = str(p.get("desc", ""))
+		btn.visible = true
+		shown += 1
+	_payoff_grid.visible = shown > 0
+
+
+## 悬停某个档位键 → 把这一档的说明贴到提示行（和 _on_style_hover 同一套写法）。
+## 攒不够时给的是「还差点数」而不是干巴巴的禁用 —— 玩家才知道还要攒几下。
+func _on_payoff_hover(btn: Button) -> void:
+	if btn == null or not btn.has_meta("threshold"):
+		return
+	var nm := str(btn.get_meta("payoff_name", ""))
+	var desc := str(btn.get_meta("payoff_desc", ""))
+	var th := int(btn.get_meta("threshold", 0))
+	if bool(btn.get_meta("affordable", false)):
+		_hint.text = UiText.tf("battle_nation_payoff_hint", [nm, th, desc])
+		return
+	var cur := 0
+	if battle != null:
+		var pack = (battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
+		if typeof(pack) == TYPE_DICTIONARY:
+			cur = int((pack as Dictionary).get("charge", 0))
+	_hint.text = UiText.tf("battle_nation_payoff_lack", [nm, th, cur])
+
+
+## 点档位键 → 花点数（core 的 use_nation_payoff 是唯一出口），然后重画。
+##
+## 【为什么必须区分三种失败】core 的 use_nation_payoff 在「一个目标都没打到」时
+## 会全额退款（点数还原、claimed 回滚）并返回 false —— 典型例子是枫丹的
+## 「有罪判决」只有在敌方单位被打上「立案」(unit.marked > 0) 时才成立。
+## 这时候若还按「点数不够」去提示，玩家会以为是点数问题；更糟的是若顺手把
+## 界面按「已花掉」重画，玩家会看到点数没扣但按钮状态错乱。所以这里按
+## 真实原因分三路提示，且失败一律以 battle.snapshot() 为准重画（core 已经
+## 把账回滚好了，界面跟着快照走就不会说谎）。
+func _on_payoff_pressed(btn: Button) -> void:
+	if btn == null or battle == null or not btn.has_meta("threshold"):
+		return
+	var th := int(btn.get_meta("threshold", 0))
+	var nm := str(btn.get_meta("payoff_name", ""))
+	if not bool(turn_ctl.call("input_allowed", battle.snapshot())):
+		# 出手权在对面时按钮本来就 disabled，这里只是兜底（键盘/程序触发）。
+		_say(UiText.tf("battle_nation_payoff_not_turn", [nm]))
+		_refresh()
+		return
+	var before := _fx_state()
+	var ok := battle.use_nation_payoff("player", th)
+	if not ok:
+		# 失败原因只可能是「点数不够」或「没有合法目标」（core 已退款回滚）。
+		# 用当前点数判断是哪一种，别把「白打一次」说成「点数不够」。
+		# 对局已结束时只说结果面板，不在这里补话（_refresh 会处理）。
+		var cur := _nation_charge_now()
+		if cur < th:
+			_say(UiText.tf("battle_nation_payoff_lack", [nm, th, cur]))
+		elif not battle.is_over():
+			_say(UiText.tf("battle_nation_payoff_no_target", [nm]))
+		_refresh()
+		return
+	_animate(before, _fx_state())
+	var hq_pos: Vector2 = _board_view.call("hq_center", "player_support")
+	if hq_pos != Vector2.ZERO and _fx_layer != null:
+		_fx_layer.call("skill", _to_fx(hq_pos), UiTheme.ACCENT)
+	_say(UiText.tf("battle_nation_payoff_used", [nm, th]))
+	_refresh()
+
+
+## 当前国情点数（提示文案里要显示「现在只有几点」）。
+func _nation_charge_now() -> int:
+	if battle == null:
+		return 0
+	var pack = (battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
+	if typeof(pack) != TYPE_DICTIONARY:
+		return 0
+	return int((pack as Dictionary).get("charge", 0))
 
 
 func _set_style_button(btn: Button, sk: Dictionary) -> void:
@@ -2040,7 +2560,8 @@ func _set_style_button(btn: Button, sk: Dictionary) -> void:
 	btn.visible = true
 	var ready := bool(sk.get("ready", false))
 	btn.disabled = not ready and not bool(turn_ctl.call("input_allowed", battle.snapshot()))
-	btn.text = "%s %d" % [str(sk.get("name", "")), int(sk.get("cost", 0))]
+	btn.text = UiText.tf("battle_nation_style_fmt", [str(sk.get("name", "")),
+		int(sk.get("cost", 0))])
 	btn.tooltip_text = str(sk.get("desc", ""))
 	btn.modulate = Color(1, 1, 1, 1) if ready else Color(0.62, 0.62, 0.62, 1)
 
@@ -2164,23 +2685,45 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 			return
 		_deploy_pending = true
 		_drag_kind = "deploy_target"
-		var src: Unit = (battle.pending_deploy as Dictionary).get("unit")
-		var ef: Array = (battle.pending_deploy as Dictionary).get("effects", [])
-		var nm: String = str((ef[0] as Dictionary).get("name", "")) if not ef.is_empty() else ""
-		_hint.text = U("deploy_pick_target") % nm
+		var n := _deploy_target_n()
+		board_ctl.call("begin_deploy_targets", n)
 		# 【必须先把新单位排进 board_view 再取坐标】
 		# unit_center() 查的是 board_view 内部的显示顺序表，只有 refresh() 之后
 		# 才有这个单位；早一步取会拿到 Vector2.ZERO，箭头就不会 begin ——
 		# 用户报的「指向性部署看不到红色箭头，但效果能打出」正是这个。
 		_refresh()
-		var src_pos := Vector2(640.0, 400.0)
-		if src != null:
-			var p: Vector2 = _board_view.call("unit_center", src,
-				(battle.snapshot().get("lines", {}) as Dictionary))
-			if p != Vector2.ZERO:
-				src_pos = p
-		_drag_layer.call("begin", src_pos, false)
-		_drag_layer.visible = true
+		var src_pos := _deploy_arrow_src()
+		# 单目标沿用老文案（老行为一个字不改）；多目标才换成「第 i/N 个」。
+		if n > 1:
+			_target_hint = _multi_hint(_deploy_effect_name(1), 1, n)
+			# 手势说明走 tooltip / 战报，**绝不走 _say**：
+			# _say 是 2.6 秒的短反馈，会把「正在指定：X（1/3）」这条常驻提示顶掉，
+			# 而用户明确要求「每次指定应当提示本次生效的是哪个指向特效」。
+			_gesture_tip("multi_target_hover_tip")
+		else:
+			_target_hint = U("deploy_pick_target") % _deploy_effect_name(1)
+		# 【悬停即画】部署是「先松手落桌、再挑目标」，所以此刻根本没有按下状态：
+		# 箭头只能进入悬停模式，由 _process 每帧按鼠标位置重画。
+		_enter_hover_mode(src_pos)
+		_refresh()
+		return
+	# 【钳击】部署出来的单位带 pincer 词条 → core 挂起一个「待指定搭档」。
+	# 与上面同理：没有可选的搭档就立刻收摊，不能把玩家卡在等待态。
+	if battle.has_method("pincer_needs_target") and bool(battle.call("pincer_needs_target", "player")):
+		var cands: Array = battle.call("pincer_targets", "player")
+		if cands.is_empty():
+			battle.call("cancel_pincer")
+			_refresh()
+			return
+		_pincer_pending = true
+		_drag_kind = "pincer_target"
+		_refresh()
+		var p_src := _deploy_arrow_src()
+		_target_hint = U("pincer_pick_target")
+		_gesture_tip("multi_target_hover_tip")
+		_enter_hover_mode(p_src)
+		return
+	_refresh()
 
 
 ## 指令卡的战场级特效。矩形取「敌方三条阵线的包围盒」（AOE）或目标单位所在格。
@@ -2658,6 +3201,11 @@ func _process(delta: float) -> void:
 		_cast_timer -= delta
 		if _cast_timer <= 0.0 and _cast_panel != null:
 			_animate_cast_out()
+	# 【悬停指向轮询】部署 / 指令第 2 个起的目标：不按键也要画箭头。
+	# 用户原话「箭头绘画应当是在鼠标悬空的时候就开始绘画，左键点击选定，
+	# 因为部署需要松开鼠标」—— 松手之后没有任何 drag_moved 事件可听，
+	# 只能每帧按 get_global_mouse_position() 自己重画。
+	_hover_poll()
 	var st := str(turn_ctl.call("state"))
 	# --demo：玩家侧也归 AI，自动一路打下去（仅供截图/演示，不参与正常游玩）
 	if _demo and st == "player_turn" and not battle.is_over():
@@ -2683,3 +3231,359 @@ func _process(delta: float) -> void:
 	if n != _last_log_len:
 		_last_log_len = n
 		_refresh()
+
+
+# ================================================================ 多目标指向（悬停 + 点击）
+#
+# 两种手势、一个箭头：
+#   · 指令卡**第 1 个**目标：按住拖动就开始画（drag_layer.begin），松手选定
+#   · 部署 / 指令**第 2 个起**：松手之后卡已落桌，鼠标一动就画（begin_hover），
+#     左键点一下选定
+# 差别只在「谁在驱动 update_to()」：前者是 drag_moved 信号，后者是 _process 轮询。
+# 箭头层本身只有 begin / begin_hover / update_to / end 四个入口，长得一模一样。
+
+## 这次部署要指定几个目标。>0 用外部的，==0 表示自动推。
+func _deploy_target_n() -> int:
+	if deploy_target_count > 0:
+		return deploy_target_count
+	# 只有「指向某个单位」的特效才需要玩家点；damage(all_enemy) 之类不要。
+	# 复用 _deploy_effect_scopes()，两处判据不许出现第二份（会漂移）。
+	return maxi(1, _deploy_effect_scopes().size())
+
+
+## 这次指令要指定几个目标（外部传入，默认 1）。
+func _order_target_n() -> int:
+	return maxi(1, order_target_count)
+
+
+## 外部（AI / 教程 / 将来的 core）设置本局的部署目标个数。
+## 传 0 = 按 core 的 pending_deploy.effects 自动推。
+func set_deploy_target_count(n: int) -> void:
+	deploy_target_count = n
+
+
+func set_order_target_count(n: int) -> void:
+	order_target_count = maxi(1, n)
+
+
+## 箭头起点：刚部署的那个单位的中心（拿不到就退回屏幕中央）。
+## 注意必须在 _refresh() 之后取 —— unit_center() 查的是 board_view 的显示序列表。
+func _deploy_arrow_src() -> Vector2:
+	if battle == null or not battle.has_pending_deploy():
+		return Vector2(640.0, 400.0)
+	var src: Unit = (battle.pending_deploy as Dictionary).get("unit")
+	if src == null:
+		return Vector2(640.0, 400.0)
+	var p: Vector2 = _board_view.call("unit_center", src,
+		(battle.snapshot().get("lines", {}) as Dictionary))
+	return p if p != Vector2.ZERO else Vector2(640.0, 400.0)
+
+
+## 部署这一轮该点的目标（第几个 = deploy_got.size()）。
+##
+## 【为什么不能只用 core 的 pending_deploy_targets()】
+## 它只按 `effects[0]` 的 scope 算（见 battle.gd 的注释），而真实数据里有 8 张单位
+## 的两条部署特效 scope 不同（例如 a021「冰萤附身」是友军、「霜封」是敌军）。
+## 拿 effects[0] 的集合去点第 2 个目标，玩家会看到「敌军永远灰箭头」。
+## 所以每一轮按「这一轮那条特效」的 scope 重新算 —— 用的是本文件已有的
+## _scope_ok()，和 core 的 legal_targets 是同一套判据，没有新造规则。
+func _deploy_effect_scopes() -> Array:
+	var out: Array = []
+	if battle == null or not battle.has_pending_deploy():
+		return out
+	for e in ((battle.pending_deploy as Dictionary).get("effects", []) as Array):
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var sc := str((e as Dictionary).get("scope", ""))
+		if sc in ["enemy_unit", "friendly_unit", "ally_unit"]:
+			out.append(e)
+	return out
+
+
+## 当前轮次（deploy_got.size() 起）对应的那条特效；越界返回 {}。
+func _deploy_current_effect() -> Dictionary:
+	var effs := _deploy_effect_scopes()
+	var i: int = int((board_ctl.get("deploy_got") as Array).size())
+	if i < 0 or i >= effs.size():
+		return {}
+	return effs[i]
+
+
+## 部署的合法目标集合：按当前这条特效的 scope 算，再扣掉已经选过的。
+func _deploy_legal_targets() -> Array:
+	var out: Array = []
+	if battle == null or not battle.has_pending_deploy():
+		return out
+	var e := _deploy_current_effect()
+	if e.is_empty():
+		return out
+	var src: Unit = (battle.pending_deploy as Dictionary).get("unit")
+	if src == null:
+		return out
+	var scope := str(e.get("scope", ""))
+	var want_enemy := scope == "enemy_unit"
+	var got: Array = board_ctl.get("deploy_got")
+	for u in battle.units_on_board("enemy" if want_enemy else "player"):
+		if u == null or u.hp <= 0 or u.is_hq:
+			continue
+		if got.has(u):
+			continue
+		if not _scope_ok(scope, u, str(src.owner), e):
+			continue
+		out.append(u)
+	return out
+
+
+## 指令多目标还剩哪些合法目标（core 的 legal_targets 减去已选的）。
+func _multi_legal_targets() -> Array:
+	var out: Array = []
+	if _multi_card == null or battle == null:
+		return out
+	var sheet := _sheet_with_targets(battle.snapshot())
+	var all_t: Array = play_ctl.call("highlight", sheet)
+	var got: Array = play_ctl.call("targets_collected")
+	for u in all_t:
+		if not got.has(u):
+			out.append(u)
+	return out
+
+
+## 进入悬停模式：箭头立刻出现，终点由 _hover_poll() 每帧喂。
+func _enter_hover_mode(src: Vector2) -> void:
+	if _drag_layer == null:
+		return
+	_hover_src = src
+	_drag_layer.call("begin_hover", src)
+	_drag_layer.visible = true
+
+
+## 每帧按鼠标位置重画箭头（只在「等目标」的两种状态下工作）。
+func _hover_poll() -> void:
+	if _drag_layer == null or _board_view == null:
+		return
+	if not _deploy_pending and _multi_card == null and not _pincer_pending:
+		return
+	if not bool(_drag_layer.call("is_active")):
+		return
+	var gp := _mouse_global()
+	var hit: Dictionary = _board_view.call("pick_at", gp)
+	var t = hit.get("unit")
+	var target: Unit = t if t is Unit else null
+	# 钳击等搭档时，合法集合是 core 给的 pincer_targets
+	var legal: Array = []
+	if _pincer_pending:
+		legal = battle.call("pincer_targets", "player")
+	elif _deploy_pending:
+		legal = _deploy_legal_targets()
+	else:
+		legal = _multi_legal_targets()
+	_drag_layer.call("update_to", gp, target != null and legal.has(target))
+	# 悬浮伤害预览（A7）复用同一条鼠标位置，玩家能边挑边看要掉多少血。
+	_update_damage_preview(gp)
+
+
+## 手势说明：挂到提示行的 tooltip 上（鼠标停一下就能看到），不进 _hint.text。
+## 讲清「这一次该按住还是该悬停」，但不抢「正在指定：X（i/N）」这条常驻提示的位置。
+func _gesture_tip(key: String) -> void:
+	if _hint == null:
+		return
+	_hint.tooltip_text = U(key)
+
+
+## 部署多目标收摊（凑齐 / 下一轮没得选两种情况共用）。
+func _finish_deploy_multi(last_target) -> void:
+	if battle == null:
+		return
+	var before := _fx_state()
+	var collected: Array = board_ctl.get("deploy_got")
+	if collected.is_empty() and last_target is Unit:
+		collected = [last_target]
+	var ok: bool = false
+	if battle.has_method("resolve_deploy_targets"):
+		ok = bool(battle.call("resolve_deploy_targets", collected))
+	elif not collected.is_empty():
+		ok = battle.resolve_deploy_target(collected[0])
+	_deploy_pending = false
+	_drag_kind = ""
+	_target_hint = ""
+	if _hint != null:
+		_hint.tooltip_text = ""
+	board_ctl.call("clear_deploy_targets")
+	if _drag_layer != null:
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+	if not ok:
+		# core 拒了（多目标目前只认 effects[0] 的 scope，见上面的缺口说明）：
+		# 必须让它把 pending 落定，否则 core 里永远留着一份 pending_deploy，
+		# 之后任何一次拖拽都会被「还有待选目标」的判断搅乱。
+		battle.cancel_pending_deploy()
+	_animate(before, _fx_state(), last_target if last_target is Unit else null)
+	_refresh()
+	if not ok:
+		_say(U("deploy_invalid_target"))
+
+
+## 指令多目标：收下一个目标（左键点击）。
+func _collect_multi_target(target: Unit) -> void:
+	var card := _multi_card
+	if card == null or battle == null:
+		_clear_multi()
+		return
+	var sheet := _sheet_with_targets(battle.snapshot())
+	var r: Dictionary = play_ctl.call("accept_target", sheet, target)
+	var act := str(r.get("action", "none"))
+	if act == "none":
+		_say(U("deploy_invalid_target"))
+		_refresh()
+		return
+	if act == "target_collected":
+		var idx := int(r.get("index", 1))
+		var total := int(r.get("total", 1))
+		# 【别把人晾在灰箭头上】收下一个之后若场上已经没有合法目标（例如这张指令
+		# 只认总部，而总部唯一），再继续等下去箭头永远是灰的、点哪都不生效。
+		# 这时按已收到的目标收摊（core 目前只吃单目标，见 _play 的注释）。
+		if _multi_legal_targets().is_empty():
+			var got: Array = play_ctl.call("targets_collected")
+			var first: Unit = null
+			if not got.is_empty() and got[0] is Unit:
+				first = got[0]
+			_clear_multi()
+			if first != null:
+				_play(card, first)
+				play_ctl.call("notify_played")
+				hand_ctl.call("clear_selection")
+			_refresh()
+			return
+		_target_hint = _multi_hint(_order_effect_name(card, idx + 1), idx + 1, total)
+		_say_text = ""
+		_enter_hover_mode(_hover_src if _hover_src != Vector2.ZERO else _drag_layer.call("from_point"))
+		_refresh()
+		return
+	# 凑齐了：才真正出牌（core 侧同样只有单目标接口，见 _play 的注释）。
+	var targets: Array = r.get("targets", [])
+	var first: Unit = target
+	if not targets.is_empty() and targets[0] is Unit:
+		first = targets[0]
+	_clear_multi()
+	_play(card, first)
+	play_ctl.call("notify_played")
+	hand_ctl.call("clear_selection")
+	_refresh()
+
+
+## 收尾：清掉「指令多目标」的全部中间态（不动 core，因为还没出牌）。
+func _clear_multi() -> void:
+	_multi_card = null
+	_target_hint = ""
+	if _hint != null:
+		_hint.tooltip_text = ""
+	if _drag_kind == "order_target":
+		_drag_kind = ""
+		_drag_card = null
+	if _drag_layer != null:
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+	play_ctl.call("cancel")
+
+
+## 放弃当前的目标指定（玩家去拖别的牌 / 拖场上单位、或点空白）。
+##
+## 【为什么要放弃而不是「一律不接」】等待目标期间如果把手势全部吞掉，玩家就
+## 被锁在「只能点目标」这一种操作里：想反悔、想先做别的，都没有出口
+## （tools/drag_check.gd 的 [7] 就是这么红的：上一步的指向性部署还没选完，
+## 后面每一次拖动都被挡）。这里改成「另起一个手势 = 放弃这次指定」，
+## 与拖回手牌取消的口径一致，并且会明确告诉玩家。
+func _abort_targeting(notice_key: String = "") -> void:
+	var had: bool = _deploy_pending or _multi_card != null or _pincer_pending
+	_deploy_pending = false
+	if _pincer_pending:
+		_pincer_pending = false
+		if battle != null and battle.has_method("cancel_pincer"):
+			battle.call("cancel_pincer")
+	if _multi_card != null or _drag_kind == "order_target":
+		_clear_multi()
+	else:
+		board_ctl.call("clear_deploy_targets")
+		if battle != null and battle.has_pending_deploy():
+			battle.cancel_pending_deploy()
+	_multi_card = null
+	_target_hint = ""
+	if _hint != null:
+		_hint.tooltip_text = ""
+	if _drag_layer != null:
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+	if _drag_kind == "deploy_target":
+		_drag_kind = ""
+	if had and notice_key != "":
+		_say(U(notice_key))
+
+
+## 【钳击】玩家点了一个候选搭档。
+## 合法就建链并收摊；不合法（点错了不是候选的单位）就只提示一句、
+## 保持等待态 —— 点错不应该把整个钳击机会没掉。
+func _resolve_pincer_pick(u: Unit) -> void:
+	if battle == null or u == null:
+		return
+	var cands: Array = battle.call("pincer_targets", "player")
+	if not cands.has(u):
+		_say(U("pincer_invalid_target"))
+		_refresh()
+		return
+	var pu = battle.call("pincer_pending_unit", "player")
+	var ok: bool = false
+	if pu != null and battle.has_method("set_pincer_partner_unit"):
+		ok = bool(battle.call("set_pincer_partner_unit", pu, u))
+	if not ok:
+		_say(U("pincer_invalid_target"))
+		_refresh()
+		return
+	_pincer_pending = false
+	_drag_kind = ""
+	_target_hint = ""
+	if _hint != null:
+		_hint.tooltip_text = ""
+	if _drag_layer != null:
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+	_say(U("pincer_linked"))
+	_refresh()
+
+
+## 「正在指定：<特效名>（第 i/N 个目标）」—— 每次都告诉玩家本轮生效的是哪条特效。
+func _multi_hint(effect_name: String, index: int, total: int) -> String:
+	return UiText.tf("multi_target_pick", [effect_name, index, total])
+
+
+## 部署 pending 里第 i 条（1 起）需要指向的特效名；越界退回第一条/空串。
+func _deploy_effect_name(i: int) -> String:
+	if battle == null or not battle.has_pending_deploy():
+		return ""
+	var effs: Array = (battle.pending_deploy as Dictionary).get("effects", [])
+	var names: Array = []
+	for e in effs:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		if str((e as Dictionary).get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]:
+			names.append(str((e as Dictionary).get("name", "")))
+	if names.is_empty():
+		return ""
+	var k: int = clampi(i - 1, 0, names.size() - 1)
+	return str(names[k])
+
+
+## 指令卡第 i 条（1 起）特效名（用卡自己的 abilities 顺序，和 core 一致）。
+func _order_effect_name(card: Card, i: int) -> String:
+	if card == null or battle == null:
+		return ""
+	var names: Array = []
+	for aid in card.abilities:
+		var e: Dictionary = battle.effect_engine.get_effect(str(aid))
+		if e.is_empty():
+			continue
+		if str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]:
+			names.append(str(e.get("name", "")))
+	if names.is_empty():
+		names = [card.display_name]
+	var k: int = clampi(i - 1, 0, names.size() - 1)
+	return str(names[k])
