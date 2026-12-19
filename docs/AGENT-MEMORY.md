@@ -311,3 +311,20 @@
 - **视觉复核（vision-final）**：battle / main menu / mechanic_lab / deckbuilder 四张截图 vision 判定「无重叠/错位/裁切/乱码」；
   小瑕疵：手牌扇形略叠（设计如此）、顶栏字偏小；`tools/deck_builder.gd:165/342` 有既有 add_child ERROR 噪声。
 - **汇总报告**：`docs/第二十一轮-收尾与验收报告.md`。
+
+### 第二十二轮（2026-12-19）：平衡调优 + 研发牌 49 张 GLM 插画落地
+
+- **平衡调优（balance-tuner 子智能体，详见 `docs/第二十二轮-平衡调优报告.md`）**：改 6 个 data 文件、未动 src/tests/tools、未动先手规则。
+  `cards.json` 59 张单位攻防上调 + 19 张自伤代价 desc；`effects.json` 24 条；`hqs.json` 2 条 desc；
+  `nations.json` 6 国 payoffs（11 档）；`deck_05` 4 换 4（反制 5→1，AI 画像 reactive→combo）、`deck_07` 3 换 3。
+  结果（200 局）：真实对阵 seed42 23.0%→**52.5%**、seed1042 24.0%→**54.5%**；7 套主国牌组 42.0%~56.5%；
+  默认镜像 48.5%/50.0%；七国矩阵 47%~65%。门禁：validate 0/0、nation 110/0、order_audit 3250/0、keyword 26/0、
+  lore P0:0 P1:0 P2:21（15→21 是提示项）、run_tests 43 ALL GREEN + preflight 31 PASS。
+  遗留：先手侧胜率 63.5~70%（非硬指标，未动先手规则）；须弥/枫丹贴下沿（42.5/42.0%）；deck_05 反制主题缩到 1 张。
+- **研发牌 49 张 GLM 插画**：用户给智谱 key（`cogview-3-flash` 免费且有图，`cogview-4`/`glm-image` 报 1113 余额不足）。
+  API：`POST https://open.bigmodel.cn/api/paas/v4/images/generations`，body `{"model":"cogview-3-flash","prompt":"...","size":"1024x1024"}`。
+  返回图 1024×1024，**右下角有「AI生成」水印**（x≈868..984, y≈968..994）→ 统一裁掉底部 64px 得 1024×960 存 `assets/cards/<id>.png`；
+  再用 `gen_card_art.compose(card, art)` 合成 `assets/cards_full/<id>.webp`（42 张 order 走 948×948 窗口、7 张 3b unit 走 948×850 窗口，无水印）；
+  7 张 3b 单位 mini 图用 `gen_mini_art.compose(card)` 且把 `_PORTRAIT[name]` 预置为本地 art（避免 portrait_of 命中 wiki 缓存）；
+  完成后 `--import`。vision 抽检 7×7 拼图：全部有图、无水印、无裁头、色调与元素呼应。提示词见 `docs/第二十二轮-研发牌插画提示词.md`。
+- 49 张 id：`res_/res2_/res3_<nation>`、`res_<nation>_1/_2/_3a/_3b`（nation=mondstadt/liyue/inazuma/sumeru/fontaine/natlan/snezhnaya）。

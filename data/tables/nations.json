@@ -31,19 +31,12 @@
 				{
 					"threshold": 3,
 					"name": "疾风",
-					"desc": "抽 1 张牌，并让一个友军单位重置行动（本回合可以再动一次）。",
+					"desc": "抽 1 张牌。",
 					"effect": {
 						"kind": "draw",
 						"value": 1,
 						"scope": "self"
-					},
-					"also": [
-						{
-							"kind": "reset_action",
-							"scope": "friendly_unit",
-							"value": 1
-						}
-					]
+					}
 				},
 				{
 					"threshold": 6,
@@ -89,22 +82,36 @@
 				{
 					"threshold": 3,
 					"name": "重嶂",
-					"desc": "给一个友军 1 层重嶂（受伤 -1）。",
+					"desc": "给一个友军 1 层重嶂（受伤 -1），并为其添加 2 点护盾。",
 					"effect": {
 						"kind": "bulwark",
 						"scope": "friendly_unit",
 						"value": 1
-					}
+					},
+					"also": [
+						{
+							"kind": "shield",
+							"scope": "friendly_unit",
+							"value": 2
+						}
+					]
 				},
 				{
 					"threshold": 6,
 					"name": "千岩不移",
-					"desc": "全体友军获得 1 层重嶂（受伤 -1）。",
+					"desc": "全体友军获得 1 层重嶂（受伤 -1），并获得 2 点护盾。",
 					"effect": {
 						"kind": "bulwark",
 						"value": 1,
 						"scope": "all_friendly"
-					}
+					},
+					"also": [
+						{
+							"kind": "shield",
+							"scope": "all_friendly",
+							"value": 2
+						}
+					]
 				}
 			],
 			"style_a": "nat_liyue_a",
@@ -131,20 +138,20 @@
 				{
 					"threshold": 3,
 					"name": "雷罚·壹",
-					"desc": "对一个敌方单位造成 1 点伤害。",
+					"desc": "对一个敌方单位造成 2 点伤害。",
 					"effect": {
 						"kind": "damage",
-						"value": 1,
+						"value": 2,
 						"scope": "enemy_unit"
 					}
 				},
 				{
 					"threshold": 6,
 					"name": "雷罚·贰",
-					"desc": "对全体敌方单位造成 1 点伤害。",
+					"desc": "对全体敌方单位造成 2 点伤害。",
 					"effect": {
 						"kind": "damage",
-						"value": 1,
+						"value": 2,
 						"scope": "all_enemy"
 					}
 				}
@@ -235,37 +242,37 @@
 				{
 					"threshold": 3,
 					"name": "休庭",
-					"desc": "恢复全体友军 3 点生命。",
+					"desc": "恢复全体友军 4 点生命。",
 					"effect": {
 						"kind": "heal",
-						"value": 3,
+						"value": 4,
 						"scope": "all_friendly"
 					}
 				},
 				{
 					"threshold": 4,
 					"name": "有罪判决",
-					"desc": "对一个已立案的敌方单位造成 4 点伤害（无视护盾）。",
+					"desc": "对一个已立案的敌方单位造成 6 点伤害（无视护盾）。",
 					"effect": {
 						"kind": "verdict",
-						"value": 4,
+						"value": 6,
 						"scope": "enemy_unit"
 					}
 				},
 				{
 					"threshold": 6,
 					"name": "终审",
-					"desc": "对全体敌方单位造成 1 点伤害，恢复全体友军 2 点生命。",
+					"desc": "对全体敌方单位造成 2 点伤害，恢复全体友军 3 点生命。",
 					"effect": {
 						"kind": "damage",
 						"scope": "all_enemy",
-						"value": 1
+						"value": 2
 					},
 					"also": [
 						{
 							"kind": "heal",
 							"scope": "all_friendly",
-							"value": 2
+							"value": 3
 						}
 					]
 				}
@@ -298,22 +305,30 @@
 				{
 					"threshold": 3,
 					"name": "夜魂承接",
-					"desc": "一个友军单位获得 1 层夜魂（攻击 +1）。",
+					"desc": "一个友军单位获得 2 层夜魂（攻击 +2）。",
 					"effect": {
 						"kind": "nightsoul",
 						"scope": "friendly_unit",
-						"value": 1
+						"value": 2
 					}
 				},
 				{
 					"threshold": 6,
 					"name": "还魂诗",
-					"desc": "将一个阵亡友军以 1 点生命复活到支援阵线（按部署结算）。",
+					"desc": "将一个阵亡友军以 1 点生命复活到支援阵线（按部署结算），并使我方全体单位攻击力 +1。",
 					"effect": {
 						"kind": "resurrect",
 						"scope": "self",
 						"value": 1
-					}
+					},
+					"also": [
+						{
+							"kind": "stat_mod",
+							"stat": "attack",
+							"value": 1,
+							"scope": "all_friendly"
+						}
+					]
 				}
 			],
 			"style_a": "nat_natlan_a",
@@ -348,22 +363,22 @@
 				{
 					"threshold": 3,
 					"name": "军令",
-					"desc": "一个友军单位攻击力 +1。",
+					"desc": "一个友军单位攻击力 +3。",
 					"effect": {
 						"kind": "stat_mod",
 						"scope": "friendly_unit",
-						"value": 1,
+						"value": 3,
 						"stat": "attack"
 					}
 				},
 				{
 					"threshold": 6,
 					"name": "全面动员",
-					"desc": "全体友军攻击力 +1。",
+					"desc": "全体友军攻击力 +3。",
 					"effect": {
 						"kind": "stat_mod",
 						"scope": "all_friendly",
-						"value": 1,
+						"value": 3,
 						"stat": "attack"
 					}
 				}
