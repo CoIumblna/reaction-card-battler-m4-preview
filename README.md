@@ -310,5 +310,5 @@ godot --headless --path . --export-release "Web" build/web/index.html
 
 - **I2 itch.io 上传**：文案 + 截图 + GIF 已备（`store/`），要你的 itch.io 账号上传（步骤见 `store/itch-store-page.md` §4）。
 - **G11 多语言**（可选）：未做。
-- **v1.0 tag**：未打（GitHub API 不可达，CI 结果没确认）。
-- 已做的 J2/J3/J5：`docs/adr/006-kredit-curve.md`、`docs/blog/01-rule-engine.md` `02-data-driven.md` `03-balance-sim.md`、`docs/简历条目.md`。
+- ✅ **v1.0 tag** 已打并 push（指向 `0d591bc`）；CI 结果仍无法确认（GitHub API 不可达）。
+- 已做：**G10 新手引导**（3 步弹窗，`settings.cfg` 的 `tutorial_done`）、**Web 导出**、**60 秒演示 GIF**（`store/demo_60s.gif`）、**itch 商店页文案**（`store/itch-store-page.md`）、J2/J3/J5：`docs/adr/006-kredit-curve.md`、`docs/blog/01-rule-engine.md` `02-data-driven.md` `03-balance-sim.md`、`docs/简历条目.md`。
