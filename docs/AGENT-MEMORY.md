@@ -378,8 +378,20 @@
   枫丹=歌剧院大理石柱廊穹顶/蒸汽齿轮与发条机械/喷泉高架水渠/礼帽燕尾服/天平审判庭；
   纳塔=羽蛇图腾柱/彩绘面具/羽毛头饰兽骨项链/火山熔岩/祭坛战鼓/部落战士彩绘/龙形图腾；
   至冬=洋葱顶教堂与冰宫/冬宫金顶/雪原针叶林/毛皮军大衣哥萨克帽/蒸汽机车与工厂烟囱/冰晶纹章。
-- 生成用脚本 `%TEMP%\gen_res_art_v4b.py`（读文档前缀+每行 prompt；跳过已有；429 等 45s、其它错误等 10~15s；每张之间睡 12s）→ 存 `%TEMP%es_art_raw_v4\<id>.png`。
+- 生成用脚本 `%TEMP%\gen_res_art_v4b.py`（读文档前缀+每行 prompt；跳过已有；429 等 45s、其它错误等 10~15s；每张之间睡 12s）→ 存 `%TEMP%
+es_art_raw_v4\<id>.png`。
   **坑**：智谱 cogview-3-flash 会 429（code 1302 速率限制）→ 需放慢+退避；**内容审核 400 code 1301**（contentFilter）会因「伊斯兰/缠头巾」等词拦下 → 重写锚点即可。
 - compose 仍用 `%TEMP%\compose_res_v4.py`（裁底部 64 → assets/cards → cards_full + 7 mini）→ `--import` → validate 0/0 → run_tests 43 ALL GREEN → commit/push。
 - 预览：`logs/研发牌49张_国家锚点版_预览.jpg` 及 `logs/研发牌49张_国家锚点版.png`。
-- vision 逐行（`%TEMP%ow_<nation>.png`）：蒙德/璃月/稻妻最强；须弥(树/雨林/长袍)、纳塔(玛雅部落)、至冬(雪原厚甲机械)可；**枫丹最弱**（偏通用欧洲近代风，可后续补塞纳河拱桥/奥斯曼屋顶/气球飞艇等）。
+- vision 逐行（`%TEMP%
+ow_<nation>.png`）：蒙德/璃月/稻妻最强；须弥(树/雨林/长袍)、纳塔(玛雅部落)、至冬(雪原厚甲机械)可；**枫丹最弱**（偏通用欧洲近代风，可后续补塞纳河拱桥/奥斯曼屋顶/气球飞艇等）。
+
+### 第二十三轮补记（2026-12-20）：补齐 53 张占位卡面插画
+- 用户 m51054：「把其他的没有图片的卡也补上」。
+- 现状盘点：`assets/cards_full` 有 842 个 webp 但 53 张仍是占位（art=None 的深色首字块）：`o062 o067 o071 o072 o075`、`ct_dispute ct_perjury ct_recess ct_primordial ct_verdict`（5 反制）、`f_tenryou f_kanjou f_yashiro f_sakoku`（稻妻奉行/锁国令）、`o_snez_equip o_snez_intel`、`nx01–nx35`、`hq_nat_sumeru hq_nat_fontaine`。
+  检测法：`gen_card_art.portrait_of(name,cid)` 无 wiki 缓存也无 `assets/cards/<id>.png` → 占位；也可用 art 窗均值 <45 粗筛。
+- 新增 `docs/第二十三轮-补图提示词.md`（53 行表：id/卡名/国家/画面提示词，每条 = 场景 + 复用第二十二轮的「国家视觉锚点」；o067 中立无锚点）。
+- 生成：`%TEMP%\gen_res_art_v5.py`（读 `%TEMP%es_art_prompts_v5.json`，前缀同第二十二轮，cogview-3-flash，1024×1024，12s 间隔，429 等 45s；raw 存 `%TEMP%es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → compose → cards_full）。HQ 用 `dict(h, type='hq')` 走 mold_hq。
+- 坑：nx27 首次 400 code 1301 contentFilter → 原状重跑通过（内容审核偶发）。
+- 结果：53/53 出图；`assets/cards` 471→524，`cards_full` 842 真实图；`--import`、validate 0/0、run_tests 43 ALL GREEN；预览 `logs/补图53张_总览.png`。
+- 只补卡面插画，未动 `assets/mini`（374 张已覆盖全部单位）。
