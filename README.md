@@ -243,7 +243,60 @@ reaction-card-battler/
 | M1 | **无战线**：跑通「出牌 → 伤害 → 元素反应」+ 两套测试 | ✅ 完成（155 项） |
 | M2 | **加部署 + 战线（支援/前线）+ 移动 + 行动花费 + 敌方 AI + 状态效果**，变成 KARDS-lite | ✅ 完成（320 项） |
 | M3 | **关键词（闪击/Guard）+ 兵科 + 卡组构筑 + 通用 stat + 卡池 + 元素 v3 + 元素盾 + 平衡** | 🚧 进行中（560 项，剩 魔物元素盾 / M3.8a AI 打指令卡 / M3.8 平衡 / M3.9 收尾） |
-| M4 | 可玩 UI + 存档迁移 | 前置已交付（中文字体 / 卡面组件 / 单位卡工具），未开工 |
-| M5 | 发布 itch.io + 3 篇博客 | 未开始 |
+| M4 | 可玩 UI + 存档迁移 | ✅ 完成（AI 在副本里补完；说明见 README-M4-PREVIEW.md） |
+| M5 | 发布 itch.io + 3 篇博客 | 🚧 进行中（Windows 导出/性能数据/CI 导出已做；Web 导出缺模板） |
 
 详细周计划见 [项目计划_知识储备与行动大纲.md](项目计划_知识储备与行动大纲.md)。
+
+---
+
+## M5 发布（进行中 · 2026-12-20 起）
+
+> 按 `BACKLOG.md` 的 I 系列：I1 导出 Web/Windows、I2 itch.io 商店页、I3 60 秒演示 GIF/视频、I4 性能数据、I5 CI 导出检查、I6 版本 tag。
+> 进度账本：`docs/第二十四轮-M5发布.md`。
+
+### 已做：Windows 导出（I1）
+
+```bash
+# 第一次先导入
+godot --headless --path . --import
+# 导出 Windows x86_64（预设名 = export_presets.cfg 里的 "Windows Desktop"）
+godot --headless --path . --export-release "Windows Desktop" build/windows/ReactionCardBattler.exe
+```
+
+产物在 `build/windows/`（`build/` 在 .gitignore，不入库）：
+
+| 文件 | 大小 |
+|---|---|
+| `ReactionCardBattler.exe` | 109,268,480 B（≈104 MB） |
+| `ReactionCardBattler.pck` | 339,320,984 B（≈324 MB） |
+
+把这两个文件放在同一目录，双击 exe 就能玩（**不需要装 Godot**）。
+导出预设要点：`include_filter="*.json"`（`DataLoader` 用 `FileAccess` 读 `data/tables/*.json`，不在 all_resources 里，漏了就缺数据；
+`exclude_filter` 排掉 tools/tests/docs/logs/android/godot 等）；`application/modify_resources=false`（不依赖 rcedit）。
+
+**Web 导出**：`export_presets.cfg` 里已写好 `Web` 预设（`build/web/index.html`），但本机 `export_templates/4.7.2.stable/`
+里没有 `web_debug.zip / web_release.zip` → 还导不了，需要先补 web 模板。
+
+### 性能数据（I4，`tools/perf_check.gd`，headless，2026-12-20）
+
+```
+[段A] 玩家回合空转 200 帧（热身 6）   平均帧时间 7.037 ms → 约 142.1 FPS；最慢 39.924 ms / 最快 2.161 ms
+     _refresh() 24 次 / 200 帧 = 0.12 次/帧（只在战报变长时刷新，不是每帧）
+[段B] AI 行动 21 步                     每步 22268.0 us（其中 _refresh 17772.0 us）；_refresh 1.19 次/步
+     snapshot() 69 次 = 3.29 次/步（_fx_state 42 次，最大头）；159.0 us/次、49 个 Dictionary/Array；折合 11.0 ms ≈ 段B 的 2.3%
+导出窗口版进程内存（主菜单停留）：WorkingSet 222.1 MB / Private 219.9 MB
+```
+
+跑法：`godot --headless --path . -s res://tools/perf_check.gd`（末行 `PERF …`；`CHECKS=6 FAILS=0 EXPECTED=6 PASS`）。
+
+### CI 导出检查（I5）
+
+`.github/workflows/ci.yml` 新增 `export-windows` job：installs Godot 4.7.2 + export templates →
+`--import` → `--export-release "Windows Desktop" build/windows/ReactionCardBattler.exe` → 断言 exe 与 pck 存在且非空。
+
+### 仍待办（M5 剩余）
+
+- **Web 导出**：补 `web_debug.zip / web_release.zip` 导出模板后再导。
+- **I2 itch.io 商店页**：需要账号上传；文案+截图可先准备（`logs/vis_final_battle.png` / `vis_final_menu.png` / `vis_final_lab.png` / `vis_final_deckbuilder.png`）。
+- **I3 60 秒演示 GIF**、**G10 新手引导**、**G11 多语言**、**J2/J3 技术博客**、**v1.0 tag**。

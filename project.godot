@@ -13,6 +13,7 @@ config_version=5
 config/name="reaction-card-battler"
 config/description="元素反应回合制卡牌战斗（练工程，不是练美术）"
 run/main_scene="res://scenes/main_menu.tscn"
+config/version="1.0"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

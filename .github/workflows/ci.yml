@@ -66,3 +66,31 @@ jobs:
           set -euo pipefail
           godot --headless --path . --script res://tools/validate_data.gd | tee /tmp/validate.log
           grep -q "PASS" /tmp/validate.log
+
+  export-windows:
+    # M5 I5：push/PR 时验证 Windows 导出真的能出（不只是「我们觉得能导」）。
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Godot + 导出模板
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      - name: 导入项目
+        run: godot --headless --path . --import
+
+      - name: 导出 Windows（x86_64）
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/ReactionCardBattler.exe || {
+            echo "::error::Windows 导出失败"; exit 1; }
+          ls -l build/windows
+          test -s build/windows/ReactionCardBattler.exe
+          test -s build/windows/ReactionCardBattler.pck
