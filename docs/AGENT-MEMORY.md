@@ -391,7 +391,21 @@ ow_<nation>.png`）：蒙德/璃月/稻妻最强；须弥(树/雨林/长袍)、�
 - 现状盘点：`assets/cards_full` 有 842 个 webp 但 53 张仍是占位（art=None 的深色首字块）：`o062 o067 o071 o072 o075`、`ct_dispute ct_perjury ct_recess ct_primordial ct_verdict`（5 反制）、`f_tenryou f_kanjou f_yashiro f_sakoku`（稻妻奉行/锁国令）、`o_snez_equip o_snez_intel`、`nx01–nx35`、`hq_nat_sumeru hq_nat_fontaine`。
   检测法：`gen_card_art.portrait_of(name,cid)` 无 wiki 缓存也无 `assets/cards/<id>.png` → 占位；也可用 art 窗均值 <45 粗筛。
 - 新增 `docs/第二十三轮-补图提示词.md`（53 行表：id/卡名/国家/画面提示词，每条 = 场景 + 复用第二十二轮的「国家视觉锚点」；o067 中立无锚点）。
-- 生成：`%TEMP%\gen_res_art_v5.py`（读 `%TEMP%es_art_prompts_v5.json`，前缀同第二十二轮，cogview-3-flash，1024×1024，12s 间隔，429 等 45s；raw 存 `%TEMP%es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → compose → cards_full）。HQ 用 `dict(h, type='hq')` 走 mold_hq。
+- 生成：`%TEMP%\gen_res_art_v5.py`（读 `%TEMP%
+es_art_prompts_v5.json`，前缀同第二十二轮，cogview-3-flash，1024×1024，12s 间隔，429 等 45s；raw 存 `%TEMP%
+es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → compose → cards_full）。HQ 用 `dict(h, type='hq')` 走 mold_hq。
 - 坑：nx27 首次 400 code 1301 contentFilter → 原状重跑通过（内容审核偶发）。
 - 结果：53/53 出图；`assets/cards` 471→524，`cards_full` 842 真实图；`--import`、validate 0/0、run_tests 43 ALL GREEN；预览 `logs/补图53张_总览.png`。
 - 只补卡面插画，未动 `assets/mini`（374 张已覆盖全部单位）。
+
+### 第二十四轮 M5 发布开工（2026-12-20）
+- 用户 m51448：「那先等等吧，你看看能不能进行M5工作」（nano-banana 插画线暂停）。
+- M5 = BACKLOG I 系列（I1 导出 Web/Windows、I2 itch.io 商店页、I3 60s 演示 GIF、I4 性能数据、I5 CI 导出检查、I6 版本 tag）+ G10 新手引导 / G11 多语言 / J 文档。账本：`docs/第二十四轮-M5发布.md`。
+- 已做：`export_presets.cfg` 新增 `Windows Desktop`(preset.1) 与 `Web`(preset.2) 预设（`include_filter="*.json"` 必须；exclude tools/tests/docs/logs/android 等；Windows 用 `application/modify_resources=false`、`embed_pck=false`）；
+  实导成功：`godot --headless --path . --export-release "Windows Desktop" build/windows/ReactionCardBattler.exe` → exe 104MB + pck 324MB（build/ 已 gitignore）；
+  headless 冒烟 exit 0；窗口版内存 WS 222.1MB / Private 219.9MB。
+- 性能：`tools/perf_check.gd` → 空转 7.037ms/帧≈142FPS、refresh 0.12/帧；AI 每步 22268µs（_refresh 17772µs）、snapshot 159µs/49 对象、3.29 次/步。已写进 README。
+- `ci.yml` 加 `export-windows` job（setup-godot include-templates: true → import → export-release → 断言 exe/pck）。
+- `project.godot` + `config/version="1.0"`；README 路线图 M4→完成 / M5→进行中 + 「M5 发布」小节。
+- **未完成**：Web 导出缺 `web_debug.zip/web_release.zip` 模板（export_templates/4.7.2.stable 只有 android+windows；当时 github 不通没法下）；itch.io 上传要账号；GIF/引导/多语言/博客未做；tag v1.0 未打。
+- 环境附记：ikuuu VPN 在 `E:\程序\梯子\ikuuu_vpn\iKuuuVPN.exe`（打开后 CUA 可读 Flutter 窗口；连接按钮用相对坐标 [544,500] 点）。连上后 Google 系可访问（generativelanguage/aistudio/gemini.google.com），但 github API 仍 000；`~/.gemini/.env` 的 GEMINI_API_KEY 是 DeepSeek key（无效）。
