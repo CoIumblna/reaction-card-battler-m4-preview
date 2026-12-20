@@ -44,6 +44,8 @@ const MAX_HEIGHT := 2400
 var volume: float = 0.0
 var fx_enabled: bool = true
 var language: String = DEFAULT_LANGUAGE
+## G10 新手引导：看过一次就不再弹（user://settings.cfg 的 tutorial_done）。
+var tutorial_done: bool = false
 
 ## ---------------------------------------------------------------- 音频
 ## 音效/音乐音量，线性 0.0~1.0（UI 上是 0~100 的滑条）。
@@ -79,6 +81,7 @@ func load() -> void:
 	window_height = BASE_HEIGHT
 	fullscreen = false
 	borderless = false
+	tutorial_done = false
 	var cfg := ConfigFile.new()
 	if cfg.load(CFG) != OK:
 		return
@@ -99,6 +102,7 @@ func load() -> void:
 		int(cfg.get_value(SECTION, "window_height", BASE_HEIGHT)))
 	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", false))
 	borderless = bool(cfg.get_value(SECTION, "borderless", false))
+	tutorial_done = bool(cfg.get_value(SECTION, "tutorial_done", false))
 
 
 func save() -> bool:
@@ -113,6 +117,7 @@ func save() -> bool:
 	cfg.set_value(SECTION, "window_height", window_height)
 	cfg.set_value(SECTION, "fullscreen", fullscreen)
 	cfg.set_value(SECTION, "borderless", borderless)
+	cfg.set_value(SECTION, "tutorial_done", tutorial_done)
 	return cfg.save(CFG) == OK
 
 
@@ -266,3 +271,8 @@ func scale_index() -> int:
 		if absf(float(RESOLUTION_SCALES[i]) - resolution_scale) < 0.0001:
 			return i
 	return -1
+
+
+## G10 新手引导：标记已经看过（下次开局不再弹）。
+func set_tutorial_done(on: bool) -> void:
+	tutorial_done = on

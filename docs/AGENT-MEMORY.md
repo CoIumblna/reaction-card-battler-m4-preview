@@ -409,3 +409,9 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - `project.godot` + `config/version="1.0"`；README 路线图 M4→完成 / M5→进行中 + 「M5 发布」小节。
 - **未完成**：Web 导出缺 `web_debug.zip/web_release.zip` 模板（export_templates/4.7.2.stable 只有 android+windows；当时 github 不通没法下）；itch.io 上传要账号；GIF/引导/多语言/博客未做；tag v1.0 未打。
 - 环境附记：ikuuu VPN 在 `E:\程序\梯子\ikuuu_vpn\iKuuuVPN.exe`（打开后 CUA 可读 Flutter 窗口；连接按钮用相对坐标 [544,500] 点）。连上后 Google 系可访问（generativelanguage/aistudio/gemini.google.com），但 github API 仍 000；`~/.gemini/.env` 的 GEMINI_API_KEY 是 DeepSeek key（无效）。
+
+### M5 续（2026-12-20 23:20 ~ 21 00:05）
+- **Web 导出打通**：用 HTTP Range 从 `https://godot-releases.nbg1.your-objectstorage.com/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz` 只取 4 个 web zip（zip 中央目录在尾部 → EOCD `HHHHIIH` → 按条目 range 取 + zlib raw inflate）→ `export_templates/4.7.2.stable/web_*.zip`；导 `--export-release "Web" build/web/index.html` 成功（index.wasm 39.5MB、index.pck 339.3MB）。实测：python http.server → Edge headless(new) via CDP(Python websocket-client, suppress_origin=True) → 控制台 Godot 4.7.2 日志、canvas 1254×707、主菜单正常（vision）。
+- `ci.yml` 加 `export-web` job；`store/`：itch 商店页文案 `itch-store-page.md` + 5 张截图 + `demo_60s.gif`（`tools/gen_demo_gif.py`，6 帧带字幕 960×600）；`docs/adr/006-kredit-curve.md`；`docs/blog/01~03`；`docs/简历条目.md`。
+- **G10 新手引导**：battle_screen `_maybe_show_tutorial()`（非 headless 且非 --demo 才弹）3 步弹窗 → settings `tutorial_done`（settings.cfg）→ ui_text 新增 tutorial_* 8 key（schema 12）。`tools/tutorial_shot.gd` 窗口版验证 3/3；`run_tests.bat` 仍 ALL GREEN 43 文件。
+- 仍未做：G11 多语言（可选）、itch.io 上传（要账号）、v1.0 tag 未打（GitHub API 仍不通）。

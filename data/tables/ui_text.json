@@ -1,6 +1,6 @@
 {
   "_note": "界面文案表。src/ui/*.gd 里不许出现中文字面量（tools/ui_check.ps1 [3] 会扫），所有要显示的中文都从这里读。加文案 = 改本文件，不用改代码。",
-  "schema_version": 11,
+  "schema_version": 12,
   "texts": {
     "battle_ai_thinking": "对手行动中……",
     "battle_back": "返回主菜单",
@@ -293,7 +293,15 @@
     "choice_failed": "这个选项现在用不了",
     "pincer_pick_target": "选择一个友军，与它共享钳击效果",
     "pincer_invalid_target": "只能选钳击允许的友军",
-    "pincer_linked": "钳击已建立"
+    "pincer_linked": "钳击已建立",
+    "tutorial_title": "新手引导",
+    "tutorial_step1": "① 出牌：点一张手牌，再点目标（或直接拖上去）。每回合指挥点上限 +1，最多 12 点，回合开始回满。",
+    "tutorial_step2": "② 部署与推进：单位先落在支援线，推进到前线后才能攻击敌方总部。点自己的单位可以移动 / 攻击。",
+    "tutorial_step3": "③ 元素反应与国情：元素附着会触发反应（蒸发、超载……）；攒国情点可发动国家大招。准备好了就点「结束回合」。",
+    "tutorial_next": "下一步",
+    "tutorial_start": "开始战斗",
+    "tutorial_skip": "跳过引导",
+    "tutorial_progress": "%d / %d"
   },
   "buff_remain_fmt": "（剩 %d 回合）"
 }

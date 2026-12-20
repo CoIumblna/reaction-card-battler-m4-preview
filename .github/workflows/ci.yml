@@ -94,3 +94,33 @@ jobs:
           ls -l build/windows
           test -s build/windows/ReactionCardBattler.exe
           test -s build/windows/ReactionCardBattler.pck
+
+  export-web:
+    # M5 I1：Web 导出（单线程模板，variant/thread_support=false）。
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Godot + 导出模板
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      - name: 导入项目
+        run: godot --headless --path . --import
+
+      - name: 导出 Web
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html || {
+            echo "::error::Web 导出失败"; exit 1; }
+          ls -l build/web
+          test -s build/web/index.html
+          test -s build/web/index.js
+          test -s build/web/index.wasm
+          test -s build/web/index.pck

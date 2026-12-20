@@ -158,6 +158,12 @@ var _choice_layer: Control
 var _result_layer: Control
 var _result_label: Label
 var _result_box: Control
+
+## G10 新手引导（3 步弹窗）：只在「窗口版 + 设置里 tutorial_done=false」时出现。
+var _tutorial_layer: Control
+var _tutorial_step: int = 0
+var _tutorial_text: Label
+var _tutorial_num: Label
 var _detail: Control
 var _fx_layer: Control       # 演出层（动画都在这层播，不吃鼠标）
 var _reaction_names: Dictionary = {}   # 反应名（从 data/tables/reactions.json 读，界面不写死）
@@ -185,9 +191,126 @@ func _ready() -> void:
 	_build()
 	_new_battle(int(GameState.seed_value))
 	_refresh()
+	_maybe_show_tutorial()
 
 
 # ================================================================ 开局
+
+# ================================================================ G10 新手引导
+
+const TUTORIAL_STEPS: Array[String] = ["tutorial_step1", "tutorial_step2", "tutorial_step3"]
+
+
+## 首次开局弹 3 步提示。headless（测试 / 工具）与 --demo 都跳过：
+## 测试是直接调回调不是点鼠标，但多一层覆盖在所有节点上的遮罩没有意义，还会误导。
+func _maybe_show_tutorial() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if _demo:
+		return
+	var sg = load("res://src/ui/settings.gd").new()
+	sg.call("load")
+	if bool(sg.get("tutorial_done")):
+		return
+	_tutorial_step = 0
+	_build_tutorial_layer()
+	_show_tutorial_step()
+
+
+func _build_tutorial_layer() -> void:
+	_tutorial_layer = Control.new()
+	_tutorial_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tutorial_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tutorial_layer.z_index = 90
+	add_child(_tutorial_layer)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.55)
+	_tutorial_layer.add_child(dim)
+
+	var box := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiTheme.PANEL
+	sb.set_corner_radius_all(12)
+	sb.set_border_width_all(2)
+	sb.border_color = UiTheme.ACCENT
+	sb.set_content_margin_all(24)
+	box.add_theme_stylebox_override("panel", sb)
+	box.position = Vector2(300, 240)
+	box.custom_minimum_size = Vector2(680, 260)
+	box.pivot_offset = Vector2(340, 130)
+	box.scale = Vector2(0.90, 0.90)
+	_tutorial_layer.add_child(box)
+	var tw := create_tween()
+	tw.tween_property(box, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	box.add_child(col)
+
+	var head := HBoxContainer.new()
+	col.add_child(head)
+	var title := UiTheme.label(U("tutorial_title"), UiTheme.FONT_XL, UiTheme.ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_tutorial_num = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	head.add_child(_tutorial_num)
+
+	_tutorial_text = UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT)
+	_tutorial_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tutorial_text.custom_minimum_size = Vector2(620, 90)
+	col.add_child(_tutorial_text)
+
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 12)
+	btns.alignment = BoxContainer.ALIGNMENT_END
+	col.add_child(btns)
+
+	var skip := Button.new()
+	skip.text = U("tutorial_skip")
+	skip.pressed.connect(_finish_tutorial)
+	btns.add_child(skip)
+
+	var nxt := Button.new()
+	nxt.name = "TutorialNext"
+	nxt.text = U("tutorial_next")
+	nxt.pressed.connect(_tutorial_next)
+	btns.add_child(nxt)
+
+
+func _show_tutorial_step() -> void:
+	if _tutorial_text == null or not is_instance_valid(_tutorial_text):
+		return
+	var total := TUTORIAL_STEPS.size()
+	_tutorial_text.text = U(TUTORIAL_STEPS[_tutorial_step])
+	_tutorial_num.text = UiText.tf("tutorial_progress", [_tutorial_step + 1, total])
+	var nxt := _tutorial_layer.find_child("TutorialNext", true, false) as Button
+	if nxt != null:
+		nxt.text = U("tutorial_next") if _tutorial_step < total - 1 else U("tutorial_start")
+
+
+func _tutorial_next() -> void:
+	_tutorial_step += 1
+	if _tutorial_step >= TUTORIAL_STEPS.size():
+		_finish_tutorial()
+		return
+	_show_tutorial_step()
+
+
+## 结束（点完最后一步 / 点跳过）：记到 settings.cfg，本机以后不再弹。
+func _finish_tutorial() -> void:
+	var sg = load("res://src/ui/settings.gd").new()
+	sg.call("load")
+	sg.call("set_tutorial_done", true)
+	sg.call("save")
+	if _tutorial_layer != null and is_instance_valid(_tutorial_layer):
+		_tutorial_layer.queue_free()
+	_tutorial_layer = null
+	_tutorial_text = null
+	_tutorial_num = null
+
 
 func _new_battle(seed_value: int = 1) -> void:
 	var table := ReactionTable.new()

@@ -244,7 +244,7 @@ reaction-card-battler/
 | M2 | **加部署 + 战线（支援/前线）+ 移动 + 行动花费 + 敌方 AI + 状态效果**，变成 KARDS-lite | ✅ 完成（320 项） |
 | M3 | **关键词（闪击/Guard）+ 兵科 + 卡组构筑 + 通用 stat + 卡池 + 元素 v3 + 元素盾 + 平衡** | 🚧 进行中（560 项，剩 魔物元素盾 / M3.8a AI 打指令卡 / M3.8 平衡 / M3.9 收尾） |
 | M4 | 可玩 UI + 存档迁移 | ✅ 完成（AI 在副本里补完；说明见 README-M4-PREVIEW.md） |
-| M5 | 发布 itch.io + 3 篇博客 | 🚧 进行中（Windows 导出/性能数据/CI 导出已做；Web 导出缺模板） |
+| M5 | 发布 itch.io + 3 篇博客 | 🚧 进行中（Windows + Web 导出已实测、性能数据、CI 导出、60s GIF、商店页文案、3 篇博客、新手引导已做；待 itch.io 上传） |
 
 详细周计划见 [项目计划_知识储备与行动大纲.md](项目计划_知识储备与行动大纲.md)。
 
@@ -275,8 +275,19 @@ godot --headless --path . --export-release "Windows Desktop" build/windows/React
 导出预设要点：`include_filter="*.json"`（`DataLoader` 用 `FileAccess` 读 `data/tables/*.json`，不在 all_resources 里，漏了就缺数据；
 `exclude_filter` 排掉 tools/tests/docs/logs/android/godot 等）；`application/modify_resources=false`（不依赖 rcedit）。
 
-**Web 导出**：`export_presets.cfg` 里已写好 `Web` 预设（`build/web/index.html`），但本机 `export_templates/4.7.2.stable/`
-里没有 `web_debug.zip / web_release.zip` → 还导不了，需要先补 web 模板。
+**Web 导出（已通）**
+
+```bash
+godot --headless --path . --export-release "Web" build/web/index.html
+```
+
+产物在 `build/web/`：`index.html` / `index.js`(≈280 KB) / `index.wasm`(≈39.5 MB) / `index.pck`(≈339.3 MB) / `index.audio.worklet.js` 等。
+预设走单线程模板（`variant/thread_support=false`）→ 需要 `web_nothreads_debug.zip / web_nothreads_release.zip`（连同 `web_debug.zip / web_release.zip`）。
+本机原先缺这 4 个模板：已用 HTTP Range 只取 tpz 里的 web 模板（1.28 GB 的 tpz 不必整包下）装进 `export_templates/4.7.2.stable/`。
+实测：`python -m http.server` 起服务 → Edge headless（CDP）打开 → 控制台出 Godot 4.7.2 日志、canvas 1254×707、主菜单正常显示。
+
+- 商店页文案：`store/itch-store-page.md`；截图：`store/screenshots/`（5 张）
+- 60 秒演示 GIF：`store/demo_60s.gif`（960×600，`tools/gen_demo_gif.py` 可重生成）
 
 ### 性能数据（I4，`tools/perf_check.gd`，headless，2026-12-20）
 
@@ -292,11 +303,12 @@ godot --headless --path . --export-release "Windows Desktop" build/windows/React
 
 ### CI 导出检查（I5）
 
-`.github/workflows/ci.yml` 新增 `export-windows` job：installs Godot 4.7.2 + export templates →
-`--import` → `--export-release "Windows Desktop" build/windows/ReactionCardBattler.exe` → 断言 exe 与 pck 存在且非空。
+`.github/workflows/ci.yml` 新增 `export-windows` 与 `export-web` 两个 job：装 Godot 4.7.2 + export templates → `--import` →
+`--export-release "Windows Desktop"` / `--export-release "Web"` → 断言对应产物存在且非空。
 
 ### 仍待办（M5 剩余）
 
-- **Web 导出**：补 `web_debug.zip / web_release.zip` 导出模板后再导。
-- **I2 itch.io 商店页**：需要账号上传；文案+截图可先准备（`logs/vis_final_battle.png` / `vis_final_menu.png` / `vis_final_lab.png` / `vis_final_deckbuilder.png`）。
-- **I3 60 秒演示 GIF**、**G10 新手引导**、**G11 多语言**、**J2/J3 技术博客**、**v1.0 tag**。
+- **I2 itch.io 上传**：文案 + 截图 + GIF 已备（`store/`），要你的 itch.io 账号上传（步骤见 `store/itch-store-page.md` §4）。
+- **G11 多语言**（可选）：未做。
+- **v1.0 tag**：未打（GitHub API 不可达，CI 结果没确认）。
+- 已做的 J2/J3/J5：`docs/adr/006-kredit-curve.md`、`docs/blog/01-rule-engine.md` `02-data-driven.md` `03-balance-sim.md`、`docs/简历条目.md`。
