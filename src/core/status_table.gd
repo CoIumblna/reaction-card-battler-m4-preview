@@ -21,7 +21,11 @@ func load_from_file(path: String) -> bool:
 
 
 func get_status(id: String) -> Dictionary:
-	return statuses.get(id,{})
+	var s = statuses.get(id, {})
+	if DataLoader.language == "en" and typeof(s) == TYPE_DICTIONARY and str(s.get("name_en", "")) != "":
+		s = s.duplicate()
+		s["name"] = s["name_en"]
+	return s
 
 
 func has_status(id: String) -> bool:

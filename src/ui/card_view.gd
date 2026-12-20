@@ -25,6 +25,7 @@ const CARD_H := 300
 
 ## 成品卡面目录（由 tools/gen_card_art.py 生成，400x600）
 const FULL_DIR := "res://assets/cards_full/"
+const FULL_DIR_EN := "res://assets/cards_full_en/"
 ## 老的单张立绘图（战场横条也在这），保留给「重跑生成器前」的保底路径
 const ART_DIR := "res://assets/cards/"
 
@@ -346,6 +347,10 @@ static func full_path_of(card: Dictionary) -> String:
 	var custom := str(card.get("full", "")).strip_edges()
 	if custom != "":
 		return custom if custom.begins_with("res://") else "res://" + custom
+	if DataLoader.language == "en":
+		var enp := FULL_DIR_EN + str(card.get("id", "")) + ".webp"
+		if ResourceLoader.exists(enp):
+			return enp
 	return FULL_DIR + str(card.get("id", "")) + ".webp"
 
 

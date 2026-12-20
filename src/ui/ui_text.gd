@@ -13,7 +13,10 @@ const DEFAULT_PATH := "res://data/tables/ui_text.json"
 const FALLBACK := "?"
 
 static var _cache: Dictionary = {}
+static var _cache_en: Dictionary = {}
 static var _loaded: bool = false
+## 当前语言：zh_CN（默认） / en。由 settings.load()/set_language() 通过 set_language() 设置。
+static var _lang: String = "zh_CN"
 
 
 static func _ensure() -> void:
@@ -24,11 +27,26 @@ static func _ensure() -> void:
 	var t = d.get("texts", {})
 	if typeof(t) == TYPE_DICTIONARY:
 		_cache = t
+	var te = d.get("texts_en", {})
+	if typeof(te) == TYPE_DICTIONARY:
+		_cache_en = te
 
 
 ## 取一条文案。找不到就返回兜底符号，不抛错（少一条文案不该让界面崩）。
+static func set_language(lang: String) -> void:
+	_lang = "en" if lang == "en" else "zh_CN"
+
+
+static func language() -> String:
+	return _lang
+
+
 static func t(key: String) -> String:
 	_ensure()
+	if _lang == "en":
+		var ve = _cache_en.get(key, null)
+		if ve != null:
+			return str(ve)
 	var v = _cache.get(key, null)
 	if v == null:
 		return FALLBACK
@@ -52,4 +70,5 @@ static func all() -> Dictionary:
 static func reload() -> void:
 	_loaded = false
 	_cache = {}
+	_cache_en = {}
 	_ensure()

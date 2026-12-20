@@ -46,6 +46,16 @@ func load_from_file(path: String = DEFAULT_PATH) -> bool:
 		var eid := str(e.get("id", ""))
 		if eid == "":
 			continue
+		# 英文：用 desc_en 覆盖 desc（显示用；结算只读 kind/value 等，不受影响）。
+		if DataLoader.language == "en":
+			var de := str(e.get("desc_en", ""))
+			var ne := str(e.get("name_en", ""))
+			if de != "" or ne != "":
+				e = e.duplicate()
+				if de != "":
+					e["desc"] = de
+				if ne != "":
+					e["name"] = ne
 		effects.append(e)
 		_by_id[eid] = e
 	return not effects.is_empty()

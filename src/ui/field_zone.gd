@@ -31,6 +31,7 @@ const BADGE := 22.0         # 右上角持续回合数标签直径
 const BADGE_INSET := 3.0
 
 const FULL_DIR := "res://assets/cards_full/"
+const FULL_DIR_EN := "res://assets/cards_full_en/"
 const ART_DIR := "res://assets/cards/"
 
 static var _tex_cache: Dictionary = {}
@@ -213,6 +214,10 @@ func _turn_color(turns: int) -> Color:
 ## 卡 id → 成品卡面。优先 cards_full/<id>.webp（成品 2:3 卡框）；
 ## 没有就退回 cards/<id>.png 立绘裁剪版；都没有则返回 null（槽里只剩空框）。
 func _texture_of(id: String) -> Texture2D:
+	if DataLoader.language == "en":
+		var te := _load_tex(FULL_DIR_EN + id + ".webp")
+		if te != null:
+			return te
 	var full := FULL_DIR + id + ".webp"
 	var t := _load_tex(full)
 	if t != null:

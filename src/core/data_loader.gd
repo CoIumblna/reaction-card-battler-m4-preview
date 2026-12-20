@@ -6,6 +6,8 @@ const DECK_SIZE := 39
 ## 每张卡各自的上限写在 cards.json 的 "limit" 字段里，没写就用 Card.DEFAULT_LIMIT（4）。
 ## 这里保留常量只为兼容老调用点（tools / 测试里还会引用），实际校验走 per-card limit。
 const MAX_SAME_CARD := Card.DEFAULT_LIMIT
+## 当前语言（"zh_CN" / "en"）。settings.load() 通过 _sync_globals() 设置。
+static var language: String = "zh_CN"
 ## KARDS 式国家限制（与 tools/card_lib.gd 的 NATIONS / ALLY_MAX 保持一致）。
 const ALLY_MAX := 12
 const NATIONS: Array[String] = ["mondstadt", "liyue", "inazuma", "sumeru",
@@ -46,7 +48,7 @@ static func load_hq(id: String, path: String = DATA_DIR + "hqs.json") -> Diction
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
 		if str(item.get("id", "")) == id:
-			return item
+			return _localized(item)
 	return {}
 
 
@@ -92,7 +94,19 @@ static func load_enemies(path: String = DATA_DIR + "enemies.json") -> Array[Unit
 		if typeof(item) != TYPE_DICTIONARY:
 			push_error("enemies.json里面有一条不是对象: "+path)
 			continue
-		out.append(Unit.from_dict(item))
+		out.append(Unit.from_dict(_localized(item)))
+	return out
+
+
+## 英语模式下把 name -> name_en / desc -> desc_en（有 *_en 才替换；缺了回落中文）。
+static func _localized(d: Dictionary) -> Dictionary:
+	if language != "en":
+		return d
+	var out := d.duplicate()
+	if str(out.get("name_en", "")) != "":
+		out["name"] = out["name_en"]
+	if str(out.get("desc_en", "")) != "":
+		out["desc"] = out["desc_en"]
 	return out
 
 

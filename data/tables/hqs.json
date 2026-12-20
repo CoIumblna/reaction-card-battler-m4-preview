@@ -14,7 +14,9 @@
         "nat_mondstadt_a",
         "nat_mondstadt_b"
       ],
-      "desc": "20 点防御。招牌技能（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。"
+      "desc": "20 点防御。招牌技能（1 点，每回合一次）：一个友军单位攻击力 +2（本场永久）。",
+      "name_en": "Favonius Cathedral",
+      "desc_en": "20 Defense. Signature Skill (Cost 1, once per turn): Give 1 allied unit +2 Attack (permanent for this match)."
     },
     {
       "id": "hq_nat_liyue",
@@ -28,7 +30,9 @@
         "nat_liyue_a",
         "nat_liyue_b"
       ],
-      "desc": "20 点防御。被动：我方每 2 个回合开始时获得 1 点指挥点。"
+      "desc": "20 点防御。被动：我方每 2 个回合开始时获得 1 点指挥点。",
+      "name_en": "Yujing Terrace",
+      "desc_en": "20 Defense. Passive: At the start of your turn every 2 turns, gain 1 Kredit."
     },
     {
       "id": "hq_nat_inazuma",
@@ -42,7 +46,9 @@
         "nat_inazuma_a",
         "nat_inazuma_b"
       ],
-      "desc": "20 点防御。招牌技能（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。"
+      "desc": "20 点防御。招牌技能（2 点，每回合一次）：对 1 个敌方单位造成 4 点伤害。",
+      "name_en": "Tenshukaku",
+      "desc_en": "20 Defense. Signature Skill (Cost 2, once per turn): Deal 4 damage to 1 enemy unit."
     },
     {
       "id": "hq_nat_sumeru",
@@ -56,7 +62,9 @@
         "nat_sumeru_a",
         "nat_sumeru_b"
       ],
-      "desc": "20 点防御。招牌技能（0 点，每回合一次）：抽 1 张牌。"
+      "desc": "20 点防御。招牌技能（0 点，每回合一次）：抽 1 张牌。",
+      "name_en": "Sanctuary of Surasthana",
+      "desc_en": "20 Defense. Signature Skill (Cost 0, once per turn): Draw 1 card."
     },
     {
       "id": "hq_nat_fontaine",
@@ -70,7 +78,9 @@
         "nat_fontaine_a",
         "nat_fontaine_b"
       ],
-      "desc": "20 点防御。招牌技能（1 点，每回合一次）：恢复全体友军 2 点生命。"
+      "desc": "20 点防御。招牌技能（1 点，每回合一次）：恢复全体友军 2 点生命。",
+      "name_en": "Palais Mermonia",
+      "desc_en": "20 Defense. Signature Skill (Cost 1, once per turn): Restore 2 HP to all allies."
     },
     {
       "id": "hq_nat_natlan",
@@ -84,7 +94,9 @@
         "nat_natlan_a",
         "nat_natlan_b"
       ],
-      "desc": "20 点防御。被动：我方每 2 个回合开始时，一个友军单位攻击力 +2。"
+      "desc": "20 点防御。被动：我方每 2 个回合开始时，一个友军单位攻击力 +2。",
+      "name_en": "Stadium of the Sacred Flame",
+      "desc_en": "20 Defense. Passive: At the start of your turn every 2 turns, give 1 allied unit +2 Attack."
     },
     {
       "id": "hq_nat_snezhnaya",
@@ -98,7 +110,9 @@
         "nat_snezhnaya_a",
         "nat_snezhnaya_b"
       ],
-      "desc": "20 点防御。招牌技能（1 点，每回合一次）：压制 1 个敌方单位 1 回合。"
+      "desc": "20 点防御。招牌技能（1 点，每回合一次）：压制 1 个敌方单位 1 回合。",
+      "name_en": "Winter Palace",
+      "desc_en": "20 Defense. Signature Skill (Cost 1, once per turn): Suppress 1 enemy unit for 1 turn."
     },
     {
       "id": "hq_default",
@@ -108,7 +122,9 @@
       "element": "none",
       "defense": 20,
       "abilities": [],
-      "desc": "最朴素的总部：20 点防御，没有任何特效。测试与兜底用。"
+      "desc": "最朴素的总部：20 点防御，没有任何特效。测试与兜底用。",
+      "name_en": "Joint Command Headquarters",
+      "desc_en": "The plainest HQ: 20 Defense, with no special effects. For testing and fallback purposes."
     }
   ]
 }

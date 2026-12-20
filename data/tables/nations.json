@@ -1,390 +1,441 @@
 {
-	"schema_version": "1.0",
-	"_note": "七国流派框架（v2.1 策划案 §8 落地）。charge = 国情值 0~6；charge_rules = 事件→+N；payoffs = 阈值自动结算的特效（复用 effects 的 kind 字典）；style_a/style_b = 总部两个流派按键对应的主动技能 id。",
-	"nations": [
-		{
-			"id": "mondstadt",
-			"name": "蒙德",
-			"element": "wind",
-			"charge_name": "自由",
-			"max_charge": 6,
-			"theme": "自由城邦、游击、打完就走",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "move_front",
-					"value": 1
-				},
-				{
-					"event": "recall",
-					"value": 1
-				},
-				{
-					"event": "swap_hand",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "疾风",
-					"desc": "抽 1 张牌。",
-					"effect": {
-						"kind": "draw",
-						"value": 1,
-						"scope": "self"
-					}
-				},
-				{
-					"threshold": 6,
-					"name": "自由之风",
-					"desc": "抽 2 张牌，全体友军攻击力 +1，持续 2 回合（鼓舞）。",
-					"effect": {
-						"kind": "draw",
-						"value": 2,
-						"scope": "self"
-					},
-					"also": [
-						{
-							"kind": "stat_mod",
-							"stat": "attack",
-							"value": 1,
-							"scope": "all_friendly",
-							"duration": 2
-						}
-					]
-				}
-			],
-			"style_a": "nat_mondstadt_a",
-			"style_b": "nat_mondstadt_b"
-		},
-		{
-			"id": "liyue",
-			"name": "璃月",
-			"element": "geo",
-			"charge_name": "契约",
-			"max_charge": 6,
-			"theme": "契约、商业、千岩军",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "ramp",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "重嶂",
-					"desc": "给一个友军 1 层重嶂（受伤 -1），并为其添加 2 点护盾。",
-					"effect": {
-						"kind": "bulwark",
-						"scope": "friendly_unit",
-						"value": 1
-					},
-					"also": [
-						{
-							"kind": "shield",
-							"scope": "friendly_unit",
-							"value": 2
-						}
-					]
-				},
-				{
-					"threshold": 6,
-					"name": "千岩不移",
-					"desc": "全体友军获得 1 层重嶂（受伤 -1），并获得 2 点护盾。",
-					"effect": {
-						"kind": "bulwark",
-						"value": 1,
-						"scope": "all_friendly"
-					},
-					"also": [
-						{
-							"kind": "shield",
-							"scope": "all_friendly",
-							"value": 2
-						}
-					]
-				}
-			],
-			"style_a": "nat_liyue_a",
-			"style_b": "nat_liyue_b"
-		},
-		{
-			"id": "inazuma",
-			"name": "稻妻",
-			"element": "lightning",
-			"charge_name": "雷罚",
-			"max_charge": 6,
-			"theme": "锁国令、眼狩令、三奉行、永恒",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "seal_enemy",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "雷罚·壹",
-					"desc": "对一个敌方单位造成 2 点伤害。",
-					"effect": {
-						"kind": "damage",
-						"value": 2,
-						"scope": "enemy_unit"
-					}
-				},
-				{
-					"threshold": 6,
-					"name": "雷罚·贰",
-					"desc": "对全体敌方单位造成 2 点伤害。",
-					"effect": {
-						"kind": "damage",
-						"value": 2,
-						"scope": "all_enemy"
-					}
-				}
-			],
-			"style_a": "nat_inazuma_a",
-			"style_b": "nat_inazuma_b"
-		},
-		{
-			"id": "sumeru",
-			"name": "须弥",
-			"element": "dendro",
-			"charge_name": "知识",
-			"max_charge": 6,
-			"theme": "教令院六派、虚空系统、禁忌知识",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "draw2",
-					"value": 2
-				},
-				{
-					"event": "discard2",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "顿悟",
-					"desc": "全体友军攻击力 +1。",
-					"effect": {
-						"kind": "stat_mod",
-						"stat": "attack",
-						"value": 1,
-						"scope": "all_friendly"
-					}
-				},
-				{
-					"threshold": 6,
-					"name": "智慧之冠",
-					"desc": "抽 1 张牌，获得 1 点指挥点。",
-					"effect": {
-						"kind": "draw",
-						"scope": "self",
-						"value": 1
-					},
-					"also": [
-						{
-							"kind": "ramp",
-							"scope": "self",
-							"value": 1
-						}
-					]
-				}
-			],
-			"style_a": "nat_sumeru_a",
-			"style_b": "nat_sumeru_b"
-		},
-		{
-			"id": "fontaine",
-			"name": "枫丹",
-			"element": "water",
-			"charge_name": "审判",
-			"max_charge": 6,
-			"theme": "法庭审判、谕示裁定、梅洛彼得堡",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "counter_trigger",
-					"value": 1
-				},
-				{
-					"event": "suppress_enemy",
-					"value": 1
-				},
-				{
-					"event": "advocate",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "休庭",
-					"desc": "恢复全体友军 4 点生命。",
-					"effect": {
-						"kind": "heal",
-						"value": 4,
-						"scope": "all_friendly"
-					}
-				},
-				{
-					"threshold": 4,
-					"name": "有罪判决",
-					"desc": "对一个已立案的敌方单位造成 6 点伤害（无视护盾）。",
-					"effect": {
-						"kind": "verdict",
-						"value": 6,
-						"scope": "enemy_unit"
-					}
-				},
-				{
-					"threshold": 6,
-					"name": "终审",
-					"desc": "对全体敌方单位造成 2 点伤害，恢复全体友军 3 点生命。",
-					"effect": {
-						"kind": "damage",
-						"scope": "all_enemy",
-						"value": 2
-					},
-					"also": [
-						{
-							"kind": "heal",
-							"scope": "all_friendly",
-							"value": 3
-						}
-					]
-				}
-			],
-			"style_a": "nat_fontaine_a",
-			"style_b": "nat_fontaine_b"
-		},
-		{
-			"id": "natlan",
-			"name": "纳塔",
-			"element": "fire",
-			"charge_name": "魂火",
-			"max_charge": 6,
-			"theme": "还魂诗、夜魂传递、圣火竞技场",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "ally_death",
-					"value": 1
-				},
-				{
-					"event": "nightsoul_return",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "夜魂承接",
-					"desc": "一个友军单位获得 2 层夜魂（攻击 +2）。",
-					"effect": {
-						"kind": "nightsoul",
-						"scope": "friendly_unit",
-						"value": 2
-					}
-				},
-				{
-					"threshold": 6,
-					"name": "还魂诗",
-					"desc": "将一个阵亡友军以 1 点生命复活到支援阵线（按部署结算），并使我方全体单位攻击力 +1。",
-					"effect": {
-						"kind": "resurrect",
-						"scope": "self",
-						"value": 1
-					},
-					"also": [
-						{
-							"kind": "stat_mod",
-							"stat": "attack",
-							"value": 1,
-							"scope": "all_friendly"
-						}
-					]
-				}
-			],
-			"style_a": "nat_natlan_a",
-			"style_b": "nat_natlan_b"
-		},
-		{
-			"id": "snezhnaya",
-			"name": "至冬",
-			"element": "ice",
-			"charge_name": "军令",
-			"max_charge": 6,
-			"theme": "愚人众、军事化、制式装备",
-			"charge_rules": [
-				{
-					"event": "turn_start",
-					"value": 1
-				},
-				{
-					"event": "equip",
-					"value": 1
-				},
-				{
-					"event": "intel",
-					"value": 1
-				},
-				{
-					"event": "doctrine",
-					"value": 1
-				}
-			],
-			"payoffs": [
-				{
-					"threshold": 3,
-					"name": "军令",
-					"desc": "一个友军单位攻击力 +3。",
-					"effect": {
-						"kind": "stat_mod",
-						"scope": "friendly_unit",
-						"value": 3,
-						"stat": "attack"
-					}
-				},
-				{
-					"threshold": 6,
-					"name": "全面动员",
-					"desc": "全体友军攻击力 +3。",
-					"effect": {
-						"kind": "stat_mod",
-						"scope": "all_friendly",
-						"value": 3,
-						"stat": "attack"
-					}
-				}
-			],
-			"style_a": "nat_snezhnaya_a",
-			"style_b": "nat_snezhnaya_b"
-		}
-	]
+  "schema_version": "1.0",
+  "_note": "七国流派框架（v2.1 策划案 §8 落地）。charge = 国情值 0~6；charge_rules = 事件→+N；payoffs = 阈值自动结算的特效（复用 effects 的 kind 字典）；style_a/style_b = 总部两个流派按键对应的主动技能 id。",
+  "nations": [
+    {
+      "id": "mondstadt",
+      "name": "蒙德",
+      "element": "wind",
+      "charge_name": "自由",
+      "max_charge": 6,
+      "theme": "自由城邦、游击、打完就走",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "move_front",
+          "value": 1
+        },
+        {
+          "event": "recall",
+          "value": 1
+        },
+        {
+          "event": "swap_hand",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "疾风",
+          "desc": "抽 1 张牌。",
+          "effect": {
+            "kind": "draw",
+            "value": 1,
+            "scope": "self"
+          },
+          "name_en": "Gale",
+          "desc_en": "Draw 1 card."
+        },
+        {
+          "threshold": 6,
+          "name": "自由之风",
+          "desc": "抽 2 张牌，全体友军攻击力 +1，持续 2 回合（鼓舞）。",
+          "effect": {
+            "kind": "draw",
+            "value": 2,
+            "scope": "self"
+          },
+          "also": [
+            {
+              "kind": "stat_mod",
+              "stat": "attack",
+              "value": 1,
+              "scope": "all_friendly",
+              "duration": 2
+            }
+          ],
+          "name_en": "Wind of Freedom",
+          "desc_en": "Draw 2 cards. All allies gain +1 Attack for 2 turns (Inspire)."
+        }
+      ],
+      "style_a": "nat_mondstadt_a",
+      "style_b": "nat_mondstadt_b",
+      "name_en": "Mondstadt",
+      "charge_name_en": "Liberty",
+      "theme_en": "City of freedom, guerrilla warfare, hit-and-run tactics."
+    },
+    {
+      "id": "liyue",
+      "name": "璃月",
+      "element": "geo",
+      "charge_name": "契约",
+      "max_charge": 6,
+      "theme": "契约、商业、千岩军",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "ramp",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "重嶂",
+          "desc": "给一个友军 1 层重嶂（受伤 -1），并为其添加 2 点护盾。",
+          "effect": {
+            "kind": "bulwark",
+            "scope": "friendly_unit",
+            "value": 1
+          },
+          "also": [
+            {
+              "kind": "shield",
+              "scope": "friendly_unit",
+              "value": 2
+            }
+          ],
+          "name_en": "Bulwark",
+          "desc_en": "Give 1 allied unit 1 stack of Bulwark (takes 1 less damage) and grant it 2 Shield."
+        },
+        {
+          "threshold": 6,
+          "name": "千岩不移",
+          "desc": "全体友军获得 1 层重嶂（受伤 -1），并获得 2 点护盾。",
+          "effect": {
+            "kind": "bulwark",
+            "value": 1,
+            "scope": "all_friendly"
+          },
+          "also": [
+            {
+              "kind": "shield",
+              "scope": "all_friendly",
+              "value": 2
+            }
+          ],
+          "name_en": "Unshakable Millelith",
+          "desc_en": "All allies gain 1 stack of Bulwark (takes 1 less damage) and gain 2 Shield."
+        }
+      ],
+      "style_a": "nat_liyue_a",
+      "style_b": "nat_liyue_b",
+      "name_en": "Liyue",
+      "charge_name_en": "Contract",
+      "theme_en": "Contracts, commerce, and the Millelith."
+    },
+    {
+      "id": "inazuma",
+      "name": "稻妻",
+      "element": "lightning",
+      "charge_name": "雷罚",
+      "max_charge": 6,
+      "theme": "锁国令、眼狩令、三奉行、永恒",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "seal_enemy",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "雷罚·壹",
+          "desc": "对一个敌方单位造成 2 点伤害。",
+          "effect": {
+            "kind": "damage",
+            "value": 2,
+            "scope": "enemy_unit"
+          },
+          "name_en": "Thunder Judgment: I",
+          "desc_en": "Deal 2 damage to 1 enemy unit."
+        },
+        {
+          "threshold": 6,
+          "name": "雷罚·贰",
+          "desc": "对全体敌方单位造成 2 点伤害。",
+          "effect": {
+            "kind": "damage",
+            "value": 2,
+            "scope": "all_enemy"
+          },
+          "name_en": "Thunder Judgment: II",
+          "desc_en": "Deal 2 damage to all enemy units."
+        }
+      ],
+      "style_a": "nat_inazuma_a",
+      "style_b": "nat_inazuma_b",
+      "name_en": "Inazuma",
+      "charge_name_en": "Thunder's Judgment",
+      "theme_en": "Sakoku Decree, Vision Hunt Decree, the Three Commissions, Eternity."
+    },
+    {
+      "id": "sumeru",
+      "name": "须弥",
+      "element": "dendro",
+      "charge_name": "知识",
+      "max_charge": 6,
+      "theme": "教令院六派、虚空系统、禁忌知识",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "draw2",
+          "value": 2
+        },
+        {
+          "event": "discard2",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "顿悟",
+          "desc": "全体友军攻击力 +1。",
+          "effect": {
+            "kind": "stat_mod",
+            "stat": "attack",
+            "value": 1,
+            "scope": "all_friendly"
+          },
+          "name_en": "Epiphany",
+          "desc_en": "All allies gain +1 Attack."
+        },
+        {
+          "threshold": 6,
+          "name": "智慧之冠",
+          "desc": "抽 1 张牌，获得 1 点指挥点。",
+          "effect": {
+            "kind": "draw",
+            "scope": "self",
+            "value": 1
+          },
+          "also": [
+            {
+              "kind": "ramp",
+              "scope": "self",
+              "value": 1
+            }
+          ],
+          "name_en": "Crown of Wisdom",
+          "desc_en": "Draw 1 card and gain 1 Kredit."
+        }
+      ],
+      "style_a": "nat_sumeru_a",
+      "style_b": "nat_sumeru_b",
+      "name_en": "Sumeru",
+      "charge_name_en": "Knowledge",
+      "theme_en": "The Akademiya's Six Darshans, the Akasha System, Forbidden Knowledge."
+    },
+    {
+      "id": "fontaine",
+      "name": "枫丹",
+      "element": "water",
+      "charge_name": "审判",
+      "max_charge": 6,
+      "theme": "法庭审判、谕示裁定、梅洛彼得堡",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "counter_trigger",
+          "value": 1
+        },
+        {
+          "event": "suppress_enemy",
+          "value": 1
+        },
+        {
+          "event": "advocate",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "休庭",
+          "desc": "恢复全体友军 4 点生命。",
+          "effect": {
+            "kind": "heal",
+            "value": 4,
+            "scope": "all_friendly"
+          },
+          "name_en": "Recess",
+          "desc_en": "Restore 4 HP to all allies."
+        },
+        {
+          "threshold": 4,
+          "name": "有罪判决",
+          "desc": "对一个已立案的敌方单位造成 6 点伤害（无视护盾）。",
+          "effect": {
+            "kind": "verdict",
+            "value": 6,
+            "scope": "enemy_unit"
+          },
+          "name_en": "Guilty Verdict",
+          "desc_en": "Deal 6 damage to a marked enemy unit (ignores Shield)."
+        },
+        {
+          "threshold": 6,
+          "name": "终审",
+          "desc": "对全体敌方单位造成 2 点伤害，恢复全体友军 3 点生命。",
+          "effect": {
+            "kind": "damage",
+            "scope": "all_enemy",
+            "value": 2
+          },
+          "also": [
+            {
+              "kind": "heal",
+              "scope": "all_friendly",
+              "value": 3
+            }
+          ],
+          "name_en": "Final Verdict",
+          "desc_en": "Deal 2 damage to all enemy units and restore 3 HP to all allies."
+        }
+      ],
+      "style_a": "nat_fontaine_a",
+      "style_b": "nat_fontaine_b",
+      "name_en": "Fontaine",
+      "charge_name_en": "Judgment",
+      "theme_en": "Courtroom trials, Oratrice verdicts, the Fortress of Meropide."
+    },
+    {
+      "id": "natlan",
+      "name": "纳塔",
+      "element": "fire",
+      "charge_name": "魂火",
+      "max_charge": 6,
+      "theme": "还魂诗、夜魂传递、圣火竞技场",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "ally_death",
+          "value": 1
+        },
+        {
+          "event": "nightsoul_return",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "夜魂承接",
+          "desc": "一个友军单位获得 2 层夜魂（攻击 +2）。",
+          "effect": {
+            "kind": "nightsoul",
+            "scope": "friendly_unit",
+            "value": 2
+          },
+          "name_en": "Nightsoul Inheritance",
+          "desc_en": "Give 1 allied unit 2 stacks of Nightsoul (Attack +2)."
+        },
+        {
+          "threshold": 6,
+          "name": "还魂诗",
+          "desc": "将一个阵亡友军以 1 点生命复活到支援阵线（按部署结算），并使我方全体单位攻击力 +1。",
+          "effect": {
+            "kind": "resurrect",
+            "scope": "self",
+            "value": 1
+          },
+          "also": [
+            {
+              "kind": "stat_mod",
+              "stat": "attack",
+              "value": 1,
+              "scope": "all_friendly"
+            }
+          ],
+          "name_en": "Ode of Resurrection",
+          "desc_en": "Revive a fallen allied unit with 1 HP on the support line (resolved as a deploy), and all allied units gain +1 Attack."
+        }
+      ],
+      "style_a": "nat_natlan_a",
+      "style_b": "nat_natlan_b",
+      "name_en": "Natlan",
+      "charge_name_en": "Soulflame",
+      "theme_en": "Ode of Resurrection, Nightsoul Transmission, Stadium of the Sacred Flame."
+    },
+    {
+      "id": "snezhnaya",
+      "name": "至冬",
+      "element": "ice",
+      "charge_name": "军令",
+      "max_charge": 6,
+      "theme": "愚人众、军事化、制式装备",
+      "charge_rules": [
+        {
+          "event": "turn_start",
+          "value": 1
+        },
+        {
+          "event": "equip",
+          "value": 1
+        },
+        {
+          "event": "intel",
+          "value": 1
+        },
+        {
+          "event": "doctrine",
+          "value": 1
+        }
+      ],
+      "payoffs": [
+        {
+          "threshold": 3,
+          "name": "军令",
+          "desc": "一个友军单位攻击力 +3。",
+          "effect": {
+            "kind": "stat_mod",
+            "scope": "friendly_unit",
+            "value": 3,
+            "stat": "attack"
+          },
+          "name_en": "Military Order",
+          "desc_en": "Give 1 allied unit +3 Attack."
+        },
+        {
+          "threshold": 6,
+          "name": "全面动员",
+          "desc": "全体友军攻击力 +3。",
+          "effect": {
+            "kind": "stat_mod",
+            "scope": "all_friendly",
+            "value": 3,
+            "stat": "attack"
+          },
+          "name_en": "Full Mobilization",
+          "desc_en": "All allies gain +3 Attack."
+        }
+      ],
+      "style_a": "nat_snezhnaya_a",
+      "style_b": "nat_snezhnaya_b",
+      "name_en": "Snezhnaya",
+      "charge_name_en": "Military Order",
+      "theme_en": "The Fatui, militarization, standardized equipment."
+    }
+  ]
 }

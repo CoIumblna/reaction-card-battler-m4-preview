@@ -125,13 +125,10 @@ var coexist_settled: Dictionary = {}
 ## ai_step() 的分步状态（见下方 ai_step 注释）
 var _ai_side: String = ""
 var _ai_phase: int = 0
-## 本回合 AI 已经打出的指令卡张数（一次只打一张，用它限流）。
-var _ai_orders_played: int = 0
 ## 国情值 payoff 的结算深度。payoff 自己也会打 charge_event（枫丹「辩护」就会），
 ## 不挡就会出现「辩护 → +1 国情值 → 再触发辩护 → …」的无限递归，
 ## 实测直接把枫丹打成 0% 胜率（每局都在结算里炸掉）。
 var _payoff_depth: int = 0
-var _ai_done_phases: Array[String] = []
 
 # ---------------------------------------------------------------- 流派 AI（C1 / C2）
 #
@@ -394,6 +391,15 @@ func set_nation(owner: String, p_nation: String) -> bool:
 
 
 ## 当前某方的国情值详情（给 UI 画点数条 / 流派按钮用，纯读）。
+## 多语言辅助：`en` 模式下优先取 `key_en`，没有就回落原字段。
+func _loc_field(d: Dictionary, key: String, fallback: String) -> String:
+	if DataLoader.language == "en":
+		var v := str(d.get(key + "_en", ""))
+		if v != "":
+			return v
+	return fallback
+
+
 func nation_state(owner: String) -> Dictionary:
 	var nid := str(nation_id.get(owner, ""))
 	var n := nation_table.get_nation(nid)
@@ -403,10 +409,10 @@ func nation_state(owner: String) -> Dictionary:
 	var maxc := int(n.get("max_charge", 6))
 	return {
 		"id": nid,
-		"name": str(n.get("name", nid)),
+		"name": _loc_field(n, "name", str(n.get("name", nid))),
 		"charge": int(nation_charge.get(owner, 0)),
 		"max": maxc,
-		"charge_name": str(n.get("charge_name", "")),
+		"charge_name": _loc_field(n, "charge_name", str(n.get("charge_name", ""))),
 		# 【2026-12-13 消耗式】payoffs 现在每一档都带 affordable / times，
 		# 界面据此点亮「能花的那几档」，而不是显示一条只进不出的进度条。
 		"payoffs": payoff_options(owner),
@@ -494,8 +500,8 @@ func payoff_options(owner: String) -> Array:
 				times += 1
 		out.append({
 			"threshold": th,
-			"name": str(p.get("name", "")),
-			"desc": str(p.get("desc", "")),
+			"name": _loc_field(p, "name", str(p.get("name", ""))),
+			"desc": _loc_field(p, "desc", str(p.get("desc", ""))),
 			"affordable": cur >= th,
 			"times": times,
 		})
@@ -956,7 +962,6 @@ func _ai(owner: String) -> void:
 	var brain := _ai_brain_for()
 	_ai_side = owner
 	_ai_phase = 0
-	_ai_orders_played = 0
 	_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
 	brain.reset_turn_state()
 	var guard: int = 0
@@ -1122,7 +1127,6 @@ func ai_profile_of(owner: String) -> String:
 func _reset_ai_step() -> void:
 	_ai_side = ""
 	_ai_phase = 0
-	_ai_orders_played = 0
 	_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
 	if _ai_brain != null:
 		_ai_brain.reset_turn_state()
@@ -1146,7 +1150,6 @@ func ai_step() -> bool:
 		# 换边：重置本半回合的次数账本（技能/指令/场地的每回合上限靠它）。
 		_ai_side = side
 		_ai_phase = 0
-		_ai_orders_played = 0
 		_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
 		_ai_brain_for().reset_turn_state()
 	if _ai_phase >= AI_PHASES.size():
@@ -1380,7 +1383,6 @@ func _ai_exec_order(side: String, req: Dictionary, act: Dictionary) -> bool:
 	if not _ai_act(side, req, "order"):
 		return false
 	_ai_usage["orders"] = int(_ai_usage.get("orders", 0)) + 1
-	_ai_orders_played += 1
 	var ocard: Card = act.get("card")
 	_ai_note(side, "order", ocard.id if ocard != null else "")
 	return true
@@ -1471,46 +1473,6 @@ func _ai_end_phase(side: String) -> bool:
 	else:
 		_begin_turn()
 	return not is_over()
-
-
-# ---------------------------------------------------------------- 兼容层
-#
-# 下面这几个是拆分前的老名字。保留成「单阶段薄包装」有两个原因：
-#   ① 文档 / 旧笔记里引用了它们（`_ai_deploy_best` 等），改名会让人找不到；
-#   ② 单阶段调试时直接调它们比调 ai_step() 方便得多。
-# 真正的逻辑一概不在这里 —— 全部转发给 AIBrain，避免出现第二份策略。
-
-func _ai_deploy_best(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "deploy")
-
-
-func _ai_advance_one(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "move")
-
-
-func _ai_attack_one(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "attack")
-
-
-func _ai_use_hq_style(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "hq_skill")
-
-
-func _ai_use_skills(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "skill")
-
-
-func _ai_play_field(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "field")
-
-
-func _ai_arm_counter(owner: String) -> bool:
-	return _ai_do(_ai_brain_for(), owner, "counter")
-
-
-## 给一张指令卡挑目标。返回 null 表示这张卡这次不打。
-func _ai_order_target(owner: String, card: Card) -> Unit:
-	return _pick_order_target(card, owner)
 
 
 ## §43.A 契约实现（tests/ai_order_test.gd 的判据）。签名按规格写死：**owner 在后**。
@@ -5167,22 +5129,3 @@ func _ai_attack_targets(owner:String) -> Array[Unit]:
 		if u is Unit and (u as Unit).hp > 0:
 			out.append(u)
 	return out
-
-
-## 让一个单位打一次（兼容层）。目标序列来自 AIBrain，依次试打 ——
-## 首选被烟幕/守域挡掉时自动退到次选，不白扔攻击。
-func _ai_attack(unit:Unit, owner:String) -> bool:
-	if unit == null: return false
-	if unit.owner != owner: return false
-	if _energy_of(owner) < unit.operation_cost: return false
-	if unit.has_attacked: return false
-	var brain := _ai_brain_for()
-	var cands: Array = brain.ordered_attack_candidates(self, unit, owner)
-	for c in cands:
-		var t: Unit = c
-		if t == null or t.hp <= 0:
-			continue
-		if attack_unit(unit, t):
-			return true
-	brain.mark_attack_failed(unit)
-	return false

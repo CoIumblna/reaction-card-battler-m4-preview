@@ -14,7 +14,7 @@ extends RefCounted
 const CFG := "user://settings.cfg"
 const SECTION := "settings"
 const DEFAULT_LANGUAGE := "zh_CN"
-const LANGUAGES := ["zh_CN"]
+const LANGUAGES := ["zh_CN", "en"]
 
 ## ---------------------------------------------------------------- 显示
 ## 【为什么是「缩放」而不是「分辨率」】项目用 window/stretch/mode="canvas_items"
@@ -74,6 +74,7 @@ func load() -> void:
 	volume = 0.0
 	fx_enabled = true
 	language = DEFAULT_LANGUAGE
+	_sync_globals()
 	sfx_volume = DEFAULT_SFX_VOLUME
 	music_volume = DEFAULT_MUSIC_VOLUME
 	resolution_scale = DEFAULT_SCALE
@@ -92,6 +93,7 @@ func load() -> void:
 	fx_enabled = bool(f)
 	var lang = str(cfg.get_value(SECTION, "language", DEFAULT_LANGUAGE))
 	language = lang if LANGUAGES.has(lang) else DEFAULT_LANGUAGE
+	_sync_globals()
 	# 音量走 setter：配置文件被手改成 5.0 / -2.0，加载时就被夹回 0~1。
 	set_sfx_volume(float(cfg.get_value(SECTION, "sfx_volume", DEFAULT_SFX_VOLUME)))
 	set_music_volume(float(cfg.get_value(SECTION, "music_volume", DEFAULT_MUSIC_VOLUME)))
@@ -170,10 +172,17 @@ func set_music_volume(v: float) -> void:
 ## 非法语言拒绝并回落 zh_CN（绝不把坏值写进配置）。
 func set_language(lang: String) -> void:
 	language = lang if LANGUAGES.has(lang) else DEFAULT_LANGUAGE
+	_sync_globals()
 
 
 func available_languages() -> Array:
 	return LANGUAGES.duplicate()
+
+
+## 配置里的语言 → 全局文案/数据层。UiText 决定界面文案，DataLoader.language 决定卡牌文本。
+func _sync_globals() -> void:
+	UiText.set_language(language)
+	DataLoader.language = language
 
 
 # ================================================================ 显示

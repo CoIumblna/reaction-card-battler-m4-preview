@@ -12,7 +12,9 @@
       "desc": "最基础的对手。均衡的杂牌军，适合第一次交手。",
       "level": "新手",
       "nation": "mondstadt",
-      "ai_profile": "midrange"
+      "ai_profile": "midrange",
+      "name_en": "Slime",
+      "desc_en": "The most basic opponent. A balanced ragtag force, perfect for a first duel."
     },
     {
       "id": "fire_slime",
@@ -27,7 +29,9 @@
       "desc": "免疫火元素，带烈焰快攻牌组。别用火球砸它。",
       "level": "进阶",
       "nation": "natlan",
-      "ai_profile": "aggressive"
+      "ai_profile": "aggressive",
+      "name_en": "Pyro Slime",
+      "desc_en": "Immune to Pyro and armed with a blazing aggro deck. Don't throw fireballs at it."
     },
     {
       "id": "golem",
@@ -37,7 +41,8 @@
       "immunities": [
         "geo"
       ],
-      "ai_profile": "control"
+      "ai_profile": "control",
+      "name_en": "Geo Golem"
     },
     {
       "id": "hydro_mage",
@@ -54,7 +59,8 @@
         }
       ],
       "ai_profile": "control",
-      "deck": "res://data/decks/enemy_deck.json"
+      "deck": "res://data/decks/enemy_deck.json",
+      "name_en": "Hydro Mage"
     }
   ]
 }

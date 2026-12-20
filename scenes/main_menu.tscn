@@ -1,6 +1,299 @@
-[gd_scene load_steps=2 format=3 uid="uid://cmenuscene0001"]
+[gd_scene format=3 uid="uid://cmenuscene0001"]
 
-[ext_resource type="Script" path="res://src/ui/menu_screen.gd" id="1_ms"]
+[ext_resource type="Script" path="res://src/ui/menu_screen.gd" id="1_rcqid"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg_menu.png" id="2_1ajci"]
+[ext_resource type="Texture2D" path="res://assets/mini/g015.webp" id="3_7b55j"]
+[ext_resource type="Texture2D" path="res://assets/mini/g046.webp" id="4_5pajh"]
+[ext_resource type="Texture2D" path="res://assets/mini/g034.webp" id="5_j7ex8"]
+[ext_resource type="Texture2D" path="res://assets/ui/strip_metal.png" id="6_a8gd2"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/fire.png" id="7_hstxw"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/water.png" id="8_8egab"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/lightning.png" id="9_gw5y6"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/ice.png" id="10_svtp6"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/wind.png" id="11_1dfpl"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/geo.png" id="12_qywvv"]
+[ext_resource type="Texture2D" path="res://assets/ui/elem/dendro.png" id="13_3wgol"]
+
+[sub_resource type="Gradient" id="Gradient_1acrt"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.93, 0.7, 0.4, 0.3, 0.52, 0.36, 0.19, 0.1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vr8o3"]
+gradient = SubResource("Gradient_1acrt")
+width = 1280
+height = 800
+fill = 1
+fill_from = Vector2(0.3, 0.06)
+fill_to = Vector2(0.94, 0.06)
+
+[sub_resource type="Gradient" id="Gradient_1a85y"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.02, 0.016, 0.012, 0, 0.02, 0.016, 0.012, 0.1, 0.02, 0.016, 0.012, 0.62)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_hl5e0"]
+gradient = SubResource("Gradient_1a85y")
+width = 1280
+height = 800
+fill = 1
+fill_from = Vector2(0.5, 0.46)
+fill_to = Vector2(1, 0.46)
+
+[sub_resource type="Gradient" id="Gradient_engjn"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0.66, 0, 0, 0, 0.36, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6h3lr"]
+gradient = SubResource("Gradient_engjn")
+width = 400
+height = 200
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dj67d"]
+bg_color = Color(0.86, 0.69, 0.36, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="SystemFont" id="SystemFont_6vcge"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "sans-serif")
+font_weight = 700
+
+[sub_resource type="SystemFont" id="SystemFont_ip0br"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "sans-serif")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xyero"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.118, 0.106, 0.09, 0.955)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.46, 0.38, 0.26, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tcusk"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.118, 0.106, 0.09, 0.955)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.46, 0.38, 0.26, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4puye"]
+bg_color = Color(0.784, 0.635, 0.29, 0.7)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q13xq"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.47, 0.365, 0.165, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.76, 0.42, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u43bj"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.36, 0.28, 0.125, 0.99)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.8, 0.46, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jvjdd"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.59, 0.465, 0.22, 0.99)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.86, 0.55, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yxnar"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.17, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.35, 0.26, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eku7s"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.55, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c6nra"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.125, 0.113, 0.096, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43, 0.36, 0.25, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qw82i"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.33, 0.265, 0.15, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.76, 0.42, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1468l"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.235, 0.195, 0.14, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_01xyg"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.092, 0.084, 0.75)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.275, 0.235, 0.7)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_764ux"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.78, 0.48, 0.75)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -9,4 +302,533 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_ms")
+script = ExtResource("1_rcqid")
+
+[node name="BackgroundTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.098, 0.094, 0.086, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_1ajci")
+expand_mode = 1
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_vr8o3")
+expand_mode = 1
+
+[node name="BackdropVignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_hl5e0")
+expand_mode = 1
+
+[node name="ArtShowcase" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FanShadow" type="TextureRect" parent="ArtShowcase"]
+layout_mode = 1
+offset_left = 1000.0
+offset_top = 684.0
+offset_right = 1320.0
+offset_bottom = 824.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_6h3lr")
+expand_mode = 1
+
+[node name="CardLeftShadow" type="TextureRect" parent="ArtShowcase"]
+modulate = Color(0, 0, 0, 0.5)
+layout_mode = 1
+offset_left = 1046.04
+offset_top = 640.84
+offset_right = 1175.9601
+offset_bottom = 817.16003
+rotation = -0.28
+pivot_offset = Vector2(64.96, 88.159996)
+mouse_filter = 2
+texture = ExtResource("3_7b55j")
+expand_mode = 1
+
+[node name="CardLeft" type="TextureRect" parent="ArtShowcase"]
+modulate = Color(0.96, 0.94, 0.9, 1)
+layout_mode = 1
+offset_left = 1041.04
+offset_top = 633.84
+offset_right = 1170.9601
+offset_bottom = 810.16003
+rotation = -0.28
+pivot_offset = Vector2(64.96, 88.159996)
+mouse_filter = 2
+texture = ExtResource("3_7b55j")
+expand_mode = 1
+
+[node name="CardRightShadow" type="TextureRect" parent="ArtShowcase"]
+modulate = Color(0, 0, 0, 0.5)
+layout_mode = 1
+offset_left = 1138.04
+offset_top = 640.84
+offset_right = 1267.9601
+offset_bottom = 817.16003
+rotation = 0.28
+pivot_offset = Vector2(64.96, 88.159996)
+mouse_filter = 2
+texture = ExtResource("4_5pajh")
+expand_mode = 1
+
+[node name="CardRight" type="TextureRect" parent="ArtShowcase"]
+modulate = Color(0.96, 0.94, 0.9, 1)
+layout_mode = 1
+offset_left = 1133.04
+offset_top = 633.84
+offset_right = 1262.9601
+offset_bottom = 810.16003
+rotation = 0.28
+pivot_offset = Vector2(64.96, 88.159996)
+mouse_filter = 2
+texture = ExtResource("4_5pajh")
+expand_mode = 1
+
+[node name="CardCenterShadow" type="TextureRect" parent="ArtShowcase"]
+modulate = Color(0, 0, 0, 0.5)
+layout_mode = 1
+offset_left = 1087.56
+offset_top = 620.76
+offset_right = 1226.4401
+offset_bottom = 809.24
+pivot_offset = Vector2(69.44, 94.24)
+mouse_filter = 2
+texture = ExtResource("5_j7ex8")
+expand_mode = 1
+
+[node name="CardCenter" type="TextureRect" parent="ArtShowcase"]
+modulate = Color(0.96, 0.94, 0.9, 1)
+layout_mode = 1
+offset_left = 1082.56
+offset_top = 613.76
+offset_right = 1221.4401
+offset_bottom = 802.24
+pivot_offset = Vector2(69.44, 94.24)
+mouse_filter = 2
+texture = ExtResource("5_j7ex8")
+expand_mode = 1
+
+[node name="Header" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 122.0
+mouse_filter = 2
+
+[node name="Band" type="TextureRect" parent="Header"]
+modulate = Color(0.72, 0.65, 0.56, 0.96)
+layout_mode = 1
+offset_right = 1280.0
+offset_bottom = 118.0
+mouse_filter = 2
+texture = ExtResource("6_a8gd2")
+expand_mode = 1
+
+[node name="Trim" type="ColorRect" parent="Header"]
+layout_mode = 1
+offset_top = 118.0
+offset_right = 1280.0
+offset_bottom = 120.0
+mouse_filter = 2
+color = Color(0.72, 0.58, 0.32, 0.85)
+
+[node name="TrimShadow" type="ColorRect" parent="Header"]
+layout_mode = 1
+offset_top = 120.0
+offset_right = 1280.0
+offset_bottom = 122.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="TitleBar" type="Panel" parent="Header"]
+layout_mode = 1
+offset_left = 48.0
+offset_top = 23.0
+offset_right = 54.0
+offset_bottom = 95.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dj67d")
+
+[node name="Title" type="Label" parent="Header"]
+layout_mode = 1
+offset_left = 70.0
+offset_top = 12.0
+offset_right = 690.0
+offset_bottom = 78.0
+theme_override_fonts/font = SubResource("SystemFont_6vcge")
+theme_override_font_sizes/font_size = 46
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.65)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.03, 0.95)
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 8
+text = "共鸣卡牌战"
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Header"]
+layout_mode = 1
+offset_left = 74.0
+offset_top = 82.0
+offset_right = 574.0
+offset_bottom = 108.0
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.78, 0.72, 0.6, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+text = "选择对手开始一局"
+vertical_alignment = 1
+
+[node name="ElementRow" type="HBoxContainer" parent="Header"]
+layout_mode = 1
+offset_left = 902.0
+offset_top = 41.0
+offset_right = 1234.0
+offset_bottom = 79.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Elem_fire" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_hstxw")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Elem_water" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_8egab")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Elem_lightning" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_gw5y6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Elem_ice" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_svtp6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Elem_wind" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("11_1dfpl")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Elem_geo" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("12_qywvv")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Elem_dendro" type="TextureRect" parent="Header/ElementRow"]
+modulate = Color(1, 1, 1, 0.94)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("13_3wgol")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DeckPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+offset_left = 48.0
+offset_top = 140.0
+offset_right = 578.0
+offset_bottom = 760.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_xyero")
+
+[node name="DeckVBox" type="VBoxContainer" parent="DeckPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DeckTitle" type="Label" parent="DeckPanel/DeckVBox"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_6vcge")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.784, 0.635, 0.29, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+text = "牌组"
+
+[node name="DeckRule" type="ColorRect" parent="DeckPanel/DeckVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.635, 0.29, 0.32)
+
+[node name="DeckScroll" type="ScrollContainer" parent="DeckPanel/DeckVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="DeckList" type="VBoxContainer" parent="DeckPanel/DeckVBox/DeckScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="DeckHint" type="Label" parent="DeckPanel/DeckVBox"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.68, 0.62, 0.5, 1)
+text = "选一套牌组，再选对手开始"
+
+[node name="LevelPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+offset_left = 594.0
+offset_top = 140.0
+offset_right = 1062.0
+offset_bottom = 760.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_tcusk")
+
+[node name="LevelVBox" type="VBoxContainer" parent="LevelPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LevelTitle" type="Label" parent="LevelPanel/LevelVBox"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_6vcge")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.784, 0.635, 0.29, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+text = "对手"
+
+[node name="LevelRule" type="ColorRect" parent="LevelPanel/LevelVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.635, 0.29, 0.32)
+
+[node name="LevelList" type="VBoxContainer" parent="LevelPanel/LevelVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LevelOrnament" type="CenterContainer" parent="LevelPanel/LevelVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="OrnamentRow" type="HBoxContainer" parent="LevelPanel/LevelVBox/LevelOrnament"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="LineLeft" type="ColorRect" parent="LevelPanel/LevelVBox/LevelOrnament/OrnamentRow"]
+custom_minimum_size = Vector2(64, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.784, 0.635, 0.29, 0.35)
+
+[node name="Diamond" type="Panel" parent="LevelPanel/LevelVBox/LevelOrnament/OrnamentRow"]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4puye")
+
+[node name="LineRight" type="ColorRect" parent="LevelPanel/LevelVBox/LevelOrnament/OrnamentRow"]
+custom_minimum_size = Vector2(64, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.784, 0.635, 0.29, 0.35)
+
+[node name="StartButton" type="Button" parent="LevelPanel/LevelVBox"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_q13xq")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_u43bj")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jvjdd")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_yxnar")
+theme_override_styles/focus = SubResource("StyleBoxFlat_eku7s")
+theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.97, 0.88, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.96, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.97, 0.88, 1)
+theme_override_colors/font_disabled_color = Color(0.6, 0.55, 0.46, 1)
+theme_override_fonts/font = SubResource("SystemFont_6vcge")
+theme_override_font_sizes/font_size = 22
+text = "开始战斗"
+
+[node name="RightButtons" type="VBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 1078.0
+offset_top = 152.0
+offset_right = 1234.0
+offset_bottom = 524.0
+theme_override_constants/separation = 12
+
+[node name="ContinueButton" type="Button" parent="RightButtons"]
+custom_minimum_size = Vector2(156, 50)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "继续游戏"
+
+[node name="SettingsButton" type="Button" parent="RightButtons"]
+custom_minimum_size = Vector2(156, 50)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "设置"
+
+[node name="WorkshopButton" type="Button" parent="RightButtons"]
+custom_minimum_size = Vector2(156, 50)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "卡牌工坊"
+
+[node name="PvpButton" type="Button" parent="RightButtons"]
+custom_minimum_size = Vector2(156, 50)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "局域网对战"
+
+[node name="LabButton" type="Button" parent="RightButtons"]
+custom_minimum_size = Vector2(156, 50)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "机制测试场"
+
+[node name="QuitButton" type="Button" parent="RightButtons"]
+custom_minimum_size = Vector2(156, 50)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "退出"

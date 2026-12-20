@@ -10,7 +10,8 @@
           "value": 1.0,
           "timing": "turn_start"
         }
-      ]
+      ],
+      "name_en": "Burning"
     },
     "shock": {
       "name": "感电",
@@ -20,7 +21,8 @@
           "value": 1.0,
           "timing": "turn_start"
         }
-      ]
+      ],
+      "name_en": "Electro-Charged"
     },
     "immobilized": {
       "name": "冻结",
@@ -29,7 +31,8 @@
           "kind": "disable",
           "timing": "action"
         }
-      ]
+      ],
+      "name_en": "Frozen"
     },
     "defense_down": {
       "name": "减防",
@@ -40,7 +43,8 @@
           "value": -1.0,
           "timing": "passive"
         }
-      ]
+      ],
+      "name_en": "Defense Down"
     },
     "suppressed": {
       "name": "压制",
@@ -49,7 +53,8 @@
           "kind": "disable",
           "timing": "action"
         }
-      ]
+      ],
+      "name_en": "Suppressed"
     },
     "sealed": {
       "name": "封印",
@@ -58,7 +63,8 @@
           "kind": "disable",
           "timing": "action"
         }
-      ]
+      ],
+      "name_en": "Sealed"
     },
     "starlight": {
       "name": "星辉",
@@ -68,7 +74,8 @@
           "value": 1.0,
           "timing": "turn_start"
         }
-      ]
+      ],
+      "name_en": "Starlight"
     },
     "thunder_cloud": {
       "name": "雷暴云",
@@ -78,7 +85,8 @@
           "value": 1.0,
           "timing": "turn_start"
         }
-      ]
+      ],
+      "name_en": "Thundercloud"
     },
     "moon_lattice": {
       "name": "月笼",
@@ -88,7 +96,8 @@
           "value": 1.0,
           "timing": "turn_start"
         }
-      ]
+      ],
+      "name_en": "Moon Lattice"
     },
     "rally": {
       "name": "鼓舞",
@@ -100,7 +109,8 @@
           "value": 1.0,
           "timing": "passive"
         }
-      ]
+      ],
+      "name_en": "Inspire"
     }
   }
 }

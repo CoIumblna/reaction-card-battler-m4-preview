@@ -7,125 +7,161 @@
       "name": "闪击",
       "desc": "进场当回合就能移动和攻击，不吃召唤失调。",
       "implemented": true,
-      "src": "KARDS Blitz"
+      "src": "KARDS Blitz",
+      "name_en": "Blitz",
+      "desc_en": "Can move and attack the turn it enters; ignores summoning sickness."
     },
     {
       "id": "guard",
       "name": "护卫",
       "desc": "相邻格的友军被攻击时，攻击者必须先打它（除非攻击者无视护卫）。",
       "implemented": true,
-      "src": "KARDS Guard"
+      "src": "KARDS Guard",
+      "name_en": "Guard",
+      "desc_en": "Adjacent allies can only be attacked after this unit is destroyed (unless the attacker ignores Guard)."
     },
     {
       "id": "smokescreen",
       "name": "烟幕",
       "desc": "进场后的第一个己方回合内不能被攻击，也不能被指令卡指定为目标。",
       "implemented": true,
-      "src": "KARDS Smokescreen"
+      "src": "KARDS Smokescreen",
+      "name_en": "Smokescreen",
+      "desc_en": "Cannot be attacked or targeted by orders during the first friendly turn after it enters."
     },
     {
       "id": "fury",
       "name": "狂怒",
       "desc": "每回合可以攻击两次。",
       "implemented": true,
-      "src": "KARDS Fury"
+      "src": "KARDS Fury",
+      "name_en": "Fury",
+      "desc_en": "Can attack twice per turn."
     },
     {
       "id": "ambush",
       "name": "伏击",
       "desc": "被攻击时先造成一次反伤（无视射程），每场战斗一次。",
       "implemented": true,
-      "src": "KARDS Ambush"
+      "src": "KARDS Ambush",
+      "name_en": "Ambush",
+      "desc_en": "When attacked, strikes back first (ignores range). Once per battle."
     },
     {
       "id": "heavy_armor",
       "name": "重甲",
       "desc": "受到的所有伤害减 1（可叠加，最多减 3）。",
       "implemented": true,
-      "src": "KARDS Heavy Armor 1/2/3"
+      "src": "KARDS Heavy Armor 1/2/3",
+      "name_en": "Heavy Armor",
+      "desc_en": "Takes 1 less damage from all sources (stacks, up to 3)."
     },
     {
       "id": "shock",
       "name": "震慑",
       "desc": "被它攻击的单位不会反击。",
       "implemented": true,
-      "src": "KARDS Shock"
+      "src": "KARDS Shock",
+      "name_en": "Shock",
+      "desc_en": "Units it attacks cannot counterattack."
     },
     {
       "id": "bond",
       "name": "羁绊",
       "desc": "己方每有另一个同兵科单位在场，攻击力 +1（最多 +3）。",
       "implemented": true,
-      "src": "KARDS Bond"
+      "src": "KARDS Bond",
+      "name_en": "Bond",
+      "desc_en": "+1 Attack for each other friendly unit of the same unit class on the board (max +3)."
     },
     {
       "id": "alpine",
       "name": "山地",
       "desc": "身处前线时攻击力 +2。",
       "implemented": true,
-      "src": "KARDS Alpine"
+      "src": "KARDS Alpine",
+      "name_en": "Alpine",
+      "desc_en": "+2 Attack while on the front line."
     },
     {
       "id": "pincer",
       "name": "钳击",
       "desc": "部署时指定 1 个同阵线的友军单位作为搭档，双方共享该卡面指定的 X 效果；任意一方离场，效果立即消失。",
       "implemented": true,
-      "src": "KARDS Pincer"
+      "src": "KARDS Pincer",
+      "name_en": "Pincer",
+      "desc_en": "On deploy, choose 1 friendly unit on the same line as a partner; both share this card's specified X effect; the effect ends the moment either one leaves the field."
     },
     {
       "id": "intel",
       "name": "情报",
       "desc": "进场时查看对手最上面的 2 张牌库（战报里会显示出来）。",
       "implemented": true,
-      "src": "KARDS Intel 1"
+      "src": "KARDS Intel 1",
+      "name_en": "Intel",
+      "desc_en": "On deploy, look at the top 2 cards of the opponent's deck (shown in the battle log)."
     },
     {
       "id": "covert",
       "name": "隐蔽",
       "desc": "不能被指令卡和敌方单位主动选为目标（仍会被范围效果波及）。",
       "implemented": true,
-      "src": "KARDS Covert"
+      "src": "KARDS Covert",
+      "name_en": "Covert",
+      "desc_en": "Cannot be targeted by orders or enemy units (still affected by area effects)."
     },
     {
       "id": "salvage",
       "name": "回收",
       "desc": "阵亡时抽 1 张牌。",
       "implemented": true,
-      "src": "KARDS Salvage"
+      "src": "KARDS Salvage",
+      "name_en": "Salvage",
+      "desc_en": "Draw 1 card when it dies."
     },
     {
       "id": "mobilize",
       "name": "动员",
       "desc": "进场时相邻友军攻击力 +1。",
       "implemented": true,
-      "src": "KARDS Mobilize"
+      "src": "KARDS Mobilize",
+      "name_en": "Mobilize",
+      "desc_en": "On deploy, adjacent allies gain +1 Attack."
     },
     {
       "id": "veteran",
       "name": "老兵",
       "desc": "该单位首次造成伤害后，攻击力与防御力各 +1。",
       "implemented": true,
-      "src": "KARDS Veteran"
+      "src": "KARDS Veteran",
+      "name_en": "Veteran",
+      "desc_en": "After this unit first deals damage, it gains +1 Attack and +1 Defense."
     },
     {
       "id": "overwatch",
       "name": "警戒",
       "desc": "敌方单位移动到它的射程内时，立刻对其造成一次 2 点伤害。",
       "implemented": true,
-      "src": "本项目原创（KARDS 无）"
+      "src": "本项目原创（KARDS 无）",
+      "name_en": "Overwatch",
+      "desc_en": "When an enemy unit moves into its range, immediately deal 2 damage to it."
     },
     {
       "id": "entrench_kw",
       "name": "固守",
       "desc": "该单位不能移动，但防御力 +2。",
       "implemented": true,
-      "src": "本项目原创（KARDS 无）"
+      "src": "本项目原创（KARDS 无）",
+      "name_en": "Entrench",
+      "desc_en": "Cannot move, but +2 Defense."
     },
     {
       "id": "pierce_smoke",
       "name": "穿烟",
       "desc": "该单位的攻击与它打出的指令可以无视烟幕。",
-      "src": "本项目（用户 2026-12-06 定稿，锁国令的专属解）"
+      "src": "本项目（用户 2026-12-06 定稿，锁国令的专属解）",
+      "name_en": "Smoke Pierce",
+      "desc_en": "This unit's attacks and the orders it plays ignore Smokescreen."
     }
   ]
 }

@@ -346,6 +346,8 @@ static func keyword_name(id: String) -> String:
 	for kw in keyword_catalog():
 		if typeof(kw) == TYPE_DICTIONARY and str(kw.get("id", "")) == base:
 			var nm := str(kw.get("name", ""))
+			if DataLoader.language == "en" and str(kw.get("name_en", "")) != "":
+				nm = str(kw.get("name_en", ""))
 			if nm != "":
 				return nm + (" " + tier if tier != "" else "")
 	var fallback := str(KEYWORD_NAMES.get(base, base))
@@ -370,6 +372,8 @@ static func known_keyword_ids() -> Array[String]:
 static func keyword_desc(id: String) -> String:
 	for kw in keyword_catalog():
 		if typeof(kw) == TYPE_DICTIONARY and str(kw.get("id", "")) == id:
+			if DataLoader.language == "en" and str(kw.get("desc_en", "")) != "":
+				return str(kw.get("desc_en", ""))
 			return str(kw.get("desc", ""))
 	return ""
 

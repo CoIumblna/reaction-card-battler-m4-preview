@@ -57,6 +57,10 @@ static func from_dict(d: Dictionary) -> Card:
 	var c := Card.new()
 	c.id = str(d.get("id",""))
 	c.display_name = str(d.get("name",""))
+	if DataLoader.language == "en":
+		var ne := str(d.get("name_en", ""))
+		if ne != "":
+			c.display_name = ne
 	c.cost = int(d.get("cost",1))
 	c.element = str(d.get("element",Element.NONE))
 	c.kind = str(d.get("kind","damage"))
@@ -74,7 +78,19 @@ static func from_dict(d: Dictionary) -> Card:
 	c.effect = str(d.get("effect", ""))
 	c.duration = int(d.get("duration", 0))
 	c.desc = str(d.get("desc", ""))
+	if DataLoader.language == "en":
+		var de := str(d.get("desc_en", ""))
+		if de != "":
+			c.desc = de
 	c.choice = (d.get("choice", []) as Array).duplicate(true)
+	if DataLoader.language == "en":
+		for i in range(c.choice.size()):
+			var ch = c.choice[i]
+			if typeof(ch) == TYPE_DICTIONARY:
+				if str(ch.get("label_en", "")) != "":
+					ch["label"] = ch["label_en"]
+				if str(ch.get("desc_en", "")) != "":
+					ch["desc"] = ch["desc_en"]
 	var default_target := "enemy" if c.kind == "damage" else "self"
 	c.target = str(d.get("target", default_target))
 	for x in d.get("keywords",[]):

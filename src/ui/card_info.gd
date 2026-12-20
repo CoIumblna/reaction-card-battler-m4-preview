@@ -51,9 +51,19 @@ func _normalize(raw: Dictionary) -> Dictionary:
 			int(raw.get("operation_cost", 1))])
 	else:
 		line2 = UiText.tf("card_stats_order", [int(raw.get("power", 0))])
+	var en := DataLoader.language == "en"
+	var nm := str(raw.get("name_en", "")) if en else ""
+	if nm == "":
+		nm = str(raw.get("name", ""))
+	var ds := str(raw.get("desc_en", "")) if en else ""
+	if ds == "":
+		ds = str(raw.get("desc", ""))
+	var st := str(raw.get("story_en", "")) if en else ""
+	if st == "":
+		st = str(raw.get("story", ""))
 	return {
 		"id": str(raw.get("id", "")),
-		"name": str(raw.get("name", "")),
+		"name": nm,
 		"type": ctype,
 		"cost": int(raw.get("cost", 0)),
 		"element": element,
@@ -64,8 +74,8 @@ func _normalize(raw: Dictionary) -> Dictionary:
 		"stats_text": line2,
 		"rarity": str(raw.get("rarity", "")),
 		"limit": int(raw.get("limit", 4)),
-		"desc": str(raw.get("desc", "")),
-		"story": str(raw.get("story", "")),
+		"desc": ds,
+		"story": st,
 		"src": str(raw.get("src", "")),
 		"url": str(raw.get("url", "")),
 	}

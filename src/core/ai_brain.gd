@@ -991,7 +991,7 @@ func _pick_order(battle, owner: String, prof: String, usage: Dictionary) -> Dict
 	return {"action": "order", "card": best, "target": tgt}
 
 
-## 给一张指令卡挑目标（公开：battle._ai_order_target 直接转发到这里）。
+## 给一张指令卡挑目标（battle 的 AI 指令路径最终也走这里）。
 func pick_order_target(battle, card: Card, owner: String) -> Unit:
 	if card == null or battle == null:
 		return null

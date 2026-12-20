@@ -33,6 +33,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARDS = os.path.join(ROOT, 'data', 'tables', 'cards.json')
 OUT_FULL = os.path.join(ROOT, 'assets', 'cards_full')
+OUT_FULL_EN = os.path.join(ROOT, 'assets', 'cards_full_en')
+EN = False
 MOLD = os.path.join(ROOT, 'assets', 'ui', 'mold')
 TYPE_DIR = os.path.join(ROOT, 'assets', 'ui', 'type')
 RARITY_DIR = os.path.join(ROOT, 'assets', 'ui', 'rarity')
@@ -96,6 +98,14 @@ MOLDS = {
 INK = (52, 46, 38)
 INK_SOFT = (74, 66, 54)
 BASE_BG = (29, 25, 21)
+
+KW_EN = {
+    'blitz': 'Blitz', 'guard': 'Guard', 'smokescreen': 'Smokescreen', 'fury': 'Fury',
+    'ambush': 'Ambush', 'heavy_armor': 'Heavy Armor', 'shock': 'Shock', 'bond': 'Bond',
+    'alpine': 'Alpine', 'pincer': 'Pincer', 'intel': 'Intel', 'covert': 'Covert',
+    'salvage': 'Salvage', 'mobilize': 'Mobilize', 'veteran': 'Veteran',
+    'overwatch': 'Overwatch', 'entrench_kw': 'Entrench', 'pierce_smoke': 'Smoke Pierce',
+}
 
 KW_CN = {
     'blitz': '闪击', 'guard': '护卫', 'smokescreen': '烟幕', 'fury': '狂怒',
@@ -245,6 +255,8 @@ def _load_effect_names():
         for e in data.get('effects', []):
             eid = str(e.get('id', ''))
             nm = str(e.get('name', ''))
+            if EN and str(e.get('name_en', '')).strip():
+                nm = str(e.get('name_en', ''))
             if eid and nm:
                 EFFECT_NAMES[eid] = nm
     except Exception:
@@ -255,7 +267,7 @@ def _kw_names(kws):
     out = []
     for k in kws:
         base = str(k).split(':')[0]
-        nm = KW_CN.get(base, base)
+        nm = (KW_EN if EN else KW_CN).get(base, base)
         parts = str(k).split(':')
         if len(parts) > 1:
             nm += ' ' + parts[1]
@@ -356,6 +368,31 @@ def _skill_names(card):
     return out
 
 
+def _card_face_text_en(card):
+    desc = str(card.get('desc_en', '')).strip()
+    if not desc:
+        desc = str(card.get('desc', '')).strip()
+    if not desc:
+        return ''
+    desc = ' '.join(desc.split())
+    parts = []
+    rest = desc
+    for _ in range(3):
+        if not rest:
+            break
+        cut = len(rest)
+        for sep in ('. ', '! ', '? '):
+            k = rest.find(sep)
+            if 0 <= k < cut:
+                cut = k + 1
+        parts.append(rest[:cut].strip() + ' ')
+        rest = rest[cut:].strip()
+    text = ''.join(parts).strip()
+    if len(text) > 150:
+        text = text[:148].rstrip() + '\u2026'
+    return text
+
+
 def compose(card, art):
     t = str(card.get('type'))
     # 场地牌（type=field）不是单位，用指令牌卡框（没有攻/御三个数字槽）
@@ -389,11 +426,17 @@ def compose(card, art):
     d = ImageDraw.Draw(base)
 
     # ---- 名称：单位在顶部深色横栏；指令/总部没有独立名称栏，写在米色区顶部
-    nm = str(card.get('name', ''))
+    nm = str(card.get('name_en', '')).strip() if EN else ''
+    if not nm:
+        nm = str(card.get('name', ''))
     nb = wins.get('name')
     fs = 22 if len(nm) <= 6 else (19 if len(nm) <= 8 else 16)
     if nb:
         nb = scale_box(nb)
+        if EN:
+            _mw = nb[2] - nb[0] - 10
+            while fs > 9 and d.textlength(nm, font=font(fs)) > _mw:
+                fs -= 1
         draw_center(d, nb, nm, fs, (236, 228, 210), (0, 0, 0), 3)
 
     # ---- 费用：左上角
@@ -465,7 +508,7 @@ def compose(card, art):
     # 【卡面只写核心效果】用户：「卡牌上的简介只写主要内容（词条，技能简述）」
     # 之前写的是「技能：重华叠霜、云开星落」—— 只有名字，玩家看不出这张牌强在哪。
     # 现在写 desc 的第一句（= 真正的机制），2~3 行就完，细节去点开的详情里看。
-    body = _card_face_text(card)
+    body = _card_face_text_en(card) if EN else _card_face_text(card)
     if body:
         # 【2026-12-10】正文自动降档兜底。
         # 旧版是「放不下就 break」，静默丢掉最后一行 —— 81 张带词条的单位牌
@@ -514,6 +557,12 @@ def compose(card, art):
 
 
 def main():
+    global EN, OUT_FULL
+    if '--lang' in sys.argv:
+        _i = sys.argv.index('--lang')
+        if _i + 1 < len(sys.argv) and sys.argv[_i + 1] == 'en':
+            EN = True
+            OUT_FULL = OUT_FULL_EN
     _load_effect_names()
     all_flag = '--all' in sys.argv
     with open(CARDS, encoding='utf-8') as f:

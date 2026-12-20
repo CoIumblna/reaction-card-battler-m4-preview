@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 ## M4.8 设置（settings.cfg 读写）验收测试 —— **待启用基线**
 ##
 ## 运行：
@@ -20,7 +20,7 @@ var failures: int = 0
 var checks: int = 0
 
 ## 全绿时应执行 17 项。
-const EXPECTED_CHECKS := 18
+const EXPECTED_CHECKS := 20
 
 const SG_PATH := "res://src/ui/settings.gd"
 const CFG := "user://settings.cfg"
@@ -183,11 +183,14 @@ func _test_language_placeholder() -> void:
 		return
 
 	var langs: Array = sg.call("available_languages")
-	_check_eq(langs.size(), 1, "[4] v1 只有 1 个可选语言（实际 %d 个：%s）" % [langs.size(), str(langs)])
-	_check_eq(str(langs[0]), "zh_CN", "[4] 唯一可选语言是 zh_CN")
+	_check_eq(langs.size(), 2, "[4] M6 起有 2 个可选语言 zh_CN/en（实际 %d 个：%s）" % [langs.size(), str(langs)])
+	_check_eq(str(langs[0]), "zh_CN", "[4] 第一项仍是 zh_CN")
+	_check_eq(str(langs[1]), "en", "[4] 第二项是 en")
 
 	# 塞一个非法语言，应被拒或回落，但配置不能写坏
 	sg.call("load")
+	sg.call("set_language", "en")
+	_check_eq(str(sg.get("language")), "en", "[4] set_language(\"en\") 被接受（M6 多语言）")
 	sg.call("set_language", "xx_YY")
 	_check_eq(str(sg.get("language")), "zh_CN", "[4] 设置不支持的语言被拒，仍保持 zh_CN（实际 %s）" % str(sg.get("language")))
 

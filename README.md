@@ -306,9 +306,18 @@ godot --headless --path . --export-release "Web" build/web/index.html
 `.github/workflows/ci.yml` 新增 `export-windows` 与 `export-web` 两个 job：装 Godot 4.7.2 + export templates → `--import` →
 `--export-release "Windows Desktop"` / `--export-release "Web"` → 断言对应产物存在且非空。
 
+### 多语言（G11，M6.1）
+
+设置界面里的「语言」可在 **简体中文 / English** 间切换（写入 `user://settings.cfg`，默认简体中文）。
+- `data/tables/*.json` 全量带英文列：cards(name_en/desc_en/story_en + choice label_en/desc_en)、effects(desc_en/name_en)、ui_text(texts_en)、nations、hqs、enemies、statuses、decks、keywords。
+- 载入层：`DataLoader.language` / `Card.from_dict` / `CardInfo` / `EffectEngine` / `StatusTable` / `battle.nation_state·payoff_options` / `CardLib.keyword_name·keyword_desc` 按语言取字段；`UiText.set_language()` 切界面文案。
+- 英文卡面：`assets/cards_full_en/<id>.webp`（835 张，由 `python tools/gen_card_art.py --lang en --all` 生成）；`CardView.full_path_of` 在 en 下优先用它。`assets/mini` 只烤数字，不需英文版。
+- 测试：`tests/i18n_test.gd`（34 项）。
+- 不做：战斗战报（`battle.gd` 的 `_log`）仍是中文。
+
 ### 仍待办（M5 剩余）
 
 - **I2 itch.io 上传**：文案 + 截图 + GIF 已备（`store/`），要你的 itch.io 账号上传（步骤见 `store/itch-store-page.md` §4）。
-- **G11 多语言**（可选）：未做。
+- **G11 多语言**：已做（见下）。
 - ✅ **v1.0 tag** 已打并 push（指向 `0d591bc`）；CI 结果仍无法确认（GitHub API 不可达）。
 - 已做：**G10 新手引导**（3 步弹窗，`settings.cfg` 的 `tutorial_done`）、**Web 导出**、**60 秒演示 GIF**（`store/demo_60s.gif`）、**itch 商店页文案**（`store/itch-store-page.md`）、J2/J3/J5：`docs/adr/006-kredit-curve.md`、`docs/blog/01-rule-engine.md` `02-data-driven.md` `03-balance-sim.md`、`docs/简历条目.md`。

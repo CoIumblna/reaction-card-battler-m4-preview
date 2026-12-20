@@ -139,7 +139,9 @@ func _build() -> void:
 	lrow.add_child(ll)
 	_lang_opt = OptionButton.new()
 	for code in _sg.call("available_languages"):
-		_lang_opt.add_item(str(code))
+		var c := str(code)
+		_lang_opt.add_item(UiText.t("lang_" + c))
+		_lang_opt.set_item_metadata(_lang_opt.item_count - 1, c)
 	_lang_opt.selected = 0
 	_lang_opt.item_selected.connect(_on_lang)
 	lrow.add_child(_lang_opt)
@@ -378,7 +380,9 @@ func _on_music_volume(v: float) -> void:
 
 
 func _on_lang(idx: int) -> void:
-	var code: String = str(_lang_opt.get_item_text(idx))
+	var code := str(_lang_opt.get_item_metadata(idx))
+	if code == "" or code == "<null>":
+		code = str(_lang_opt.get_item_text(idx))
 	_sg.call("set_language", code)
 
 

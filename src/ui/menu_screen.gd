@@ -1,8 +1,21 @@
 extends Control
-## 主菜单界面：左侧选牌组，右侧选对手，底部开始战斗。
+## 主菜单界面（编辑器模式）：静态骨架 = scenes/main_menu.tscn，脚本只做数据绑定与动态行。
 ##
-## 规格：docs/implementation-tasks.md §37.10
-## 本文件里不许出现卡名 / 敌人名 / 牌组名 —— 一律从数据表读（ui_menu_test 会扫）。
+## 规格：docs/implementation-tasks.md §37.10；docs/编辑器模式.md
+## 本文件里不许出现卡名 / 敌人名 / 牌组名 —— 一律从数据表读（ui_menu_test 扫 main_menu.gd；ui_check [3] 扫 src/ui/*.gd 的中文字面量）。
+##
+## 【节点在哪】
+##   背景 / 装饰：BackgroundTint、Background、BackdropGlow、BackdropVignette、ArtShowcase/*
+##   标题区：    Header/{Band,Trim,TitleBar,Title,Subtitle,ElementRow/*}
+##   牌组面板：  DeckPanel/DeckVBox/{DeckTitle,DeckRule,DeckScroll/DeckList,DeckHint}
+##   对手面板：  LevelPanel/LevelVBox/{LevelTitle,LevelRule,LevelList,LevelOrnament,StartButton}
+##   右侧按钮：  RightButtons/{ContinueButton,SettingsButton,WorkshopButton,PvpButton,LabButton,QuitButton}
+## 静态骨架（底色、标题、面板、按钮）全部在 .tscn 里，可以在 Godot 编辑器里直接选中/拖动/改属性；
+## 本脚本只负责：按路径取节点、填当前语言文案、连信号、把数据驱动的牌组行 / 对手行塞进 DeckList / LevelList。
+## 改动节点名时要同步改下面 @onready 的路径。
+
+const ROW_HEIGHT := 44
+const ROW_FONT_SIZE := 15
 
 var _menu = null
 var _settings = null
@@ -10,110 +23,123 @@ var _deck_index: int = 0
 var _level_index: int = 0
 var _deck_buttons: Array = []
 var _level_buttons: Array = []
-var _deck_hint: Label
-var _start_btn: Button
+
+# ---- 场景节点（全部来自 scenes/main_menu.tscn）
+@onready var _title: Label = $Header/Title
+@onready var _subtitle: Label = $Header/Subtitle
+@onready var _deck_title: Label = $DeckPanel/DeckVBox/DeckTitle
+@onready var _deck_list: VBoxContainer = $DeckPanel/DeckVBox/DeckScroll/DeckList
+@onready var _deck_hint: Label = $DeckPanel/DeckVBox/DeckHint
+@onready var _level_title: Label = $LevelPanel/LevelVBox/LevelTitle
+@onready var _level_list: VBoxContainer = $LevelPanel/LevelVBox/LevelList
+@onready var _start_btn: Button = $LevelPanel/LevelVBox/StartButton
+@onready var _continue_btn: Button = $RightButtons/ContinueButton
+@onready var _settings_btn: Button = $RightButtons/SettingsButton
+@onready var _workshop_btn: Button = $RightButtons/WorkshopButton
+@onready var _pvp_btn: Button = $RightButtons/PvpButton
+@onready var _lab_btn: Button = $RightButtons/LabButton
+@onready var _quit_btn: Button = $RightButtons/QuitButton
 
 
 func _ready() -> void:
+	# 运行时主题仍由 UiTheme 生成（.tscn 里静态节点的字体/配色/样式是显式 override，编辑器里看到的即所得）
 	theme = UiTheme.make_theme()
 	_menu = load("res://src/ui/main_menu.gd").new()
 	_settings = load("res://src/ui/settings.gd").new()
 	_settings.call("load")
-	_build()
+	_bind_texts()
+	_bind_actions()
+	_populate_decks()
+	_populate_levels()
 
 
-func _build() -> void:
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = UiTheme.BG
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-
-	# KARDS 风底纹（同战斗场景，主菜单用更暗的一版）
-	var menu_bg_path := "res://assets/ui/bg_menu.png"
-	if ResourceLoader.exists(menu_bg_path):
-		var mres := load(menu_bg_path)
-		if mres is Texture2D:
-			var mt := TextureRect.new()
-			mt.texture = mres
-			mt.set_anchors_preset(Control.PRESET_FULL_RECT)
-			mt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			mt.stretch_mode = TextureRect.STRETCH_SCALE
-			mt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(mt)
-
-	var title := UiTheme.label(UiText.t("game_title"), UiTheme.FONT_XXL, UiTheme.TEXT)
-	title.position = Vector2(80, 46)
-	add_child(title)
-
-	var sub := UiTheme.label(UiText.t("menu_subtitle"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	sub.position = Vector2(82, 92)
-	add_child(sub)
-
-	# ---- 左：牌组
-	var decks: Array = _menu.call("deck_entries")
-	_deck_hint = _make_deck_panel(Vector2(70, 140), Vector2(560, 470), decks)
-
-	# ---- 中：对手
-	_make_level_panel(Vector2(660, 140), Vector2(400, 470))
-
-	# ---- 右：按钮
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	col.position = Vector2(1090, 150)
-	col.size = Vector2(150, 420)
-	add_child(col)
-
+## 把 .tscn 里的占位文案换成当前语言的文案；按钮可用性也从 main_menu.gd 的 button_states() 来。
+func _bind_texts() -> void:
 	var states: Dictionary = _menu.call("button_states")
+	_title.text = UiText.t("game_title")
+	_subtitle.text = UiText.t("menu_subtitle")
+	_deck_title.text = UiText.t("menu_decks")
+	_deck_hint.text = UiText.t("menu_deck_hint")
+	_level_title.text = UiText.t("menu_levels")
+	_start_btn.text = UiText.t("menu_start")
+	_continue_btn.text = UiText.t("menu_continue")
+	_settings_btn.text = UiText.t("menu_settings")
+	_workshop_btn.text = UiText.t("menu_workshop")
+	_pvp_btn.text = UiText.t("menu_pvp")
+	_lab_btn.text = UiText.t("menu_lab")
+	_quit_btn.text = UiText.t("menu_quit")
+	_continue_btn.disabled = not bool(states.get("continue", false))
+	_settings_btn.disabled = not bool(states.get("settings", true))
+	_quit_btn.disabled = not bool(states.get("quit", true))
 
-	var cont := Button.new()
-	cont.text = UiText.t("menu_continue")
-	cont.custom_minimum_size = Vector2(150, 48)
-	cont.disabled = not bool(states.get("continue", false))
-	cont.pressed.connect(_on_continue)
-	col.add_child(cont)
 
-	var sg := Button.new()
-	sg.text = UiText.t("menu_settings")
-	sg.custom_minimum_size = Vector2(150, 48)
-	sg.disabled = not bool(states.get("settings", true))
-	sg.pressed.connect(func() -> void:
+## 信号连线（原来在 _build() 里每个按钮 `pressed.connect(...)`，现在绑到 .tscn 的固定节点上）。
+func _bind_actions() -> void:
+	_continue_btn.pressed.connect(_on_continue)
+	_settings_btn.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://scenes/settings.tscn"))
-	col.add_child(sg)
-
-	var ws := Button.new()
-	ws.text = UiText.t("menu_workshop")
-	ws.custom_minimum_size = Vector2(150, 48)
-	ws.pressed.connect(_on_workshop)
-	col.add_child(ws)
-
-	# 局域网对战入口：进 PvP 大厅（创建房间 / 填 IP 加入）。
-	# 独立场景而不是在战斗界面里开弹窗：联机的连接过程（等对手、超时、
-	# 断线重排查）和单机战斗是两种状态机，混在一起最容易出「AI 抢方向盘」。
-	var pvp_btn := Button.new()
-	pvp_btn.text = UiText.t("menu_pvp")
-	pvp_btn.custom_minimum_size = Vector2(150, 48)
-	pvp_btn.pressed.connect(_on_pvp)
-	col.add_child(pvp_btn)
-
-	# 机制测试场：47 种特效/机制每样一个按钮，点一下就在最小战斗里真实触发一次。
-	# 与正式对战分开成独立场景 —— 那里要「点哪个都立刻有结果」，不能被
-	# 换牌阶段、敌方 AI、手牌费用这些东西挡住。
-	var lab_btn := Button.new()
-	lab_btn.text = UiText.t("menu_lab")
-	lab_btn.custom_minimum_size = Vector2(150, 48)
-	lab_btn.pressed.connect(_on_lab)
-	col.add_child(lab_btn)
-
-	var q := Button.new()
-	q.text = UiText.t("menu_quit")
-	q.custom_minimum_size = Vector2(150, 48)
-	q.disabled = not bool(states.get("quit", true))
-	q.pressed.connect(func() -> void: get_tree().quit())
-	col.add_child(q)
+	_workshop_btn.pressed.connect(_on_workshop)
+	_pvp_btn.pressed.connect(_on_pvp)
+	_lab_btn.pressed.connect(_on_lab)
+	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
+	_start_btn.pressed.connect(func() -> void: _start())
 
 
-## 牌组面板：一套牌组一行（名字 + 总部 + 张数）
+## 牌组面板：一套牌组一行（名字 + 总部 + 张数）。行按钮是动态的，装进 .tscn 的 DeckList。
+func _populate_decks() -> void:
+	var decks: Array = _menu.call("deck_entries")
+	if decks.is_empty():
+		var none := UiTheme.label(UiText.t("battle_detail_none"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+		_deck_list.add_child(none)
+		return
+	for i in range(decks.size()):
+		var d: Dictionary = decks[i]
+		var b := Button.new()
+		var nat_txt := str(d.get("nation_name", ""))
+		var ally_txt := str(d.get("ally_name", ""))
+		if ally_txt != "":
+			nat_txt += "+" + ally_txt
+		b.text = "  %s   [%s]   %s：%s   %d %s" % [
+			str(d.get("name", "")), nat_txt, UiText.t("battle_hq_name"),
+			str(d.get("hq_name", "")), int(d.get("size", 0)), UiText.t("battle_card_count")]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# 44 高 + 6 间距 = 50/行：620 高的面板扣掉标题 / 分隔 / 提示后列表区约 518，
+		# 10 套牌组（494）刚好一屏看得完，不用滚。
+		b.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+		b.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
+		b.toggle_mode = true
+		var idx: int = i
+		b.pressed.connect(func() -> void: _pick_deck(idx))
+		_deck_list.add_child(b)
+		_deck_buttons.append(b)
+	# 初始高亮第一行（_deck_index 的初始值就是 0），让「当前选中」一眼可见
+	if not _deck_buttons.is_empty():
+		_pick_deck(0)
+
+
+## 对手面板：一个对手一行（名字 + 国家 + 总部防御 / 总部攻击）。行按钮装进 .tscn 的 LevelList。
+func _populate_levels() -> void:
+	var entries: Array = _menu.call("level_entries")
+	for i in range(entries.size()):
+		var e: Dictionary = entries[i]
+		var b := Button.new()
+		b.text = "  %s  [%s]   %s %d   %s %d" % [
+			str(e.get("display_name", "")), str(e.get("nation_name", "")),
+			UiText.t("menu_level_hp"), int(e.get("hp", 0)),
+			UiText.t("menu_level_atk"), int(e.get("attack", 0))]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# 44 高 + 6 间距 = 50/行，和牌组行一致；列表与开始按钮之间的留白由 LevelOrnament 撑开
+		b.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+		b.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
+		b.toggle_mode = true
+		var idx: int = i
+		b.pressed.connect(func() -> void: _pick_level(idx))
+		_level_list.add_child(b)
+		_level_buttons.append(b)
+	if not _level_buttons.is_empty():
+		_pick_level(0)
+
+
 ## 打开卡牌制作器（tools/unit_maker.tscn，独立场景）。
 ## 与主程序同一套 UiTheme（unit_maker 自己也用 UiTheme），画风天然统一。
 ## 用 change_scene 而不是 OS.execute：同一窗口、能直接返回，路径不依赖打包方式。
@@ -129,116 +155,6 @@ func _on_pvp() -> void:
 ## 机制测试场（47 种特效/机制的可点演示页）。
 func _on_lab() -> void:
 	get_tree().change_scene_to_file("res://scenes/mechanic_lab.tscn")
-
-
-func _make_deck_panel(pos: Vector2, sz: Vector2, decks: Array) -> Label:
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PANEL
-	sb.set_corner_radius_all(10)
-	sb.set_border_width_all(1)
-	sb.border_color = UiTheme.LINE
-	sb.set_content_margin_all(14)
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.position = pos
-	panel.size = sz
-	add_child(panel)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-
-	var t := UiTheme.label(UiText.t("menu_decks"), UiTheme.FONT_LG, UiTheme.ACCENT)
-	col.add_child(t)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 4)
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-
-	if decks.is_empty():
-		var none := UiTheme.label(UiText.t("battle_detail_none"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-		list.add_child(none)
-		return none
-
-	for i in range(decks.size()):
-		var d: Dictionary = decks[i]
-		var b := Button.new()
-		var nat_txt := str(d.get("nation_name", ""))
-		var ally_txt := str(d.get("ally_name", ""))
-		if ally_txt != "":
-			nat_txt += "+" + ally_txt
-		b.text = "  %s   [%s]   %s：%s   %d %s" % [
-			str(d.get("name", "")), nat_txt, UiText.t("battle_hq_name"),
-			str(d.get("hq_name", "")), int(d.get("size", 0)), UiText.t("battle_card_count")]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		# 38 高 + 4 间距 = 42/行：470 高的面板扣掉标题与提示能放 9~10 行，
-		# 10 套牌组刚好一屏看得完，不用滚。
-		b.custom_minimum_size = Vector2(0, 38)
-		b.toggle_mode = true
-		var idx: int = i
-		b.pressed.connect(func() -> void: _pick_deck(idx))
-		list.add_child(b)
-		_deck_buttons.append(b)
-
-	var hint := UiTheme.label(UiText.t("menu_deck_hint"), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	col.add_child(hint)
-	return hint
-
-
-## 对手面板：一个对手一行（名字 + 总部防御 + 攻击），右下角「开始战斗」
-func _make_level_panel(pos: Vector2, sz: Vector2) -> void:
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PANEL
-	sb.set_corner_radius_all(10)
-	sb.set_border_width_all(1)
-	sb.border_color = UiTheme.LINE
-	sb.set_content_margin_all(14)
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.position = pos
-	panel.size = sz
-	add_child(panel)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-
-	var t := UiTheme.label(UiText.t("menu_levels"), UiTheme.FONT_LG, UiTheme.ACCENT)
-	col.add_child(t)
-
-	var entries: Array = _menu.call("level_entries")
-	for i in range(entries.size()):
-		var e: Dictionary = entries[i]
-		var b := Button.new()
-		b.text = "  %s  [%s]   %s %d   %s %d" % [
-			str(e.get("display_name", "")), str(e.get("nation_name", "")),
-			UiText.t("menu_level_hp"), int(e.get("hp", 0)),
-			UiText.t("menu_level_atk"), int(e.get("attack", 0))]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		# 38 高 + 4 间距 = 42/行：470 高的面板扣掉标题与提示能放 9~10 行，
-		# 10 套牌组刚好一屏看得完，不用滚。
-		b.custom_minimum_size = Vector2(0, 38)
-		b.toggle_mode = true
-		var idx: int = i
-		b.pressed.connect(func() -> void: _pick_level(idx))
-		col.add_child(b)
-		_level_buttons.append(b)
-
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(spacer)
-
-	_start_btn = Button.new()
-	_start_btn.text = UiText.t("menu_start")
-	_start_btn.custom_minimum_size = Vector2(0, 56)
-	_start_btn.pressed.connect(func() -> void: _start())
-	col.add_child(_start_btn)
 
 
 func _pick_deck(i: int) -> void:

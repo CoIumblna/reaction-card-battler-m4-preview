@@ -30,7 +30,7 @@ func deck_entries() -> Array:
 		var ally_nat := str(data.get("ally_nation", ""))
 		out.append({
 			"path": path,
-			"name": str(data.get("name", path.get_file())),
+			"name": str(data.get("name_en", "")) if (DataLoader.language == "en" and str(data.get("name_en", "")) != "") else str(data.get("name", path.get_file())),
 			"hq": hq_id,
 			"hq_name": str(hq.get("name", hq_id)),
 			"size": cards.size(),
@@ -54,7 +54,7 @@ func level_entries() -> Array:
 		var nat := str(e.get("nation", ""))
 		out.append({
 			"id": str(e.get("id", "")),
-			"display_name": str(e.get("name", "")),
+			"display_name": str(e.get("name_en", "")) if (DataLoader.language == "en" and str(e.get("name_en", "")) != "") else str(e.get("name", "")),
 			"hp": int(e.get("hp", 0)),
 			"attack": int(e.get("attack", 0)),
 			"element": str(e.get("element", "none")),
@@ -63,7 +63,7 @@ func level_entries() -> Array:
 			"nation": nat,
 			"nation_name": UiText.t("nation_" + nat),
 			"level": str(e.get("level", "")),
-			"desc": str(e.get("desc", "")),
+			"desc": str(e.get("desc_en", "")) if (DataLoader.language == "en" and str(e.get("desc_en", "")) != "") else str(e.get("desc", "")),
 		})
 	return out
 

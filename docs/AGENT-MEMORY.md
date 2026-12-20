@@ -415,3 +415,18 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - `ci.yml` 加 `export-web` job；`store/`：itch 商店页文案 `itch-store-page.md` + 5 张截图 + `demo_60s.gif`（`tools/gen_demo_gif.py`，6 帧带字幕 960×600）；`docs/adr/006-kredit-curve.md`；`docs/blog/01~03`；`docs/简历条目.md`。
 - **G10 新手引导**：battle_screen `_maybe_show_tutorial()`（非 headless 且非 --demo 才弹）3 步弹窗 → settings `tutorial_done`（settings.cfg）→ ui_text 新增 tutorial_* 8 key（schema 12）。`tools/tutorial_shot.gd` 窗口版验证 3/3；`run_tests.bat` 仍 ALL GREEN 43 文件。
 - 仍未做：G11 多语言（可选）、itch.io 上传（要账号）、v1.0 tag 未打（GitHub API 仍不通）。
+
+### 第二十五轮 M6（2026-12-21）：多语言 / core 重构 / 编辑器模式
+- 用户 m51880「前3项开始吧」→ M6.1 G11 多语言（zh/en）、M6.2 core 重构、M6.3 主菜单编辑器化（账本 `docs/第二十五轮-M6.md`）。
+- **M6.1 多语言**（数据层 + 载入层 + 英文卡面图）：
+  - 新增英文列：`cards.json` name_en/desc_en/story_en (827) + `choice[].label_en/desc_en` (42)；`effects.json` desc_en/name_en (1385)；`ui_text.json` texts_en (303)；`nations.json` name_en/charge_name_en/theme_en + payoff name_en/desc_en；`hqs.json` name_en/desc_en (8)；`enemies.json` name_en/desc_en (4)；`statuses.json` name_en (10)；`decks/*.json` name_en (14)；`keywords.json` name_en/desc_en (18)。翻译产出留档 `logs/i18n_work/`（gitignored；en_*.json）。
+  - 代码：`UiText.set_language()/language()`；`settings.LANGUAGES=["zh_CN","en"]`，`load()`/`set_language()` → `_sync_globals()` 同时设 UiText 与 `DataLoader.language`；`Card.from_dict`、`DataLoader._localized`（load_hq/load_enemies）、`CardInfo._normalize`、`EffectEngine.load_from_file`、`StatusTable.get_status`、`main_menu`（deck_entries/level_entries）、`battle._loc_field`（nation_state 的 name/charge_name、payoff_options 的 name/desc）、`CardLib.keyword_name/keyword_desc`（en 读 keywords.json 的 *_en）都按语言取字段。
+  - **英文卡面**：`tools/gen_card_art.py --lang en --all` → `assets/cards_full_en/<id>.webp`（835 张，42.5MB）。EN 模式：名字按像素宽自动缩字号（22→9）；正文用 `desc_en` 前 3 句（≤150 字符，24/22/20/18 自动降档，0 条溢出）；KW_EN；EFFECT_NAMES 用 name_en。`CardView.full_path_of` 与 `field_zone._texture_of` 在 en 下优先 `cards_full_en/`（回落中文版）。`assets/mini` 只烤数字，不需要英文版。
+  - 测试：`tests/i18n_test.gd`（34 项：ui_text/Card/CardInfo/EffectEngine/Settings 切换 + extras 全量英译覆盖 + EN 卡面路径 + 词条名）；`tests/settings_test.gd` 语言断言改为 2 语种（EXPECTED_CHECKS 18→20）。
+  - 已知不做（M6 文档写明）：`battle.gd` 战报 `_log` 仍是中文；`src` 来源注释不译。
+  - 实测：窗口版 en 截图 `logs/en_battle_m6c.png`：顶栏/按钮/阵线名/国情条/新手引导均英文；手牌是英文卡面（读「Soulfire Strike / Give 1 allied unit +4 Attack; deal 1 damage to your HQ.」）。**战报仍中文**。
+  - 坑：改 settings.cfg 测完要删掉（否则用户默认变 en）；ConfigFile 带 BOM 解析失败→回落 zh_CN。
+- **M6.2 core 重构**（core-refactor）：R1 删 `battle.gd` −66 行旧 AI 兼容层（8 个 `_ai_*` 薄包装、`_ai_attack`、`_ai_done_phases`、`_ai_orders_played`），保留有引用的 `_ai()`/`_ai_attack_targets()`/`_pick_order_target` 等；R2 新增 `docs/snapshot-schema.md`（40 core key + 4 UI legal_*）+ `tests/snapshot_schema_test.gd`（31 项）；R4 新增 `tools/ui_key_check.gd`（扫 src/ui 静态 key；抓出并修复 `buff_remain_fmt` 不在 texts 的历史 bug）；R3 effect_kinds 早几轮已有；R5 未做（可选）。
+  - **发现未修**：`battle._note_draw()` 零调用，`draw_count` 只在它里 +1 并 `charge_event(owner,"draw2")` → 须弥「每抽 2 张 +1 知识」钩子疑似从未接线（潜在 bug，留待后续）。
+- **M6.3 主菜单编辑器化**（menu-editor-art）：`scenes/main_menu.tscn` 由空壳变 758 行 / 37 节点完整场景（2 SystemFont、面板/按钮 StyleBoxFlat、径向渐变）；`menu_screen.gd` 改为 14 个 `@onready` 绑定；`docs/编辑器模式.md`；`tools/_gen_menu_scene.gd` 留档（**重跑会覆盖 tscn**）；截图 `logs/menu_editor_mode.png` / `logs/menu_editor_mode_en.png`。其余 5 个场景仍是代码建控件。
+- 验证：`run_tests.bat` → **ALL GREEN 45 files**（43 + i18n_test + snapshot_schema_test）；PART 2 preflight 31 PASS；`validate_data` 0 错 0 警；`tools/ui_key_check.gd` PASS。
