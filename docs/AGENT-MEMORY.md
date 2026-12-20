@@ -355,3 +355,15 @@
 - 49 张卡面用新 desc 重合成；gen_card_index.py 重生；validate_data 0/0；run_tests 43 ALL GREEN。
 - 测试注意：`b.energy=12` 只能给出牌能量，敌方部署需 `b.enemy_energy`；`_deploy_unit` 需扣能量；非 blitz 单位部署当回合 `block_actions()` → 要先 `reset_actions()` 才能 `move_unit`；`move_unit` 后 `has_moved=true` 不能再 attack（除非 tank），测试里 `reset_actions()` 即可。
 - 本会话早前的临时脚本 `tools/_tmp_res3b_check*.gd` 已删。
+### 第二十二轮补记 3（2026-12-20）：研发牌插画风格改「七圣召唤卡面」
+
+- 用户（m50844）：「生图的风格不够像原神七圣召唤卡牌牌面，修改你的提示词」。
+- 改 `docs/第二十二轮-研发牌插画提示词.md` 的统一风格前缀：去掉「厚涂笔触、电影级光影」，改为
+  「《原神》七圣召唤 Genius Invokation TCG 官方角色牌卡面插画，米哈游官方美术，二次元日系动漫立绘：清晰流畅线稿、
+  赛璐璐上色+柔和渐变、高饱和鲜明配色、明亮光感、强高光边缘光；动态立绘姿势、五官精致、发丝分明；背景为华丽的
+  元素主题装饰（光晕/纹章/花瓣/云纹/光斑/飘带）+ 简明渐变天空。不要厚涂、不要油画笔触、不要写实、不要暗色调、不要3D渲染」；
+  统一负面提示补：厚涂, 油画笔触, 写实风, 暗色调, 3D渲染, 照片质感。
+- 49 张全部用 cogview-3-flash 按新前缀重生成（~9 分钟、无 429），裁底部 64px 水印后存 `assets/cards/<id>.png`，
+  重跑 compose 出 `assets/cards_full/*.webp`，7 张 3b 重跑 mini，`--import`，validate 0/0，run_tests 43 ALL GREEN。
+- vision 抽检 7×7 拼图：风格统一、像七圣召唤插画、无水印/乱码/裁头、色调呼应。
+- 预览：`logs/研发牌49张_七圣召唤风_预览.jpg`、各卡 `logs/<id>_七圣风.png`。
