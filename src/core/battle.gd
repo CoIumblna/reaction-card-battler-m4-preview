@@ -16,6 +16,13 @@ const FIRST_HAND := 4
 const SECOND_HAND := 5
 const KREDIT_CAP := 12
 const DATA_PATH := "res://data/tables/statuses.json"
+const StatRules := preload("res://src/core/stat_rules.gd")
+const QueryRules := preload("res://src/core/query_rules.gd")
+const EffectRules := preload("res://src/core/effect_rules.gd")
+const AIRules := preload("res://src/core/ai_rules.gd")
+const PincerRules := preload("res://src/core/pincer_rules.gd")
+const FieldRules := preload("res://src/core/field_rules.gd")
+const NationRules := preload("res://src/core/nation_rules.gd")
 
 var player: Unit
 var enemies: Array[Unit] = []
@@ -163,6 +170,37 @@ var ai_rejected: Array = []
 ## 每条：{"owner", "phase", "turn", "detail"}。**只记成功的动作**，
 ## 所以「不同 profile 前 20 个动作不同」这类断言可以直接拿它比对。
 var ai_action_log: Array = []
+
+
+var _nation: NationRules = NationRules.new()
+
+
+func _init() -> void:
+	_stat_rules.b = self
+	_query.b = self
+	_effect_rules.b = self
+	_ai_rules.b = self
+	_pincer.b = self
+	_field.b = self
+	_nation.b = self
+
+
+var _field: FieldRules = FieldRules.new()
+
+
+var _pincer: PincerRules = PincerRules.new()
+
+
+var _ai_rules: AIRules = AIRules.new()
+
+
+var _effect_rules: EffectRules = EffectRules.new()
+
+
+var _query: QueryRules = QueryRules.new()
+
+
+var _stat_rules: StatRules = StatRules.new()
 
 
 func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable, seed_value: int = 1,
@@ -384,70 +422,22 @@ func counters_of(owner: String) -> Array:
 ## 设定某一方的主国（牌组主国）。必须在 start_battle() 之前调用。
 ## 只接受 nations.json 里存在的 id，写错不报错但国情值不会涨 —— 所以这里直接拒绝。
 func set_nation(owner: String, p_nation: String) -> bool:
-	if nation_table.get_nation(p_nation).is_empty():
-		return false
-	nation_id[owner] = p_nation
-	return true
+	return _nation.set_nation(owner, p_nation)
 
 
 ## 当前某方的国情值详情（给 UI 画点数条 / 流派按钮用，纯读）。
 ## 多语言辅助：`en` 模式下优先取 `key_en`，没有就回落原字段。
 func _loc_field(d: Dictionary, key: String, fallback: String) -> String:
-	if DataLoader.language == "en":
-		var v := str(d.get(key + "_en", ""))
-		if v != "":
-			return v
-	return fallback
+	return _nation._loc_field(d, key, fallback)
 
 
 func nation_state(owner: String) -> Dictionary:
-	var nid := str(nation_id.get(owner, ""))
-	var n := nation_table.get_nation(nid)
-	if n.is_empty():
-		return {"id": "", "name": "", "charge": 0, "max": 6, "charge_name": "",
-			"claimed": [], "payoffs": [], "style_a": {}, "style_b": {}}
-	var maxc := int(n.get("max_charge", 6))
-	return {
-		"id": nid,
-		"name": _loc_field(n, "name", str(n.get("name", nid))),
-		"charge": int(nation_charge.get(owner, 0)),
-		"max": maxc,
-		"charge_name": _loc_field(n, "charge_name", str(n.get("charge_name", ""))),
-		# 【2026-12-13 消耗式】payoffs 现在每一档都带 affordable / times，
-		# 界面据此点亮「能花的那几档」，而不是显示一条只进不出的进度条。
-		"payoffs": payoff_options(owner),
-		"claimed": (nation_claimed.get(owner, []) as Array).duplicate(),
-		"style_a": _style_skill(owner, str(n.get("style_a", ""))),
-		"style_b": _style_skill(owner, str(n.get("style_b", ""))),
-	}
+	return _nation.nation_state(owner)
 
 
 ## 把总部上的一个流派技能 id 包成 UI 能直接用的字典。
 func _style_skill(owner: String, effect_id: String) -> Dictionary:
-	if effect_id == "":
-		return {}
-	var e := effect_engine.get_effect(effect_id)
-	if e.is_empty():
-		return {}
-	# 【键格式必须和 use_hq_active 一致】这里原来用「hq 实例 id:effect_id」的复合键，
-	# 而 use_hq_active 里查/写的是裸 effect_id。于是同一个技能两套账：
-	# 放完之后 _style_skill 认为「还没用过」→ 按钮照样亮着、提示可点，
-	# 玩家再点一次 core 直接 return false，界面一句话都不给 ——
-	# 用户感受到的就是「技能开不出来」。统一成裸 id（每个 HQ 的两把流派技能 id 本身唯一）。
-	var key := effect_id
-	var used: Array = active_used.get(owner, [])
-	var cost := int(e.get("cost", 0))
-	var scope := str(e.get("scope", ""))
-	return {
-		"id": effect_id,
-		"name": str(e.get("name", effect_id)),
-		"desc": str(e.get("desc", "")),
-		"cost": cost,
-		"scope": scope,
-		"needs_target": scope in ["enemy_unit", "friendly_unit", "ally_unit"],
-		"ready": not used.has(key) and _energy_of(owner) >= cost,
-		"reason": "used" if used.has(key) else ("energy" if _energy_of(owner) < cost else ""),
-	}
+	return _nation._style_skill(owner, effect_id)
 
 
 ## 国情值事件入口。每次「该涨国情值」的动作发生时由 core 内部调用，
@@ -457,121 +447,25 @@ func _style_skill(owner: String, effect_id: String) -> Dictionary:
 ## 【2026-12-13 消耗式】这里**只负责攒点**，不再自动结算 payoff。
 ## 攒够了要由玩家（或 AI）显式调 use_nation_payoff() 花掉换效果。
 func charge_event(owner: String, event: String, amount: int = 1) -> void:
-	var nid := str(nation_id.get(owner, ""))
-	if nid == "":
-		return
-	var n := nation_table.get_nation(nid)
-	if n.is_empty():
-		return
-	var maxc := int(n.get("max_charge", 6))
-	var gained := 0
-	for r in n.get("charge_rules", []):
-		if typeof(r) != TYPE_DICTIONARY:
-			continue
-		if str(r.get("event", "")) != event:
-			continue
-		gained += int(r.get("value", 1)) * amount
-	if gained == 0:
-		return
-	nation_charge[owner] = clampi(int(nation_charge.get(owner, 0)) + gained, 0, maxc)
+	_nation.charge_event(owner, event, amount)
 
 
 ## 当前可花的国情值档位（按阈值升序）。UI 据此点亮按钮 / AI 据此挑档。
 ## 每项：{threshold, name, desc, affordable}。已花的次数另有 times 字段。
 func payoff_options(owner: String) -> Array:
-	var nid := str(nation_id.get(owner, ""))
-	var n := nation_table.get_nation(nid)
-	if n.is_empty():
-		return []
-	var cur := int(nation_charge.get(owner, 0))
-	var claimed: Array = nation_claimed.get(owner, [])
-	var out: Array = []
-	var payoffs: Array = (n.get("payoffs", []) as Array).duplicate()
-	payoffs.sort_custom(func(a, b): return int(a.get("threshold", 0)) < int(b.get("threshold", 0)))
-	for p in payoffs:
-		if typeof(p) != TYPE_DICTIONARY:
-			continue
-		var th := int(p.get("threshold", 0))
-		if th <= 0:
-			continue
-		var times := 0
-		for c in claimed:
-			if int(c) == th:
-				times += 1
-		out.append({
-			"threshold": th,
-			"name": _loc_field(p, "name", str(p.get("name", ""))),
-			"desc": _loc_field(p, "desc", str(p.get("desc", ""))),
-			"affordable": cur >= th,
-			"times": times,
-		})
-	return out
+	return _nation.payoff_options(owner)
 
 
 ## 花掉国情值换 payoff。`threshold` 是要花的那一档（必须正好等于某个 payoff 的阈值）。
 ## 返回是否真的花掉了。这是消耗式国情值的唯一出口 —— 攒点本身不再产生任何收益。
 func use_nation_payoff(owner: String, threshold: int) -> bool:
-	if is_over():
-		return false
-	var nid := str(nation_id.get(owner, ""))
-	var n := nation_table.get_nation(nid)
-	if n.is_empty():
-		return false
-	var hq := _hq_of(owner)
-	if hq == null or hq.hp <= 0:
-		return false
-	var cur := int(nation_charge.get(owner, 0))
-	if cur < threshold:
-		return false
-	var hit: Dictionary = {}
-	for p in n.get("payoffs", []):
-		if typeof(p) == TYPE_DICTIONARY and int(p.get("threshold", 0)) == threshold:
-			hit = p
-			break
-	if hit.is_empty():
-		return false
-	var shape: Dictionary = hit.get("effect", {})
-	if shape.is_empty():
-		return false
-	var e: Dictionary = (shape as Dictionary).duplicate()
-	if not e.has("name"):
-		e["name"] = str(hit.get("name", ""))
-	var also: Array = (hit.get("also", []) as Array).duplicate()
-	if not also.is_empty():
-		e["also"] = also
-	# 【先干跑一遍再扣点】旧写法无条件扣点、然后忽略 _apply_effect_on_targets 的返回值。
-	# 而它对「场上没有非 HQ 友军」的 friendly_unit / all_friendly 档位会返回 false
-	# （目标集为空 → 中途 return），于是玩家点了按钮、点数照扣、**效果一点没发生**。
-	# 实测：璃月/至冬/纳塔的 3 点档在开局前两回合（还没出兵）都是亮的，一点就白扔。
-	#
-	# 正确顺序：先结算 → 成功才落地扣点。但「枫丹的辩护」这种 payoff 自己会打
-	# charge_event，若真把扣点放到结算之后，花掉的点会被自己赚回来（等于白嫖）。
-	# 所以用 _payoff_depth 把它自己涨的点**暂存**，结算完再一起落地。
-	nation_charge[owner] = clampi(cur - threshold, 0, int(n.get("max_charge", 6)))
-	var claimed: Array = nation_claimed.get(owner, [])
-	claimed.append(threshold)
-	nation_claimed[owner] = claimed
-	var who := "我方" if owner == "player" else "敌方"
-	_log("%s消耗 %d 点%s，发动「%s」" % [who, threshold,
-		str(n.get("charge_name", "")), str(hit.get("name", ""))])
-	_payoff_depth += 1
-	var applied: bool = _apply_effect_on_targets(hq, e, {}, str(hit.get("name", "")))
-	_payoff_depth -= 1
-	if not applied:
-		# 没打到任何目标 → 全额退还（含它自己在这期间涨的点），当作没发生过。
-		nation_charge[owner] = clampi(cur, 0, int(n.get("max_charge", 6)))
-		var back: Array = nation_claimed.get(owner, [])
-		if not back.is_empty() and int(back[back.size() - 1]) == threshold:
-			back.remove_at(back.size() - 1)
-		nation_claimed[owner] = back
-		return false
-	return true
+	return _nation.use_nation_payoff(owner, threshold)
 
 
 ## 兼容旧调用：过去 charge_event 会顺带结算 payoff，现在改由 use_nation_payoff 显式花。
 ## 保留这个空壳是防「某处还在调它」时直接报错；它**不产生任何效果**。
 func _check_payoffs(_owner: String) -> void:
-	pass
+	_nation._check_payoffs(_owner)
 
 
 func is_opening() -> bool:
@@ -725,208 +619,39 @@ func _dispatch_turn_start(owner: String) -> void:
 
 ## 打出一张场地牌：槽满（4）则拒绝，否则进槽并立即结算 on_deploy 类特效。
 func _play_field_card(card: Card, owner: String) -> bool:
-	if card == null or card.type != "field":
-		return false
-	var side: Array = fields.get(owner, [])
-	if side.size() >= FIELD_SLOTS:
-		_log("%s：场地已满（%d/%d），无法再铺" % [card.display_name, side.size(), FIELD_SLOTS])
-		return false
-	# 必须走 _spend / _hand_of：这里写死 energy/hand 的话，
-	# 敌方 AI 铺场地会去扣**玩家**的指挥点和手牌。
-	_spend(owner, card.cost)
-	_hand_of(owner).erase(card)
-	side.append({
-		"id": card.id, "name": card.display_name,
-		"abilities": card.abilities.duplicate(),
-		"turns": card.duration if card.duration > 0 else 2,
-	})
-	fields[owner] = side
-	_log("%s铺开场地（持续%d回合）" % [card.display_name, card.duration if card.duration > 0 else 2])
-	# on_deploy 类特效：打出时立即结算一次（如召唤/抽牌）。
-	for eid in card.abilities:
-		var e := effect_engine.get_effect(str(eid))
-		if str(e.get("trigger", "")) == "on_deploy":
-			_field_fire(owner, e)
-	return true
+	return _field._play_field_card(card, owner)
 
 ## 场地的回合开始派发：先结算 turn_start 特效，再 tick 持续时间，到 0 清除。
 func _dispatch_field_turn(owner: String) -> void:
-	var side: Array = fields.get(owner, [])
-	var keep: Array = []
-	for f in side:
-		for eid in f.get("abilities", []):
-			var e := effect_engine.get_effect(str(eid))
-			if str(e.get("trigger", "")) == "turn_start":
-				_field_fire(owner, e)
-		f["turns"] = int(f.get("turns", 0)) - 1
-		if int(f["turns"]) <= 0:
-			_log("%s场地失效" % str(f.get("name", "")))
-		else:
-			keep.append(f)
-	fields[owner] = keep
+	_field._dispatch_field_turn(owner)
 
 ## 场地单条特效的结算（turn_start / on_deploy 共用）。
 func _field_fire(owner: String, e: Dictionary) -> void:
-	if e.is_empty():
-		return
-	var kind := str(e.get("kind", ""))
-	var val := int(e.get("value", 0))
-	var scope := str(e.get("scope", "self"))
-	match kind:
-		"ramp":
-			_gain(owner, val)
-		"draw":
-			_draw_into(owner, val)
-		"heal":
-			if scope == "friendly_hq":
-				var hq := _hq_of(owner)
-				if hq != null:
-					hq.heal(val)
-					_log("%s场地：总部恢复%d" % [str(e.get("name", "")), val])
-			else:
-				for t in _units_of(owner):
-					t.heal(val)
-		"damage":
-			if scope == "enemy_hq":
-				var foe := _opposite_hq(owner)
-				if foe != null:
-					foe.take_damage(val)
-					_log("%s场地：敌方总部受%d伤" % [str(e.get("name", "")), val])
-			else:
-				var pick := _first_non_hq(_opposite(owner))
-				if pick != null:
-					_effect_damage(pick, val, str(e.get("element", "")), null,
-						str(e.get("name", "")), "场地")
-		"summon":
-			# 【2026-12-08 修】原来 _field_fire 没有 summon 分支 ——
-			# 9 张「召唤 1 个 N/N 召唤物」的场地牌（群玉阁 / 流泉之众 / 墨色酒馆 …）
-			# 花 1 费铺下去，棋盘上什么都不出现。卡面写着召唤，玩家看不到任何东西。
-			var spec := {"id": str(e.get("token", "token_%s" % str(e.get("name", "x")))),
-				"name": str(e.get("token_name", str(e.get("name", "召唤物")))),
-				"attack": int(e.get("token_attack", 1)),
-				"hp": int(e.get("token_hp", 2)),
-				"unit_class": str(e.get("token_class", "infantry"))}
-			var ghost := _summon_token_owner(owner, spec)
-			_log("%s：召唤 %s" % [str(e.get("name", "")), ghost.display_name if ghost != null else "（无空位）"])
-		"tutor_type":
-			_tutor_type(owner, str(e.get("card_type", "unit")), str(e.get("name", "")))
-		"stat_mod":
-			# passive 光环走 _field_stat_bonus，不在这里一次性加。
-			pass
-		"reduce_damage":
-			pass
-		"shield":
-			for t in _units_of(owner):
-				t.shield += val
-		"smoke":
-			# 锁国令：我方全体（含之后进场的）进入烟幕。
-			for t in _units_of(owner):
-				if t.is_hq:
-					continue
-				t.set_smoke(true)
-			_log("%s：我方全体进入烟幕" % str(e.get("name", "")))
-		"deny_draw":
-			var blocked_side := owner if str(e.get("scope", "")) == "self" else _opposite(owner)
-			draw_blocked[blocked_side] = int(draw_blocked.get(blocked_side, 0)) + val
-			_log("%s：%s下回合少抽 %d 张" % [str(e.get("name", "")),
-				"我方" if blocked_side == owner else "敌方", val])
-		"bulwark":
-			for t in _units_of(owner):
-				if t.is_hq:
-					continue
-				t.bulwark = mini(2, t.bulwark + maxi(1, val))
-				t.bulwark_enabled = true
-			_log("%s：我方全体获得重嶂" % str(e.get("name", "")))
-		"advocate":
-			for t in _units_of(owner):
-				if t.is_hq:
-					continue
-				t.advocate += maxi(1, val)
-	# 【also 子效果】七圣的很多技能是两段的（「治疗并抽 2 张」/「烟幕并断抽」）。
-	# 主结算 _apply_effect_on_targets 会处理 also，但场地走的是 _field_fire 自己的
-	# match，于是 f37 霜月之坊的「also 抽 2」和 jp_sakoku 的「also 断抽」永不发生。
-	# 这里补一个通用回路：also 里的每一条都当独立特效，交给同一条 _field_fire 递归结算
-	# （深度 1 就够了 —— 数据里没有 also 套 also，加个上限防止脏数据打爆栈）。
-	_fire_also_field(owner, e, 0)
+	_field._field_fire(owner, e)
 
 
 ## 场地特效的 also 子效果派发（深度上限 2，防脏数据无限递归）。
 func _fire_also_field(owner: String, e: Dictionary, depth: int) -> void:
-	if depth >= 2:
-		return
-	var also = e.get("also", [])
-	# 数据里 rc1 / rc3 把 also 写成了 Dictionary（不是 Array），
-	# 原来的 `var also: Array = e.get("also", [])` 会把它静默丢掉 ——
-	# 「获得 1 点指挥点，并抽 1 张牌」的第二段就这么没了。两种形状都接纳。
-	var items: Array = []
-	if typeof(also) == TYPE_ARRAY:
-		items = also
-	elif typeof(also) == TYPE_DICTIONARY:
-		items = [also]
-	for sub in items:
-		if typeof(sub) != TYPE_DICTIONARY:
-			continue
-		var se: Dictionary = (sub as Dictionary).duplicate()
-		if not se.has("scope"):
-			se["scope"] = str(e.get("scope", "self"))
-		if not se.has("name"):
-			se["name"] = str(e.get("name", ""))
-		_field_fire(owner, se)
+	_field._fire_also_field(owner, e, depth)
 
 
 ## 给指定 owner 召唤一个 token（场地的 summon 用；_summon_token 只接受 Unit 作源）。
 func _summon_token_owner(owner: String, spec: Dictionary) -> Unit:
-	var line := _line_of(owner)
-	var slot := board.first_empty_unit_slot(line)
-	if slot == -1:
-		slot = board.first_empty_unit_slot("front")
-		if slot == -1:
-			return null
-		line = "front"
-	var ghost := Unit.from_dict({
-		"id": str(spec.get("id", "token")),
-		"name": str(spec.get("name", "召唤物")),
-		"hp": int(spec.get("hp", 2)),
-		"attack": int(spec.get("attack", 1)),
-		"owner": owner,
-		"unit_class": str(spec.get("unit_class", "infantry")),
-		"element": str(spec.get("element", "none")),
-	})
-	ghost.block_actions()
-	board.place(ghost, line, slot)
-	return ghost
+	return _field._summon_token_owner(owner, spec)
 
 
 ## 己方场上有没有「给全体烟幕」的场地（锁国令）。进场单位要据此决定是否在烟幕中。
 func _field_grants_smoke(owner: String) -> bool:
-	for f in fields.get(owner, []):
-		for eid in f.get("abilities", []):
-			var e := effect_engine.get_effect(str(eid))
-			if str(e.get("kind", "")) == "smoke":
-				return true
-	return false
+	return _field._field_grants_smoke(owner)
 
 
 ## 场地上 passive 类 stat_mod 的全体光环（stat_of 末尾调用）。
 func _field_stat_bonus(owner: String, stat: String) -> int:
-	var res := 0
-	for f in fields.get(owner, []):
-		for eid in f.get("abilities", []):
-			var e := effect_engine.get_effect(str(eid))
-			if str(e.get("trigger", "")) == "passive" and str(e.get("kind", "")) == "stat_mod" \
-					and str(e.get("stat", "")) == stat:
-				res += int(e.get("value", 0))
-	return res
+	return _field._field_stat_bonus(owner, stat)
 
 ## 场地上 passive 类 reduce_damage 的减伤（attack_unit 里与单位特效并列）。
 func _field_damage_reduction(owner: String) -> int:
-	var res := 0
-	for f in fields.get(owner, []):
-		for eid in f.get("abilities", []):
-			var e := effect_engine.get_effect(str(eid))
-			if str(e.get("trigger", "")) == "passive" and str(e.get("kind", "")) == "reduce_damage":
-				res += int(e.get("value", 0))
-	return res
+	return _field._field_damage_reduction(owner)
 
 ## 该 owner 场上的第一个非总部单位（回合开始类「强化一个友军」用它挑目标）。
 func _first_non_hq(owner: String) -> Unit:
@@ -955,38 +680,7 @@ func _units_of(owner: String) -> Array:
 ## 注意：ai_step() 一次只做一个可见动作，所以这里要循环到它返回 false。
 ## guard 用「每回合动作数上限」兜底 —— 任何一个阶段没限流住，也不至于转死在库里。
 func _ai(owner: String) -> void:
-	# 【绝不能走 ai_step()】ai_step() 的收尾动作是 _ai_end_phase()，那一步会把回合
-	# 交给对方。_enemy_turn() 的调用方（end_turn）后面还会自己 _begin_turn()，
-	# 两条路都推进回合 → 一次 end_turn 走掉两个回合（实测 turn 1 直接跳到 3）。
-	# 所以这里只跑阶段本体，收尾交给调用方。
-	var brain := _ai_brain_for()
-	_ai_side = owner
-	_ai_phase = 0
-	_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
-	brain.reset_turn_state()
-	var guard: int = 0
-	var cap: int = 240
-	while guard < cap:
-		var did_any := false
-		for phase in AI_PHASES:
-			var inner: int = 0
-			# 同一阶段连做多件事（例如连打两张指令、多个单位依次攻击），
-			# 但每阶段每轮最多 12 件 —— 防止任何一条没限流住的分支把这里转死。
-			while inner < 12:
-				inner += 1
-				guard += 1
-				if guard >= cap or is_over() or turn_owner != owner:
-					_reset_ai_step()
-					return
-				if not _ai_do(brain, owner, phase):
-					break
-				_sweep_dead()
-				did_any = true
-		if not did_any:
-			_reset_ai_step()
-			return
-	_reset_ai_step()
-	print("[warn] %s 的 AI 单回合动作超过 %d 步，强制收工" % [owner, cap])
+	_ai_rules._ai(owner)
 
 
 func _enemy_turn(run_ai: bool = true) -> void:
@@ -1046,18 +740,7 @@ func end_player_turn() -> void:
 ## 现在走 ai_step()：两侧都交给 AI，每步只做一小段，直到分出胜负。
 ## 行为必须与改造前逐位一致（tests/pending/ui_ai_step_test.gd 的 BASELINE 表在盯着）。
 func run_auto(max_turns: int = 200) -> String:
-	ai_sides = {"player": true, "enemy": true}
-	start_battle()
-	begin_first_turn()
-	var guard: int = 0
-	# ai_step() 一次只做一个动作（用户要求 AI 出牌有间隔），
-	# 所以一回合要几十次调用才走得完 —— cap 相应放大。
-	var cap: int = max_turns * 60 + 600
-	while not is_over() and turn < max_turns and guard < cap:
-		if not ai_step():
-			break
-		guard += 1
-	return outcome()
+	return _ai_rules.run_auto(max_turns)
 
 
 # ================================================================ M4：AI 单步
@@ -1097,101 +780,36 @@ const AI_HARD_CAPS := {
 ## 取（或惰性创建）决策脑。一个 Battle 一局一个，profile 缓存与「开战牌库快照」
 ## 都绑在它上面 —— 每步重建会让 AI 每回合换一次人格。
 func _ai_brain_for() -> AIBrain:
-	if _ai_brain == null:
-		_ai_brain = AIBrain.new(ai_seed)
-	return _ai_brain
+	return _ai_rules._ai_brain_for()
 
 
 ## 本半回合各类动作的已执行次数（只读给 AIBrain 限流用）。
 func ai_usage() -> Dictionary:
-	return _ai_usage
+	return _ai_rules.ai_usage()
 
 
 ## 显式指定某一方的流派（"" = 交还给 AIBrain 自动判定）。
 ## 测试工具与未来的 PvP 选流派走这个口子；不写就按 enemies.json / 卡组特征推断。
 func set_ai_profile(owner: String, profile_id: String) -> bool:
-	if profile_id != "" and not AIBrain.PROFILE_META.has(profile_id):
-		return false
-	ai_profiles[owner] = profile_id
-	# 判据变了 → 缓存作废（否则改完要等下一局才生效）。
-	if _ai_brain != null:
-		_ai_brain._profile_cache.erase(owner)
-	return true
+	return _ai_rules.set_ai_profile(owner, profile_id)
 
 
 ## 这一方当前用的流派 id（纯读，UI / 工具展示用）。
 func ai_profile_of(owner: String) -> String:
-	return _ai_brain_for().resolve_profile(self, owner)
+	return _ai_rules.ai_profile_of(owner)
 
 
 func _reset_ai_step() -> void:
-	_ai_side = ""
-	_ai_phase = 0
-	_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
-	if _ai_brain != null:
-		_ai_brain.reset_turn_state()
-	ai_rejected = []
+	_ai_rules._reset_ai_step()
 
 
 func ai_step() -> bool:
-	if is_over():
-		return false
-	var side := turn_owner
-	if not bool(ai_sides.get(side, false)):
-		return false
-	# 【抉择优先】AI 打出的抉择牌必须先选完，否则它会卡在 pending_choice 上
-	# 继续走别的阶段（牌已经打出去了、费用已扣，但效果永远不生效）。
-	# 放在最前面：这是「未完成动作」的收尾，不属于任何阶段。
-	if choice_pending() and choice_owner() == side:
-		if ai_resolve_choice():
-			_sweep_dead()
-			return true
-	if _ai_side != side:
-		# 换边：重置本半回合的次数账本（技能/指令/场地的每回合上限靠它）。
-		_ai_side = side
-		_ai_phase = 0
-		_ai_usage = {"hq_skills": 0, "payoffs": 0, "skills": 0, "orders": 0, "fields": 0, "counters": 0}
-		_ai_brain_for().reset_turn_state()
-	if _ai_phase >= AI_PHASES.size():
-		return _ai_end_phase(side)
-	# 【消耗式国情值的「提前插入」】
-	# 阶段指针是**单调前进**的：payoff 阶段问完「花不花」就再也不会回头。
-	# 但国情值是 AI 自己在这一回合里涨起来的（移动/回手/指令都会打点），
-	# 于是「回合开始时攒不够 → 跳过 payoff → 后来攒够了 → 永远不再问」，
-	# 实测 92 步的整局一次都不花。
-	#
-	# 【为什么不把指针拨回 payoff】试过，会把 attack / move 也一起回卷 ——
-	# AI 于是在同一半回合里多打好几轮，直接变成「凭空多行动」的作弊。
-	# 正确做法是**不碰指针**，在每次 ai_step 开头先给一次独立的「花钱」机会：
-	# 花了就作为本步唯一的可见动作返回；不花就照常往下推进阶段。
-	if int(_ai_usage.get("payoffs", 0)) < int(AI_HARD_CAPS["payoffs"]):
-		if _ai_do(_ai_brain_for(), side, "payoff"):
-			_sweep_dead()
-			if is_over():
-				_reset_ai_step()
-				return false
-			return true
-	# 一次调用最多做一个可见动作：guard 只兜住「全部阶段都空转」，
-	# 一旦做了动作就立刻 return —— 绝不在一次调用里连做两个动作。
-	var guard: int = 0
-	while _ai_phase < AI_PHASES.size() and guard < AI_PHASES.size() * 2 + 4:
-		guard += 1
-		var did: bool = _ai_do(_ai_brain_for(), side, AI_PHASES[_ai_phase])
-		if did:
-			# 任何一次 AI 动作都可能通过某条伤害路径打死单位 → 统一清场一次。
-			_sweep_dead()
-			if is_over():
-				_reset_ai_step()
-				return false
-			return true
-		_ai_phase += 1
-	# 全部阶段都无事可做 → 交回合
-	return _ai_end_phase(side)
+	return _ai_rules.ai_step()
 
 
 ## 记一条 AI 动作流水（只记成功的，见 ai_action_log 注释）。
 func _ai_note(owner: String, phase: String, detail: String) -> void:
-	ai_action_log.append({"owner": owner, "phase": phase, "turn": turn, "detail": detail})
+	_ai_rules._ai_note(owner, phase, detail)
 
 
 ## 在某一个阶段里问 AIBrain「要不要做点什么」，做了返回 true。
@@ -1208,32 +826,7 @@ func _ai_note(owner: String, phase: String, detail: String) -> void:
 ## 由 do_action() 走「先验证再执行」：请求必须先在 legal_actions() 里匹配上，
 ## 匹配不上 core 一次都不会被调用。于是 AI 与人类走的是**同一条路**。
 func _ai_do(brain: AIBrain, side: String, phase: String) -> bool:
-	var act: Dictionary = brain.decide_phase(self, side, phase)
-	if act.is_empty():
-		return false
-	var req := _brain_to_request(act)
-	if req.is_empty():
-		return false
-	match str(act.get("action", "")):
-		"hq_skill":
-			return _ai_exec_hq_skill(side, req, act)
-		"payoff":
-			return _ai_exec_payoff(side, req, act)
-		"skill":
-			return _ai_exec_skill(side, req, act)
-		"deploy":
-			return _ai_exec_deploy(side, req, act)
-		"field":
-			return _ai_exec_field(side, req, act)
-		"order":
-			return _ai_exec_order(side, req, act)
-		"counter":
-			return _ai_exec_counter(side, req, act)
-		"move":
-			return _ai_exec_move(side, req, act)
-		"attack":
-			return _ai_exec_attack(side, req, act)
-	return false
+	return _ai_rules._ai_do(brain, side, phase)
 
 
 # ---------------------------------------------------------------- AI ↔ 代理的翻译层
@@ -1251,53 +844,7 @@ func _ai_do(brain: AIBrain, side: String, phase: String) -> bool:
 ##   index     → to_index      （move，落到 "front" 这条线）
 ##   unit / attacker / target  → 原样传递（单位对象两边是同一批实例，无需编码）
 func _brain_to_request(act: Dictionary) -> Dictionary:
-	match str(act.get("action", "")):
-		"hq_skill":
-			return {
-				"action": "hq_skill",
-				"skill_id": str(act.get("effect_id", "")),
-				"target": act.get("target"),
-			}
-		"payoff":
-			return {
-				"action": "payoff",
-				"threshold": int(act.get("threshold", 0)),
-			}
-		"skill":
-			return {
-				"action": "skill",
-				"unit": act.get("unit"),
-				"skill_id": str(act.get("effect_id", "")),
-				"target": act.get("target"),
-			}
-		"deploy", "field", "order":
-			var card: Card = act.get("card")
-			if card == null:
-				return {}
-			return {
-				"action": "play_card",
-				"card_id": str(card.id),
-				"target": act.get("target"),
-			}
-		"counter":
-			var ccard: Card = act.get("card")
-			if ccard == null:
-				return {}
-			return {"action": "play_counter", "card_id": str(ccard.id)}
-		"move":
-			return {
-				"action": "move",
-				"unit": act.get("unit"),
-				"to_line": "front",
-				"to_index": int(act.get("index", -1)),
-			}
-		"attack":
-			return {
-				"action": "attack",
-				"attacker": act.get("attacker"),
-				"target": act.get("target"),
-			}
-	return {}
+	return _ai_rules._brain_to_request(act)
 
 
 ## 取某一方的 AI 代理。
@@ -1312,7 +859,7 @@ func _brain_to_request(act: Dictionary) -> Dictionary:
 ##
 ## 新建的成本可以忽略（`_init` 只赋两个字段），而 legal_actions() 本来每步都要算一遍。
 func _ai_agent_for(side: String) -> PlayerAgent:
-	return PlayerAgent.new(self, "enemy" if side == "enemy" else "player")
+	return _ai_rules._ai_agent_for(side)
 
 
 # ---------------------------------------------------------------- 各阶段执行器
@@ -1323,88 +870,38 @@ func _ai_agent_for(side: String) -> PlayerAgent:
 # 不是 core 规则，人类玩家不受它限制。
 
 func _ai_exec_hq_skill(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if int(_ai_usage.get("hq_skills", 0)) >= int(AI_HARD_CAPS["hq_skills"]):
-		return false
-	if not _ai_act(side, req, "hq_skill"):
-		return false
-	_ai_usage["hq_skills"] = int(_ai_usage.get("hq_skills", 0)) + 1
-	_ai_note(side, "hq_skill", str(act.get("effect_id", "")))
-	return true
+	return _ai_rules._ai_exec_hq_skill(side, req, act)
 
 
 ## 【2026-12-13 消耗式国情值】AI 花国情值。
 ## 与人类走同一个出口 use_nation_payoff()：AI 也必须是「先攒够、再花掉」，
 ## 不允许走任何直接改 nation_charge 的特权路径。
 func _ai_exec_payoff(side: String, req: Dictionary, _act: Dictionary) -> bool:
-	if int(_ai_usage.get("payoffs", 0)) >= int(AI_HARD_CAPS["payoffs"]):
-		return false
-	var th := int(req.get("threshold", 0))
-	if th <= 0:
-		return false
-	if not use_nation_payoff(side, th):
-		return false
-	_ai_usage["payoffs"] = int(_ai_usage.get("payoffs", 0)) + 1
-	_ai_note(side, "payoff", str(th))
-	return true
+	return _ai_rules._ai_exec_payoff(side, req, _act)
 
 
 func _ai_exec_skill(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if int(_ai_usage.get("skills", 0)) >= int(AI_HARD_CAPS["skills"]):
-		return false
-	if not _ai_act(side, req, "skill"):
-		return false
-	_ai_usage["skills"] = int(_ai_usage.get("skills", 0)) + 1
-	_ai_note(side, "skill", str(act.get("effect_id", "")))
-	return true
+	return _ai_rules._ai_exec_skill(side, req, act)
 
 
 func _ai_exec_deploy(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if not _ai_act(side, req, "deploy"):
-		return false
-	var card: Card = act.get("card")
-	_ai_note(side, "deploy", card.id if card != null else "")
-	return true
+	return _ai_rules._ai_exec_deploy(side, req, act)
 
 
 func _ai_exec_field(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if int(_ai_usage.get("fields", 0)) >= int(AI_HARD_CAPS["fields"]):
-		return false
-	if not _ai_act(side, req, "field"):
-		return false
-	_ai_usage["fields"] = int(_ai_usage.get("fields", 0)) + 1
-	var fcard: Card = act.get("card")
-	_ai_note(side, "field", fcard.id if fcard != null else "")
-	return true
+	return _ai_rules._ai_exec_field(side, req, act)
 
 
 func _ai_exec_order(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if int(_ai_usage.get("orders", 0)) >= int(AI_HARD_CAPS["orders"]):
-		return false
-	if not _ai_act(side, req, "order"):
-		return false
-	_ai_usage["orders"] = int(_ai_usage.get("orders", 0)) + 1
-	var ocard: Card = act.get("card")
-	_ai_note(side, "order", ocard.id if ocard != null else "")
-	return true
+	return _ai_rules._ai_exec_order(side, req, act)
 
 
 func _ai_exec_counter(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if int(_ai_usage.get("counters", 0)) >= int(AI_HARD_CAPS["counters"]):
-		return false
-	if not _ai_act(side, req, "counter"):
-		return false
-	_ai_usage["counters"] = int(_ai_usage.get("counters", 0)) + 1
-	var ccard: Card = act.get("card")
-	_ai_note(side, "counter", ccard.id if ccard != null else "")
-	return true
+	return _ai_rules._ai_exec_counter(side, req, act)
 
 
 func _ai_exec_move(side: String, req: Dictionary, act: Dictionary) -> bool:
-	if not _ai_act(side, req, "move"):
-		return false
-	var u: Unit = act.get("unit")
-	_ai_note(side, "move", u.display_name if u != null else "")
-	return true
+	return _ai_rules._ai_exec_move(side, req, act)
 
 
 ## 攻击执行：按 brain 给的优先级**依次试打**。
@@ -1413,28 +910,7 @@ func _ai_exec_move(side: String, req: Dictionary, act: Dictionary) -> bool:
 ## 现在候选序列来自 legal_attacks()（单一真源），所以正常情况下第一个就能过；
 ## 这里保留「依次试」是为了兜住 core 在一次结算里改写了后续候选的极端情况。
 func _ai_exec_attack(side: String, req: Dictionary, act: Dictionary) -> bool:
-	var attacker: Unit = act.get("attacker")
-	if attacker == null:
-		return false
-	var brain := _ai_brain_for()
-	var cands: Array = brain.ordered_attack_candidates(self, attacker, side)
-	var first: Unit = act.get("target")
-	if first != null:
-		# 首选放最前，其余保持 brain 的顺序。
-		cands.erase(first)
-		cands.push_front(first)
-	for c in cands:
-		var t: Unit = c
-		if t == null or t.hp <= 0:
-			continue
-		# 必须走 _ai_act()（而不是直接 do_action）—— 它是**唯一**的落地口，
-		# 计数与拒绝诊断都挂在那里。攻击是第一版改造里唯一绕过它的分支，
-		# tools/check_ai_agent_path.gd 抓到过（日志 110 行、代理调用只有 90 次）。
-		if _ai_act(side, {"action": "attack", "attacker": attacker, "target": t}, "attack"):
-			_ai_note(side, "attack", "%s→%s" % [attacker.display_name, t.display_name])
-			return true
-	brain.mark_attack_failed(attacker)
-	return false
+	return _ai_rules._ai_exec_attack(side, req, act)
 
 
 ## 把一条请求交给该方的 AI 代理执行。返回是否真的落地（ok == true）。
@@ -1447,98 +923,32 @@ func _ai_exec_attack(side: String, req: Dictionary, act: Dictionary) -> bool:
 ## label 只用于调试：把它记在 ai_rejected 里，方便以后抓「brain 想做的事
 ## 代理认为不合法」这种漂移 —— 那正是需要人来修的地方，不该静默吞掉。
 func _ai_act(side: String, req: Dictionary, label: String) -> bool:
-	if req.is_empty():
-		return false
-	var agent := _ai_agent_for(side)
-	if agent == null:
-		return false
-	var r: Dictionary = agent.do_action(req)
-	_ai_agent_calls += 1
-	if bool(r.get("ok", false)):
-		return true
-	_ai_agent_rejects += 1
-	ai_rejected.append({
-		"side": side, "phase": label, "turn": turn,
-		"reason": str(r.get("reason", "")),
-	})
-	return false
+	return _ai_rules._ai_act(side, req, label)
 
 
 ## 全部阶段走完：把回合交给对方。玩家侧调 _enemy_turn(false)（只摆开头、不跑 AI），
 ## 敌方侧调 _begin_turn()（把回合交回玩家）。
 func _ai_end_phase(side: String) -> bool:
-	_reset_ai_step()
-	if side == "player":
-		_enemy_turn(false)
-	else:
-		_begin_turn()
-	return not is_over()
+	return _ai_rules._ai_end_phase(side)
 
 
 ## §43.A 契约实现（tests/ai_order_test.gd 的判据）。签名按规格写死：**owner 在后**。
 ## 与 AIBrain.pick_order_target 的区别：这里**不做风格加权**，只回答「有没有合法目标」，
 ## 因此 heal 卡在「己方全员满血」时要老实返回 null（AI 不该硬打一张白卡）。
 func _pick_order_target(card: Card, owner: String) -> Unit:
-	if card == null:
-		return null
-	var e := effect_engine.get_effect(card.effect) if card.effect != "" else {}
-	var kind := str(card.kind)
-	var scope := ""
-	var value := int(card.power)
-	if not e.is_empty():
-		kind = str(e.get("kind", kind))
-		scope = str(e.get("scope", ""))
-		value = int(e.get("value", value))
-	# 需要敌方单位的
-	if scope == "enemy_unit" or (scope == "" and kind in ["damage", "suppress", "bounce", "execute", "seal"]):
-		var foe := _best_damage_target(owner, value)
-		if foe != null:
-			return foe
-		# 场上没有可打单位 → 打敌方总部（§43.A.1 规则 3）
-		return _opposite_hq(owner)
-	# 需要己方单位的
-	if scope in ["friendly_unit", "ally_unit"] or kind in ["heal", "shield", "stat_mod", "buff"]:
-		return _best_friendly_target(owner, kind, value)
-	return null
+	return _ai_rules._pick_order_target(card, owner)
 
 
 ## 「能击杀的最便宜目标 → 否则血最少的目标」（§43.A.1 规则 3）。只挑非 HQ。
 func _best_damage_target(owner: String, value: int) -> Unit:
-	var foe := _opposite(owner)
-	var killable: Unit = null
-	var weakest: Unit = null
-	for u in units_on_board(foe):
-		if u == null or u.hp <= 0 or u.is_hq:
-			continue
-		if weakest == null or u.hp < weakest.hp:
-			weakest = u
-		if u.hp <= value:
-			# 能击杀：取「最便宜」（血量最低 = 需要的伤害最少）
-			if killable == null or u.hp < killable.hp:
-				killable = u
-	return killable if killable != null else weakest
+	return _ai_rules._best_damage_target(owner, value)
 
 
 ## heal / shield 的己方目标。**没有收益就返回 null**（不是随便挑一个）。
 ##   heal  → 只挑 hp < max_hp 的（回满血的单位毫无意义）
 ##   shield→ 只挑「血+盾」还没满的
 func _best_friendly_target(owner: String, kind: String, value: int) -> Unit:
-	var best: Unit = null
-	var best_gap := 0
-	for u in units_on_board(owner):
-		if u == null or u.hp <= 0 or u.is_hq:
-			continue
-		var gap := 0
-		if kind == "heal":
-			gap = int(u.max_hp) - int(u.hp)
-		elif kind == "shield":
-			gap = int(u.max_hp) - int(u.hp) - int(u.shield)
-		else:
-			gap = 1
-		if gap > best_gap:
-			best_gap = gap
-			best = u
-	return best
+	return _ai_rules._best_friendly_target(owner, kind, value)
 
 
 ## §43.A 契约：一张指令卡对某个目标的评分，<= 0 表示不该打。
@@ -1548,104 +958,13 @@ func _best_friendly_target(owner: String, kind: String, value: int) -> Unit:
 ##   shield: min(power, max_hp - hp - shield)
 ## 【不要再减防御】compute_damage 已经减过。
 func _score_order(card: Card, target: Unit) -> int:
-	if card == null or target == null:
-		return 0
-	var e := effect_engine.get_effect(card.effect) if card.effect != "" else {}
-	var kind := str(card.kind)
-	var value := int(card.power)
-	if not e.is_empty():
-		kind = str(e.get("kind", kind))
-		value = int(e.get("value", value))
-	match kind:
-		"damage":
-			var d := compute_damage(value, card.element, target)
-			if bool(d.get("immune", false)):
-				return 0
-			var dmg := int(d["damage"])
-			if dmg <= 0:
-				return 0
-			var useful: int = mini(dmg, int(target.hp))
-			var score := useful
-			if useful >= int(target.hp):
-				score *= 2
-			score -= (dmg - useful)
-			return score
-		"heal":
-			return mini(value, int(target.max_hp) - int(target.hp))
-		"shield":
-			return mini(value, int(target.max_hp) - int(target.hp) - int(target.shield))
-		"buff", "stat_mod":
-			return value
-	return 0
+	return _ai_rules._score_order(card, target)
 
 
 ## AI 出指令卡：和 player 的 play_card 同一套结算，只是「谁出」由 owner 决定。
 ## 返回是否真的打出去了。
 func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
-	if card == null:
-		return false
-	var _pay: int = cost_of_order(card, owner)
-	if _pay > _energy_of(owner):
-		return false
-	if not _hand_of(owner).has(card):
-		return false
-	# 反制牌（对手方视角）：命中则这张指令打空。
-	if _fire_counters(_opposite(owner), "enemy_order", {"target": target}):
-		_spend(owner, _pay)
-		_hand_of(owner).erase(card)
-		_discard_of(owner).append(card)
-		_log("%s打出的指令被打空了（反制）" % ("我方" if owner == "player" else "敌方"))
-		return true
-	var e := effect_engine.get_effect(card.effect)
-	var extra := {}
-	if not e.is_empty():
-		var need := str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
-		if need:
-			if target == null:
-				return false
-			extra["target"] = target
-		var src := _hq_of(owner)
-		# 玩家在 UI 里指定的目标对 also 子效果同样生效（与 _play_order_effect 对齐）。
-		if target != null:
-			extra["_player_target"] = target
-		if not _apply_effect_on_targets(src, e, extra, card.display_name):
-			return false
-		# 【A7】第二段效果（effect.extra）必须和玩家路径完全一致 —— 见 _apply_extra。
-		_apply_extra(src, card, target, e, extra)
-		_spend(owner, _pay)
-		_hand_of(owner).erase(card)
-		_discard_of(owner).append(card)
-		_sweep_dead()
-		return true
-	# 老式指令卡（只有 kind/power）：直接按 kind 结算
-	match card.kind:
-		"damage":
-			if target == null:
-				return false
-			var hit := compute_damage(card.power, card.element, target)
-			target.take_damage(hit["damage"])
-			_log("%s对%s使用%s，造成%d伤害" % [
-				"我方" if owner == "player" else "敌方", target.display_name,
-				card.display_name, int(hit["damage"])])
-		"heal":
-			if target == null:
-				return false
-			target.heal(card.power)
-		"shield":
-			if target == null:
-				return false
-			target.shield += card.power
-		"draw":
-			_draw_into(owner, card.power)
-		"energy":
-			_gain(owner, card.power)
-		_:
-			return false
-	_spend(owner, _pay)
-	_hand_of(owner).erase(card)
-	_discard_of(owner).append(card)
-	_sweep_dead()
-	return true
+	return _ai_rules._play_order_for(owner, card, target)
 
 
 # ================================================================ M4：只读快照
@@ -1655,141 +974,18 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 # 会连调 100 次逐项比对。
 
 func snapshot() -> Dictionary:
-	var lines: Dictionary = {}
-	# order：每线的**显示顺序**（不含 HQ）。界面按这个顺序从左到右摆，
-	# 与 Board.order 是同一份语义 —— 不再用「座位下标」当显示顺序。
-	var order_map: Dictionary = {}
-	for line in Board.LINES:
-		var arr: Array = []
-		for i in range(Board.SLOT_COUNT):
-			arr.append(board.unit_at(line, i))
-		lines[line] = arr
-		order_map[line] = board.ordered_units_in(line)
-	var phq := _hq_of("player")
-	var ehq := _hq_of("enemy")
-	return {
-		"hand": hand.duplicate(),
-		"enemy_hand": enemy_hand.duplicate(),
-		"lines": lines,
-		"order": order_map,
-		"player_hq_hp": phq.hp if phq != null else 0,
-		"enemy_hq_hp": ehq.hp if ehq != null else 0,
-		"player_hq_max": phq.max_hp if phq != null else 0,
-		"enemy_hq_max": ehq.max_hp if ehq != null else 0,
-		"energy": energy,
-		"max_energy": max_energy,
-		"enemy_energy": enemy_energy,
-		# 敌方指挥点上限。UI 的 KARDS 式指挥点框要显示「当前/上限」，
-		# 之前 snapshot 里只有值没有上限，battle_screen 只好拿我方上限顶上 —— 
-		# 双方上限不同时（AI 侧 ramp 过）就会显示错的数字。
-		"enemy_max_energy": enemy_max_energy,
-		"turn": turn,
-		"opening_phase": opening_phase,
-		"is_over": is_over(),
-		"outcome": outcome(),
-		"log": get_log(),
-		"log_lines": log_lines.duplicate(),
-		"turn_owner": turn_owner,
-		"fields": fields.duplicate(true),
-		"equips": equips.duplicate(true),
-		"equip_slots": EQUIP_SLOTS,
-		"first_move": first_move,
-		"deck_left": deck.size(),
-		"enemy_deck_left": enemy_deck.size(),
-		"player_hq_abilities": phq.abilities.duplicate() if phq != null else [],
-		"enemy_hq_abilities": ehq.abilities.duplicate() if ehq != null else [],
-		"active_used": {"player": active_used.get("player", []).duplicate(), "enemy": active_used.get("enemy", []).duplicate()},
-		"draw_blocked": draw_blocked.duplicate(),
-		# 国家流派：两方各一份（纯读副本，UI 直接画点数条与两个流派按键）
-		# 反制席：只暴露自己的数量，敌方给 -1（不发出去就等于不存在）。
-		# 用户定稿：「发动不会有任何提示，敌方不知道，只知道你剩了指挥点没用」。
-		"counter_slots": COUNTER_SLOTS,
-		"counter_count": {
-			"player": (counters.get("player", []) as Array).size(),
-			"enemy": -1,
-		},
-		"nation": {
-			"player": nation_state("player"),
-			"enemy": nation_state("enemy"),
-		},
-		"insight": insight.duplicate(),
-		"grave": grave.duplicate(true),
-		# 【阵线容量】UI 需要知道「这条线还能不能再放一个单位」。
-		# 以前只有 core 内部用 first_empty_unit_slot() 判定，满了就直接拒绝部署，
-		# 而界面照样高亮落点、照样让位提示 —— 玩家松手后被静默拒绝，只觉得
-		# 「点了没反应」。这里把容量与占用一起发出去，让 UI 能提前把满员线画灰。
-		"line_capacity": {
-			"player_support": board.capacity_of("player_support"),
-			"front": board.capacity_of("front"),
-			"enemy_support": board.capacity_of("enemy_support"),
-		},
-		"line_used": {
-			"player_support": (board.ordered_units_in("player_support") as Array).size(),
-			"front": (board.ordered_units_in("front") as Array).size(),
-			"enemy_support": (board.ordered_units_in("enemy_support") as Array).size(),
-		},
-		# 牌库 / 弃牌堆的内容（给界面「看牌堆」用）。
-		# 只复制数组壳子，元素仍是同一批 Card 对象 —— 只读，不会改动对局状态。
-		# 【抉择】待选的选项表。UI 要画「屏幕中央复制三张卡」就得知道选项内容，
-		# 而选项是打出时才生成的（不是卡面静态字段），必须从这里发出去。
-		"pending_choice": {
-			"active": not pending_choice.is_empty(),
-			"owner": str(pending_choice.get("owner", "")),
-			"source_name": str((pending_choice.get("source_card") as Card).display_name)
-				if pending_choice.get("source_card") is Card else "",
-			"options": choice_options(),
-		},
-		"deck_cards": deck.duplicate(),
-		"discard_cards": discard.duplicate(),
-		"enemy_discard_cards": enemy_discard.duplicate(),
-	}
+	return _query.snapshot()
 
 
 ## 这张卡现在能打哪些目标。单位卡返回空数组（部署不需要目标）。
 func legal_targets(card: Card) -> Array[Unit]:
-	var out: Array[Unit] = []
-	if card == null:
-		return out
-	if card.type == "unit":
-		return out
-	# 能量不够时没有任何合法目标：这是 core 的判定，UI 只认这里给出的集合。
-	if card.cost > energy:
-		return out
-	var want := str(card.target)
-	for line in Board.LINES:
-		for u in board.units_in(line):
-			if u == null or u.hp <= 0:
-				continue
-			if want == "enemy" and u.owner != "enemy":
-				continue
-			if want == "self" and u.owner != "player":
-				continue
-			out.append(u)
-	return out
+	return _query.legal_targets(card)
 
 
 ## 这个单位现在能移动到哪些格子。元素是 [line, index]。
 ## 规则与 move_unit 保持一致：只有「支援线 → 前线」这一种移动，目标格必须空。
 func legal_moves(unit: Unit) -> Array:
-	var out: Array = []
-	if unit == null:
-		return out
-	var pos := board.position_of(unit)
-	if pos.is_empty():
-		return out
-	if not unit.can_move():
-		return out
-	if _energy_of(unit.owner) < unit.operation_cost:
-		return out
-	if str(pos[0]) != _line_of(unit.owner):
-		return out
-	for u in board.units_in("front"):
-		if u != null and u.owner != unit.owner:
-			return out
-	for i in range(Board.SLOT_COUNT):
-		if board.unit_at("front", i) == null:
-			out.append(["front", i])
-	return out
+	return _query.legal_moves(unit)
 
 
 ## 这三个特效 kind 的语义是「把目标挪走」，对总部没有意义，而且实现上会
@@ -1799,7 +995,7 @@ const HQ_UNSAFE_KINDS := ["bounce", "recall", "push_back"]
 
 
 func _kind_is_hq_unsafe(kind: String) -> bool:
-	return kind in HQ_UNSAFE_KINDS
+	return _query._kind_is_hq_unsafe(kind)
 
 
 ## 「这条特效能不能拿总部当目标」——**两个入口（use_hq_active / use_unit_active）
@@ -1815,9 +1011,7 @@ func _kind_is_hq_unsafe(kind: String) -> bool:
 ## 所以判据收敛为：**kind 属于 HQ_UNSAFE_KINDS 且目标是总部 → 拒**。
 ## 这仍然是「一处定义」的单一真源，只是比按 scope 一刀切更精确。
 func hq_target_forbidden(e: Dictionary, target: Unit) -> bool:
-	if target == null or not target.is_hq:
-		return false
-	return _kind_is_hq_unsafe(str(e.get("kind", "")))
+	return _query.hq_target_forbidden(e, target)
 
 
 ## 「attacker 能不能打 target」——**攻击判据的唯一真源**。
@@ -1834,69 +1028,13 @@ func hq_target_forbidden(e: Dictionary, target: Unit) -> bool:
 ##
 ## 纯读：不花能量、不写任何状态、不打日志（log_reject=true 时才记「守域拦截」）。
 func _can_attack(attacker: Unit, target: Unit, log_reject: bool = false) -> bool:
-	if attacker == null or target == null:
-		return false
-	if attacker.hp <= 0 or target.hp <= 0:
-		return false
-	if attacker.owner == target.owner:
-		return false
-	if not attacker.can_attack():
-		return false
-	var apos := board.position_of(attacker)
-	var tpos := board.position_of(target)
-	if apos.is_empty() or tpos.is_empty():
-		return false
-	if _energy_of(attacker.owner) < attacker.operation_cost:
-		return false
-	if not _line_span_to(attacker, str(apos[0]), str(tpos[0])):
-		return false
-	if _is_guarded(target) and not attacker.ignores_guard():
-		return false
-	if attacker.is_bomber() and board.has_fighter(str(tpos[0])) and not target.is_fighter():
-		return false
-	# 烟幕（用户 2026-12-06 定稿的 KARDS 语义）：单位带 smoke 标记时不能被攻击，
-	# 但**指令卡照样能指向它**，而且它一旦攻击 / 放技能 / 移动就自己掉烟幕。
-	# 标记存在 Unit.smoke（不是 keywords），因为它是会被消耗的状态而不是卡面词条。
-	# 穿烟（pierce_smoke）：锁国令的专属解 —— 只有带这个词条的单位能打烟幕中的单位。
-	if target.smoke and not attacker.has_keyword("pierce_smoke"):
-		return false
-	# 隐蔽：不能被主动选为目标（KARDS Covert）
-	if target.is_covert() and not attacker.ignores_target():
-		return false
-	# 【守域 taunt】敌方场上只要有守域单位，就不能越过它去打别人（含总部）。
-	# 这是新特效「守域」的唯一强制点：数据侧只负责给 taunt 赋值，
-	# 拦截统一放在这里，否则 AI / 玩家 / 反击三条路径各写一遍必然漂移。
-	if not target.has_taunt():
-		for l in Board.LINES:
-			for guard_u in board.units_in(l):
-				if guard_u == null or guard_u.owner != target.owner \
-						or guard_u.is_hq or guard_u.hp <= 0:
-					continue
-				if guard_u.has_taunt():
-					if log_reject:
-						_log("%s的守域拦住了这次攻击（必须先解决%s）" % [
-							guard_u.display_name, guard_u.display_name])
-					return false
-	return true
+	return _query._can_attack(attacker, target, log_reject)
 
 
 ## 这个单位现在能攻击哪些目标。
 ## 判据**全部**委托给 _can_attack()（单一真源），这里只负责枚举候选。
 func legal_attacks(unit: Unit) -> Array[Unit]:
-	var out: Array[Unit] = []
-	if unit == null or not unit.can_attack():
-		return out
-	if board.position_of(unit).is_empty():
-		return out
-	if _energy_of(unit.owner) < unit.operation_cost:
-		return out
-	for line in Board.LINES:
-		for t in board.units_in(line):
-			if t == null or t.owner == unit.owner:
-				continue
-			if _can_attack(unit, t):
-				out.append(t)
-	return out
+	return _query.legal_attacks(unit)
 
 
 # ================================================================ M4：总部主动技能
@@ -2140,12 +1278,9 @@ var _pincer_spec_cache: Dictionary = {}
 ## 文件 IO —— 实测会让 run_auto 的 40 局平衡跑从秒级掉到分钟级。
 ## _pincer_spec_cache 缓存「归一化后的结果」，这个静态缓存缓存「原始条目」，
 ## 于是整份 cards.json 一局只解析一次，之后全是字典查找。
-static var _pincer_raw_loaded: bool = false
-static var _pincer_raw_cache: Dictionary = {}
 
 ## 卡面印了 pincer 但数据里还没补 X 时的兜底（向后兼容 a008 这类老卡）。
 ## 取 +2 攻：旧实现也是 +2 攻，数据补齐前玩家的手感不变，补齐后自动走新值。
-const DEFAULT_PINCER_SPEC := {"kind": "stat_mod", "stat": "attack", "value": 2}
 
 
 func _card_by_id(card_id: String) -> Card:
@@ -2578,48 +1713,12 @@ func cancel_pending_deploy() -> void:
 ## 归一化在读取时做一次、缓存住：stat_of 每次属性查询都会问一遍，
 ## 不要在热路径上反复查 effect_engine 的哈希表 + 做类型判断。
 func _pincer_spec_of(unit: Unit) -> Dictionary:
-	if unit == null:
-		return {}
-	var key := str(unit.id)
-	if _pincer_spec_cache.has(key):
-		return _pincer_spec_cache[key]
-	# Card.from_dict 不认 pincer 字段（keywords 是 Array[String]，装不下字典），
-	# 所以这里回到 cards.json 原始字典里读 —— 数据侧不用为了这个机制改 Card 类。
-	# 读一次就缓存：stat_of 是热路径，每次属性查询都重读 JSON 会肉眼可见地变卡。
-	var spec: Dictionary = _pincer_spec_from_raw(key)
-	_pincer_spec_cache[key] = spec
-	return spec
+	return _pincer._pincer_spec_of(unit)
 
 
 ## 从 cards.json 的原始条目里取 "pincer"，两种形状都归一化成字典。
 func _pincer_spec_from_raw(card_id: String) -> Dictionary:
-	if not _pincer_raw_loaded:
-		_pincer_raw_loaded = true
-		_pincer_raw_cache.clear()
-		var data := DataLoader.load_json("res://data/tables/cards.json")
-		for item in data.get("cards", []):
-			if typeof(item) != TYPE_DICTIONARY:
-				continue
-			var cid := str(item.get("id", ""))
-			# 只留真的写了 pincer 的条目：绝大多数卡没有这个字段，
-			# 全表塞进字典纯属浪费内存（100+ 条 vs 实际几条）。
-			if cid != "" and item.has("pincer"):
-				_pincer_raw_cache[cid] = item["pincer"]
-	if not _pincer_raw_cache.has(card_id):
-		return {}
-	var raw = _pincer_raw_cache[card_id]
-	# 形状一：字符串 → 当作 effects.json 的 effect id 去查。
-	if typeof(raw) == TYPE_STRING:
-		var eid := str(raw)
-		if eid == "":
-			return {}
-		var e := effect_engine.get_effect(eid) if effect_engine != null else {}
-		return e.duplicate(true) if not e.is_empty() else {}
-	# 形状二：字典 → 直接用，但必须自带 kind，否则「效果」是什么都不知道。
-	if typeof(raw) == TYPE_DICTIONARY:
-		var d: Dictionary = (raw as Dictionary).duplicate(true)
-		return d if str(d.get("kind", "")) != "" else {}
-	return {}
+	return _pincer._pincer_spec_from_raw(card_id)
 
 
 ## 运行时登记一张卡的钳击 X（覆盖 cards.json 里的值）。
@@ -2631,15 +1730,7 @@ func _pincer_spec_from_raw(card_id: String) -> Dictionary:
 ##      （stat_mod / reduce_damage / damage_on_attack）验证三条消费路径都通。
 ## 传空字典等于注销。返回是否登记成功（spec 必须带 kind）。
 func register_pincer_spec(card_id: String, spec: Dictionary) -> bool:
-	if card_id == "":
-		return false
-	if spec.is_empty():
-		_pincer_spec_cache.erase(card_id)
-		return true
-	if str(spec.get("kind", "")) == "":
-		return false
-	_pincer_spec_cache[card_id] = spec.duplicate(true)
-	return true
+	return _pincer.register_pincer_spec(card_id, spec)
 
 
 ## 该单位此刻**实际具有**的 X（没有就返回 {}）。
@@ -2650,104 +1741,42 @@ func register_pincer_spec(card_id: String, spec: Dictionary) -> bool:
 ## 离场路径（阵亡 _sweep_dead / 回手 _recall_to_hand / 逼退 bounce）一条都不用改 ——
 ## 它们做完之后 board 里自然就没有这个单位了。
 func pincer_active(unit: Unit) -> Dictionary:
-	if unit == null or unit.hp <= 0 or unit.is_hq:
-		return {}
-	var partner = pincer_links.get(unit.get_instance_id(), null)
-	if partner == null or not (partner is Unit):
-		return {}
-	var p: Unit = partner
-	if p == unit or p.hp <= 0 or p.owner != unit.owner:
-		return {}
-	# 「同时处于场上」= 两个人都还插在棋盘格子里且 hp>0。
-	# 【为什么用 position_of 而不是 units_on_board().has()】stat_of 是热路径：
-	# AI 评分一个回合里会调它上千次，而 units_on_board 每次都要新建一个 Array
-	# 再把三条线的单位全遍历一遍（这里要判两个人 = 两遍）。
-	# position_of 只是 3×5 个引用比较、不分配，代价低一个量级。
-	# 语义上等价：所有上场的单位（含召唤物）都走过 board.place。
-	if p.hp <= 0 or board.position_of(p).is_empty():
-		return {}
-	if board.position_of(unit).is_empty():
-		return {}
-	var spec: Dictionary = pincer_specs.get(unit.get_instance_id(), {})
-	if spec.is_empty():
-		spec = _pincer_spec_of(unit)
-	return spec
+	return _pincer.pincer_active(unit)
 
 
 ## 钳击给的属性加成（给 stat_of 调）。X 不是 stat_mod 时返回 0 ——
 ## 非属性类 X（damage-on-attack / shield）在各自的结算点处理，见 _pincer_extra_attack_damage。
 func _pincer_stat_bonus(unit: Unit, stat: String) -> int:
-	var spec := pincer_active(unit)
-	if spec.is_empty():
-		return 0
-	if str(spec.get("kind", "")) != "stat_mod":
-		return 0
-	if str(spec.get("stat", "attack")) != stat:
-		return 0
-	return int(spec.get("value", 0))
+	return _pincer._pincer_stat_bonus(unit, stat)
 
 
 ## 钳击给的减伤（X 的 kind == reduce_damage 时）。
 func _pincer_damage_reduction(unit: Unit) -> int:
-	var spec := pincer_active(unit)
-	if spec.is_empty() or str(spec.get("kind", "")) != "reduce_damage":
-		return 0
-	return int(spec.get("value", 0))
+	return _pincer._pincer_damage_reduction(unit)
 
 
 ## 钳击给的「攻击时追加伤害」（X 的 kind == damage 或 damage_on_attack）。
 ## 返回追加的伤害点数，攻击结算里直接加到这一下上面。
 func _pincer_extra_attack_damage(unit: Unit) -> int:
-	var spec := pincer_active(unit)
-	if spec.is_empty():
-		return 0
-	if str(spec.get("kind", "")) not in ["damage", "damage_on_attack"]:
-		return 0
-	return int(spec.get("value", 0))
+	return _pincer._pincer_extra_attack_damage(unit)
 
 
 ## 该方现在是否有「等玩家指定钳击搭档」的单位。
 ## UI 轮询它决定要不要弹「选一个友军当钳击搭档」的面板。
 func pincer_needs_target(owner: String) -> bool:
-	var u = pincer_pending.get(owner, null)
-	if u == null or not (u is Unit):
-		return false
-	var pu: Unit = u
-	# 等待期间本单位可能已经被打死了（对面有反制/冲击）——那时就不该再让玩家点。
-	if pu.hp <= 0 or pu.owner != owner:
-		pincer_pending.erase(owner)
-		return false
-	return true
+	return _pincer.pincer_needs_target(owner)
 
 
 ## 给 UI 用：当前正在等玩家指定搭档的那个单位（没有就返回 null）。
 ## UI 需要它的名字来画提示条「钳击：为 XX 指定搭档」，光有 bool 不够。
 func pincer_pending_unit(owner: String) -> Unit:
-	if not pincer_needs_target(owner):
-		return null
-	var u = pincer_pending.get(owner, null)
-	return u if u is Unit else null
+	return _pincer.pincer_pending_unit(owner)
 
 
 ## 可选的搭档列表：本方存活单位，**排除总部、排除自己**。
 ## 返回 Array[Unit]（按 Board.LINES + 座位顺序），UI 直接拿去画高亮。
 func pincer_targets(owner: String) -> Array:
-	var out: Array = []
-	var u = pincer_pending.get(owner, null)
-	if u == null or not (u is Unit):
-		return out
-	var self_u: Unit = u
-	if self_u.hp <= 0:
-		return out
-	for cand in units_on_board(owner):
-		if cand == null or cand.hp <= 0:
-			continue
-		if cand.is_hq:
-			continue          # 「友方单位」不含总部
-		if cand == self_u:
-			continue          # 不能指定自己
-		out.append(cand)
-	return out
+	return _pincer.pincer_targets(owner)
 
 
 ## 执行「指定钳击搭档」。unit_id / partner_id 都接受单位 id（Unit.id，即卡 id）
@@ -2756,27 +1785,19 @@ func pincer_targets(owner: String) -> Array:
 ##
 ## 返回 false 的三种情况：找不到这个待指定单位 / 找不到这个搭档 / 搭档不合法。
 func set_pincer_partner(unit_id: String, partner_id: String) -> bool:
-	var u := _find_pincer_pending_unit(unit_id)
-	if u == null:
-		return false
-	var p := _find_unit_by_any_id(u.owner, partner_id)
-	if p == null:
-		return false
-	return _link_pincer(u, p)
+	return _pincer.set_pincer_partner(unit_id, partner_id)
 
 
 ## UI 更常用的入口：手上已经有 Unit 引用，直接传对象，省一次查找。
 func set_pincer_partner_unit(unit: Unit, partner: Unit) -> bool:
-	if unit == null or partner == null:
-		return false
-	return _link_pincer(unit, partner)
+	return _pincer.set_pincer_partner_unit(unit, partner)
 
 
 ## 放弃指定：这个单位就是「没有钳击效果」—— 不报错、不补默认搭档、不留半截状态。
 ## 【为什么不自动给一个搭档】用户要的是「部署时指定」，玩家放弃就是放弃；
 ## 自动指派会让「指定」这个动作变得没有意义（也和小队里其它「可跳过」的部署效果口径一致）。
 func cancel_pincer() -> void:
-	pincer_pending.clear()
+	_pincer.cancel_pincer()
 
 
 ## 内部：真正建立双向链接 + 清掉待指定状态。
@@ -2791,59 +1812,21 @@ func cancel_pincer() -> void:
 ## 但必须先明确拆掉旧链接 —— 否则旧搭档会一直指着一个已经改嫁的单位，
 ## 它会「不知道自己已经没搭档了」，效果凭空继续存在（这正是最难查的那类 bug）。
 func _link_pincer(u: Unit, p: Unit) -> bool:
-	if u == null or p == null or u == p:
-		return false
-	if p.hp <= 0 or p.is_hq or u.is_hq:
-		return false
-	if p.owner != u.owner:
-		return false
-	# 必须真的在场上（防止 UI 传进来一个已经死掉/回手的引用）
-	if not units_on_board(u.owner).has(p) or not units_on_board(u.owner).has(u):
-		return false
-	var ui := u.get_instance_id()
-	var pi := p.get_instance_id()
-	# 数据没配 X 时用兜底 +2 攻：卡面印着「钳击」却完全没效果是最糟的手感。
-	var spec := _pincer_spec_of(u)
-	if spec.is_empty():
-		spec = DEFAULT_PINCER_SPEC.duplicate(true)
-	# 先把双方身上可能存在的旧链接拆干净（换搭档 / 重复指定都不会留下悬空引用）
-	_forget_pincer(u)
-	_forget_pincer(p)
-	# 【双向都写】A 的搭档是 B、B 的搭档是 A。
-	# 只写一边的话「B 离场 → A 失效」能生效，但「A 离场 → B 失效」会漏掉 ——
-	# 而用户明确要求「任意一方离场，效果消失」是对称的。
-	pincer_links[ui] = p
-	pincer_links[pi] = u
-	pincer_specs[ui] = spec.duplicate(true)
-	pincer_specs[pi] = spec.duplicate(true)
-	pincer_pending.erase(u.owner)
-	_log("%s与%s结成钳击" % [u.display_name, p.display_name])
-	return true
+	return _pincer._link_pincer(u, p)
 
 
 ## 在待指定池里按 id 找单位（接受 Unit.id 或 instance_id 字符串）。
 func _find_pincer_pending_unit(unit_id: String) -> Unit:
-	for owner in pincer_pending.keys():
-		var u = pincer_pending[owner]
-		if u is Unit and _unit_id_matches(u, unit_id):
-			return u
-	return null
+	return _pincer._find_pincer_pending_unit(unit_id)
 
 
 ## 在某一方的场上按 id 找单位（接受 Unit.id 或 instance_id 字符串）。
 func _find_unit_by_any_id(owner: String, unit_id: String) -> Unit:
-	for u in units_on_board(owner):
-		if _unit_id_matches(u, unit_id):
-			return u
-	return null
+	return _pincer._find_unit_by_any_id(owner, unit_id)
 
 
 func _unit_id_matches(u: Unit, unit_id: String) -> bool:
-	if u == null or unit_id == "":
-		return false
-	if str(u.id) == unit_id:
-		return true
-	return str(u.get_instance_id()) == unit_id
+	return _pincer._unit_id_matches(u, unit_id)
 
 
 ## 部署时调用：这个单位带 pincer 吗？带的话决定「是进待指定状态」还是「直接放弃」。
@@ -2855,52 +1838,13 @@ func _unit_id_matches(u: Unit, unit_id: String) -> bool:
 ## 用户要求：「若没有合法搭档（场上只有它自己），则该单位部署时不进入待指定状态、
 ## 直接不获得钳击效果」。让玩家点一个空列表是最典型的无效交互。
 func _on_deploy_pincer(nu: Unit) -> void:
-	if nu == null or nu.is_hq:
-		return
-	# 只有卡面带 pincer 关键词、或数据里配了 pincer 字段的单位才走这套。
-	var spec := _pincer_spec_of(nu)
-	if not nu.is_pincer() and spec.is_empty():
-		return
-	# 先清掉「本方上一个还挂着的待指定状态」：一次只允许有一个待指定单位，
-	# 否则后一次部署会静默覆盖前一次，前一个单位永远拿不到效果也没有任何提示。
-	if pincer_pending.has(nu.owner):
-		var old = pincer_pending[nu.owner]
-		if old is Unit and old != nu:
-			# 不静默吞掉：写进战报，玩家才知道「上一张的钳击因为没指定搭档而作废了」。
-			_log("%s的钳击未指定搭档，已失效" % (old as Unit).display_name)
-	pincer_pending.erase(nu.owner)
-	var cands := _pincer_candidates(nu)
-	if cands.is_empty():
-		# 场上只有它自己 → 直接不获得效果，也不进待指定状态（不报错、不弹窗）。
-		return
-	# AI 自己挑：见 _ai_pick_pincer_partner 的注释（选攻击最高的那个）。
-	if bool(ai_sides.get(nu.owner, false)):
-		var pick: Unit = _ai_pick_pincer_partner(nu, cands)
-		if pick != null:
-			_link_pincer(nu, pick)
-		return
-	# 人类玩家：挂起等 UI 点目标。
-	#
-	# 【和 pending_deploy（指向性部署特效）的关系】两套状态互不相干、可以同时存在：
-	# 一张卡既带「部署：为 1 个友军提供护盾」又带钳击时，UI 应当先把 deploy 那个
-	# 目标点完（has_pending_deploy / resolve_deploy_target），再处理钳击
-	# （pincer_needs_target / set_pincer_partner）。顺序反了也不会崩 ——
-	# 两个字典各记各的，只是玩家的操作流会别扭。
-	pincer_pending[nu.owner] = nu
-	_log("%s已部署，请选择钳击搭档" % nu.display_name)
+	_pincer._on_deploy_pincer(nu)
 
 
 ## 可选搭档（部署时用）：本方存活单位，排除总部与自己。
 ## 与 pincer_targets 的唯一区别是不依赖 pending 状态（部署瞬间就要算）。
 func _pincer_candidates(nu: Unit) -> Array:
-	var out: Array = []
-	if nu == null:
-		return out
-	for cand in units_on_board(nu.owner):
-		if cand == null or cand.hp <= 0 or cand.is_hq or cand == nu:
-			continue
-		out.append(cand)
-	return out
+	return _pincer._pincer_candidates(nu)
 
 
 ## AI 挑搭档的规则：**场上攻击最高的友军**（同攻时取血量最高的，再同则取先入列的）。
@@ -2910,19 +1854,7 @@ func _pincer_candidates(nu: Unit) -> Array:
 ##   这个门槛效应比「血厚再多扛一下」在实战里更值钱（AI 也更容易把它滚成胜势）。
 ##   血量高作 tie-break 是为了让同样攻击的两个兵里，活得久的那个拿加成 —— 少浪费。
 func _ai_pick_pincer_partner(nu: Unit, cands: Array) -> Unit:
-	var best: Unit = null
-	for c in cands:
-		var cu: Unit = c
-		if best == null:
-			best = cu
-			continue
-		var ca := stat_of(cu, "attack")
-		var ba := stat_of(best, "attack")
-		if ca > ba:
-			best = cu
-		elif ca == ba and cu.hp > best.hp:
-			best = cu
-	return best
+	return _pincer._ai_pick_pincer_partner(nu, cands)
 
 
 ## 内部：单位离场时清掉它的钳击链接与待指定状态。
@@ -2933,19 +1865,7 @@ func _ai_pick_pincer_partner(nu: Unit, cands: Array) -> Unit:
 ##   ② 如果离场的正是「等玩家点搭档」的那个单位，把待指定状态一并清掉，
 ##      否则 UI 会一直显示一个可选列表，而列表的主人已经不在了。
 func _forget_pincer(u: Unit) -> void:
-	if u == null:
-		return
-	var ui := u.get_instance_id()
-	var partner = pincer_links.get(ui, null)
-	if partner is Unit:
-		# 搭档那边也要断开 —— 单向清理会留下「B 指向已死的 A」，
-		# 虽然 pincer_active 会挡住（查不到 A 就返回 {}），但那是一条依赖额外判定的隐式约束。
-		pincer_links.erase((partner as Unit).get_instance_id())
-	pincer_links.erase(ui)
-	pincer_specs.erase(ui)
-	for owner in pincer_pending.keys():
-		if pincer_pending[owner] == u:
-			pincer_pending.erase(owner)
+	_pincer._forget_pincer(u)
 
 
 ## 【统一清场】把棋盘上所有 hp<=0 的非总部单位移除。
@@ -3311,78 +2231,22 @@ func _dispatch_enemy_order_hooks() -> void:
 ## 返回**真正打到血上**的伤害；盾在时全挡、不分元素，只按系数削盾。
 ## 【顺序】compute_damage 已扣完防御 → 这里过盾 → 调用方 take_damage（先数值盾后 HP）。
 func _absorb_by_shield(target: Unit, damage: int, element: String, reaction_type: String) -> int:
-	if target == null or damage <= 0:
-		return maxi(0, damage)
-	var r := target.absorb_elemental_shield(damage, element, reaction_type)
-	if int(r.get("absorbed", 0)) > 0:
-		if bool(r.get("broken", false)):
-			_log("%s的元素盾被打破（吸收 %d 点）" % [target.display_name, int(r.get("absorbed", 0))])
-		else:
-			_log("%s的元素盾吸收 %d 点，盾量 → %.2f" % [
-				target.display_name, int(r.get("absorbed", 0)), float(r.get("shield_left", 0.0))])
-	return int(r.get("hp_damage", damage))
+	return _stat_rules._absorb_by_shield(target, damage, element, reaction_type)
 
 
 ## 从 compute_damage 的返回里取出「给盾用的反应类型」。
 ## 【为什么不能直接用 reaction_type】感电/冻结在 reactions.json 里 type 写的是
 ## transformative，但 consume == 0（共存型）—— 盾表里它走 0.5 那一档，不是 2.0。
 func _shield_reaction_type(d: Dictionary) -> String:
-	var name := str(d.get("reaction", ""))
-	if name == "":
-		return ""
-	if float(d.get("consume", 0.0)) <= 0.0:
-		return "coexist"
-	return str(d.get("reaction_type", ""))
+	return _stat_rules._shield_reaction_type(d)
 
 
 func compute_damage(base_power: int, element: String, target: Unit, source: Unit = null) -> Dictionary:
-	var d := Damage.compute(base_power,element,target,reaction_table,_reaction_tiers(source,target))
-	if not d.get("immune",false):
-		d["damage"] = max(0,int(d["damage"]-stat_of(target,"defense")))
-	return d
+	return _stat_rules.compute_damage(base_power, element, target, source)
 
 
 func stat_of(unit:Unit, stat:String) -> int:
-	var res:int = 0
-	if stat == "attack":
-		res = unit.attack
-	elif stat == "defense":
-		res = 0 
-	for b in unit.buffs:
-		var status:Dictionary = status_table.get_status(b.kind)
-		for e in status.get("effects",[]):
-			if str(e.get("kind","")) != "stat_mod" || str(e.get("stat","")) != stat:
-				continue
-			var timing := str(e.get("timing",""))
-			if timing != "" and timing !="passive":
-				continue
-			res += int(round(float(e.get("value",0.0)))) * b.stacks
-	# 场地（type=field）的 passive 光环：全体友军 stat_mod。
-	if unit.owner != "":
-		res += _field_stat_bonus(unit.owner, stat)
-	# 常态特效的属性加成（§45.4.2：加在既有 buff 循环之后，defense 仍按上面的 0 起算）
-	res += effect_engine.stat_bonus(board, unit, stat)
-	# 重嶂（璃月专属）：受伤 -1（那半在 Unit.take_damage 里）。
-	# 「攻击 +1」那半实测把璃月顶到 60%+ 平均胜率 —— 减伤本身就换来「多站一回合、多打一次」，
-	# 再叠攻击等于同一层资源算两遍。只留减伤。
-	if stat == "attack" and false:
-		res += unit.bulwark_bonus()
-	# 至冬「制式装备」：全军同兵科加成（走槽而不是走单个单位）。
-	# 体系作战（同兵科 ≥2 → +1/+1）是至冬专属国情，别国不白给。
-	if unit.owner != "" and str(nation_id.get(unit.owner, "")) == "snezhnaya":
-		res += _doctrine_bonus(unit.owner, unit.unit_class, stat)
-	if unit.owner != "":
-		res += _equip_stat_bonus(unit.owner, unit.unit_class, stat)
-	# 纳塔「夜魂」：承接/传递时直接 +1 攻（夜魂本身记在 Unit.nightsoul）。
-	if stat == "attack":
-		res += unit.nightsoul
-	# 关键词的属性加成（羁绊 / 山地 / 钳击 / 固守），与特效分开算：
-	# 关键词是「卡面上印着的那行字」，特效是「abilities 里挂的」。混在一起调平衡会互相看不见。
-	res += _keyword_stat_bonus(unit, stat)
-	# 钳击的 X（kind == stat_mod 时）。放在最后、且**每次查询都重新判定搭档在不在场**，
-	# 所以「搭档离场 → 属性立刻回落」是自动成立的，不需要任何离场钩子。
-	res += _pincer_stat_bonus(unit, stat)
-	return res
+	return _stat_rules.stat_of(unit, stat)
 
 
 ## 临时攻击力「鼓舞」：挂 rally buff（每层 +1 攻，duration 回合后自动消失）。
@@ -3390,137 +2254,33 @@ func stat_of(unit:Unit, stat:String) -> int:
 ## 七国所有「全体 +1/+2 攻」的 payoff 原先都是永久，这是胜率被顶高的根因。
 ## 单点上限 5 层，防止「每回合 +2 攻」在同一个人身上堆成免疫级大哥。
 func _add_rally(t: Unit, value: int, duration: int) -> void:
-	if t == null or t.hp <= 0:
-		return
-	# 总部没有攻击力，挂鼓舞只会在战报里刷「强化了沫芒宫」这种噪音。
-	if t.is_hq:
-		return
-	var v := maxi(1, value)
-	var d := maxi(1, duration)
-	var cur := 0
-	for b in t.buffs:
-		if str(b.kind) == "rally":
-			cur = int(b.stacks)
-			break
-	var add := mini(v, maxi(0, 5 - cur))
-	if add <= 0:
-		return
-	t.add_buff(Buff.make("rally", d, add))
+	_stat_rules._add_rally(t, value, duration)
 
 
 ## 至冬「制式装备」加成：看槽里有没有同兵科的装备。
 func _equip_stat_bonus(owner: String, unit_class: String, stat: String) -> int:
-	var res := 0
-	for e in equips.get(owner, []):
-		if str(e.get("unit_class", "")) != unit_class:
-			continue
-		res += int(e.get(str(stat), 0))
-	return res
+	return _stat_rules._equip_stat_bonus(owner, unit_class, stat)
 
 
 ## 装上/卸下一件制式装备（槽满 2 就拒绝，返回 false）。AI 与指令卡共用。
 func add_equip(owner: String, spec: Dictionary) -> bool:
-	var slot: Array = equips.get(owner, [])
-	if slot.size() >= EQUIP_SLOTS:
-		_log("%s的制式装备槽已满" % ("我方" if owner == "player" else "敌方"))
-		return false
-	slot.append(spec.duplicate(true))
-	equips[owner] = slot
-	_log("%s装上了「%s」（全体%s +%d攻/+%d防）" % [
-		"我方" if owner == "player" else "敌方", str(spec.get("name", "")),
-		str(spec.get("unit_class", "")), int(spec.get("attack", 0)), int(spec.get("defense", 0))])
-	charge_event(owner, "equip")
-	return true
+	return _stat_rules.add_equip(owner, spec)
 
 
 ## 体系作战（至冬）：场上同兵科友军 ≥2 个时，全体该兵科 +1 攻 +1 防。
 ## 这是 bond（羁绊，单体 +N 攻）的全军版 —— 单体看「有几个同类」，这里看「够不够成编」。
 func _doctrine_bonus(owner: String, unit_class: String, stat: String) -> int:
-	if unit_class == "":
-		return 0
-	var same := 0
-	for u in units_on_board(owner):
-		if u != null and u.hp > 0 and u.unit_class == unit_class:
-			same += 1
-	# 门槛从 2 提到 3：至冬单位 23 个步兵，>=2 等于「几乎全场 +1/+1」，
-	# 实测七国矩阵里至冬平均 74.6%（最高的一个），是这套机制给过头了。
-	if same < 3:
-		return 0
-	# 只加攻击不加防御：体系作战是「打法」，不该顺带把线焊死。
-	if stat != "attack":
-		return 0
-	return 1
+	return _stat_rules._doctrine_bonus(owner, unit_class, stat)
 
 
 ## 关键词给的减伤：重甲 N 级 + 己方在场的「集团军旗」光环。
 func _keyword_damage_reduction(unit: Unit) -> int:
-	if unit == null:
-		return 0
-	var red := unit.heavy_armor_level()
-	# 光环式减伤：己方场上任何单位带 aura_armor 类特效时由 effect_engine 算，
-	# 这里只管关键词本身（重甲）。上限 3 与 KARDS 一致。
-	red = mini(3, red)
-	# 钳击的 X 也可能是减伤（kind == reduce_damage）。同样每次现算：
-	# 搭档一离场，下一次挨打时这条就自动不生效了。
-	red += _pincer_damage_reduction(unit)
-	return red
+	return _stat_rules._keyword_damage_reduction(unit)
 
 
 ## 关键词给的属性加成。只有 attack/defense 两类，别的 stat 直接 0。
 func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
-	if unit == null:
-		return 0
-	var res := 0
-	if stat == "attack":
-		# 羁绊：己方每有另一个同兵科单位在场，+1（上限 3）
-		if unit.is_bond():
-			var same := 0
-			for u in units_on_board(unit.owner):
-				if u != unit and u.unit_class == unit.unit_class:
-					same += 1
-			res += mini(3, same)
-		# 山地：在前线时 +2
-		if unit.is_alpine():
-			var pos: Array = board.position_of(unit)
-			if not pos.is_empty() and str(pos[0]) == "front":
-				res += 2
-		# 【钳击已从这里移走】
-		# 旧实现是「同线左右两侧都有友军 → 本人 +2 攻」，那只是站位加成，
-		# 和用户要的「部署时指定一个搭档、两者共享 X、任意一方离场即消失」不是一回事。
-		# 两套语义叠在一起玩家根本读不懂，所以整块删掉，改由 _pincer_stat_bonus 结算。
-		# 新实现必须在 stat_of 里**动态**问一次搭档是否还在场 —— 不能部署时一次性加属性，
-		# 否则搭档死了加出去的攻击力不会还回来（那正是用户点名要避免的 bug）。
-		# 站位奖励（蒙德专属）：己方场上带 alpine / pincer 的单位 ≥1 个时它们自己 +1，
-		# ≥3 个时 +2。这是用户点名的「钳击/山地够多应当具有奖励机制」。
-		#
-		# 【2026-12-12 两个 bug 一起修】
-		#  1. **没有国家门禁**。注释写着「蒙德专属」，代码却对七国一视同仁 ——
-		#     任何国家场上只要有 1 个山地/钳击单位，全军每个单位都白拿 +1 攻。
-		#     这是 deck_01 在牌组矩阵里打出 86%、蒙德 92% 的主因（不是国情值）。
-		#  2. **加成发给了所有人**。设计文档写的是「全体**这些**单位攻击力 +1」，
-		#     即只有带 alpine/pincer 的单位自己吃。发给全军等于一个 1 费单位
-		#     给全场永久 +1，比任何总部技能都强。
-		# 现在：只有蒙德、且只有本人带 alpine/pincer 才吃。
-		#
-		# 【2026-12-13 钳击重做后的收窄】统计口径里不再算 pincer，只看 alpine。
-		# 理由：pincer 现在是一个「两两配对、共享 X」的机制，它的强度已经由 X 自己表达；
-		# 再让「场上有几个带钳击的单位」给本人发 +1/+2，等于同一张卡吃两遍收益，
-		# 而且玩家看到「钳击」时无法预期还有一笔暗账。这条奖励回归它的本意：山地流。
-		if str(nation_id.get(unit.owner, "")) == "mondstadt" and unit.is_alpine():
-			var stance := 0
-			for u in units_on_board(unit.owner):
-				if u != null and u.hp > 0 and u.is_alpine():
-					stance += 1
-			# 门槛低是对的（AI 不会主动摆位），但只对本人生效后不再超模。
-			if stance >= 3:
-				res += 2
-			elif stance >= 1:
-				res += 1
-	elif stat == "defense":
-		# 固守：防御 +2（它同时也被禁止移动）
-		if unit.is_entrenched():
-			res += 2
-	return res
+	return _stat_rules._keyword_stat_bonus(unit, stat)
 
 
 ## 反应档位解析（2026-12-10：星烁 stellar / 月耀 lunar）。
@@ -3533,16 +2293,7 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 ## 返回空数组 = 没有任何祝福 → Damage 只查 reactions 基础表，与改动前逐字节一致。
 ## 传 null 也安全（特效伤害 / 场地伤害可能没有 source）。
 func _reaction_tiers(source: Unit, target: Unit) -> Array:
-	var out: Array = []
-	for u in [target, source]:
-		if u == null:
-			continue
-		# 祝福由数据声明（reactions.json 的 blessings 段），可以挂在词条或常态特效上，
-		# 也可以由脚本/测试直接写 unit.reaction_tier 指定。见 ReactionTable.blessing_of。
-		var t := reaction_table.blessing_of(u)
-		if t != "" and not out.has(t):
-			out.append(t)
-	return out
+	return _stat_rules._reaction_tiers(source, target)
 
 
 ## 给目标挂上 incoming 元素。规则见 docs/element-reactions-v3.md §3：
@@ -3560,80 +2311,7 @@ func _reaction_tiers(source: Unit, target: Unit) -> Array:
 ## 档位来自攻守双方的祝福；没有祝福时 pick_reaction 落回 get_reaction，
 ## 所以老反应（19 条）的结算路径完全没有变化。
 func _apply_aura(target: Unit, element: String, amount: float, source: Unit = null) -> void:
-	if target == null or element == Element.NONE:
-		return
-	if target.is_immune(element):
-		return
-	var tiers := _reaction_tiers(source, target)
-	var idx := Damage.find_reaction_slot(element, target, reaction_table, tiers)
-	var residual: float = amount
-	if idx >= 0:
-		var other := str(target.auras[idx].get("element", Element.NONE))
-		var act := Damage.pick_reaction(element, other, reaction_table, tiers)
-		var owner_of_effect: Unit = target if source == null else source
-		var consume := float(act.get("consume", 0.0))
-		var reaction_name := str(act.get("name", "?"))
-		# 共存型（consume == 0）每回合每目标只结算一次 effects —— 见 coexist_settled 的注释。
-		# 消耗型（consume > 0）靠吃掉附着自我限制，不受此限。
-		var body := true
-		if consume <= 0.0:
-			var key := target.get_instance_id()
-			var done: Array = coexist_settled.get(key, [])
-			if done.has(reaction_name):
-				body = false
-				_log("%s已在本回合结算过，不再重复生效" % reaction_name)
-			else:
-				done = done.duplicate()
-				done.append(reaction_name)
-				coexist_settled[key] = done
-		if body:
-			for e in act.get("effects", []):
-				match str(e.get("kind", "")):
-					"status":
-						target.add_buff(Buff.make(str(e.get("id", "")), int(e.get("duration", 0))))
-					"damage":
-						# 剧变反应的额外伤害（v4：全部是固定值，没有倍率）。
-						# scope 缺省 → 打在被击中的目标身上；"standby" → 打目标所在支援线的**其它**单位
-						# （七圣召唤的「对备战角色各 1 点」在我们这里就是同线其它单位；不含目标自己、不含总部）。
-						var extra := int(round(float(e.get("value", 0.0))))
-						if extra > 0:
-							if str(e.get("scope", "")) == "standby":
-								_damage_standby(target, extra, reaction_name)
-							else:
-								# 【反应附加伤害也必须过盾】§42.4 坑：直接 take_damage 会绕过盾，
-								# 导致「一发蒸发把 12U 盾只削 6」而不是 9。
-								var rtype := "coexist" if consume <= 0.0 else str(act.get("type", ""))
-								var real: int = target.take_damage(
-									_absorb_by_shield(target, extra, element, rtype))
-								_log("%s反应追加%d点伤害" % [reaction_name, real])
-					"shield":
-						var amt := int(round(float(e.get("value", 0.0))))
-						if amt > 0:
-							owner_of_effect.shield += amt
-							_log("%s反应给%s%+d护盾" % [reaction_name, owner_of_effect.display_name, amt])
-					"heal":
-						var hv := int(round(float(e.get("value", 0.0))))
-						if hv > 0:
-							owner_of_effect.heal(hv)
-							_log("%s反应为%s回复%d点生命" % [reaction_name, owner_of_effect.display_name, hv])
-					_:
-						pass
-		# 【innate 槽不许在这里扣 consume】盾量只由 absorb_elemental_shield 管，
-		# 否则一发反应会被算两遍（盾被扣两次）。反应本身照常触发。
-		if bool(target.auras[idx].get("innate", false)):
-			residual = 0.0 if consume > 0.0 else amount
-		else:
-			var left := float(target.auras[idx].get("amount", 0.0)) - consume
-			if left <= 0.0:
-				target.auras.remove_at(idx)
-			else:
-				target.auras[idx]["amount"] = left
-			residual = amount - consume
-	if residual <= 0.0:
-		return
-	if element == Element.WIND or element == Element.GEO:
-		return
-	target.add_or_refresh_aura(element, residual, Element.aura_duration(element, residual))
+	_stat_rules._apply_aura(target, element, amount, source)
 
 
 ## 支援线穿透伤害（v4 七圣召唤表）：打「被击中目标所在支援线」的其它单位。
@@ -3641,31 +2319,7 @@ func _apply_aura(target: Unit, element: String, amount: float, source: Unit = nu
 ## 同线其它单位就是它的「备战角色」。不含目标自己、不含总部（总部不吃这种扩散伤害）。
 ## 穿透 = 不吃 Unit.shield、不吃 Heavy Armor 减伤；也不挂元素、不触发连锁反应。
 func _damage_standby(hit_unit: Unit, amount: int, reaction_name: String) -> void:
-	var pos := board.position_of(hit_unit)
-	if pos.is_empty():
-		# 不在棋盘上（M1 木桩路径）→ 没有备战区可言，只打目标自己
-		hit_unit.take_damage(amount)
-		_log("%s反应追加%d点伤害" % [reaction_name, amount])
-		return
-	var total := 0
-	var names: Array[String] = []
-	for u in board.units_in(str(pos[0])):
-		if u == null or u == hit_unit or u.is_hq:
-			continue
-		if u.owner != hit_unit.owner:
-			continue
-		u.hp = max(0, u.hp - amount)
-		total += amount
-		names.append(u.display_name)
-	if total > 0:
-		_log("%s波及%s，各%d点穿透伤害" % [reaction_name, "、".join(names), amount])
-	else:
-		_log("%s反应未波及其它单位" % reaction_name)
-	# 被打死的侍从要清场（和 attack_unit 的处理保持一致）
-	for u in board.units_in(str(pos[0])):
-		if u != null and not u.is_hq and u.hp <= 0 and u != hit_unit:
-			_remove_unit(u)
-			_log("%s退场" % u.display_name)
+	_stat_rules._damage_standby(hit_unit, amount, reaction_name)
 
 
 func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:
@@ -3759,22 +2413,7 @@ func _line_label(line: String) -> String:
 ## extra 用来传「这次触发作用到谁」——目前只有 on_attack 需要（fury 打本次目标）。
 func _dispatch_effects(src: Unit, trigger: String, extra: Dictionary = {},
 		allow_dead: bool = false) -> void:
-	# 【为什么需要 allow_dead】
-	# 绝大多数触发都要求「源还活着」（死单位不该再出手）。
-	# 但 on_destroyed 恰恰是在 hp 已经归零之后才调用的 —— 原来的
-	# `if src.hp <= 0: return` 把每一个 on_destroyed 调用点全部掐死，
-	# 于是「阵亡时 XXX」整条链路 100% 失效（优菈的全体 4 伤永不触发）。
-	# 所以给 on_destroyed 开一个 allow_dead 通道，只在搬运伤口的时机用。
-	if src == null:
-		return
-	if src.hp <= 0 and not allow_dead:
-		return
-	for e in effect_engine.effects_with_trigger(src, trigger):
-		if not effect_engine.can_fire_once(src, e):
-			continue
-		var fired := _apply_effect_on_targets(src, e, extra)
-		if fired:
-			effect_engine.mark_fired_once(src, e)
+	_effect_rules._dispatch_effects(src, trigger, extra, allow_dead)
 
 
 ## 把一条特效作用到它 scope 指向的目标上。返回是否真的结算了（写日志也算）。
@@ -3782,627 +2421,21 @@ func _dispatch_effects(src: Unit, trigger: String, extra: Dictionary = {},
 ## 为什么需要：部署/攻击触发的特效是自动结算的，没有人点目标；
 ## 若直接返回空集合，效果就静默消失了（重云部署打不出伤害）。
 func _auto_target(src: Unit, scope: String) -> Unit:
-	var want_enemy := scope == "enemy_unit"
-	var pool := units_on_board(_opposite(src.owner) if want_enemy else src.owner)
-	var best: Unit = null
-	for u in pool:
-		if u == null or u.hp <= 0 or u.is_hq:
-			continue
-		if best == null:
-			best = u
-			continue
-		if want_enemy:
-			# 敌方：优先能打死的，其次血最少的
-			if u.hp < best.hp:
-				best = u
-		else:
-			# 友方：优先伤得最重的
-			if (u.max_hp - u.hp) > (best.max_hp - best.hp):
-				best = u
-	if best == null:
-		# 敌方没有单位时允许砸总部（直伤类部署效果的唯一出口）
-		if want_enemy:
-			return _opposite_hq(src.owner)
-	return best
+	return _effect_rules._auto_target(src, scope)
 
 
 ## 单体 scope 但 extra 里没有目标 → 补一个自动目标。会原地修改 extra。
 func _fill_target(src: Unit, scope: String, extra: Dictionary) -> void:
-	if not (scope in ["enemy_unit", "friendly_unit", "ally_unit"]):
-		return
-	if extra.get("target") is Unit:
-		return
-	# 玩家在 UI 里指的目标优先于自动目标（指向性指令「松手即选中」）。
-	# 只在 owner 与 scope 匹配时采纳，不匹配仍走自动 —— 防止指错阵营的脏数据。
-	var pt = extra.get("_player_target")
-	if pt is Unit:
-		var want_enemy: bool = scope == "enemy_unit"
-		var side_ok: bool = (pt as Unit).owner != src.owner if want_enemy else (pt as Unit).owner == src.owner
-		if side_ok and (pt as Unit).hp > 0:
-			extra["target"] = pt
-			return
-	var t := _auto_target(src, scope)
-	if t != null:
-		extra["target"] = t
+	_effect_rules._fill_target(src, scope, extra)
 
 
 func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
-	# 一条特效 = 主效果 + 若干「追加效果」(e["also"])。
-	# 七圣的很多技能是两段的（造成伤害并治疗自己 / 全体治疗并召唤），
-	# 与其为每种组合新增 kind，不如让特效自己带一串追加项。
-	_fill_target(src, str(e.get("scope", "")), extra)
-	var ok := _apply_one_effect(src, e, extra, caption)
-	# 【also 的两种形状】多数特效写成 Array，但 rc1 / rc3 写成了单个 Dictionary。
-	# 原来 `var also: Array = e.get("also", [])` 直接把 Dictionary 判成类型不符、静默丢弃，
-	# 于是「获得 1 点指挥点，并抽 1 张牌」的第二段永远不发生。
-	var also_raw = e.get("also", [])
-	var also: Array = []
-	if typeof(also_raw) == TYPE_ARRAY:
-		also = also_raw
-	elif typeof(also_raw) == TYPE_DICTIONARY:
-		also = [also_raw]
-	for sub in also:
-		if typeof(sub) != TYPE_DICTIONARY:
-			continue
-		var se: Dictionary = (sub as Dictionary).duplicate()
-		if not se.has("scope"):
-			se["scope"] = str(e.get("scope", ""))
-		if not se.has("id"):
-			se["id"] = str(e.get("id", ""))
-		# 追加项通常只写 kind/value，没有 name —— 但战报模板是「%s的「%s」生效」，
-		# 少一个 name 就会打出「黑蛇骑士的「」生效」这种半截话（截图里看到过）。
-		if not se.has("name"):
-			se["name"] = str(e.get("name", ""))
-		var sub_extra: Dictionary = extra.duplicate()
-		_fill_target(src, str(se.get("scope", "")), sub_extra)
-		_apply_one_effect(src, se, sub_extra, caption)
-	return ok
+	return _effect_rules._apply_effect_on_targets(src, e, extra, caption)
 
 
 ## 结算一条特效本身（不处理 also）。外部统一走 _apply_effect_on_targets。
 func _apply_one_effect(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
-	var kind := str(e.get("kind", ""))
-	# 指令卡没有「施法单位」，借总部的 owner 结算；日志要显示卡名而不是总部名。
-	var who_name: String = caption if caption != "" else src.display_name
-	var value := int(e.get("value", 0))
-	var scope := str(e.get("scope", ""))
-	var foe := _opposite(src.owner)
-	var who := "我方" if src.owner == "player" else "敌方"
-	match kind:
-		"draw":
-			_draw_into(src.owner, value)
-			_log("%s的「%s」生效：%s抽 %d 张牌" % [who_name, str(e.get("name", "")), who, value])
-			return true
-		"deny_draw":
-			# scope == "self" 是「自断外通」（稻妻锁国令：我方下个回合少抽 1 张），
-			# 缺省 scope 是「断对手抽」（反情报类）。两者语义相反，不能混。
-			var blocked_side := src.owner if scope == "self" else foe
-			draw_blocked[blocked_side] = int(draw_blocked.get(blocked_side, 0)) + value
-			_log("%s的「%s」生效：%s下回合不抽牌" % [who_name, str(e.get("name", "")),
-				"我方" if blocked_side == "player" else "敌方"])
-			return true
-		"add_card":
-			var cid := str(e.get("card_id", ""))
-			var proto := _card_by_id(cid)
-			if proto == null:
-				return false
-			_hand_of(src.owner).append(proto)
-			_log("%s的「%s」生效：%s获得 1 张卡" % [who_name, str(e.get("name", "")), who])
-			return true
-		"no_counter":
-			# 本回合内该单位发起的下一次攻击不会被反击（KARDS 震慑的一次性版本）。
-			# 原来和 reduce_damage 挤在同一分支、恒 return false —— 挂了这个 kind
-			# 的特效就静默失效（卡打得出去但什么也没发生）。
-			# 注意这是**全局分支**（不在目标循环里），所以要自己取目标集合。
-			var nc_holders := _effect_targets(src, scope, extra)
-			if nc_holders.is_empty() and scope == "self":
-				nc_holders = [src]
-			for h in nc_holders:
-				if h == null or h.hp <= 0:
-					continue
-				(h as Unit).add_buff(Buff.make("no_counter", maxi(1, int(e.get("duration", 1))), 1))
-				_log("%s的「%s」让%s的下次攻击不会被反击" % [
-					who_name, str(e.get("name", "")), (h as Unit).display_name])
-			return not nc_holders.is_empty()
-		"forbid_move":
-			# 不能移动（实验性场力发生装置的「重力锁定」）。Unit.can_move() 会查这个 buff。
-			var fm_holders := _effect_targets(src, scope, extra)
-			for h in fm_holders:
-				if h == null or h.hp <= 0:
-					continue
-				(h as Unit).add_buff(Buff.make("forbid_move", maxi(1, int(e.get("duration", 1))), 1))
-				_log("%s的「%s」让%s无法移动（%d 回合）" % [
-					who_name, str(e.get("name", "")), (h as Unit).display_name,
-					maxi(1, int(e.get("duration", 1)))])
-			return not fm_holders.is_empty()
-		"reduce_damage":
-			# 常驻类：由 stat_of / damage_reduction / no_counter / can_move 查询，不在这里结算。
-			#
-			# 【但指令卡是例外】"本回合受到的伤害 -N" 这种是一次性效果：
-			# 卡打出就要立刻生效，不能指望玩家身上本来就挂着光环。
-			# 判据：e 带 order:true 或 scope 是具体单位（不是 all_friendly 光环）。
-			# 做法：给目标挂 1 回合的临时减伤 buff（status "guard_up"），
-			# effect_engine.damage_reduction 会把它算进去。
-			# 光环型（adjacent_friendly / all_friendly）是常驻减伤，由
-			# effect_engine.damage_reduction 查询，不走一次性 buff；但战报必须留一行，
-			# 否则玩家看到的是「打了等于没打」的卡（全量单位审计 tank 的装甲掩护抓到）。
-			if scope in ["adjacent_friendly", "all_friendly"]:
-				var any_near := false
-				for h in _effect_targets(src, scope, extra):
-					if h != null and h.hp > 0 and not h.is_hq:
-						any_near = true
-						break
-				_log("%s的「%s」生效（常驻光环：%s受伤 -%d）" % [
-					who_name, str(e.get("name", "")),
-					"相邻友军" if scope == "adjacent_friendly" else "全体友军", maxi(1, value)])
-				return true
-			if bool(e.get("order", false)) or scope in ["friendly_unit", "ally_unit", "self"]:
-				var hold: int = maxi(1, int(e.get("duration", 1)))
-				var holders := _effect_targets(src, scope, extra)
-				# 光环型（adjacent_friendly / all_friendly）不在上面那条 if 里 —— 它们是
-				# 常驻减伤，由 effect_engine.damage_reduction 查询，不需要一次性 buff。
-				# 但**战报必须留一行**，否则玩家看到的是一张「打了等于没打」的卡
-				# （全量单位审计 tank 的「装甲掩护」就是这么被抓到的）。
-				if holders.is_empty():
-					_log("%s的「%s」生效（常驻光环，无相邻友军时也持续）" % [
-						who_name, str(e.get("name", ""))])
-					return true
-				for t in holders:
-					if t == null or t.hp <= 0 or t.is_hq:
-						continue
-					t.add_buff(Buff.make("guard_up", hold, maxi(1, value)))
-					_log("%s的「%s」让%s本回合受伤 -%d" % [
-						who_name, str(e.get("name", "")), t.display_name, maxi(1, value)])
-				return not holders.is_empty()
-			return false
-		"ramp":
-			_gain(src.owner, value)
-			# 【bug 修复】nations.json 里璃月的 charge_rules 有 {"event":"ramp","value":1}，
-			# 但这条分支以前从不打点 → 璃月永远只能靠 turn_start 涨国情值，6 点档
-			# 「千岩不移」在一局 10 回合内根本到不了。这里补上打点。
-			charge_event(src.owner, "ramp")
-			_log("%s的「%s」生效：获得 %d 点指挥点" % [who_name, str(e.get("name", "")), value])
-			return true
-		"mill":
-			var foe_owner := _opposite(src.owner)
-			for i in range(maxi(1, value)):
-				var dk: Array = _deck_of(foe_owner)
-				if dk.is_empty():
-					break
-				var thrown: Card = dk.pop_back()
-				_discard_of(foe_owner).append(thrown)
-			_log("%s的「%s」生效：对手弃 %d 张牌库顶的牌" % [who_name, str(e.get("name", "")), value])
-			return true
-		"insight":
-			insight[src.owner] = int(insight.get(src.owner, 0)) + 1
-			akasha_rare[src.owner] = true
-			_log("%s的「%s」生效：本回合指令 -1 费，下次虚空调取必出稀有" % [who_name, str(e.get("name", ""))])
-			return true
-		"swap_hand":
-			# 蒙德的「手牌置换」：弃 1 抽 1。手牌空就什么都不做，不报错。
-			if _hand_of(src.owner).is_empty():
-				return false
-			_discard_cheapest(src.owner)
-			_draw_into(src.owner, 1)
-			_log("%s的「%s」生效：置换 1 张手牌" % [who_name, str(e.get("name", ""))])
-			charge_event(src.owner, "swap_hand")
-			return true
-		"tutor_type":
-			return _tutor_type(src.owner, str(e.get("card_type", "unit")), str(e.get("name", "")))
-		"akasha":
-			return _akasha_pull(src.owner, str(e.get("name", "")))
-		"tutor_high":
-			return _tutor_high_cost(src.owner, str(e.get("name", "")))
-		"resurrect":
-			return _resurrect_one(src.owner, str(e.get("name", "")))
-		"summon":
-			var spec: Dictionary = e.get("unit", {})
-			var summoned := _summon_token(src, spec)
-			if summoned == null:
-				return false
-			_log("%s的「%s」召唤了%s" % [who_name, str(e.get("name", "")), summoned.display_name])
-			return true
-		"equip":
-			# 至冬「制式装备」：不是给单个单位，是给全军同兵科加一个槽（走全局分支，
-			# 因为 scope=self 时 src 是总部，而总部在目标循环里会被跳过）。
-			return add_equip(src.owner, {
-				"id": str(e.get("id", "")),
-				"name": str(e.get("name", "")),
-				"unit_class": str(e.get("unit_class", "infantry")),
-				"attack": int(e.get("equip_attack", 1)),
-				"defense": int(e.get("equip_defense", 0)),
-			})
-		"intel_pick":
-			# 至冬「先遣情报」：看对手手牌 2 张，弃其中 1 张。
-			# 玩家没有"选哪张"的交互，所以固定弃最贵的 —— 情报的意义是拆关键牌。
-			var foe_hand: Array = _hand_of(foe)
-			if foe_hand.is_empty():
-				_log("%s的「%s」：对手没有手牌" % [who_name, str(e.get("name", ""))])
-				return false
-			var shown: Array = []
-			for i in range(mini(2, foe_hand.size())):
-				shown.append((foe_hand[i] as Card).display_name)
-			var pick: Card = foe_hand[0]
-			for c2 in foe_hand:
-				if int(c2.cost) > int(pick.cost):
-					pick = c2
-			foe_hand.erase(pick)
-			_discard_of(foe).append(pick)
-			_note_discard(foe)
-			_log("%s的「%s」：看到对手手牌 %s，弃掉「%s」" % [
-				who_name, str(e.get("name", "")), "、".join(shown), pick.display_name])
-			charge_event(src.owner, "intel")
-			return true
-	var targets := _effect_targets(src, scope, extra)
-	if targets.is_empty():
-		return false
-	# 【verdict 的「有没有真打中」前置判定】
-	# verdict 分支在「目标未立案」时会 `continue` 跳过 —— 但循环照常走完、函数照常
-	# 返回 true。对 auto-payoff 时代无所谓（白送的效果，打空也无所谓），
-	# 但对**消耗式**是致命的：玩家花 4 点，场上没有任何已立案敌人，点数照扣、
-	# 效果零，然后 `use_nation_payoff` 看到 true 就不退款。
-	# 这里提前判一次：一个已立案的敌方单位都没有就直接 false（→ 触发退款）。
-	# 注意只拦「没有可定罪对象」这一种，不改变「有对象但被跳过」之外的语义。
-	if kind == "verdict":
-		var has_marked := false
-		for cand in units_on_board(_opposite(src.owner)):
-			if cand == null or cand.hp <= 0 or cand.is_hq or cand.marked <= 0:
-				continue
-			has_marked = true
-			break
-		if not has_marked:
-			_log("%s的「%s」无法定罪（场上没有已立案的敌方单位）" % [
-				who_name, str(e.get("name", ""))])
-			return false
-	for t in targets:
-		if t == null or t.hp <= 0:
-			continue
-		match kind:
-			"damage":
-				# 【2026-12-08 修】原来这里直接 `t.take_damage(value)`，三个后果：
-				#   1. 特效伤害完全绕过减伤 —— 重甲 / 铁壁 / 场地减伤 / 「受到伤害减 N」
-				#      这些被动只挂在 attack_unit 上，被指令卡或技能打中一点不减；
-				#   2. element 字段被无视 —— 数据里 sk_g002 凯亚「3 点冰元素伤害」
-				#      打出去既不挂冰、也不触发融化/冻结/超导，玩家看到的就是「说是冰伤却没反应」；
-				#   3. 不派发 on_damaged —— 胡桃「受到伤害后 +2 攻」被技能打中永不触发。
-				# 统一走 _effect_damage 一处结算，三条一起修好。
-				_effect_damage(t, value, str(e.get("element", "")), src, str(e.get("name", "")),
-					who_name, float(e.get("aura_amount", 1.0)), bool(e.get("pierce", false)))
-			"heal":
-				t.heal(value)
-				_log("%s的「%s」为%s恢复 %d 点生命" % [who_name, str(e.get("name", "")), t.display_name, value])
-			"shield":
-				t.shield += value
-				_log("%s的「%s」为%s添加 %d 点护盾" % [who_name, str(e.get("name", "")), t.display_name, value])
-			"stat_mod":
-				# 【临时攻击力】写 duration 的就是「鼓舞」：不写死 t.attack，而是挂一个
-				# rally buff（每层 +1 攻、到期自动消失）。这不是装饰 ——
-				# 永久 +攻在 stat_of 里每回合都吃一次，等于滚雪球，七国里所有
-				# 「T3/T6 全体 +1 攻」的 payoff 都是这么把胜率顶到 70%+ 的。
-				# 不写 duration 的（老卡、武器、动员）行为完全不变。
-				var dur := int(e.get("duration", 0))
-				if str(e.get("stat", "")) == "attack" and dur > 0:
-					_add_rally(t, value, dur)
-				elif str(e.get("stat", "")) == "attack":
-					t.attack += value
-				var vd := int(e.get("value_defense", 0))
-				if vd > 0:
-					t.max_hp += vd
-					t.hp += vd
-				_log("%s的「%s」强化了%s" % [who_name, str(e.get("name", "")), t.display_name])
-			"suppress":
-				# 压制 = 下回合不能行动（挂 action 时机的 disable，回合开始的 _settle_status 会 block_actions）
-				t.add_buff(Buff.make("suppressed", 1, 1))
-				# 【bug 修复】枫丹的 charge_rules 里写了 {"event":"suppress_enemy"}，
-				# 但压制从来不打点 → 枫丹五条涨点规则里有一条是死的。只在压到敌人时记。
-				if t.owner != src.owner:
-					charge_event(src.owner, "suppress_enemy")
-				_log("%s的「%s」压制了%s" % [who_name, str(e.get("name", "")), t.display_name])
-			"bounce":
-				# 【逼退规则（用户定稿）】
-				#   · 目标是前线单位 → 退回它自己的支援阵线；支援阵线已满 → 退回所有者手牌
-				#   · 目标是支援阵线单位 → 直接退回所有者手牌
-				# 【bug 修复 · 第三道保险】总部不是「单位」，不能被逼退。
-				# 这里必须自己再拦一次：bounce 还能从 on_deploy / 指令卡 / 自动选靶进来，
-				# 不经过 use_hq_active / use_unit_active 的目标校验。总部一旦被 _remove_unit，
-				# _hq_dead() 拿到 null → is_over() 永远 false（死局），所以宁可在最底层硬拦。
-				if t.is_hq:
-					_log("%s的「%s」对总部无效" % [who_name, str(e.get("name", ""))])
-					continue
-				var bpos: Array = board.position_of(t)
-				if bpos.is_empty():
-					continue
-				var back_line := _line_of(t.owner)
-				var on_front := str(bpos[0]) == "front"
-				var slit := board.first_empty_unit_slot(back_line)
-				if on_front and slit != -1:
-					board.move(str(bpos[0]), int(bpos[1]), back_line, slit)
-					t.has_moved = false
-					t.block_actions()
-					_log("%s的「%s」把%s逼退回支援阵线" % [who_name, str(e.get("name", "")), t.display_name])
-				else:
-					# 支援阵线已满（或本来就在支援阵线）→ 回手牌
-					var back_card := _card_by_id(str(t.id))
-					if back_card == null:
-						# 找不到原型（召唤物 / 测试造的单位）：用单位自身字段造一张，
-						# 保证「回手牌」这条规则对任何单位都成立，而不是静默变成离场。
-						back_card = Card.from_dict({
-							"id": t.id, "name": t.display_name, "type": "unit",
-							"cost": t.operation_cost, "attack": t.attack,
-							"defense": t.max_hp, "element": t.element,
-							"unit_class": t.unit_class, "keywords": t.keywords,
-							"abilities": t.abilities, "count": 1,
-						})
-					_remove_unit(t)
-					if _hand_of(t.owner).size() < MAX_HAND:
-						_hand_of(t.owner).append(back_card)
-						_log("%s的「%s」把%s退回手牌" % [who_name, str(e.get("name", "")), t.display_name])
-					else:
-						_log("%s的「%s」把%s逼退了（手牌已满，直接离场）" % [who_name, str(e.get("name", "")), t.display_name])
-			"splash":
-				# 穿透伤害：七圣的「对所有后台角色造成 N 点穿透伤害」。
-				# 打到目标所在线的其它单位（不含目标自己、不含总部、不吃护盾）。
-				var svalue := int(e.get("value", 1))
-				var sname := str(e.get("name", ""))
-				var starget: Unit = extra.get("target")
-				if starget != null and starget is Unit:
-					_damage_standby(starget, svalue, sname)
-				else:
-					for t2 in _effect_targets(src, "all_enemy", {}):
-						if t2 != null and t2.hp > 0 and not t2.is_hq:
-							_damage_standby(t2, svalue, sname)
-				_log("%s的「%s」对同阵线的其它单位造成 %d 点穿透伤害" % [who_name, sname, svalue])
-			"bulwark":
-				if t.is_hq:
-					continue
-				var before_bw: int = t.bulwark
-				t.bulwark = mini(2, t.bulwark + maxi(1, value))
-				_log("%s的「%s」给%s重嶂（%d 层）" % [who_name, str(e.get("name", "")), t.display_name, t.bulwark])
-				if t.bulwark == before_bw:
-					_log("%s的重嶂已满" % t.display_name)
-			"seal":
-				if t.is_hq:
-					continue
-				t.add_buff(Buff.make("sealed", maxi(1, value), 1))
-				_log("%s的「%s」封印了%s（%d 回合）" % [who_name, str(e.get("name", "")), t.display_name, maxi(1, value)])
-				charge_event(src.owner, "seal_enemy")
-			"advocate":
-				t.advocate += maxi(1, value)
-				_log("%s的「%s」为%s添加辩护（抵挡 %d 次伤害）" % [who_name, str(e.get("name", "")), t.display_name, t.advocate])
-				charge_event(src.owner, "advocate")
-			"nightsoul":
-				# 纳塔「夜魂承接/传递」：给单位挂 1 点夜魂（+1 攻，阵亡还 1 魂火）。
-				# 上限 2 点，防止把魂火全堆成一个免疫级大哥。
-				if t.is_hq or t.nightsoul >= 2:
-					continue
-				t.nightsoul += maxi(1, value)
-				_log("%s的「%s」把夜魂传给%s（夜魂 %d）" % [
-					who_name, str(e.get("name", "")), t.display_name, t.nightsoul])
-				charge_event(src.owner, "nightsoul")
-			"drain":
-				# 汲取（愚人众债务处理人 / 深渊使徒）：打出伤害并按实际伤害回血。
-				var dn: int = _effect_damage(t, value, str(e.get("element", "")), src,
-					str(e.get("name", "")), who_name)
-				if dn > 0 and not src.is_hq:
-					src.heal(dn)
-					_log("%s汲取了 %d 点生命" % [who_name, dn])
-			"taunt":
-				# 守域（丘丘岩盔王 / 盾兵）：挂 N 回合的强制仇恨。
-				# 数值就是回合数；AI 从此优先打它。
-				t.taunt = maxi(1, value)
-				# 【fmt bug】占位符只有 3 个（%s「%s」…%d），参数却给了 4 个，
-				# 于是 %d 吃到 t.display_name（字符串）→
-				# "String formatting error: a number is required."，整行日志打不出来。
-				# 修法：把单位名并进第二个 %s，数值留给 %d。
-				_log("%s的「%s」立起守域（%d 回合）" % [
-					who_name, "%s·%s" % [str(e.get("name", "")), t.display_name], t.taunt])
-			"element_shift":
-				# 染色（温迪 / 万叶 / 砂糖）：把友军的攻击元素改成指定元素。
-				var want := str(e.get("element", ""))
-				if want == "" or Element.display_name(want) == "":
-					continue
-				var old_el: String = t.element
-				t.element = want
-				_log("%s的「%s」把%s的攻击染成%s（原 %s）" % [
-					who_name, str(e.get("name", "")), t.display_name,
-					Element.display_name(want), Element.display_name(old_el)])
-			"attach":
-				# 【2026-12-13 新增】纯元素附着（不带伤害）。
-				# 用户原话：「体现不出来元素反应的特性，可以给予更多的元素附着类buff，
-				# 削弱一点伤害类buff」。之前要让一个单位挂上元素，唯一途径是打一次
-				# 带 element 的伤害 —— 也就是必须先掉血。附着型 buff 的语义是
-				# 「只挂元素、不掉血」，这正是让元素反应真能打出来的关键：
-				# 先手贴一个水，下回合火伤直接蒸发，而不是两边一见面就互相秒杀。
-				#
-				# element 缺省取施法者自己的元素（这样最符合直觉：
-				# 「火法师给队友挂火」不需要在数据里重复写 element）。
-				var a_el := str(e.get("element", ""))
-				if a_el == "":
-					a_el = src.element
-				if a_el == "" or a_el == Element.NONE:
-					_log("%s的「%s」没有可附着的元素" % [who_name, str(e.get("name", ""))])
-					continue
-				# 风/岩不附着（原神规则：风岩是「扩散/结晶」的介质，自己不残留）。
-				# 这条过滤本来在 Unit.add_or_refresh_aura 里也有一份，但那里是静默
-				# 返回，玩家只会看到「技能放了但什么都没发生」。这里提前判一次并写日志。
-				if a_el == Element.WIND or a_el == Element.GEO:
-					_log("%s的「%s」：%s不能附着，改为直接结算反应" % [
-						who_name, str(e.get("name", "")), Element.display_name(a_el)])
-				_apply_aura(t, a_el, maxf(1.0, float(e.get("aura_amount", value if value > 0 else 1))), src)
-				_log("%s的「%s」为%s附着%s" % [
-					who_name, str(e.get("name", "")), t.display_name, Element.display_name(a_el)])
-			"aura_drain":
-				# 元素汲取（无相之水 / 水形幻人）：抽走对方全部附着，每槽换 2 点护盾。
-				var drained: int = (t.auras as Array).size()
-				if drained <= 0:
-					_log("%s的「%s」没有抽到%s身上的元素" % [who_name, str(e.get("name", "")), t.display_name])
-					continue
-				t.auras.clear()
-				var gain_sh := drained * maxi(1, value)
-				src.shield += gain_sh
-				_log("%s的「%s」抽走%s的 %d 槽附着，自身获得 %d 护盾" % [
-					who_name, str(e.get("name", "")), t.display_name, drained, gain_sh])
-			"chain":
-				# 连锁（无相之雷 / 雷电将军）：打中后，同元素附着的其它敌人各受 N-1 点。
-				_effect_damage(t, value, str(e.get("element", "")), src,
-					str(e.get("name", "")), who_name)
-				var t_el := ""
-				for a in (t.auras as Array):
-					if typeof(a) == TYPE_DICTIONARY:
-						t_el = str(a.get("element", ""))
-						break
-				if t_el != "":
-					var splash_v := maxi(1, value - 1)
-					var hit_any := false
-					for other in units_on_board(_opposite(src.owner)):
-						if other == null or other == t or other.hp <= 0 or other.is_hq:
-							continue
-						var has_same := false
-						for a2 in (other.auras as Array):
-							if typeof(a2) == TYPE_DICTIONARY and str(a2.get("element", "")) == t_el:
-								has_same = true
-								break
-						if has_same:
-							_effect_damage(other, splash_v, "", src, str(e.get("name", "")), who_name)
-							hit_any = true
-					if hit_any:
-						_log("%s的「%s」引发%s连锁" % [who_name, str(e.get("name", "")),
-							Element.display_name(t_el)])
-			"mirror":
-				# 镜像（藏镜仕女）：复制对手上一张打出的指令卡进我方手牌，费用归 0。
-				if _last_order_card.is_empty():
-					_log("%s的「%s」没有可复制的东西" % [who_name, str(e.get("name", ""))])
-					continue
-				if _hand_of(src.owner).size() >= MAX_HAND:
-					_log("%s的「%s」失败：手牌已满" % [who_name, str(e.get("name", ""))])
-					continue
-				var copy: Card = Card.from_dict((_last_order_card as Dictionary).duplicate())
-				copy.cost = 0
-				_hand_of(src.owner).append(copy)
-				_log("%s的「%s」复制了「%s」（费用 0）" % [
-					who_name, str(e.get("name", "")), copy.display_name])
-			"steal_buff":
-				# 夺取（藏镜仕女 / 盗宝团）：把对方 1 个增益搬到自己身上。
-				if t.buffs.is_empty():
-					_log("%s的「%s」没偷到%s的增益" % [who_name, str(e.get("name", "")), t.display_name])
-					continue
-				var stolen: Buff = t.buffs.pop_back()
-				src.add_buff(stolen)
-				_log("%s的「%s」偷走了%s的「%s」" % [
-					who_name, str(e.get("name", "")), t.display_name, str(stolen.kind)])
-			"purge":
-				# 净化（温迪 / 琴 / 白术）：清掉对方的增益与附着。
-				var purged_b: int = t.buffs.size()
-				var purged_a: int = (t.auras as Array).size()
-				t.buffs.clear()
-				t.auras.clear()
-				t.smoke = false
-				_log("%s的「%s」净化了%s（%d 个增益、%d 槽附着）" % [
-					who_name, str(e.get("name", "")), t.display_name, purged_b, purged_a])
-			"siphon":
-				# 抽能（无相之雷 / 雷萤术士）：敌方 -N 指挥点，我方 +N。
-				var loss := mini(maxi(0, _energy_of(t.owner)), maxi(1, value))
-				if loss <= 0:
-					continue
-				_spend(t.owner, loss)
-				_gain(src.owner, loss)
-				_log("%s的「%s」抽走%s %d 点指挥点" % [
-					who_name, str(e.get("name", "")), t.display_name, loss])
-			"reflect":
-				# 镜反（藏镜仕女 / 北斗）：本回合下一次受到的伤害原样奉还。
-				t.reflect = maxi(1, value)
-				t.reflect_used = false
-				# 【fmt bug】占位符 2 个（%s「%s」），参数给了 3 个 → 多一个未使用参数，
-				# 引擎报 "not all arguments converted during string formatting"。
-				_log("%s的「%s」架起镜反" % [
-					who_name, "%s·%s" % [str(e.get("name", "")), t.display_name]])
-			"push_back":
-				# 爆裂击退（可莉 / 烟绯 / 超载）：伤害 + 若在前线则逼回支援线。
-				_effect_damage(t, value, str(e.get("element", "")), src, str(e.get("name", "")), who_name)
-				var pb : Array = board.position_of(t)
-				if not pb.is_empty() and str(pb[0]) == "front" and t.hp > 0 and not t.is_hq:
-					var back := board.first_empty_unit_slot(_line_of(t.owner))
-					if back != -1:
-						board.move(str(pb[0]), int(pb[1]), _line_of(t.owner), back)
-						t.block_actions()
-						_log("%s的「%s」把%s炸回支援阵线" % [who_name, str(e.get("name", "")), t.display_name])
-			"blood_pact":
-				# 血契（胡桃 / 魈）：自身失血换友军攻击力。self 失去 N 点，目标 +2N。
-				if src.is_hq or src.hp <= maxi(1, value):
-					continue
-				src.hp -= maxi(1, value)
-				t.attack += maxi(1, value) * 2
-				_log("%s的「%s」以 %d 点生命为代价，令%s攻击力 +%d" % [
-					who_name, str(e.get("name", "")), maxi(1, value), t.display_name, maxi(1, value) * 2])
-			"mark":
-				t.marked = maxi(1, value)
-				_log("%s的「%s」对%s立案" % [who_name, str(e.get("name", "")), t.display_name])
-			"verdict":
-				if t.is_hq:
-					continue
-				# 【为什么要在结算里自己找目标】枫丹的「有罪判决」是**国情值 payoff**：
-				# 达到阈值就自动结算，没有玩家点目标，extra 是空的 —— 而 _fill_target
-				# 走的是 _auto_target（「血最少的敌方单位」），它**不保证**挑到已立案的那个人。
-				# 不在这一层兜底，新 payoff 就会对着一个未立案单位放空炮、只写一行
-				# 「无法定罪（未立案）」，这条流派专属特效等于不存在（独立复核 P1-2）。
-				# 语义不放松：**只能打已立案的敌人**，找不到就跳过，绝不退化成「随便打一个」。
-				# 例外：玩家在 UI 里亲手点了一个未立案目标时不改判 —— 那是他自己选的，
-				# 把伤害偷偷挪到另一个单位身上比打空更难理解。
-				if t.marked <= 0 and not (extra.get("_player_target") is Unit):
-					for cand in units_on_board(_opposite(src.owner)):
-						if cand == null or cand.hp <= 0 or cand.is_hq or cand.marked <= 0:
-							continue
-						t = cand
-						break
-				if t.marked <= 0:
-					_log("%s的「%s」无法定罪%s（未立案）" % [who_name, str(e.get("name", "")), t.display_name])
-					continue
-				t.hp = maxi(0, t.hp - maxi(1, value))
-				_log("%s的「%s」定罪%s，造成 %d 点伤害（无视护盾）" % [who_name, str(e.get("name", "")), t.display_name, maxi(1, value)])
-			"sacrifice":
-				if t.is_hq or t.owner != src.owner:
-					continue
-				# 献祭自己人：直接消灭，抽牌与国情值在下面统一给
-				t.hp = 0
-				_log("%s的「%s」献祭了%s" % [who_name, str(e.get("name", "")), t.display_name])
-				charge_event(src.owner, "sacrifice", maxi(1, value))
-				_draw_into(src.owner, 2)
-			"recall":
-				# 蒙德的「回手」：把友军收回手牌。再部署时 on_deploy 会重放一次 —— 这是 A 套的核心。
-				if t.is_hq:
-					continue
-				if _hand_of(t.owner).size() >= MAX_HAND:
-					_log("%s的「%s」失败：手牌已满" % [who_name, str(e.get("name", ""))])
-					continue
-				# 与 recall_unit（玩家动作）共用同一套结算，防止两处行为漂移。
-				if _recall_to_hand(t):
-					_log("%s的「%s」把%s收回手牌" % [who_name, str(e.get("name", "")), t.display_name])
-			"smoke":
-				if t.is_hq:
-					continue
-				t.set_smoke(true)
-				_log("%s的「%s」让%s进入烟幕" % [who_name, str(e.get("name", "")), t.display_name])
-			"reset_action":
-				t.reset_actions()
-				_log("%s的「%s」让%s重新蓄势" % [who_name, str(e.get("name", "")), t.display_name])
-			"execute":
-				# 处决：只看当前攻击力（不含 buff），够小就直接消灭
-				if t.is_hq:
-					continue
-				if t.attack > value:
-					_log("%s的「%s」无法处决%s（攻击力 %d 太高）" % [
-						who_name, str(e.get("name", "")), t.display_name, t.attack])
-					continue
-				t.hp = 0
-				_log("%s的「%s」消灭了%s" % [who_name, str(e.get("name", "")), t.display_name])
-			_:
-				pass
-		# 被特效打死的单位要清场，否则棋盘上会留一个 hp<=0 的幽灵格
-		if t.hp <= 0 and not t.is_hq:
-			_dispatch_effects(t, EffectEngine.TRIGGER_ON_DESTROYED, {}, true)
-			_remove_unit(t)
-			_log("%s退场" % t.display_name)
-	return true
+	return _effect_rules._apply_one_effect(src, e, extra, caption)
 
 
 ## 虚空调取（须弥 A 套）：弃 1 张手牌 → 从「知识池」随机拿 1 张。
@@ -4421,239 +2454,49 @@ var _akasha_pool: Array = []
 
 
 func akasha_pool() -> Array:
-	if _akasha_pool.is_empty():
-		var data := DataLoader.load_json(AKASHA_POOL_PATH)
-		_akasha_pool = data.get("cards", [])
-	return _akasha_pool
+	return _effect_rules.akasha_pool()
 
 
 ## 弃掉一张手牌（优先弃最便宜的，AI 与自动结算都用这个）。
 func _discard_cheapest(owner: String) -> Card:
-	var h := _hand_of(owner)
-	# 跳过正在结算的这张卡本身：它不是「手牌里的另一张」。
-	var pool: Array = []
-	for c in h:
-		if c == _playing_card:
-			continue
-		pool.append(c)
-	if pool.is_empty():
-		return null
-	var worst: Card = pool[0]
-	for c in pool:
-		if c.cost < worst.cost:
-			worst = c
-	h.erase(worst)
-	_discard_of(owner).append(worst)
-	_note_discard(owner)
-	_log("%s弃掉%s" % ["我方" if owner == "player" else "敌方", worst.display_name])
-	return worst
+	return _effect_rules._discard_cheapest(owner)
 
 
 ## 虚空调取：弃 1 → 随机得 1。「禁忌知识」用 akasha_rare 标记保证必出稀有。
 func _akasha_pull(owner: String, caption: String) -> bool:
-	var pool := akasha_pool()
-	if pool.is_empty():
-		return false
-	if _hand_of(owner).is_empty():
-		return false
-	_discard_cheapest(owner)
-	var rare := []
-	var common := []
-	for entry in pool:
-		if typeof(entry) != TYPE_DICTIONARY:
-			continue
-		if bool(entry.get("rare", false)):
-			rare.append(entry)
-		else:
-			common.append(entry)
-	var bucket: Array = rare if (bool(akasha_rare[owner]) and not rare.is_empty()) else pool
-	var pick: Dictionary = bucket[rng.randi_range(0, bucket.size() - 1)]
-	akasha_rare[owner] = false
-	var card := _card_by_id(str(pick.get("id", "")))
-	if card == null:
-		return false
-	_hand_of(owner).append(card)
-	_log("%s的「%s」从知识池调取到「%s」" % ["我方" if owner == "player" else "敌方", caption, card.display_name])
-	charge_event(owner, "akasha")
-	return true
+	return _effect_rules._akasha_pull(owner, caption)
 
 
 ## 三奉行（稻妻）：从牌库里定向检索一张指定类型的卡（unit / order / field）。
 ## 与 tutor_high 的差别：那个按「费用最高」挑，这个按「类型」挑 ——
 ## 三奉行各自管一摊（天领=单位、勘定=指令、社奉行=场地），这是制度化的检索。
 func _tutor_type(owner: String, card_type: String, caption: String) -> bool:
-	var dk := _deck_of(owner)
-	var idx := -1
-	for i in range(dk.size()):
-		if str((dk[i] as Card).type) == card_type:
-			idx = i
-			break
-	if idx < 0:
-		_log("%s的「%s」没找到%s类卡" % ["我方" if owner == "player" else "敌方",
-			caption, card_type])
-		return false
-	var got: Card = dk[idx]
-	dk.remove_at(idx)
-	if _hand_of(owner).size() < MAX_HAND:
-		_hand_of(owner).append(got)
-		_log("%s的「%s」检索到「%s」" % ["我方" if owner == "player" else "敌方", caption, got.display_name])
-	else:
-		_discard_of(owner).append(got)
-		_log("%s的「%s」检索到「%s」但手牌已满，进弃牌堆" % ["我方" if owner == "player" else "敌方", caption, got.display_name])
-	return true
+	return _effect_rules._tutor_type(owner, card_type, caption)
 
 
 ## 因论推演：弃 1 → 定向抽**费用最高**的那张（防关键卡沉底）。
 func _tutor_high_cost(owner: String, caption: String) -> bool:
-	if _hand_of(owner).is_empty():
-		_log("%s的「%s」没有可弃的手牌" % ["我方" if owner == "player" else "敌方", caption])
-		return true
-	_discard_cheapest(owner)
-	var dk := _deck_of(owner)
-	if dk.is_empty():
-		return false
-	var best: Card = dk[0]
-	for c in dk:
-		if c.cost > best.cost:
-			best = c
-	dk.erase(best)
-	if _hand_of(owner).size() < MAX_HAND:
-		_hand_of(owner).append(best)
-	else:
-		_discard_of(owner).append(best)
-	_log("%s的「%s」定向抽到「%s」" % ["我方" if owner == "player" else "敌方", caption, best.display_name])
-	return true
+	return _effect_rules._tutor_high_cost(owner, caption)
 
 
 ## 还魂诗：把一个本场阵亡的友军以 1 血**部署**到己方支援线。
 ## 用户定稿：这里是「部署」不是「加入」—— 所以会派发 on_deploy、会占位、会吃召唤失调。
 func _resurrect_one(owner: String, caption: String) -> bool:
-	if grave.is_empty():
-		_log("%s的「%s」没有可复活的单位" % ["我方" if owner == "player" else "敌方", caption])
-		return true
-	var idx := -1
-	for i in range(grave.size() - 1, -1, -1):
-		if str(grave[i].get("owner", "")) == owner:
-			idx = i
-			break
-	if idx < 0:
-		_log("%s的「%s」没有可复活的单位" % ["我方" if owner == "player" else "敌方", caption])
-		return true
-	var slot := board.first_empty_unit_slot(_line_of(owner))
-	if slot == -1:
-		_log("%s的「%s」失败：支援线已满" % ["我方" if owner == "player" else "敌方", caption])
-		return true
-	var spec: Dictionary = grave[idx].get("card", {})
-	grave.remove_at(idx)
-	var nu := Unit.from_dict({
-		"id": str(spec.get("id", "")),
-		"name": str(spec.get("name", "")),
-		"hp": 1,
-		"attack": int(spec.get("attack", 0)),
-		"element": str(spec.get("element", Element.NONE)),
-		"owner": owner,
-		"operation_cost": int(spec.get("operation_cost", 1)),
-		"keywords": spec.get("keywords", []),
-		"abilities": spec.get("abilities", []),
-		"unit_class": str(spec.get("unit_class", "infantry")),
-	})
-	# 1 血复活：max_hp 也跟着压到 1，否则下一次治疗会把它回满
-	nu.max_hp = 1
-	nu.hp = 1
-	nu.bulwark_enabled = str(nation_id.get(owner, "")) == "liyue"
-	# 用户定稿：还魂诗是「部署」—— 吃 blitz、吃部署特效，但否则吃召唤失调。
-	if nu.is_blitz():
-		nu.reset_actions()
-	else:
-		nu.block_actions()
-	board.place(nu, _line_of(owner), slot)
-	_log("%s的「%s」让%s以 1 点生命归来" % ["我方" if owner == "player" else "敌方", caption, nu.display_name])
-	_dispatch_effects(nu, EffectEngine.TRIGGER_ON_DEPLOY)
-	return true
+	return _effect_rules._resurrect_one(owner, caption)
 
 
 ## 召唤一个衍生物到我方支援阵线（满了就放弃）。返回召唤出来的 Unit 或 null。
 func _summon_token(src: Unit, spec: Dictionary) -> Unit:
-	var line := _line_of(src.owner)
-	var slot := board.first_empty_unit_slot(line)
-	if slot == -1:
-		return null
-	var u := Unit.from_dict({
-		"id": str(spec.get("id", "token")),
-		"name": str(spec.get("name", "援军")),
-		"hp": int(spec.get("hp", 1)),
-		"attack": int(spec.get("attack", 1)),
-		"owner": src.owner,
-		"operation_cost": 1,
-		"element": "none",
-		"unit_class": "infantry",
-	})
-	u.block_actions()
-	if not board.place(u, line, slot):
-		return null
-	return u
+	return _effect_rules._summon_token(src, spec)
 
 
 ## 按 scope 解析出这次特效要作用到哪些单位（都相对于 src.owner）。
 func _effect_targets(src: Unit, scope: String, extra: Dictionary) -> Array:
-	var out: Array = []
-	var own := src.owner
-	match scope:
-		"self":
-			out.append(src)
-		"adjacent_friendly":
-			var pos: Array = board.position_of(src)
-			if not pos.is_empty():
-				for u in board.units_in(str(pos[0])):
-					if u == null or u == src or u.owner != own:
-						continue
-					var p2: Array = board.position_of(u)
-					if not p2.is_empty() and absi(int(p2[1]) - int(pos[1])) == 1:
-						out.append(u)
-		"all_friendly":
-			out = units_on_board(own)
-		"all_enemy":
-			out = units_on_board(_opposite(own))
-		"enemy_unit":
-			var et = extra.get("target")
-			if et is Unit and et.owner == _opposite(own):
-				out.append(et)
-			# 没有明确目标时**绝不**回落成全体 —— 那会把「打 1 个」变成「打所有」。
-			# 调用方（_apply_effect_on_targets）会先补一个自动目标再进来。
-		"friendly_unit", "ally_unit":
-			var ft = extra.get("target")
-			if ft is Unit and ft.owner == own:
-				out.append(ft)
-		"enemy_hq":
-			out.append(_opposite_hq(own))
-		"friendly_hq":
-			out.append(_hq_of(own))
-	return out
+	return _effect_rules._effect_targets(src, scope, extra)
 
 
 func _dispatch_on_enter_front(unit: Unit) -> void:
-	if unit == null or unit.hp <= 0:
-		return
-	for e in effect_engine.effects_with_trigger(unit, EffectEngine.TRIGGER_ON_ENTER_FRONT):
-		if not effect_engine.can_fire_once(unit, e):
-			continue
-		match str(e.get("kind", "")):
-			"deny_draw":
-				# scope=all_enemy：对手被断抽 N 次
-				var foe := _opposite(unit.owner)
-				draw_blocked[foe] = int(draw_blocked.get(foe, 0)) + int(e.get("value", 1))
-				_log("%s的「%s」生效：%s下回合不抽牌" % [unit.display_name, str(e.get("name", "")), "敌方" if foe == "enemy" else "我方"])
-			"damage":
-				var scope := str(e.get("scope", ""))
-				if scope == "enemy_hq":
-					var hq := _opposite_hq(unit.owner)
-					var dealt := hq.take_damage(int(e.get("value", 0)))
-					_log("%s的「%s」生效：%s总部受到%d伤害" % [unit.display_name, str(e.get("name", "")), "敌方" if unit.owner == "player" else "我方", dealt])
-				elif scope == "enemy_unit":
-					pass
-			_:
-				pass
-		effect_engine.mark_fired_once(unit, e)
+	_effect_rules._dispatch_on_enter_front(unit)
 
 
 func attack_unit(attacker: Unit, target: Unit) -> bool:
@@ -4787,50 +2630,7 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 func _effect_damage(t: Unit, value: int, element: String, src: Unit,
 		e_name: String, who_name: String, aura_amount: float = 1.0,
 		pierce: bool = false) -> int:
-	if t == null or t.hp <= 0 or value <= 0:
-		return 0
-	# 【穿透（pierce）】七圣的「穿透伤害」定义就是「护盾/减伤都挡不住，直接掉血」。
-	# 引擎里原来只有 splash（反应波及，只打同线其它单位、打不到目标自己）和
-	# _damage_standby —— 没有一个能表达「对所有敌方单位造成 N 点穿透伤害」。
-	# 所以给特效加 pierce 标记（g026 甘雨的降众天华），在这里跳过减伤三件套与元素盾，
-	# 直接扣 hp：否则 1 点护盾就能把 2 点穿透伤害全吃掉，卡面承诺当场失效。
-	if pierce:
-		var pierced: int = mini(value, t.hp)
-		t.hp = maxi(0, t.hp - value)
-		_log("%s的「%s」对%s造成 %d 点穿透伤害" % [who_name, e_name, t.display_name, pierced])
-		if element != "" and element != Element.NONE and t.hp > 0:
-			_apply_aura(t, element, maxf(1.0, aura_amount), src)
-		if pierced > 0:
-			_note_damaged(t, pierced)
-		if t.hp > 0 and _damaged_depth < 8:
-			_damaged_depth += 1
-			_dispatch_effects(t, EffectEngine.TRIGGER_ON_DAMAGED, {"target": src})
-			_damaged_depth -= 1
-		return pierced
-	# 减伤三件套与 attack_unit:3026 保持完全一致，改一处必须同步另一处。
-	var red := 0
-	if not t.is_hq:
-		red = effect_engine.damage_reduction(t) + _keyword_damage_reduction(t) \
-			+ _field_damage_reduction(t.owner)
-	var applied: int = maxi(0, value - red)
-	# 【过盾】特效/技能伤害也走元素盾（盾挡的是「全部伤害」，不分来源）
-	var shield_hit: int = _absorb_by_shield(t, applied, element, "")
-	var dealt: int = t.take_damage(shield_hit)
-	if red > 0 and applied >= 0:
-		_log("%s的减伤抵消了 %d 点" % [t.display_name, mini(red, value)])
-	_log("%s的「%s」对%s造成 %d 点伤害" % [who_name, e_name, t.display_name, dealt])
-	# 元素伤害要挂附着 —— 否则「冰元素伤害」永远不反应。
-	if element != "" and element != Element.NONE and t.hp > 0:
-		_apply_aura(t, element, maxf(1.0, aura_amount), src)
-	if dealt > 0:
-		_note_damaged(t, dealt)
-	# 受击触发：被打中且还活着才派发（死了走 on_destroyed）。
-	# 深度上限防「受击 → 打回去 → 再受击」的无限递归。
-	if t.hp > 0 and _damaged_depth < 8:
-		_damaged_depth += 1
-		_dispatch_effects(t, EffectEngine.TRIGGER_ON_DAMAGED, {"target": src})
-		_damaged_depth -= 1
-	return dealt
+	return _effect_rules._effect_damage(t, value, element, src, e_name, who_name, aura_amount, pierce)
 
 
 ## 受击派发递归深度（_effect_damage 用）。
@@ -5123,9 +2923,4 @@ func _line_span_to(attacker:Unit, from:String, to:String) -> bool:
 ## tools/unit_audit.gd 直接调它并断言"炮兵够得着的玩家支援线在候选里"，
 ## 所以它必须仍然返回**所有**可达目标，不能只返回最优的一个。
 func _ai_attack_targets(owner:String) -> Array[Unit]:
-	var out: Array[Unit] = []
-	var ranked: Array = _ai_brain_for().rank_attack_targets(self, owner)
-	for u in ranked:
-		if u is Unit and (u as Unit).hp > 0:
-			out.append(u)
-	return out
+	return _ai_rules._ai_attack_targets(owner)

@@ -335,7 +335,7 @@ static func action_to_wire(action: Dictionary, pos_of: Callable) -> Dictionary:
 	for key in ["card_id", "skill_id", "to_line"]:
 		if action.has(key):
 			out[key] = action.get(key)
-	for key in ["hand_index", "to_index", "at_pos"]:
+	for key in ["hand_index", "to_index", "at_pos", "threshold"]:
 		if action.has(key):
 			out[key] = int(action.get(key))
 	for key in ["unit", "attacker", "target"]:
@@ -357,7 +357,7 @@ static func action_from_wire(wire: Dictionary, unit_at: Callable) -> Dictionary:
 	for key in ["card_id", "skill_id", "to_line"]:
 		if wire.has(key):
 			out[key] = wire.get(key)
-	for key in ["hand_index", "to_index", "at_pos"]:
+	for key in ["hand_index", "to_index", "at_pos", "threshold"]:
 		if wire.has(key):
 			out[key] = int(wire.get(key))
 	for key in ["unit", "attacker", "target"]:

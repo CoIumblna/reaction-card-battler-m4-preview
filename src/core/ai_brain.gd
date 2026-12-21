@@ -53,69 +53,398 @@ const LEAK_PHASES: Array[String] = ["deploy", "field", "order", "counter", "move
 const PROFILE_IDS: Array[String] = ["aggressive", "midrange", "control", "combo", "reactive"]
 const DEFAULT_PROFILE := "midrange"
 
-## 每个 profile 的数值旋钮。行为差异 = 旋钮（管节奏）+ _pick_* 里的 match 分支（管选择）。
-const PROFILE_META := {
+## 评分 / 权重 / 阈值的唯一外置数据表（第 26 轮 AI 权重数据化）。
+## 表只写「可调数值」，不写机制条件（hp <= 0 / 空场判定 / match 分支等仍在代码里）。
+## 表缺失、JSON 损坏、条目缺失或类型不对时逐项回落到 DEFAULT_WEIGHTS（= 原代码字面量）。
+const WEIGHTS_TABLE_PATH := "res://data/tables/ai_weights.json"
+const WEIGHTS_VERSION := 1
+
+## 每个 profile 的文案（不参与打分；数值旋钮在 DEFAULT_WEIGHTS.profiles 里）。
+const PROFILE_TEXT := {
 	"aggressive": {
 		"label": "快攻",
 		"desc": "低费单位优先铺场、全力前压，优先抢总部血量，尽早收尾。",
-		"order_cap": 2,
-		"skill_cap": 1,
-		"field_min": 4,
-		"counter_chance": 0.10,
-		"leak": 0.05,
-		"hq_ratio": 0.75,
-		"move_front_max": 9,
-		"move_min_units": 0,
 	},
 	"midrange": {
 		"label": "中速",
 		"desc": "按费用曲线部署，保持前线始终有单位，用指令清场换卡差。",
-		"order_cap": 2,
-		"skill_cap": 1,
-		"field_min": 3,
-		"counter_chance": 0.30,
-		"leak": 0.04,
-		"hq_ratio": 0.45,
-		"move_front_max": 2,
-		"move_min_units": 0,
 	},
 	"control": {
 		"label": "控制",
 		"desc": "憋高费大牌、优先解场与治疗护盾，把对局拖到后期靠质量压死。",
-		"order_cap": 3,
-		"skill_cap": 2,
-		"field_min": 2,
-		"counter_chance": 0.55,
-		"leak": 0.03,
-		"hq_ratio": 0.30,
-		"move_front_max": 1,
-		"move_min_units": 2,
 	},
 	"combo": {
 		"label": "组合技",
 		"desc": "凑同线多元素触发反应，优先增益叠加，保留关键卡等叠满再打。",
-		"order_cap": 3,
-		"skill_cap": 2,
-		"field_min": 2,
-		"counter_chance": 0.20,
-		"leak": 0.05,
-		"hq_ratio": 0.40,
-		"move_front_max": 2,
-		"move_min_units": 1,
 	},
 	"reactive": {
 		"label": "反击",
 		"desc": "留反制牌、优先守护/嘲讽单位站场，等对手铺开再一次性解掉。",
-		"order_cap": 1,
-		"skill_cap": 1,
-		"field_min": 2,
-		"counter_chance": 1.00,
-		"leak": 0.06,
-		"hq_ratio": 0.25,
-		"move_front_max": 1,
-		"move_min_units": 2,
 	},
 }
+
+## 内置默认权重（= 第 26 轮数据化之前散落在本文件里的字面量）。
+## 结构即 schema：嵌套对象逐层合并；叶子只接受数字，int 默认值保持 int 类型。
+const DEFAULT_WEIGHTS := {
+	"profiles": {
+		"aggressive": {
+			"order_cap": 2, "skill_cap": 1, "field_min": 4, "counter_chance": 0.10,
+			"leak": 0.05, "hq_ratio": 0.75, "move_front_max": 9, "move_min_units": 0,
+		},
+		"midrange": {
+			"order_cap": 2, "skill_cap": 1, "field_min": 3, "counter_chance": 0.30,
+			"leak": 0.04, "hq_ratio": 0.45, "move_front_max": 2, "move_min_units": 0,
+		},
+		"control": {
+			"order_cap": 3, "skill_cap": 2, "field_min": 2, "counter_chance": 0.55,
+			"leak": 0.03, "hq_ratio": 0.30, "move_front_max": 1, "move_min_units": 2,
+		},
+		"combo": {
+			"order_cap": 3, "skill_cap": 2, "field_min": 2, "counter_chance": 0.20,
+			"leak": 0.05, "hq_ratio": 0.40, "move_front_max": 2, "move_min_units": 1,
+		},
+		"reactive": {
+			"order_cap": 1, "skill_cap": 1, "field_min": 2, "counter_chance": 1.00,
+			"leak": 0.06, "hq_ratio": 0.25, "move_front_max": 1, "move_min_units": 2,
+		},
+	},
+	"profile_fallbacks": {
+		"skill_cap": 1, "field_min": 2, "counter_chance": 0.2,
+		"order_cap": 2, "move_front_max": 2, "move_min_units": 0, "leak": 0.0,
+	},
+	"infer": {
+		"counter_min_count": 2,
+		"counter_min_ratio": 0.03,
+		"control_min_avg_cost": 4.0,
+		"control_min_unit_ratio": 0.6,
+		"aggressive_max_avg_cost": 3.6,
+		"aggressive_min_unit_ratio": 0.6,
+		"reactive_min_field_ratio": 0.22,
+		"combo_min_concentration": 0.40,
+		"combo_min_order_ratio": 0.15,
+		"control_alt_min_avg_def": 5.0,
+		"control_alt_min_unit_ratio": 0.7,
+		"control_alt_min_avg_cost": 3.6,
+	},
+	"limits": {
+		"hq_skill_cap": 1,
+		"field_cap": 1,
+		"counter_cap": 1,
+	},
+	"payoff": {
+		"min_ratio": 0.8,
+	},
+	"unit_skill": {
+		"attack_bonus_scale": 0.1,
+	},
+	"effect_score": {
+		"damage": {
+			"base": 5.0,
+			"lethal_bonus": 12.0,
+			"profile_bonus": {
+				"aggressive": 2.0, "midrange": 0.0, "control": 1.0, "combo": 0.0, "reactive": 1.0,
+			},
+		},
+		"heal": {
+			"base": 4.0,
+			"profile_mult": {
+				"aggressive": 1.0, "midrange": 1.0, "control": 1.6, "combo": 1.0, "reactive": 1.6,
+			},
+		},
+		"shield": {
+			"base": 4.0,
+			"profile_mult": {
+				"aggressive": 1.0, "midrange": 1.0, "control": 1.0, "combo": 1.0, "reactive": 1.7,
+			},
+		},
+		"draw": {"value": 5.0, "hand_limit": 8},
+		"ramp": {"value": 6.0},
+		"stat_mod_buff": {
+			"base": 4.0,
+			"value_mult": 1.2,
+			"profile_bonus": {
+				"aggressive": 3.0, "midrange": 0.0, "control": 0.0, "combo": 3.0, "reactive": 0.0,
+			},
+		},
+		"suppress_bounce_seal": {"value": 6.0},
+		"execute": {"value": 9.0},
+		"taunt_smoke_reduce_damage": {"value": 3.0},
+		"sacrifice": {"value": 3.0, "hand_limit": 7, "min_friendly": 3},
+		"blood_pact": {"value": 2.5, "min_friendly": 2},
+		"recall_advocate_nightsoul": {"value": 3.0},
+		"mark_siphon_purge": {"value": 4.0},
+		"push_back": {"value": 3.5},
+		"mill": {"value": 2.0},
+		"draw_search": {"value": 4.0, "hand_limit": 8},
+		"equip": {"value": 3.5},
+		"reset_action": {"value": 7.0},
+		"summon": {"value": 4.0},
+		"default": {"value": 1.0},
+	},
+	"deploy": {
+		"hold": {
+			"min_energy": 3,
+			"min_friendly": 2,
+			"max_cost_over": 2,
+			"min_defense_gain": 2,
+		},
+		"score": {
+			"aggressive": {
+				"base": 12.0, "cost_weight": -2.6, "attack_weight": 1.4,
+				"defense_weight": 0.2, "blitz_bonus": 3.0,
+			},
+			"midrange": {
+				"base": 5.0, "attack_weight": 1.0, "defense_weight": 1.0,
+				"curve_weight": -1.2, "curve_cap": 4.0,
+			},
+			"control": {
+				"defense_weight": 1.9, "attack_weight": 0.5, "cost_weight": 0.6,
+				"guard_bonus": 2.0,
+			},
+			"combo": {
+				"base": 4.0, "attack_weight": 0.8, "defense_weight": 0.8,
+				"ability_bonus": 4.0, "nation_element_bonus": 2.5, "other_element_bonus": 1.0,
+				"reaction_step": 3.5, "reaction_cap": 10.0,
+			},
+			"reactive": {
+				"defense_weight": 1.7, "attack_weight": 0.4, "cost_weight": 0.5,
+				"guard_bonus": 4.0,
+			},
+			"default": {
+				"base": 5.0, "attack_weight": 1.0, "defense_weight": 1.0,
+				"cost_weight": -1.0,
+			},
+		},
+	},
+	"field": {
+		"aggressive_keep_energy": 2,
+	},
+	"reserve": {
+		"max": 4,
+		"min_per_unit": 1,
+	},
+	"counter": {
+		"min_energy_after": 2,
+	},
+	"order": {
+		"cost_penalty": 0.05,
+		"score": {
+			"damage": {
+				"aoe": {"base": 9.0, "value_per_target": 0.6, "min_targets": 2},
+				"enemy_hq": {"lethal": 40.0, "aggressive_ratio": 0.45, "aggressive_base": 8.0},
+				"no_units": {"lethal": 40.0, "base": 6.0},
+				"single": {
+					"base": 6.0,
+					"lethal_bonus": 12.0,
+					"profile_bonus": {
+						"aggressive": 0.0, "midrange": 2.0, "control": 2.0, "combo": 0.0, "reactive": 0.0,
+					},
+				},
+			},
+			"execute": {"value": 10.0},
+			"suppress_bounce_seal": {
+				"base": 5.0,
+				"profile_bonus": {
+					"aggressive": 0.0, "midrange": 0.0, "control": 0.0, "combo": 0.0, "reactive": 3.0,
+				},
+			},
+			"heal": {
+				"group": {"base": 4.0, "value_mult": 0.5, "safe_hq_ratio": 0.6},
+				"single": {
+					"base": 5.0,
+					"value_mult": 0.6,
+					"profile_bonus": {
+						"aggressive": 0.0, "midrange": 0.0, "control": 3.0, "combo": 0.0, "reactive": 3.0,
+					},
+				},
+			},
+			"shield": {
+				"base": 4.0,
+				"value_mult": 0.6,
+				"profile_bonus": {
+					"aggressive": 0.0, "midrange": 0.0, "control": 0.0, "combo": 0.0, "reactive": 4.0,
+				},
+			},
+			"draw": {"hand_max": 6, "low_hand": 3, "low_hand_base": 8.0, "normal": 3.0},
+			"ramp": {"base": 5.0},
+			"stat_mod_buff": {
+				"attack_base": 4.0,
+				"attack_value_mult": 1.4,
+				"profile_bonus": {
+					"aggressive": 3.0, "midrange": 0.0, "control": 0.0, "combo": 3.0, "reactive": 0.0,
+				},
+				"other_stat": 3.0,
+			},
+			"summon": {"value": 4.0},
+			"reduce_damage_smoke_taunt": {
+				"by_profile": {
+					"aggressive": 2.0, "midrange": 2.0, "control": 2.0, "combo": 2.0, "reactive": 5.0,
+				},
+				"default": 2.0,
+			},
+			"default": {"value": 1.5},
+		},
+	},
+	"move": {
+		"score": {
+			"aggressive": {"attack_weight": 2.0, "attack_stat_weight": 1.0},
+			"midrange": {"attack_weight": 1.5, "hp_weight": 0.5},
+			"control": {"hp_weight": 1.5, "attack_weight": 0.3},
+			"combo": {
+				"attack_weight": 1.0, "hp_weight": 0.4,
+				"same_element_penalty": -4.0, "different_element_bonus": 5.0,
+			},
+			"reactive": {"hp_weight": 1.4, "guard_taunt_bonus": 6.0},
+			"default": {"attack_weight": 1.0, "hp_weight": 0.5},
+		},
+	},
+	"attack": {
+		"value": {
+			"base_damage_weight": 1.6,
+			"lethal_hq": 1000.0,
+			"hq_damage_weight": 1.2,
+			"hq_damage_mult": {
+				"aggressive": 1.15, "midrange": 1.0, "control": 1.0, "combo": 1.0, "reactive": 1.0,
+			},
+			"lethal_unit_bonus": 25.0,
+			"risk": {
+				"chip_threshold": 0.6,
+				"lethal_risk": {
+					"aggressive": 3.0, "midrange": 3.0, "control": 12.0, "combo": 3.0, "reactive": 12.0,
+				},
+				"chip_risk": {
+					"aggressive": 1.0, "midrange": 1.0, "control": 4.0, "combo": 1.0, "reactive": 4.0,
+				},
+			},
+			"hq_press_bonus": {
+				"aggressive": 6.0, "midrange": 0.0, "control": 0.0, "combo": 0.0, "reactive": 0.0,
+			},
+		},
+		"threat": {
+			"attack_weight": 3.0,
+			"hp_weight": 0.35,
+			"high_attack_threshold": 4,
+			"high_attack_bonus": 2.0,
+			"ready_skill_bonus": 3.0,
+			"guard_bonus": 1.0,
+			"taunt_bonus": 1.5,
+			"reactive_aura_bonus": 2.0,
+		},
+		"press_hq": {
+			"low_hq_ratio": 0.25,
+			"aggressive_hq_ratio": 0.45,
+			"aggressive_max_enemy_units": 2,
+		},
+		"damage_target": {
+			"hq_base": 2.0,
+			"hq_lethal": 60.0,
+			"hq_low_ratio": 0.35,
+			"hq_low_score": 8.0,
+			"unit_base": 6.0,
+			"unit_lethal_bonus": 25.0,
+			"unit_taunt_bonus": 6.0,
+		},
+	},
+}
+
+## 运行时缓存（进程内只读一次表）。PROFILE_META 是合并后的生效值：
+## 仍是 { label, desc, order_cap, skill_cap, ... }，外部（battle.gd / tools）读取方式不变。
+static var _weights_cache: Dictionary = {}
+static var _weights_loaded: bool = false
+static var PROFILE_META: Dictionary = {}
+
+
+static func _static_init() -> void:
+	_ensure_weights_loaded()
+
+
+## 表路径（测试 / 工具可读）。
+static func weights_table_path() -> String:
+	return WEIGHTS_TABLE_PATH
+
+
+## 代码内置默认值的一份深拷贝（调用方随便改，不会污染 DEFAULT_WEIGHTS）。
+static func default_weights() -> Dictionary:
+	return DEFAULT_WEIGHTS.duplicate(true)
+
+
+## 在当前进程已加载的生效权重的一份深拷贝。
+static func effective_weights() -> Dictionary:
+	_ensure_weights_loaded()
+	return _weights_cache.duplicate(true)
+
+
+## 把原始字典（通常来自 JSON）按 DEFAULT_WEIGHTS 的 schema 合并：
+##   · 缺失条目 / 类型不对（非数字、对象被写成标量或反之） → 逐项回落默认；
+##   · 未知 key（任何层级） → 忽略，不报错；
+##   · 数字叶子的类型跟随默认值（int 保持 int，float 保持 float）。
+static func merge_weights(data: Dictionary) -> Dictionary:
+	return _merge_weights(DEFAULT_WEIGHTS, data)
+
+
+## 从指定路径读表并合并默认；文件不存在 / 空 / 非法 JSON → 整张默认表。
+static func load_weights_from(path: String) -> Dictionary:
+	var raw: Dictionary = {}
+	if path != "" and FileAccess.file_exists(path):
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			var text := f.get_as_text()
+			f.close()
+			if text.strip_edges() != "":
+				var json := JSON.new()
+				if json.parse(text) == OK and typeof(json.data) == TYPE_DICTIONARY:
+					raw = json.data
+	return merge_weights(raw)
+
+
+static func _merge_weights(schema: Dictionary, raw) -> Dictionary:
+	var out: Dictionary = {}
+	var raw_dict: Dictionary = raw if typeof(raw) == TYPE_DICTIONARY else {}
+	for k in schema.keys():
+		var dv = schema[k]
+		var rv = raw_dict.get(k) if raw_dict.has(k) else null
+		if typeof(dv) == TYPE_DICTIONARY:
+			out[k] = _merge_weights(dv, rv)
+		elif typeof(dv) == TYPE_INT:
+			out[k] = int(rv) if _is_number(rv) else int(dv)
+		elif typeof(dv) == TYPE_FLOAT:
+			out[k] = float(rv) if _is_number(rv) else float(dv)
+		else:
+			out[k] = dv
+	return out
+
+
+static func _is_number(v) -> bool:
+	var t := typeof(v)
+	return t == TYPE_INT or t == TYPE_FLOAT
+
+
+static func _ensure_weights_loaded() -> void:
+	if _weights_loaded:
+		return
+	_weights_cache = load_weights_from(WEIGHTS_TABLE_PATH)
+	PROFILE_META = _build_profile_meta(_weights_cache)
+	_weights_loaded = true
+
+
+static func _weights() -> Dictionary:
+	_ensure_weights_loaded()
+	return _weights_cache
+
+
+static func _build_profile_meta(weights: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var profs: Dictionary = weights.get("profiles", {})
+	for pid in PROFILE_IDS:
+		var meta: Dictionary = {}
+		var text: Dictionary = PROFILE_TEXT.get(pid, {})
+		meta["label"] = str(text.get("label", pid))
+		meta["desc"] = str(text.get("desc", ""))
+		var vals: Dictionary = profs.get(pid, {})
+		for k in vals.keys():
+			meta[k] = vals[k]
+		out[pid] = meta
+	return out
 
 # ================================================================ 状态
 
@@ -135,6 +464,7 @@ var _attempted: Dictionary = {}
 
 
 func _init(p_seed: int = 1) -> void:
+	_ensure_weights_loaded()
 	rng_seed = p_seed
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = p_seed
@@ -274,17 +604,19 @@ func infer_profile(battle, owner: String) -> String:
 	# 反制牌在卡池里只有 5 张（枫丹专属）。用**比例**而不是张数：全卡池混堆时
 	# 5 张只占 0.7%，按张数会把任何大牌库都误判成反击（实测 balance_sim 的全池
 	# 牌库被判成 reactive，五国流派的差异全被吞掉）。
-	if counters >= 2 and float(counters) / float(total) >= 0.03:
+	var iw: Dictionary = _weights()["infer"]
+	if counters >= int(iw["counter_min_count"]) and float(counters) / float(total) >= float(iw["counter_min_ratio"]):
 		return "reactive"
-	if avg_cost >= 4.0 and unit_ratio >= 0.6:
+	if avg_cost >= float(iw["control_min_avg_cost"]) and unit_ratio >= float(iw["control_min_unit_ratio"]):
 		return "control"
-	if avg_cost <= 3.6 and unit_ratio >= 0.6:
+	if avg_cost <= float(iw["aggressive_max_avg_cost"]) and unit_ratio >= float(iw["aggressive_min_unit_ratio"]):
 		return "aggressive"
-	if field_ratio >= 0.22:
+	if field_ratio >= float(iw["reactive_min_field_ratio"]):
 		return "reactive"
-	if concentration >= 0.40 and order_ratio >= 0.15:
+	if concentration >= float(iw["combo_min_concentration"]) and order_ratio >= float(iw["combo_min_order_ratio"]):
 		return "combo"
-	if avg_def >= 5.0 and unit_ratio >= 0.7 and avg_cost >= 3.6:
+	if avg_def >= float(iw["control_alt_min_avg_def"]) and unit_ratio >= float(iw["control_alt_min_unit_ratio"]) \
+			and avg_cost >= float(iw["control_alt_min_avg_cost"]):
 		return "control"
 	return DEFAULT_PROFILE
 
@@ -486,7 +818,7 @@ func _pick_payoff(battle, owner: String, prof: String, usage: Dictionary) -> Dic
 			best_ratio = ratio
 			best_th = th
 	# 性价比太差的档位宁可留着点数（例如「全体治疗 2」在全员满血时是 0 分）。
-	if best_th <= 0 or best_ratio < 0.8:
+	if best_th <= 0 or best_ratio < float(_weights()["payoff"]["min_ratio"]):
 		return {}
 	return {"action": "payoff", "threshold": best_th}
 
@@ -514,7 +846,7 @@ func _payoff_effect(battle, owner: String, threshold: int) -> Dictionary:
 
 
 func _pick_hq_skill(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
-	if int(usage.get("hq_skills", 0)) >= 1:
+	if int(usage.get("hq_skills", 0)) >= int(_weights()["limits"]["hq_skill_cap"]):
 		return {}
 	var hq: Unit = battle._hq_of(owner)
 	if hq == null or hq.hp <= 0:
@@ -559,7 +891,8 @@ func _pick_hq_skill(battle, owner: String, prof: String, usage: Dictionary) -> D
 
 ## 单位主动技能。每回合上限 = profile 的 skill_cap（快攻 1 次、控制/组合技 2 次）。
 func _pick_unit_skill(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
-	var cap := int(PROFILE_META.get(prof, {}).get("skill_cap", 1))
+	var w: Dictionary = _weights()
+	var cap := int(PROFILE_META.get(prof, {}).get("skill_cap", w["profile_fallbacks"]["skill_cap"]))
 	if int(usage.get("skills", 0)) >= cap:
 		return {}
 	var energy: int = battle._energy_of(owner)
@@ -588,7 +921,7 @@ func _pick_unit_skill(battle, owner: String, prof: String, usage: Dictionary) ->
 			if sc <= 0.0:
 				continue
 			# 同一个技能挂在多个单位上时，优先给攻击力高的那个（伤害类基数更大）
-			sc += float(battle.stat_of(u, "attack")) * 0.1
+			sc += float(battle.stat_of(u, "attack")) * float(w["unit_skill"]["attack_bonus_scale"])
 			if sc > best_sc:
 				best_sc = sc
 				best = {"unit": u, "effect_id": eid, "effect": e, "sig": sig}
@@ -609,109 +942,112 @@ func _pick_unit_skill(battle, owner: String, prof: String, usage: Dictionary) ->
 func _effect_score(battle, owner: String, prof: String, e: Dictionary) -> float:
 	var kind := str(e.get("kind", ""))
 	var value := int(e.get("value", 0))
+	var es: Dictionary = _weights()["effect_score"]
 	match kind:
 		"damage":
 			var tgt := _pick_damage_target(battle, owner, value)
 			if tgt == null:
 				return 0.0
-			var s := 5.0 + float(value)
+			var d: Dictionary = es["damage"]
+			var s := float(d["base"]) + float(value)
 			if not tgt.is_hq and tgt.hp <= value:
-				s += 12.0        # 能打死 = 赚卡差
-			if prof == "aggressive":
-				s += 2.0
-			elif prof in ["control", "reactive"]:
-				s += 1.0
+				s += float(d["lethal_bonus"])        # 能打死 = 赚卡差
+			s += float((d["profile_bonus"] as Dictionary).get(prof, 0.0))
 			return s
 		"heal":
 			if not _has_damaged_friendly(battle, owner):
 				return 0.0
-			var hs := 4.0 + float(value)
-			if prof in ["control", "reactive"]:
-				hs *= 1.6
+			var h: Dictionary = es["heal"]
+			var hs := float(h["base"]) + float(value)
+			hs *= float((h["profile_mult"] as Dictionary).get(prof, 1.0))
 			return hs
 		"shield":
 			if _friendly_count(battle, owner) <= 0:
 				return 0.0
-			var ss := 4.0 + float(value)
-			if prof == "reactive":
-				ss *= 1.7
+			var sh: Dictionary = es["shield"]
+			var ss := float(sh["base"]) + float(value)
+			ss *= float((sh["profile_mult"] as Dictionary).get(prof, 1.0))
 			return ss
 		"draw":
-			if battle._hand_of(owner).size() >= 8:
+			var dr: Dictionary = es["draw"]
+			if battle._hand_of(owner).size() >= int(dr["hand_limit"]):
 				return 0.0
-			return 5.0
+			return float(dr["value"])
 		"ramp":
-			return 6.0
+			return float(es["ramp"]["value"])
 		"stat_mod", "buff":
 			if _friendly_count(battle, owner) <= 0:
 				return 0.0
-			var ms := 4.0 + float(value) * 1.2
-			if prof in ["combo", "aggressive"]:
-				ms += 3.0
+			var sm: Dictionary = es["stat_mod_buff"]
+			var ms := float(sm["base"]) + float(value) * float(sm["value_mult"])
+			ms += float((sm["profile_bonus"] as Dictionary).get(prof, 0.0))
 			return ms
 		"suppress", "bounce", "seal":
 			if _enemy_unit_count(battle, owner) <= 0:
 				return 0.0
-			return 6.0
+			return float(es["suppress_bounce_seal"]["value"])
 		"execute":
 			if _pick_damage_target(battle, owner, value) == null:
 				return 0.0
-			return 9.0
+			return float(es["execute"]["value"])
 		"taunt", "smoke", "reduce_damage":
-			return 3.0
+			return float(es["taunt_smoke_reduce_damage"]["value"])
 		# ---- 下面是「有代价 / 有条件」的主动效果。默认分 2.0 会害死人：
 		# nat_natlan_a「献祭」= 消灭一个友军抽 2 张，落进默认分支后 AI 每回合杀自己一个兵，
 		# 实测 6 局炸掉 439 点己方单位血量，整支队伍站着不打就是因为这个。----
 		"sacrifice":
 			# 只有「场上多余的杂兵」才值得献祭：先手铺满又抽不动时换 2 张牌才有意义。
 			# 判定标准：己方单位 >= 3 且能献祭的那个是最弱的（不是主力）。
-			if _friendly_count(battle, owner) < 3:
+			var sa: Dictionary = es["sacrifice"]
+			if _friendly_count(battle, owner) < int(sa["min_friendly"]):
 				return 0.0
-			if battle._hand_of(owner).size() >= 7:
+			if battle._hand_of(owner).size() >= int(sa["hand_limit"]):
 				return 0.0
-			return 3.0
+			return float(sa["value"])
 		"blood_pact":
 			# 血契：拿自己单位的血换收益 —— 己方单位太少时不划算
-			if _friendly_count(battle, owner) < 2:
+			var bp: Dictionary = es["blood_pact"]
+			if _friendly_count(battle, owner) < int(bp["min_friendly"]):
 				return 0.0
-			return 2.5
+			return float(bp["value"])
 		"recall", "advocate", "nightsoul":
 			# 回手 / 护持 / 夜魂传递：都是「往一个大单位身上叠」的，得有单位
 			if _friendly_count(battle, owner) <= 0:
 				return 0.0
-			return 3.0
+			return float(es["recall_advocate_nightsoul"]["value"])
 		"mark", "siphon", "purge":
 			# 标记 / 汲取 / 驱散：纯针对敌方单位的，没对方单位就是废牌
 			if _enemy_unit_count(battle, owner) <= 0:
 				return 0.0
-			return 4.0
+			return float(es["mark_siphon_purge"]["value"])
 		"push_back":
 			if _enemy_unit_count(battle, owner) <= 0:
 				return 0.0
-			return 3.5
+			return float(es["push_back"]["value"])
 		"mill":
 			# 磨牌：对手牌库还有牌才有意义（没有 deck 信息就保守给低分）
-			return 2.0
+			return float(es["mill"]["value"])
 		"add_card", "tutor_high", "intel_pick", "swap_hand", "akasha":
 			# 抽/找牌类：手牌不挤才值
-			if battle._hand_of(owner).size() >= 8:
+			var ds: Dictionary = es["draw_search"]
+			if battle._hand_of(owner).size() >= int(ds["hand_limit"]):
 				return 0.0
-			return 4.0
+			return float(ds["value"])
 		"equip":
 			if _friendly_count(battle, owner) <= 0:
 				return 0.0
-			return 3.5
+			return float(es["equip"]["value"])
 		"reset_action":
 			# 重置行动 = 让一个已出手的单位再打一次，价值极高
 			if _friendly_count(battle, owner) <= 0:
 				return 0.0
-			return 7.0
+			return float(es["reset_action"]["value"])
 		"summon":
 			if battle.board.first_empty_unit_slot(str(battle._line_of(owner))) == -1:
 				return 0.0
-			return 4.0
+			return float(es["summon"]["value"])
 		_:
-			return 1.0
+			return float(es["default"]["value"])
 
 
 ## 给"一条特效"挑目标（技能 / 指令卡共用）。
@@ -764,11 +1100,12 @@ func _pick_deploy(battle, owner: String, prof: String) -> Dictionary:
 ##   ③ 手牌摸到上限（9 张）时**禁止**憋牌。手牌一满就开始丢牌，越憋越亏 ——
 ##      这条是 40 局平衡里「敌方整局不出兵」的直接原因。
 func _should_hold_deploy(battle, owner: String, chosen: Card, energy: int) -> bool:
+	var hw: Dictionary = _weights()["deploy"]["hold"]
 	if int(chosen.cost) >= energy:
 		return false
-	if energy < 3:
+	if energy < int(hw["min_energy"]):
 		return false
-	if _friendly_count(battle, owner) < 2:
+	if _friendly_count(battle, owner) < int(hw["min_friendly"]):
 		return false
 	if battle._hand_of(owner).size() >= Battle.MAX_HAND - 1:
 		return false
@@ -778,9 +1115,9 @@ func _should_hold_deploy(battle, owner: String, chosen: Card, energy: int) -> bo
 			continue
 		if int(card.cost) <= energy:
 			continue
-		if int(card.cost) > energy + 2:
+		if int(card.cost) > energy + int(hw["max_cost_over"]):
 			continue
-		if int(card.defense) < int(chosen.defense) + 2:
+		if int(card.defense) < int(chosen.defense) + int(hw["min_defense_gain"]):
 			continue
 		return true
 	return false
@@ -791,31 +1128,37 @@ func _deploy_score(battle, owner: String, card: Card, prof: String) -> float:
 	var atk := float(card.attack)
 	var def := float(card.defense)
 	var s := 0.0
+	var ds: Dictionary = _weights()["deploy"]["score"]
 	match prof:
 		"aggressive":
 			# 快攻：越便宜越好，攻击力权重最高（铺得开才压得住）
-			s = 12.0 - cost * 2.6 + atk * 1.4 + def * 0.2
+			var ag: Dictionary = ds["aggressive"]
+			s = float(ag["base"]) + cost * float(ag["cost_weight"]) + atk * float(ag["attack_weight"]) + def * float(ag["defense_weight"])
 			if card.keywords.has("blitz"):
-				s += 3.0
+				s += float(ag["blitz_bonus"])
 		"midrange":
 			# 中速：贴曲线（贴近本回合能量的前 4 点），攻防均衡
-			var curve := minf(4.0, float(battle._energy_of(owner)))
-			s = 5.0 + atk * 1.0 + def * 1.0 - absf(cost - curve) * 1.2
+			var mi: Dictionary = ds["midrange"]
+			var curve := minf(float(mi["curve_cap"]), float(battle._energy_of(owner)))
+			s = float(mi["base"]) + atk * float(mi["attack_weight"]) + def * float(mi["defense_weight"]) \
+				+ absf(cost - curve) * float(mi["curve_weight"])
 		"control":
 			# 控制：厚（防御）> 贵，守护额外加分
-			s = def * 1.9 + atk * 0.5 + cost * 0.6
+			var co: Dictionary = ds["control"]
+			s = def * float(co["defense_weight"]) + atk * float(co["attack_weight"]) + cost * float(co["cost_weight"])
 			if card.keywords.has("guard"):
-				s += 2.0
+				s += float(co["guard_bonus"])
 		"combo":
 			# 组合技：带特效的单位优先（能力 = 反应/增益的载体），本国元素加分
-			s = 4.0 + atk * 0.8 + def * 0.8
+			var cb: Dictionary = ds["combo"]
+			s = float(cb["base"]) + atk * float(cb["attack_weight"]) + def * float(cb["defense_weight"])
 			if card.abilities.size() > 0:
-				s += 4.0
+				s += float(cb["ability_bonus"])
 			var el := str(card.element)
 			if el != "" and el == _nation_element(battle, owner):
-				s += 2.5
+				s += float(cb["nation_element_bonus"])
 			elif el != "" and el != Element.NONE:
-				s += 1.0
+				s += float(cb["other_element_bonus"])
 			# 【组合技的独占判据：能凑反应的元素】2026-12-13 加。
 			# 为什么必须加：中速与组合技的评分函数在真实牌组上会**完全同序**，
 			# 于是前 20 个动作一模一样，`tools/ai_profile_check.gd` 的
@@ -853,14 +1196,16 @@ func _deploy_score(battle, owner: String, card: Card, prof: String) -> float:
 							if ael != "" and ael != Element.NONE \
 									and battle.reaction_table.has_reaction(el, ael):
 								react_targets += 1
-				s += minf(10.0, float(react_targets) * 3.5)
+				s += minf(float(cb["reaction_cap"]), float(react_targets) * float(cb["reaction_step"]))
 		"reactive":
 			# 反击：护住场面第一位，守护/高防单位优先
-			s = def * 1.7 + atk * 0.4 + cost * 0.5
+			var re: Dictionary = ds["reactive"]
+			s = def * float(re["defense_weight"]) + atk * float(re["attack_weight"]) + cost * float(re["cost_weight"])
 			if card.keywords.has("guard"):
-				s += 4.0
+				s += float(re["guard_bonus"])
 		_:
-			s = 5.0 + atk + def - cost
+			var df: Dictionary = ds["default"]
+			s = float(df["base"]) + atk * float(df["attack_weight"]) + def * float(df["defense_weight"]) + cost * float(df["cost_weight"])
 	return s
 
 
@@ -868,13 +1213,14 @@ func _deploy_score(battle, owner: String, card: Card, prof: String) -> float:
 
 ## 场地：每回合至少尝试 1 张（槽满 / 没钱 / 快攻要留钱铺兵 除外）。
 func _pick_field(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
-	if int(usage.get("fields", 0)) >= 1:
+	var w: Dictionary = _weights()
+	if int(usage.get("fields", 0)) >= int(w["limits"]["field_cap"]):
 		return {}
 	var side: Array = battle.fields.get(owner, [])
 	if side.size() >= int(battle.FIELD_SLOTS):
 		return {}
 	var meta: Dictionary = PROFILE_META.get(prof, {})
-	var min_energy := int(meta.get("field_min", 2))
+	var min_energy := int(meta.get("field_min", w["profile_fallbacks"]["field_min"]))
 	var energy: int = battle._energy_of(owner)
 	if energy < min_energy:
 		return {}
@@ -889,7 +1235,7 @@ func _pick_field(battle, owner: String, prof: String, usage: Dictionary) -> Dict
 		if _spare_after(battle, owner, int(card.cost)) < 0:
 			continue
 		# 快攻只铺「不亏节奏」的场地：付完还得剩至少 2 费去铺兵
-		if prof == "aggressive" and energy - int(card.cost) < 2:
+		if prof == "aggressive" and energy - int(card.cost) < int(w["field"]["aggressive_keep_energy"]):
 			continue
 		if best == null or int(card.cost) < int(best.cost):
 			best = card
@@ -910,6 +1256,9 @@ func _pick_field(battle, owner: String, prof: String, usage: Dictionary) -> Dict
 ## 上限 4 点（再多就过度保守，等于不让人打牌）。只在「确实有能动的单位」时才留，
 ## 空场或单位都已动过 → 返回 0，牌该打就打。
 func _reserve_for_combat(battle, owner: String) -> int:
+	var rw: Dictionary = _weights()["reserve"]
+	var cap := int(rw["max"])
+	var min_per_unit := int(rw["min_per_unit"])
 	var need := 0
 	for u in battle.units_on_board(owner):
 		if u == null or u.is_hq or u.hp <= 0:
@@ -918,10 +1267,10 @@ func _reserve_for_combat(battle, owner: String) -> int:
 			continue
 		if battle.legal_attacks(u).is_empty() and battle.legal_moves(u).is_empty():
 			continue
-		need += maxi(1, int(u.operation_cost))
-		if need >= 4:
-			return 4
-	return mini(need, 4)
+		need += maxi(min_per_unit, int(u.operation_cost))
+		if need >= cap:
+			return cap
+	return mini(need, cap)
 
 
 ## 付掉 pay 之后还剩多少「能打仗」的钱。return <= 0 表示这一笔会挤掉战斗 → 别打。
@@ -932,13 +1281,14 @@ func _spare_after(battle, owner: String, pay: int) -> int:
 ## 反制牌：reactive 必埋（chance = 1.0），别的 profile 按概率埋。
 ## 只在「能量明显富余」时埋 —— 避免把出兵的钱压在赌注上。
 func _pick_counter(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
-	if int(usage.get("counters", 0)) >= 1:
+	var w: Dictionary = _weights()
+	if int(usage.get("counters", 0)) >= int(w["limits"]["counter_cap"]):
 		return {}
 	var side: Array = battle.counters.get(owner, [])
 	if side.size() >= int(battle.COUNTER_SLOTS):
 		return {}
 	var meta: Dictionary = PROFILE_META.get(prof, {})
-	var chance := float(meta.get("counter_chance", 0.2))
+	var chance := float(meta.get("counter_chance", w["profile_fallbacks"]["counter_chance"]))
 	if _rng.randf() > chance:
 		return {}
 	for c in battle._hand_of(owner):
@@ -946,7 +1296,7 @@ func _pick_counter(battle, owner: String, prof: String, usage: Dictionary) -> Di
 		if card == null or str(card.type) != "counter":
 			continue
 		var pay := int(battle.cost_of_order(card, owner))
-		if battle._energy_of(owner) - pay < 2:
+		if battle._energy_of(owner) - pay < int(w["counter"]["min_energy_after"]):
 			continue
 		if _spare_after(battle, owner, pay) < 0:
 			continue
@@ -957,8 +1307,9 @@ func _pick_counter(battle, owner: String, prof: String, usage: Dictionary) -> Di
 # ================================================================ 阶段选择：指令
 
 func _pick_order(battle, owner: String, prof: String, usage: Dictionary) -> Dictionary:
+	var w: Dictionary = _weights()
 	var meta: Dictionary = PROFILE_META.get(prof, {})
-	if int(usage.get("orders", 0)) >= int(meta.get("order_cap", 2)):
+	if int(usage.get("orders", 0)) >= int(meta.get("order_cap", w["profile_fallbacks"]["order_cap"])):
 		return {}
 	var energy: int = battle._energy_of(owner)
 	var best: Card = null
@@ -977,7 +1328,7 @@ func _pick_order(battle, owner: String, prof: String, usage: Dictionary) -> Dict
 		if sc <= 0.0:
 			continue
 		# 同分时便宜的优先（省下来的钱还能再打一张）
-		sc -= float(pay) * 0.05
+		sc -= float(pay) * float(w["order"]["cost_penalty"])
 		if sc > best_sc:
 			best_sc = sc
 			best = card
@@ -1033,21 +1384,25 @@ func _order_score(battle, owner: String, prof: String, card: Card) -> float:
 	if ehq != null and ehq.max_hp > 0:
 		ehq_ratio = float(ehq.hp) / float(ehq.max_hp)
 
+	var os: Dictionary = _weights()["order"]["score"]
 	match kind:
 		"damage":
+			var dmg: Dictionary = os["damage"]
 			if scope == "all_enemy":
 				# 清场牌：对面至少 2 个单位才值
-				if enemy_units < 2:
+				var aoe: Dictionary = dmg["aoe"]
+				if enemy_units < int(aoe["min_targets"]):
 					return 0.0
-				return 9.0 + float(value) * float(enemy_units) * 0.6
+				return float(aoe["base"]) + float(value) * float(enemy_units) * float(aoe["value_per_target"])
 			if scope == "enemy_hq":
 				# 打脸牌：只在「能收尾」或「快攻且总部已残」时用（理由见 _should_press_hq）
 				if ehq == null:
 					return 0.0
+				var hqd: Dictionary = dmg["enemy_hq"]
 				if ehq.hp <= value:
-					return 40.0
-				if prof == "aggressive" and ehq_ratio <= 0.45:
-					return 8.0 + float(value)
+					return float(hqd["lethal"])
+				if prof == "aggressive" and ehq_ratio <= float(hqd["aggressive_ratio"]):
+					return float(hqd["aggressive_base"]) + float(value)
 				return 0.0
 			# 【§43.A.1 规则 3】场上一个可打单位都没有时，打敌方总部 ——
 			# 否则 AI 手里永远有火球打不出去（tests/ai_order_test.gd [1] 就是测这个）。
@@ -1055,74 +1410,77 @@ func _order_score(battle, owner: String, prof: String, card: Card) -> float:
 				var hq0: Unit = battle._opposite_hq(owner)
 				if hq0 == null or hq0.hp <= 0:
 					return 0.0
+				var nu: Dictionary = dmg["no_units"]
 				if hq0.hp <= value:
-					return 40.0
-				return 6.0 + float(value)
+					return float(nu["lethal"])
+				return float(nu["base"]) + float(value)
 			var tgt := _pick_damage_target(battle, owner, value)
 			if tgt == null:
 				return 0.0
-			var s := 6.0 + float(value)
+			var one: Dictionary = dmg["single"]
+			var s := float(one["base"]) + float(value)
 			if not tgt.is_hq and tgt.hp <= value:
-				s += 12.0
-			if prof in ["midrange", "control"]:
-				s += 2.0
+				s += float(one["lethal_bonus"])
+			s += float((one["profile_bonus"] as Dictionary).get(prof, 0.0))
 			return s
 		"execute":
 			if _pick_damage_target(battle, owner, value) == null:
 				return 0.0
-			return 10.0
+			return float(os["execute"]["value"])
 		"suppress", "bounce", "seal":
 			if enemy_units <= 0:
 				return 0.0
-			var ss := 5.0
-			if prof == "reactive":
-				ss += 3.0
+			var sup: Dictionary = os["suppress_bounce_seal"]
+			var ss := float(sup["base"])
+			ss += float((sup["profile_bonus"] as Dictionary).get(prof, 0.0))
 			return ss
 		"heal":
+			var heal: Dictionary = os["heal"]
 			if scope == "all_friendly" or scope == "friendly_hq":
+				var hg: Dictionary = heal["group"]
 				var lost := _friendly_lost_hp(battle, owner)
-				if lost <= 0 and ehq_ratio > 0.6:
+				if lost <= 0 and ehq_ratio > float(hg["safe_hq_ratio"]):
 					return 0.0
-				return 4.0 + float(value) * 0.5
+				return float(hg["base"]) + float(value) * float(hg["value_mult"])
 			if not _has_damaged_friendly(battle, owner):
 				return 0.0
-			var hs := 5.0 + float(value) * 0.6
-			if prof in ["control", "reactive"]:
-				hs += 3.0
+			var hsg: Dictionary = heal["single"]
+			var hs := float(hsg["base"]) + float(value) * float(hsg["value_mult"])
+			hs += float((hsg["profile_bonus"] as Dictionary).get(prof, 0.0))
 			return hs
 		"shield":
 			if friendly_units <= 0:
 				return 0.0
-			var shs := 4.0 + float(value) * 0.6
-			if prof == "reactive":
-				shs += 4.0
+			var shd: Dictionary = os["shield"]
+			var shs := float(shd["base"]) + float(value) * float(shd["value_mult"])
+			shs += float((shd["profile_bonus"] as Dictionary).get(prof, 0.0))
 			return shs
 		"draw":
 			# 任务 4：手牌少于 3 张才优先抽牌
-			if hand_size >= 6:
+			var dr: Dictionary = os["draw"]
+			if hand_size >= int(dr["hand_max"]):
 				return 0.0
-			if hand_size < 3:
-				return 8.0 + float(value)
-			return 3.0
+			if hand_size < int(dr["low_hand"]):
+				return float(dr["low_hand_base"]) + float(value)
+			return float(dr["normal"])
 		"ramp":
-			return 5.0 + float(value)
+			return float(os["ramp"]["base"]) + float(value)
 		"stat_mod", "buff":
 			if friendly_units <= 0:
 				return 0.0
+			var sm: Dictionary = os["stat_mod_buff"]
 			if stat == "attack" or stat == "":
-				var ms := 4.0 + float(value) * 1.4
-				if prof in ["combo", "aggressive"]:
-					ms += 3.0
+				var ms := float(sm["attack_base"]) + float(value) * float(sm["attack_value_mult"])
+				ms += float((sm["profile_bonus"] as Dictionary).get(prof, 0.0))
 				return ms
-			return 3.0
+			return float(sm["other_stat"])
 		"summon":
-			return 4.0
+			return float(os["summon"]["value"])
 		"reduce_damage", "smoke", "taunt":
-			if prof == "reactive":
-				return 5.0
-			return 2.0
+			var rd: Dictionary = os["reduce_damage_smoke_taunt"]
+			return float((rd["by_profile"] as Dictionary).get(prof, float(rd["default"])))
 		_:
-			return 1.5
+			return float(os["default"]["value"])
 
 
 # ================================================================ 阶段选择：移动 / 攻击
@@ -1131,15 +1489,16 @@ func _order_score(battle, owner: String, prof: String, card: Card) -> float:
 func _pick_move(battle, owner: String, prof: String) -> Dictionary:
 	if battle.board.has_unit_of("front") == str(battle._opposite(owner)):
 		return {}
+	var w: Dictionary = _weights()
 	var meta: Dictionary = PROFILE_META.get(prof, {})
-	var front_max := int(meta.get("move_front_max", 2))
+	var front_max := int(meta.get("move_front_max", w["profile_fallbacks"]["move_front_max"]))
 	var own_front := 0
 	for u in battle.board.units_in("front"):
 		if u != null and u.owner == owner and not u.is_hq:
 			own_front += 1
 	if own_front >= front_max:
 		return {}
-	if _friendly_count(battle, owner) < int(meta.get("move_min_units", 0)):
+	if _friendly_count(battle, owner) < int(meta.get("move_min_units", w["profile_fallbacks"]["move_min_units"])):
 		return {}
 	var energy: int = battle._energy_of(owner)
 	var best: Unit = null
@@ -1169,34 +1528,41 @@ func _pick_move(battle, owner: String, prof: String) -> Dictionary:
 func _move_score(battle, owner: String, u: Unit, prof: String) -> float:
 	var atk := float(battle.stat_of(u, "attack"))
 	var def := float(u.hp)
+	var ms: Dictionary = _weights()["move"]["score"]
 	match prof:
 		"aggressive":
-			return atk * 2.0 + float(battle.stat_of(u, "attack"))
+			var ag: Dictionary = ms["aggressive"]
+			return atk * float(ag["attack_weight"]) + float(battle.stat_of(u, "attack")) * float(ag["attack_stat_weight"])
 		"midrange":
-			return atk * 1.5 + def * 0.5
+			var mi: Dictionary = ms["midrange"]
+			return atk * float(mi["attack_weight"]) + def * float(mi["hp_weight"])
 		"control":
 			# 控制：让最厚的先上去顶，脆的输出留在后面
-			return def * 1.5 + atk * 0.3
+			var co: Dictionary = ms["control"]
+			return def * float(co["hp_weight"]) + atk * float(co["attack_weight"])
 		"combo":
 			# 组合技：优先把「和现有前线元素不同」的单位推上去，凑同线多元素
-			var s := atk + def * 0.4
+			var cb: Dictionary = ms["combo"]
+			var s := atk * float(cb["attack_weight"]) + def * float(cb["hp_weight"])
 			var my_el := str(u.element)
 			if my_el != "" and my_el != Element.NONE:
 				for f in battle.board.units_in("front"):
 					var fu: Unit = f
 					if fu != null and fu.owner == owner and not fu.is_hq:
 						if str(fu.element) == my_el:
-							s -= 4.0
+							s += float(cb["same_element_penalty"])
 						else:
-							s += 5.0
+							s += float(cb["different_element_bonus"])
 			return s
 		"reactive":
-			var rs := def * 1.4
+			var re: Dictionary = ms["reactive"]
+			var rs := def * float(re["hp_weight"])
 			if u.is_guard() or u.has_taunt():
-				rs += 6.0
+				rs += float(re["guard_taunt_bonus"])
 			return rs
 		_:
-			return atk + def * 0.5
+			var df: Dictionary = ms["default"]
+			return atk * float(df["attack_weight"]) + def * float(df["hp_weight"])
 
 
 func _pick_attack(battle, owner: String, prof: String) -> Dictionary:
@@ -1219,30 +1585,31 @@ func _pick_attack(battle, owner: String, prof: String) -> Dictionary:
 
 
 func _attack_value(battle, owner: String, prof: String, attacker: Unit, target: Unit) -> float:
+	var w: Dictionary = _weights()["attack"]["value"]
 	var dmg := _est_damage(battle, attacker, target)
-	var s := float(dmg) * 1.6
+	var s := float(dmg) * float(w["base_damage_weight"])
 	if target.is_hq:
 		if dmg >= target.hp:
-			return 1000.0
+			return float(w["lethal_hq"])
 		# 打不死总部的攻击**不加成**：它不换掉任何单位，还要吃反击。
 		# 只有当 _should_press_hq 判定该打脸时（④），候选序列里才会有总部排第一。
-		s = float(dmg) * 1.2
-		if prof == "aggressive":
-			s *= 1.15
+		s = float(dmg) * float(w["hq_damage_weight"])
+		s *= float((w["hq_damage_mult"] as Dictionary).get(prof, 1.0))
 	elif dmg >= target.hp:
-		s += 25.0
+		s += float(w["lethal_unit_bonus"])
 	# 反击风险：control / reactive 不愿意用残血单位去换
 	var risk := 0.0
 	if not target.is_hq and not battle.no_counter(attacker, target):
+		var rw: Dictionary = w["risk"]
 		var back: int = battle.stat_of(target, "attack")
 		if back >= attacker.hp:
-			risk = 12.0 if prof in ["control", "reactive"] else 3.0
-		elif float(back) >= float(attacker.hp) * 0.6:
-			risk = 4.0 if prof in ["control", "reactive"] else 1.0
+			risk = float((rw["lethal_risk"] as Dictionary).get(prof, 0.0))
+		elif float(back) >= float(attacker.hp) * float(rw["chip_threshold"]):
+			risk = float((rw["chip_risk"] as Dictionary).get(prof, 0.0))
 	s -= risk
 	# 快攻：能打总部就优先打总部
-	if target.is_hq and prof == "aggressive":
-		s += 6.0
+	if target.is_hq:
+		s += float((w["hq_press_bonus"] as Dictionary).get(prof, 0.0))
 	return s
 
 
@@ -1264,17 +1631,18 @@ func _est_damage(battle, attacker: Unit, target: Unit) -> int:
 ## 威胁分：攻击力高、有主动技能、身上附着能被我们引爆、带守护/守域。
 func _threat(battle, u: Unit, owner: String, attacker: Unit) -> float:
 	var atk := int(battle.stat_of(u, "attack"))
-	var s := float(atk) * 3.0 + float(u.hp) * 0.35
-	if atk >= 4:
-		s += 2.0
+	var tw: Dictionary = _weights()["attack"]["threat"]
+	var s := float(atk) * float(tw["attack_weight"]) + float(u.hp) * float(tw["hp_weight"])
+	if atk >= int(tw["high_attack_threshold"]):
+		s += float(tw["high_attack_bonus"])
 	for sk in battle.active_skills_of(u):
 		if bool(sk.get("ready", false)):
-			s += 3.0
+			s += float(tw["ready_skill_bonus"])
 			break
 	if u.is_guard():
-		s += 1.0
+		s += float(tw["guard_bonus"])
 	if u.has_taunt():
-		s += 1.5
+		s += float(tw["taunt_bonus"])
 	if attacker != null and battle.reaction_table != null:
 		var my_el := str(attacker.element)
 		for a in u.auras:
@@ -1284,7 +1652,7 @@ func _threat(battle, u: Unit, owner: String, attacker: Unit) -> float:
 			if ae == "" or ae == Element.NONE:
 				continue
 			if battle.reaction_table.has_reaction(ae, my_el):
-				s += 2.0
+				s += float(tw["reactive_aura_bonus"])
 				break
 	return s
 
@@ -1326,6 +1694,7 @@ func _should_press_hq(battle, owner: String, prof: String) -> bool:
 	var ehq: Unit = battle._opposite_hq(owner)
 	if ehq == null or ehq.hp <= 0:
 		return false
+	var pw: Dictionary = _weights()["attack"]["press_hq"]
 	var foe_n := _enemy_unit_count(battle, owner)
 	# ① 对面场上已经没人了 —— 只能打脸
 	if foe_n <= 0:
@@ -1344,10 +1713,11 @@ func _should_press_hq(battle, owner: String, prof: String) -> bool:
 	if ehq.max_hp > 0:
 		ratio = float(ehq.hp) / float(ehq.max_hp)
 	# ③ 总部已经很残（≤ 1/4）—— 收了
-	if ratio <= 0.25:
+	if ratio <= float(pw["low_hq_ratio"]):
 		return true
 	# ④ 快攻：总部残到 45% 以下就压（快攻的意义就是不拖后期）
-	if prof == "aggressive" and ratio <= 0.45 and foe_n <= 2:
+	if prof == "aggressive" and ratio <= float(pw["aggressive_hq_ratio"]) \
+			and foe_n <= int(pw["aggressive_max_enemy_units"]):
 		return true
 	# ⑤ **僵局破解**：我方独占前线，但对面没有任何一个单位是这回合能打死的。
 	# 这时打兵只是互相蹭血，谁都不掉总部 —— 实测纯单位牌组两方就这样耗到 17 回合
@@ -1394,7 +1764,7 @@ func _leak(prof: String, phase: String) -> bool:
 	if not LEAK_PHASES.has(phase):
 		return false
 	var meta: Dictionary = PROFILE_META.get(prof, {})
-	var p := float(meta.get("leak", 0.0))
+	var p := float(meta.get("leak", _weights()["profile_fallbacks"]["leak"]))
 	if p <= 0.0:
 		return false
 	return _rng.randf() < p
@@ -1404,22 +1774,23 @@ func _pick_damage_target(battle, owner: String, value: int) -> Unit:
 	var foe := str(battle._opposite(owner))
 	var best: Unit = null
 	var best_sc := -1e9
+	var dw: Dictionary = _weights()["attack"]["damage_target"]
 	for u in battle.units_on_board(foe):
 		if u == null or u.hp <= 0:
 			continue
 		var sc := 0.0
 		if u.is_hq:
-			sc = 2.0
+			sc = float(dw["hq_base"])
 			if u.hp <= value:
-				sc = 60.0        # 技能/指令能直接收掉总部
-			elif float(u.hp) / float(maxi(1, u.max_hp)) <= 0.35:
-				sc = 8.0
+				sc = float(dw["hq_lethal"])        # 技能/指令能直接收掉总部
+			elif float(u.hp) / float(maxi(1, u.max_hp)) <= float(dw["hq_low_ratio"]):
+				sc = float(dw["hq_low_score"])
 		else:
-			sc = 6.0 + _threat(battle, u, owner, null)
+			sc = float(dw["unit_base"]) + _threat(battle, u, owner, null)
 			if u.hp <= value:
-				sc += 25.0       # 能打死 = 赚卡差
+				sc += float(dw["unit_lethal_bonus"])       # 能打死 = 赚卡差
 			if u.has_taunt():
-				sc += 6.0
+				sc += float(dw["unit_taunt_bonus"])
 		if sc > best_sc:
 			best_sc = sc
 			best = u

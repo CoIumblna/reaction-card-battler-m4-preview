@@ -218,7 +218,8 @@ func _audit_fields(fields: Array) -> void:
 ## effects.json 里出现过的每个 kind，_apply_one_effect 必须有分支处理，
 ## 否则那条特效打出去会静默返回 false（卡打不出去，但没有任何测试会红）。
 func _audit_kind_coverage() -> void:
-	var src := FileAccess.get_file_as_string("res://src/core/battle.gd")
+	# 第二十六轮起 match 分支拆到 effect_rules.gd（battle.gd 只留同名委托），两处一起扫
+	var src := FileAccess.get_file_as_string("res://src/core/battle.gd") + "\n" + FileAccess.get_file_as_string("res://src/core/effect_rules.gd")
 	var kinds: Dictionary = {}
 	for eid in _effects.keys():
 		var e: Dictionary = _effects[eid]

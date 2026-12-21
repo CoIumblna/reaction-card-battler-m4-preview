@@ -218,6 +218,7 @@ func _units_side(sheet: Dictionary, side: String) -> Array:
 ##   {"action":"skill",       "unit":Unit, "skill_id":String, "target":Unit|null}
 ##   {"action":"hq_skill",    "skill_id":String, "target":Unit|null}
 ##   {"action":"recall",      "unit":Unit}
+##   {"action":"payoff",      "threshold":int}      # 国情消耗：花点数换效果
 ##   {"action":"end"}
 ##
 ## 不是自己回合 / 换牌阶段 / 对局已结束 → 返回空数组（连 "end" 都不给：
@@ -344,9 +345,53 @@ func legal_actions() -> Array:
 		else:
 			out.append({"action": "hq_skill", "skill_id": key, "target": null})
 
+	# ---------------------------------------------------------- 国情消耗（payoff）
+	# 与 UI 的国情按键同源：payoff_options() 里 affordable 的档位都是合法动作。
+	# 第二十六轮补：此前 _ai_exec_payoff 直接调 use_nation_payoff()，绕过了代理，
+	# 被 tools/check_ai_agent_path.gd 抓到「做了动作却没经过代理」。
+	for po in _battle.payoff_options(_side):
+		if typeof(po) != TYPE_DICTIONARY:
+			continue
+		if not bool(po.get("affordable", false)):
+			continue
+		var th := int(po.get("threshold", 0))
+		if th <= 0:
+			continue
+		# affordable 只看点数；use_nation_payoff 在目标集为空时会退款并返回 false。
+		# 若这里照样把这种档位报成合法，选动作的一方会反复挑中它（pvp_check seed 7 实测
+		# 3984 个 core_rejected 的空转）→ 用「目标存不存在」先过滤。
+		if not _payoff_would_land(th):
+			continue
+		out.append({"action": "payoff", "threshold": th})
+
 	# 「交回合」永远可用（只要轮到你、且对局没结束）。
 	out.append({"action": "end"})
 	return out
+
+
+## payoff 这一档「打了会不会真的落地」的只读预判。
+## 只处理最确定的一种空目标：scope 为 unit 级别、场上没有可选目标（_auto_target 返回 null）。
+func _payoff_would_land(threshold: int) -> bool:
+	if _battle == null:
+		return false
+	var nid := str(_battle.nation_id.get(_side, ""))
+	var n: Dictionary = _battle.nation_table.get_nation(nid)
+	if n.is_empty():
+		return false
+	for p in n.get("payoffs", []):
+		if typeof(p) != TYPE_DICTIONARY or int(p.get("threshold", 0)) != threshold:
+			continue
+		var e: Dictionary = p.get("effect", {})
+		if e.is_empty():
+			return false
+		var scope := str(e.get("scope", ""))
+		if scope in ["enemy_unit", "friendly_unit", "ally_unit"]:
+			var hq = _battle.call("_hq_of", _side)
+			if hq == null:
+				return false
+			return _battle.call("_auto_target", hq, scope) != null
+		return true
+	return false
 
 
 # ================================================================ 执行动作
@@ -395,6 +440,8 @@ func do_action(a: Dictionary) -> Dictionary:
 			return _do_hq_skill(hit)
 		"recall":
 			return _do_recall(hit)
+		"payoff":
+			return _do_payoff(hit)
 	return _fail("unknown_action", {"action": act})
 
 
@@ -565,6 +612,15 @@ func _do_recall(hit: Dictionary) -> Dictionary:
 	return {"ok": true, "reason": "", "detail": {"unit": u}}
 
 
+func _do_payoff(hit: Dictionary) -> Dictionary:
+	var th := int(hit.get("threshold", 0))
+	if th <= 0:
+		return _fail("bad_action", {"hint": "threshold missing"})
+	if not _battle.use_nation_payoff(_side, th):
+		return _fail("core_rejected", {"action": "payoff", "threshold": th})
+	return {"ok": true, "reason": "", "detail": {"threshold": th}}
+
+
 # ================================================================ 状态
 
 ## 现在是不是轮到这一方。换牌阶段 / 对局结束都算「不是」。
@@ -645,6 +701,8 @@ func _same_request(req: Dictionary, cand: Dictionary) -> bool:
 				and _iid(req.get("target")) == _iid(cand.get("target"))
 		"recall":
 			return _iid(req.get("unit")) == _iid(cand.get("unit"))
+		"payoff":
+			return int(req.get("threshold", 0)) == int(cand.get("threshold", 0))
 	return false
 
 
@@ -706,6 +764,8 @@ func _why_illegal(a: Dictionary) -> String:
 			return "hq_skill_not_ready"
 		"recall":
 			return "recall_illegal"
+		"payoff":
+			return "payoff_not_available"
 	return "unknown_action"
 
 

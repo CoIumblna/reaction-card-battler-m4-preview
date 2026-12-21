@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "profiles": {
+    "aggressive": {
+      "order_cap": 2,
+      "skill_cap": 1,
+      "field_min": 4,
+      "counter_chance": 0.1,
+      "leak": 0.05,
+      "hq_ratio": 0.75,
+      "move_front_max": 9,
+      "move_min_units": 0
+    },
+    "midrange": {
+      "order_cap": 2,
+      "skill_cap": 1,
+      "field_min": 3,
+      "counter_chance": 0.3,
+      "leak": 0.04,
+      "hq_ratio": 0.45,
+      "move_front_max": 2,
+      "move_min_units": 0
+    },
+    "control": {
+      "order_cap": 3,
+      "skill_cap": 2,
+      "field_min": 2,
+      "counter_chance": 0.55,
+      "leak": 0.03,
+      "hq_ratio": 0.3,
+      "move_front_max": 1,
+      "move_min_units": 2
+    },
+    "combo": {
+      "order_cap": 3,
+      "skill_cap": 2,
+      "field_min": 2,
+      "counter_chance": 0.2,
+      "leak": 0.05,
+      "hq_ratio": 0.4,
+      "move_front_max": 2,
+      "move_min_units": 1
+    },
+    "reactive": {
+      "order_cap": 1,
+      "skill_cap": 1,
+      "field_min": 2,
+      "counter_chance": 1.0,
+      "leak": 0.06,
+      "hq_ratio": 0.25,
+      "move_front_max": 1,
+      "move_min_units": 2
+    }
+  },
+  "profile_fallbacks": {
+    "skill_cap": 1,
+    "field_min": 2,
+    "counter_chance": 0.2,
+    "order_cap": 2,
+    "move_front_max": 2,
+    "move_min_units": 0,
+    "leak": 0.0
+  },
+  "infer": {
+    "counter_min_count": 2,
+    "counter_min_ratio": 0.03,
+    "control_min_avg_cost": 4.0,
+    "control_min_unit_ratio": 0.6,
+    "aggressive_max_avg_cost": 3.6,
+    "aggressive_min_unit_ratio": 0.6,
+    "reactive_min_field_ratio": 0.22,
+    "combo_min_concentration": 0.4,
+    "combo_min_order_ratio": 0.15,
+    "control_alt_min_avg_def": 5.0,
+    "control_alt_min_unit_ratio": 0.7,
+    "control_alt_min_avg_cost": 3.6
+  },
+  "limits": {
+    "hq_skill_cap": 1,
+    "field_cap": 1,
+    "counter_cap": 1
+  },
+  "payoff": {
+    "min_ratio": 0.8
+  },
+  "unit_skill": {
+    "attack_bonus_scale": 0.1
+  },
+  "effect_score": {
+    "damage": {
+      "base": 5.0,
+      "lethal_bonus": 12.0,
+      "profile_bonus": {
+        "aggressive": 2.0,
+        "midrange": 0.0,
+        "control": 1.0,
+        "combo": 0.0,
+        "reactive": 1.0
+      }
+    },
+    "heal": {
+      "base": 4.0,
+      "profile_mult": {
+        "aggressive": 1.0,
+        "midrange": 1.0,
+        "control": 1.6,
+        "combo": 1.0,
+        "reactive": 1.6
+      }
+    },
+    "shield": {
+      "base": 4.0,
+      "profile_mult": {
+        "aggressive": 1.0,
+        "midrange": 1.0,
+        "control": 1.0,
+        "combo": 1.0,
+        "reactive": 1.7
+      }
+    },
+    "draw": {
+      "value": 5.0,
+      "hand_limit": 8
+    },
+    "ramp": {
+      "value": 6.0
+    },
+    "stat_mod_buff": {
+      "base": 4.0,
+      "value_mult": 1.2,
+      "profile_bonus": {
+        "aggressive": 3.0,
+        "midrange": 0.0,
+        "control": 0.0,
+        "combo": 3.0,
+        "reactive": 0.0
+      }
+    },
+    "suppress_bounce_seal": {
+      "value": 6.0
+    },
+    "execute": {
+      "value": 9.0
+    },
+    "taunt_smoke_reduce_damage": {
+      "value": 3.0
+    },
+    "sacrifice": {
+      "value": 3.0,
+      "hand_limit": 7,
+      "min_friendly": 3
+    },
+    "blood_pact": {
+      "value": 2.5,
+      "min_friendly": 2
+    },
+    "recall_advocate_nightsoul": {
+      "value": 3.0
+    },
+    "mark_siphon_purge": {
+      "value": 4.0
+    },
+    "push_back": {
+      "value": 3.5
+    },
+    "mill": {
+      "value": 2.0
+    },
+    "draw_search": {
+      "value": 4.0,
+      "hand_limit": 8
+    },
+    "equip": {
+      "value": 3.5
+    },
+    "reset_action": {
+      "value": 7.0
+    },
+    "summon": {
+      "value": 4.0
+    },
+    "default": {
+      "value": 1.0
+    }
+  },
+  "deploy": {
+    "hold": {
+      "min_energy": 3,
+      "min_friendly": 2,
+      "max_cost_over": 2,
+      "min_defense_gain": 2
+    },
+    "score": {
+      "aggressive": {
+        "base": 12.0,
+        "cost_weight": -2.6,
+        "attack_weight": 1.4,
+        "defense_weight": 0.2,
+        "blitz_bonus": 3.0
+      },
+      "midrange": {
+        "base": 5.0,
+        "attack_weight": 1.0,
+        "defense_weight": 1.0,
+        "curve_weight": -1.2,
+        "curve_cap": 4.0
+      },
+      "control": {
+        "defense_weight": 1.9,
+        "attack_weight": 0.5,
+        "cost_weight": 0.6,
+        "guard_bonus": 2.0
+      },
+      "combo": {
+        "base": 4.0,
+        "attack_weight": 0.8,
+        "defense_weight": 0.8,
+        "ability_bonus": 4.0,
+        "nation_element_bonus": 2.5,
+        "other_element_bonus": 1.0,
+        "reaction_step": 3.5,
+        "reaction_cap": 10.0
+      },
+      "reactive": {
+        "defense_weight": 1.7,
+        "attack_weight": 0.4,
+        "cost_weight": 0.5,
+        "guard_bonus": 4.0
+      },
+      "default": {
+        "base": 5.0,
+        "attack_weight": 1.0,
+        "defense_weight": 1.0,
+        "cost_weight": -1.0
+      }
+    }
+  },
+  "field": {
+    "aggressive_keep_energy": 2
+  },
+  "reserve": {
+    "max": 4,
+    "min_per_unit": 1
+  },
+  "counter": {
+    "min_energy_after": 2
+  },
+  "order": {
+    "cost_penalty": 0.05,
+    "score": {
+      "damage": {
+        "aoe": {
+          "base": 9.0,
+          "value_per_target": 0.6,
+          "min_targets": 2
+        },
+        "enemy_hq": {
+          "lethal": 40.0,
+          "aggressive_ratio": 0.45,
+          "aggressive_base": 8.0
+        },
+        "no_units": {
+          "lethal": 40.0,
+          "base": 6.0
+        },
+        "single": {
+          "base": 6.0,
+          "lethal_bonus": 12.0,
+          "profile_bonus": {
+            "aggressive": 0.0,
+            "midrange": 2.0,
+            "control": 2.0,
+            "combo": 0.0,
+            "reactive": 0.0
+          }
+        }
+      },
+      "execute": {
+        "value": 10.0
+      },
+      "suppress_bounce_seal": {
+        "base": 5.0,
+        "profile_bonus": {
+          "aggressive": 0.0,
+          "midrange": 0.0,
+          "control": 0.0,
+          "combo": 0.0,
+          "reactive": 3.0
+        }
+      },
+      "heal": {
+        "group": {
+          "base": 4.0,
+          "value_mult": 0.5,
+          "safe_hq_ratio": 0.6
+        },
+        "single": {
+          "base": 5.0,
+          "value_mult": 0.6,
+          "profile_bonus": {
+            "aggressive": 0.0,
+            "midrange": 0.0,
+            "control": 3.0,
+            "combo": 0.0,
+            "reactive": 3.0
+          }
+        }
+      },
+      "shield": {
+        "base": 4.0,
+        "value_mult": 0.6,
+        "profile_bonus": {
+          "aggressive": 0.0,
+          "midrange": 0.0,
+          "control": 0.0,
+          "combo": 0.0,
+          "reactive": 4.0
+        }
+      },
+      "draw": {
+        "hand_max": 6,
+        "low_hand": 3,
+        "low_hand_base": 8.0,
+        "normal": 3.0
+      },
+      "ramp": {
+        "base": 5.0
+      },
+      "stat_mod_buff": {
+        "attack_base": 4.0,
+        "attack_value_mult": 1.4,
+        "profile_bonus": {
+          "aggressive": 3.0,
+          "midrange": 0.0,
+          "control": 0.0,
+          "combo": 3.0,
+          "reactive": 0.0
+        },
+        "other_stat": 3.0
+      },
+      "summon": {
+        "value": 4.0
+      },
+      "reduce_damage_smoke_taunt": {
+        "by_profile": {
+          "aggressive": 2.0,
+          "midrange": 2.0,
+          "control": 2.0,
+          "combo": 2.0,
+          "reactive": 5.0
+        },
+        "default": 2.0
+      },
+      "default": {
+        "value": 1.5
+      }
+    }
+  },
+  "move": {
+    "score": {
+      "aggressive": {
+        "attack_weight": 2.0,
+        "attack_stat_weight": 1.0
+      },
+      "midrange": {
+        "attack_weight": 1.5,
+        "hp_weight": 0.5
+      },
+      "control": {
+        "hp_weight": 1.5,
+        "attack_weight": 0.3
+      },
+      "combo": {
+        "attack_weight": 1.0,
+        "hp_weight": 0.4,
+        "same_element_penalty": -4.0,
+        "different_element_bonus": 5.0
+      },
+      "reactive": {
+        "hp_weight": 1.4,
+        "guard_taunt_bonus": 6.0
+      },
+      "default": {
+        "attack_weight": 1.0,
+        "hp_weight": 0.5
+      }
+    }
+  },
+  "attack": {
+    "value": {
+      "base_damage_weight": 1.6,
+      "lethal_hq": 1000.0,
+      "hq_damage_weight": 1.2,
+      "hq_damage_mult": {
+        "aggressive": 1.15,
+        "midrange": 1.0,
+        "control": 1.0,
+        "combo": 1.0,
+        "reactive": 1.0
+      },
+      "lethal_unit_bonus": 25.0,
+      "risk": {
+        "chip_threshold": 0.6,
+        "lethal_risk": {
+          "aggressive": 3.0,
+          "midrange": 3.0,
+          "control": 12.0,
+          "combo": 3.0,
+          "reactive": 12.0
+        },
+        "chip_risk": {
+          "aggressive": 1.0,
+          "midrange": 1.0,
+          "control": 4.0,
+          "combo": 1.0,
+          "reactive": 4.0
+        }
+      },
+      "hq_press_bonus": {
+        "aggressive": 6.0,
+        "midrange": 0.0,
+        "control": 0.0,
+        "combo": 0.0,
+        "reactive": 0.0
+      }
+    },
+    "threat": {
+      "attack_weight": 3.0,
+      "hp_weight": 0.35,
+      "high_attack_threshold": 4,
+      "high_attack_bonus": 2.0,
+      "ready_skill_bonus": 3.0,
+      "guard_bonus": 1.0,
+      "taunt_bonus": 1.5,
+      "reactive_aura_bonus": 2.0
+    },
+    "press_hq": {
+      "low_hq_ratio": 0.25,
+      "aggressive_hq_ratio": 0.45,
+      "aggressive_max_enemy_units": 2
+    },
+    "damage_target": {
+      "hq_base": 2.0,
+      "hq_lethal": 60.0,
+      "hq_low_ratio": 0.35,
+      "hq_low_score": 8.0,
+      "unit_base": 6.0,
+      "unit_lethal_bonus": 25.0,
+      "unit_taunt_bonus": 6.0
+    }
+  }
+}

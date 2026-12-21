@@ -70,13 +70,18 @@ func _initialize() -> void:
 				bad_c.append(str(c.get("id", "")) + ":" + str(c.get("kind", "")))
 	_check(bad_c.is_empty(), "[5] 指令卡 kind 全在 CARD_KINDS 内（越界 %d：%s）" % [bad_c.size(), str(bad_c.slice(0, 3))])
 
-	# ---- [6] 每种 kind 在 battle.gd 里都有 match 分支（源文本出现 "kind":）
-	var src := FileAccess.get_file_as_string("res://src/core/battle.gd")
+	# ---- [6] 每种 kind 都有 match 分支（源文本出现 "kind":）。第二十六轮起结算逻辑拆到 helper，
+	# 所以扫描 battle.gd + src/core/*_rules.gd 全部 core 源文件。
+	var src := ""
+	for f in ["res://src/core/battle.gd", "res://src/core/effect_rules.gd", "res://src/core/stat_rules.gd",
+			"res://src/core/ai_rules.gd", "res://src/core/query_rules.gd", "res://src/core/nation_rules.gd",
+			"res://src/core/field_rules.gd", "res://src/core/pincer_rules.gd"]:
+		src += FileAccess.get_file_as_string(f) + "\n"
 	var no_branch: Array = []
 	for k in K:
 		if src.find('"%s":' % str(k)) < 0:
 			no_branch.append(str(k))
-	_check(no_branch.is_empty(), "[6] KINDS 里每种 kind 在 battle.gd 都有 `\"kind\":` 分支（缺 %d：%s）" % [no_branch.size(), str(no_branch)])
+	_check(no_branch.is_empty(), "[6] KINDS 里每种 kind 在 core 源码（battle.gd + *_rules.gd）都有 `\"kind\":` 分支（缺 %d：%s）" % [no_branch.size(), str(no_branch)])
 
 	_finish()
 
