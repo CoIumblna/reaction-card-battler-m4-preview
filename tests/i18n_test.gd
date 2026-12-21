@@ -1,11 +1,9 @@
-﻿extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M6.1 i18n（zh / en）验收测试。
 ## 运行：--headless --path . --script res://tests/i18n_test.gd
 ## 覆盖：ui_text 英译齐全 / 卡牌 name_en·desc_en·story_en 齐全 / 特效 desc_en 齐全 /
 ##       UiText 切语言 / Card.from_dict 与 CardInfo 英文化 / EffectEngine 英文化 / Settings 语言表。
 
-var checks: int = 0
-var failures: int = 0
 const EXPECTED_CHECKS := 34
 
 
@@ -265,28 +263,3 @@ func _initialize() -> void:
 
 	_finish()
 
-
-func _finish() -> void:
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] [COVERAGE] 覆盖不完整：应执行 %d 项，实际 %d 项" % [EXPECTED_CHECKS, checks])
-		failures += 1
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(cond: bool, msg: String) -> void:
-	checks += 1
-	if cond:
-		print("  [ok]   %s" % msg)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % msg)
-
-
-func _check_eq(actual, expected, msg: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [msg, str(expected), str(actual)])

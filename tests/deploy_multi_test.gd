@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 指向性部署「多目标」验收测试（2026-12-13）
 ##
 ## 运行：
@@ -17,8 +17,6 @@ extends SceneTree
 ##   [4] 非法目标（阵营不对 / 已死）→ 返回 false 且**不清空 pending**（UI 可以继续等）
 ##   [5] 单目标路径（resolve_deploy_target）行为不变，旧调用点不受影响
 
-var failures: int = 0
-var checks: int = 0
 
 const EXPECTED_CHECKS := 38
 
@@ -39,19 +37,7 @@ func _initialize() -> void:
 	_test_invalid_target_keeps_pending()
 	_test_single_target_path_unchanged()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：应执行 %d 项检查，实际 %d 项" % [EXPECTED_CHECKS, checks])
-		failures += 1
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
+	_finish()
 
 # ---------------------------------------------------------------- 夹具
 
@@ -210,11 +196,3 @@ func _test_single_target_path_unchanged() -> void:
 
 
 # ---------------------------------------------------------------- 断言
-
-func _check(cond: bool, msg: String) -> void:
-	checks += 1
-	if cond:
-		print("  [ok]   " + msg)
-	else:
-		failures += 1
-		print("  [FAIL] " + msg)

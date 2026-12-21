@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M3.8a 验收测试（待实现）：AI 会打指令卡
 ##
 ## 运行：
@@ -17,8 +17,6 @@ extends SceneTree
 ##   2. `has_method()` 看不到 static func，但 `_score_order` / `_pick_order_target` 是实例方法，没问题。
 ##   3. `_ai` 是私有方法，但 GDScript 不做访问控制，`b._ai("player")` 可以直接调。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行的检查项数（少执行一条也算红，防「静默跳过」）。
@@ -39,35 +37,9 @@ func _initialize() -> void:
 	_test_economy()
 	_test_reproducible()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] [COVERAGE] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
+	_finish()
 
 # ---------------------------------------------------------------- 辅助
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 ## 门卫：方法不存在就直接记一条红并跳过本段（绝不能裸调，见文件头坑 1）。
 func _require(obj: Object, method: String, section: String) -> bool:

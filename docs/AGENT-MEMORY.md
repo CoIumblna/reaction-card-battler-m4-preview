@@ -430,3 +430,13 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
   - **发现未修**：`battle._note_draw()` 零调用，`draw_count` 只在它里 +1 并 `charge_event(owner,"draw2")` → 须弥「每抽 2 张 +1 知识」钩子疑似从未接线（潜在 bug，留待后续）。
 - **M6.3 主菜单编辑器化**（menu-editor-art）：`scenes/main_menu.tscn` 由空壳变 758 行 / 37 节点完整场景（2 SystemFont、面板/按钮 StyleBoxFlat、径向渐变）；`menu_screen.gd` 改为 14 个 `@onready` 绑定；`docs/编辑器模式.md`；`tools/_gen_menu_scene.gd` 留档（**重跑会覆盖 tscn**）；截图 `logs/menu_editor_mode.png` / `logs/menu_editor_mode_en.png`。其余 5 个场景仍是代码建控件。
 - 验证：`run_tests.bat` → **ALL GREEN 45 files**（43 + i18n_test + snapshot_schema_test）；PART 2 preflight 31 PASS；`validate_data` 0 错 0 警；`tools/ui_key_check.gd` PASS。
+
+### 第二十五轮 M6 续（2026-12-22）：R3 单一来源 + R5 测试基类
+- 用户 m52687「继续core重构」→ 补完 M6.2 剩下的 R3、R5。
+- **R3 `src/core/effect_kinds.gd`**（`class_name EffectKinds`）：`KINDS` 47 / `TRIGGERS` 11 / `SCOPES` 9 / `CARD_KINDS` 16 + `has_kind/trigger/scope`。`tools/card_lib.gd` 与 `tools/validate_data.gd` 里的字面量副本改成 `preload(...)` 的 const 别名（对外名字不变）。
+  - 修掉真实分叉：`CardLib.CARD_KINDS` 原只有 6 项（damage/shield/heal/draw/buff/energy），data 实际用 14 种、validate 认 16 种 → 制作工具编辑 `kind: stat_mod` 等指令卡会自判非法；现统一 16 项。
+  - 新 `tests/effect_kinds_test.gd`（15 项）：清单一致 / 数据全在清单内 / 每个 kind 在 battle.gd 有 `"kind":` 分支。
+  - 注意：新增 class_name 后要跑一次 `--headless --import` 才有全局类缓存。
+- **R5 `tests/lib/test_base.gd`**（extends SceneTree，非 class_name）：`checks/failures/_check/_check_eq/_finish`；`_finish()` 用 `get_script().get_script_constant_map()` 读子类 `EXPECTED_CHECKS`；输出 `共 N 项…`+`CHECKS=n FAILS=m EXPECTED=e`+PASS/FAIL+quit。
+  - **43 份测试**迁移成 `extends "res://tests/lib/test_base.gd"`（删本地 checks/failures/_check/_check_eq/_finish + 内联尾块换 `_finish()`），−1266/+71 行；未迁移 `mechanic_lab_test.gd`、`snapshot_schema_test.gd`（写法特殊，仍自洽）。
+  - 迁移脚本思路：块删除从 `func _check(` 找到下一个顶格非空行；内联尾从 `if checks != EXPECTED_CHECKS` 到下一个顶格行。**坑**：PowerShell `Set-Content -Encoding UTF8` 会写 BOM（Godot 能读，但别混进来）→ 用 python 读写。

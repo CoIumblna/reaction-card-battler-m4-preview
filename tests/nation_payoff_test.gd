@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 国情值「消耗式」验收测试（2026-12-13）
 ##
 ## 运行：
@@ -25,8 +25,6 @@ extends SceneTree
 ## 且第一回合 first_move 那一方抽牌会被 _draw_into 的「首回合不抽」规则吃掉，
 ## 两件事都会让断言变成「看运气」。这里手动 charge_event 打点，变量完全可控。
 
-var failures: int = 0
-var checks: int = 0
 
 ## 全绿时应执行的检查项数（少执行一条也算红，防「静默跳过」）。
 const EXPECTED_CHECKS := 42
@@ -55,36 +53,9 @@ func _initialize() -> void:
 	_test_inazuma_damage()
 	_test_mondstadt_draw()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] [COVERAGE] expected %d checks, ran %d (a section was skipped or the script aborted)" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-		# quit() does not stop this function: without return the code below
-		# would run quit(1) and turn a green run red (see nation_check.gd).
-		return
-	print("FAIL")
-	quit(1)
-
+	_finish()
 
 # ---------------------------------------------------------------- 断言 / 夹具
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s (expected %s, got %s)" % [message, str(expected), str(actual)])
-
 
 ## 造一局可控的 Battle：只 setup，不 start_battle。
 ##

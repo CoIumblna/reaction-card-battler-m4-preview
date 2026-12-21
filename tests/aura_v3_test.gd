@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M3.6 元素附着 v3（多槽）验收测试
 ##
 ## 运行：
@@ -12,8 +12,6 @@ extends SceneTree
 ## 【已启用】2026-11-27：实现落地并全绿，已从 tests/pending/ 移入主套，
 ## 随 run_tests.bat 一起跑。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 const EXPECTED_CHECKS := 64
@@ -35,32 +33,7 @@ func _initialize() -> void:
 	_test_immunity_and_dot()
 	_test_describe()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
+	_finish()
 
 func _unit() -> Unit:
 	return Unit.from_dict({ "id": "dummy", "name": "木桩", "hp": 100 })

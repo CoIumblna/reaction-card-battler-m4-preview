@@ -13,9 +13,11 @@ var errors: Array[String] = []
 var warnings: Array[String] = []
 
 const KNOWN_EFFECT_KINDS := ["damage", "status", "aura", "shield", "heal", "dot", "disable", "stat_mod"]
-const KNOWN_CARD_KINDS := ["damage", "shield", "heal", "draw", "buff", "energy",
-	"stat_mod", "suppress", "bounce", "mill", "execute", "splash", "summon", "ramp",
-	"deny_draw", "reduce_damage"]
+## 【2026-12-21 R3】指令卡 kind / 特效三维枚举的唯一出处是 src/core/effect_kinds.gd。
+## 以前这里刻意抄一份（怕 validator 依赖制作器库）；现在依赖的是**引擎的数据契约**本身
+## （battle.gd 的 match 实现的就是这张表），不存在「库写错就查不出来」的问题。
+const EffectKindsScript := preload("res://src/core/effect_kinds.gd")
+const KNOWN_CARD_KINDS: Array[String] = EffectKindsScript.CARD_KINDS
 ## M4 扩到 17 条（见 data/tables/keywords.json）。重甲带档位写作 "heavy_armor:1"。
 const KNOWN_KEYWORDS := ["blitz", "guard", "smokescreen", "fury", "ambush",
 	"heavy_armor", "shock", "bond", "alpine", "pincer", "intel", "covert",
@@ -28,31 +30,10 @@ const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bo
 # 不再有"反应产物也能当附着元素"这种东西。卡上写了非法元素就报错，别让人手填出怪卡。
 const CARD_CHOICE_ELEMENTS := ["none", "fire", "water", "lightning", "ice", "wind", "geo", "dendro"]
 
-## 特效表（effects.json）的三维枚举。与 tools/card_lib.gd 的常量保持一致；
-## 这里刻意复制一份而不是引用 CardLib —— validate_data 是**独立**的校验器，
-## 它不应该依赖「制作工具的库」，否则库本身写错就查不出来了。
-const EFFECT_TRIGGERS := [
-	"passive", "on_deploy", "on_enter_front", "on_attack", "on_damaged",
-	"on_destroyed", "on_enemy_order", "turn_start", "turn_end", "active",
-	"counter",
-]
-const EFFECT_SCOPES := [
-	"self", "adjacent_friendly", "all_friendly", "all_enemy",
-	"enemy_unit", "enemy_hq", "friendly_hq", "friendly_unit", "ally_unit",
-]
-const EFFECT_KINDS := [
-	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
-	"draw", "add_card", "no_counter", "forbid_move", "shield",
-	"suppress", "ramp", "mill", "bounce", "execute", "splash", "summon",
-	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
-	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
-	"recall", "swap_hand", "tutor_type",
-	# 2026-12-06 P7/P8：夜魂 / 制式装备 / 先遣情报
-	"nightsoul", "equip", "intel_pick",
-	# 2026-12-08 新特效类型（原神背景故事驱动，见 docs/新特效设计.md）
-	"taunt", "drain", "element_shift", "aura_drain", "chain", "mirror",
-	"steal_buff", "purge", "siphon", "reflect", "push_back", "blood_pact",
-]
+## 特效表（effects.json）的三维枚举。出处：src/core/effect_kinds.gd。
+const EFFECT_TRIGGERS: Array[String] = EffectKindsScript.TRIGGERS
+const EFFECT_SCOPES: Array[String] = EffectKindsScript.SCOPES
+const EFFECT_KINDS: Array[String] = EffectKindsScript.KINDS
 
 
 func _initialize() -> void:

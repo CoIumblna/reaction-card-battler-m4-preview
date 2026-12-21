@@ -1,23 +1,9 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 抉择 / 三阶研发链测试。
 ## 覆盖：pending_choice 生成、pending 期间禁止其它动作、选项 0/1 分别给什么、
 ## 越界不清空、三阶链路能走到终极单位、7 国各跑一遍、AI 侧能自动选完。
 
-var checks: int = 0
-var failures: int = 0
 const EXPECTED_CHECKS := 98
-
-func _check(cond: bool, what: String) -> void:
-	checks += 1
-	if not cond:
-		failures += 1
-		printerr("  [FAIL] " + what)
-
-func _check_eq(got, want, what: String) -> void:
-	checks += 1
-	if got != want:
-		failures += 1
-		printerr("  [FAIL] %s（期望 %s，实际 %s）" % [what, str(want), str(got)])
 
 func _new_battle(deck_path: String = "res://data/decks/deck_01.json") -> Battle:
 	var t := ReactionTable.new()
@@ -150,15 +136,7 @@ func _initialize() -> void:
 				"res_" + nid + "_1", "res_" + nid + "_2",
 				"res_" + nid + "_3a", "res_" + nid + "_3b"]:
 			_check(b8._card_by_id(cid) != null, "卡存在：" + cid)
-	print("")
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0 and checks == EXPECTED_CHECKS:
-		print("PASS")
-	else:
-		if checks != EXPECTED_CHECKS:
-			printerr("  [FAIL] 覆盖不完整：应执行 %d 项，实际 %d 项" % [EXPECTED_CHECKS, checks])
-		printerr("FAIL")
-	quit(0 if (failures == 0 and checks == EXPECTED_CHECKS) else 1)
+	_finish()
 
 func _hand_card(b: Battle, cid: String) -> Card:
 	for c in b.hand:

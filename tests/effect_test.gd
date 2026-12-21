@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M3.10 常态特效 / 总部主动技能 验收测试 —— **待启用基线**
 ##
 ## 运行：
@@ -20,8 +20,6 @@ extends SceneTree
 ##   [1] 数据契约 6    [2] stat_bonus 6    [3] reduce_damage 5   [4] on_enter_front 5
 ##   [5] turn_start 4  [6] once 系列 4     [7] 总部主动技能 6   [8] 不破坏既有 4
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 var engine = null          # EffectEngine 实例（没实现时为 null）
 
@@ -57,36 +55,7 @@ func _initialize() -> void:
 	_finish()
 
 
-func _finish() -> void:
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] [COVERAGE] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
 # ---------------------------------------------------------------- 断言 / 门卫
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 ## 方法没实现时记一条红并让该段提前退出（见文件头「为什么整个文件先探测」）。
 ## 注意：**成功时不计数** —— 这样 EXPECTED_CHECKS 就等于「真实断言条数」，

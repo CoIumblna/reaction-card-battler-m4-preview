@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 单位数值测试：HP / 护盾 / 治疗 / buff 生命周期
 ##
 ## 运行：
@@ -7,8 +7,6 @@ extends SceneTree
 ## 为什么单独一个文件：这些规则 M2 加棋盘后一模一样要复用，
 ## 而且"护盾怎么吸收""治疗会不会超上限"是最容易写错的细节。
 
-var failures: int = 0
-var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
@@ -23,32 +21,7 @@ func _initialize() -> void:
 	_test_heal()
 	_test_buffs()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
+	_finish()
 
 # ---------------------------------------------------------------- 用例
 

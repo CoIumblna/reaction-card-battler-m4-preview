@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M3.6b 魔物元素盾（innate shield）验收测试 —— **待启用基线**
 ##
 ## 运行：
@@ -19,8 +19,6 @@ extends SceneTree
 ##   [1] 数据与基本谓词     [2] 盾在时全挡      [3] 反应削盾最快   [4] 系数差异
 ##   [5] 同属性打不破       [6] 3 回合重生      [7] 挤占规则       [8] 老契约不破
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行 51 项；对不上 = 有测试段被静默跳过，所以这个数字本身也是一条断言。
@@ -45,35 +43,9 @@ func _initialize() -> void:
 	_test_static_immunity_untouched()
 	_test_battle_wiring()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] [COVERAGE] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
+	_finish()
 
 # ---------------------------------------------------------------- 断言 / 造物
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 ## 浮点断言：用近似比较，避免 0.1+0.2 的尾巴把正确实现判红。
 func _check_f(actual, expected: float, message: String) -> void:

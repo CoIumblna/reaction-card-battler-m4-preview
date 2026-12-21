@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M1 冒烟测试：回合推进、能量与出牌、元素附着、伤害转接
 ##
 ## 运行：
@@ -11,8 +11,6 @@ extends SceneTree
 ## 这里测的是 Battle 的行为，不是算法。
 ## 回合交换（turn 推进、敌人行动、能量重置）和元素附着都在这一层。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 var cards: Array[Card] = []
 var _setup_warned: bool = false
@@ -34,32 +32,7 @@ func _initialize() -> void:
 	_test_aura()
 	_test_delegation()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
+	_finish()
 
 ## v3 起附着是多槽（auras），断言某一槽的元素量。没有这一槽 = 直接判红并打印当前全部槽。
 func _check_aura(u: Unit, element: String, amount: float, message: String) -> void:

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 棋盘测试（M2）：Unit 扩展字段 / Board 初始化 / 容量与占格
 ##
 ## 运行：
@@ -6,8 +6,6 @@ extends SceneTree
 ##
 ## 这个文件只测"棋盘数据结构"，不测出牌/移动/攻击（那些在 battle_test / combat_test）。
 
-var failures: int = 0
-var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
@@ -20,32 +18,7 @@ func _initialize() -> void:
 	_test_board_setup()
 	_test_capacity_and_place()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
+	_finish()
 
 func _new_board() -> Board:
 	var b := Board.new()

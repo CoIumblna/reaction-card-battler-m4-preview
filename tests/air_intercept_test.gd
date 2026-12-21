@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M3.3b 战斗机拦截轰炸机验收测试（已启用 2026-11-26）
 ##
 ## 运行：
@@ -8,8 +8,6 @@ extends SceneTree
 ##   - 轰炸机攻击**有战斗机的线**时，只能打战斗机（不能打同线的非战斗机）
 ##   - 目标线没有战斗机时，轰炸机可以正常打非战斗机
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 const EXPECTED_CHECKS := 3
@@ -20,27 +18,7 @@ func _initialize() -> void:
 	table = ReactionTable.new()
 	table.load_from_file("res://data/tables/reactions.json")
 	_test_interception()
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项" % [EXPECTED_CHECKS, checks])
-		failures += 1
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
+	_finish()
 
 func _new_battle() -> Battle:
 	var b := Battle.new()

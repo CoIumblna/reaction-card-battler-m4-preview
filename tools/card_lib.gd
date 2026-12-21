@@ -66,9 +66,9 @@ const UNIT_CLASSES: Array[String] = ["", "infantry", "tank", "artillery", "fight
 ## 由 tools/keyword_catalog.gd 读写。文件不在时才回落到这里。
 const KEYWORDS: Array[String] = ["blitz", "guard"]
 
-## 指令卡的种类。与 tools/validate_data.gd 的 KNOWN_CARD_KINDS 保持一致。
-## 【改这里时必须同步 validate_data.gd 与 battle.gd 的 play_card 分支】
-const CARD_KINDS: Array[String] = ["damage", "shield", "heal", "draw", "buff", "energy"]
+## 指令卡的种类。唯一出处 src/core/effect_kinds.gd 的 CARD_KINDS（validate_data 也读它）。
+## 【改这里时必须同步 battle.gd 的 play_card / _play_order_card 分支】
+const CARD_KINDS: Array[String] = EffectKindsScript.CARD_KINDS
 
 ## 指令卡可以指向谁。damage 打敌方、shield/heal 加自己。
 const TARGETS: Array[String] = ["enemy", "self"]
@@ -111,36 +111,12 @@ const EFFECT_KEY_ORDER: Array[String] = [
 ]
 
 ## 特效的合法触发时机 / 作用域 / 效果种类。
-## 这三张表是**数据契约**：effects.json 里写了这里没有的值，validate_data 会报错，
-## src/core 的 EffectEngine 也只认这些。加新的一种 = 三处一起加
-## （这里 + src/core/effect_engine.gd 的 match 分支 + 文档）。
-const EFFECT_TRIGGERS: Array[String] = [
-	"passive", "on_deploy", "on_enter_front", "on_attack", "on_damaged",
-	"on_destroyed", "on_enemy_order", "turn_start", "turn_end", "active",
-	# 反制牌的触发时机（枫丹 type=counter 专用，由 counter_cond 细化）
-	"counter",
-]
-const EFFECT_SCOPES: Array[String] = [
-	"self", "adjacent_friendly", "all_friendly", "all_enemy",
-	"enemy_unit", "enemy_hq", "friendly_hq",
-	# 单目标友军（治疗 / 护盾 / 强化类指令与技能用这个；all_friendly 是全体）
-	"friendly_unit", "ally_unit",
-]
-const EFFECT_KINDS: Array[String] = [
-	"stat_mod", "reduce_damage", "deny_draw", "damage", "heal",
-	"draw", "add_card", "no_counter", "forbid_move", "shield",
-	# 2026-12-04 卡池扩容新增：压制 / 补给 / 弃牌 / 逼退 / 处决 / 召唤
-	"suppress", "ramp", "mill", "bounce", "execute", "splash", "summon",
-	# 七国流派落地新增（2026-12-06）：重嶂 / 封印 / 辩护 / 立案 / 判决 / 献祭 /
-	# 重置行动 / 烟幕 / 顿悟 / 虚空调取 / 因论推演 / 还魂诗
-	"bulwark", "seal", "advocate", "mark", "verdict", "sacrifice",
-	"reset_action", "smoke", "insight", "akasha", "tutor_high", "resurrect",
-	"recall", "swap_hand", "tutor_type",
-	# 2026-12-06 P7/P8：夜魂 / 制式装备 / 先遣情报
-	"nightsoul", "equip", "intel_pick",
-	"taunt", "drain", "element_shift", "aura_drain", "chain", "mirror",
-	"steal_buff", "purge", "siphon", "reflect", "push_back", "blood_pact",
-]
+## 【2026-12-21 R3】唯一出处是 src/core/effect_kinds.gd（EffectKinds）—— 这里只是别名，别再抄字面量。
+## 以前这里与 tools/validate_data.gd 各抄一份；现在两边都是 const 引用，加一种 kind 不会漏。
+const EffectKindsScript := preload("res://src/core/effect_kinds.gd")
+const EFFECT_TRIGGERS: Array[String] = EffectKindsScript.TRIGGERS
+const EFFECT_SCOPES: Array[String] = EffectKindsScript.SCOPES
+const EFFECT_KINDS: Array[String] = EffectKindsScript.KINDS
 
 const EFFECT_TRIGGER_NAMES := {
 	"counter": "反制",

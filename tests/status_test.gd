@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## C8 状态效果测试：dot 掉血 / disable 不能行动 / 反应挂状态
 ##
 ## 运行：
@@ -8,8 +8,6 @@ extends SceneTree
 ## 【启用方式】做完 E15、准备开 C8 时，把本文件从 tests/pending/ 移到 tests/ 下
 ## （run_tests.bat 和 CI 会自动发现 tests/*_test.gd，不用改列表）。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行的检查项数（少执行一条也算红，防"静默跳过"）。
@@ -26,18 +24,7 @@ func _initialize() -> void:
 	_test_disable()
 	_test_reaction_status()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
+	_finish()
 
 ## M3.8a 起 AI 会打指令卡。这些用例测的是状态/关键词/牌库机制，不是指令卡，
 ## 所以牌组只放单位卡，避免 AI 用火球把被测单位打死（见 §43.A.6）。
@@ -47,19 +34,6 @@ func _unit_only_cards() -> Array:
 		if c.type == "unit":
 			out.append(c)
 	return out
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 func _new_battle() -> Battle:
 	var b := Battle.new()

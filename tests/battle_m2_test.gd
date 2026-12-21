@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M2 流程测试：Kredit 成长 / 单位部署 / 召唤失调 / HQ 接入
 ##
 ## 运行：
@@ -7,8 +7,6 @@ extends SceneTree
 ## [6] 敌方 AI / [7] 自动对局是 E15 的验收点。牌库顺序、手牌上限、指令卡策略都会影响
 ## 自动对局能不能打完，规格见 docs/implementation-tasks.md §23。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
@@ -29,18 +27,7 @@ func _initialize() -> void:
 	_test_enemy_ai()
 	_test_run_auto()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
+	_finish()
 
 ## M3.8a 起 AI 会打指令卡。这些用例测的是状态/关键词/牌库机制，不是指令卡，
 ## 所以牌组只放单位卡，避免 AI 用火球把被测单位打死（见 §43.A.6）。
@@ -50,19 +37,6 @@ func _unit_only_cards() -> Array:
 		if c.type == "unit":
 			out.append(c)
 	return out
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 func _new_battle(player_hp: int = 60, p_deck: Array = []) -> Battle:
 	var b := Battle.new()

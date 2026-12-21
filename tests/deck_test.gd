@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## E7a 弃牌堆 / 牌库抽干（KARDS 式疲劳）验收测试 —— 待实现
 ##
 ## 运行：
@@ -14,8 +14,6 @@ extends SceneTree
 ##
 ## 【启用方式】E7a 全绿后移到 tests/ 下。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行的检查项数（少执行一条也算红）。
@@ -36,18 +34,7 @@ func _initialize() -> void:
 	_test_fatigue_enemy()
 	_test_fatigue_independent()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
+	_finish()
 
 ## M3.8a 起 AI 会打指令卡。这些用例测的是状态/关键词/牌库机制，不是指令卡，
 ## 所以牌组只放单位卡，避免 AI 用火球把被测单位打死（见 §43.A.6）。
@@ -57,19 +44,6 @@ func _unit_only_cards() -> Array:
 		if c.type == "unit":
 			out.append(c)
 	return out
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 func _new_battle() -> Battle:
 	var b := Battle.new()

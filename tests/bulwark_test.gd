@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 璃月「重嶂」验收测试（2026-12-12）
 ##
 ## 运行：
@@ -15,8 +15,6 @@ extends SceneTree
 ##   3. 上限 1 层（设计定稿：2 层把璃月顶到 74%，已砍）
 ##   4. 护盾吸收的伤害不记账（护盾先吃，没进 hp 就不该算「受伤」）
 
-var failures: int = 0
-var checks: int = 0
 
 const EXPECTED_CHECKS := 6
 
@@ -29,20 +27,7 @@ func _initialize() -> void:
 	_test_cap_is_one_stack()
 	_test_shield_absorbed_not_counted()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：应执行 %d 项，实际 %d 项" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
+	_finish()
 
 # ---------------------------------------------------------------- 夹具
 
@@ -55,19 +40,6 @@ func _unit(hp: int, bulwark_enabled: bool) -> Unit:
 	})
 	u.bulwark_enabled = bulwark_enabled
 	return u
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
 
 
 # ---------------------------------------------------------------- 用例

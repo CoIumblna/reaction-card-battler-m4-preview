@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## M4.9b 存档：版本迁移 + 损坏兜底 验收测试 —— **待启用基线**
 ##
 ## 运行：
@@ -15,8 +15,6 @@ extends SceneTree
 ##   读到坏 JSON → 不崩 → 原始文件改名成 `<槽位>.bad`（保留证据）→ 返回空字典 →
 ##   界面层根据空字典提示「存档损坏已重置」。本文件只测 core 侧那三步（改名 / 空字典 / 不崩）。
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 全绿时应执行 16 项。
@@ -42,37 +40,7 @@ func _initialize() -> void:
 	_finish()
 
 
-func _finish() -> void:
-	_cleanup()
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] [COVERAGE] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
 # ---------------------------------------------------------------- 断言 / 门卫
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
 
 ## 整文件作废：把 EXPECTED_CHECKS 条全部记成失败，只打一行（不打 N 行噪音）。
 func _bail_all(reason: String) -> void:

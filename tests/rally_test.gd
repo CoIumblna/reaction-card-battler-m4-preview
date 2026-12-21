@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 「鼓舞」临时攻击力测试（2026-12-12）
 ##
 ## 运行：
@@ -12,8 +12,6 @@ extends SceneTree
 ##
 ## 规格：docs/七国流派设计.md（国情值 payoff）+ data/tables/statuses.json 的 `rally`
 
-var failures: int = 0
-var checks: int = 0
 var table: ReactionTable
 
 ## 2026-12-13 消耗式国情值：蒙德 T6 那段从「攒够自动结算」改成「显式花掉」，多 2 条断言（16 -> 18）。
@@ -32,20 +30,7 @@ func _initialize() -> void:
 	_test_permanent_unchanged()
 	_test_mondstadt_payoff()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	print("CHECKS=%d FAILS=%d EXPECTED=%d" % [checks, failures, EXPECTED_CHECKS])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
+	_finish()
 
 # ---------------------------------------------------------------- 夹具
 
@@ -65,19 +50,6 @@ func _place(b: Battle, line: String, index: int, hp: int, attack: int = 1) -> Un
 	})
 	b.board.place(u, line, index)
 	return u
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
 
 
 ## 给一个单位挂 N 点、duration 回合的鼓舞（直接走 core 的结算是为了测「真路径」）。

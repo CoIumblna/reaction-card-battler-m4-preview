@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/lib/test_base.gd"
 ## 伤害结算测试（纯函数）
 ##
 ## 运行：
@@ -8,8 +8,6 @@ extends SceneTree
 ##   主伤害**永远等于 base_power**（没有任何倍率），反应只往 effects 里塞固定追加值；
 ##   蒸发/融化/超载 +2，超导/扩散 +1（打支援线），结晶 +1 护盾；免疫优先。
 
-var failures: int = 0
-var checks: int = 0
 
 ## 全绿时应执行的检查项数。对不上 = 有测试段被静默跳过（或 SCRIPT ERROR 打断），
 ## 只看"共 N 项检查、失败 0 项"会假绿，所以这里硬校验。
@@ -32,32 +30,7 @@ func _initialize() -> void:
 	_test_wind_geo_no_aura()
 	_test_null_table()
 
-	if checks != EXPECTED_CHECKS:
-		printerr("  [FAIL] 覆盖不完整：本文件应执行 %d 项检查，实际 %d 项（有测试段被跳过 / 运行期脚本报错打断）" % [EXPECTED_CHECKS, checks])
-		failures += 1
-
-	print("---------------------------------------")
-	print("共 %d 项检查，失败 %d 项" % [checks, failures])
-	if failures == 0:
-		print("PASS")
-		quit(0)
-	else:
-		print("FAIL")
-		quit(1)
-
-
-func _check(condition: bool, message: String) -> void:
-	checks += 1
-	if condition:
-		print("  [ok]   %s" % message)
-	else:
-		failures += 1
-		printerr("  [FAIL] %s" % message)
-
-
-func _check_eq(actual, expected, message: String) -> void:
-	_check(actual == expected, "%s（期望 %s，实际 %s）" % [message, str(expected), str(actual)])
-
+	_finish()
 
 func _target(aura: String = Element.NONE, amount: float = 0.0, immunities: Array[String] = []) -> Unit:
 	var u := Unit.from_dict({ "id": "dummy", "name": "木桩", "hp": 100 })
