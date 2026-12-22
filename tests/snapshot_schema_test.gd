@@ -7,12 +7,18 @@ extends SceneTree
 ## 【为什么写死而不是从 snapshot() 反推】顶层 key 是 core 与 30+ UI 文件共享的隐式契约；
 ## 从实现反推等于「实现改成什么就通过什么」，锁不住。任何 key 的增 / 删 / 改名
 ## 都必须同步 docs/snapshot-schema.md、下面的 TOP_KEYS / TYPE_GROUPS 和 EXPECTED_CHECKS。
+##
+## 第二十七轮补齐「嵌套形状锁」([6])：从真实 Battle 的 snapshot() 取样，写死断言
+## lines / order 的条目类型（Unit 对象及其 37 个字段类型）、hand 等 5 个 Card 数组及
+## Card 的 22 个字段类型、fields / equips / nation(payoffs, style) / pending_choice /
+## grave / hq_abilities / active_used / line_capacity / line_used 的嵌套形状。
+## 运行时同一份契约由 src/core/battle_view.gd 的 validate() 做校验（见 tests/battle_view_test.gd）。
 
 var checks: int = 0
 var fails: int = 0
 var table: ReactionTable
 
-const EXPECTED_CHECKS := 31
+const EXPECTED_CHECKS := 44
 
 ## docs/snapshot-schema.md §2.6 —— 顺序即文档顺序；缺一个就 FAIL。
 const TOP_KEYS: Array[String] = [
@@ -40,6 +46,42 @@ const TYPE_GROUPS: Dictionary = {
 const UI_ONLY_KEYS: Array[String] = ["legal_targets", "legal_moves", "legal_attacks", "legal_deploy_targets"]
 const SIDES: Array[String] = ["player", "enemy"]
 
+## ---------------------------------------------------------------- [6] 嵌套形状锁的写死期望
+## （docs/snapshot-schema.md §4）。不是从 Unit / Card 的 get_property_list() 反推的；
+## 新增 / 删除 / 改名字段必须同步文档 §4.1 / §4.2 与这张表。
+
+## lines / order 里的单位是 Unit 对象：37 个公开字段的 typeof()（顺序同 unit.gd 的声明）。
+const UNIT_FIELDS: Dictionary = {
+	"id": TYPE_STRING, "display_name": TYPE_STRING, "max_hp": TYPE_INT, "hp": TYPE_INT, "shield": TYPE_INT,
+	"attack": TYPE_INT, "base_attack": TYPE_INT, "has_moved": TYPE_BOOL, "has_attacked": TYPE_BOOL,
+	"attack_count": TYPE_INT, "is_hq": TYPE_BOOL, "operation_cost": TYPE_INT, "owner": TYPE_STRING,
+	"unit_class": TYPE_STRING, "element": TYPE_STRING, "auras": TYPE_ARRAY, "innate_template": TYPE_ARRAY,
+	"innate_timer": TYPE_INT, "immunities": TYPE_ARRAY, "keywords": TYPE_ARRAY, "abilities": TYPE_ARRAY,
+	"fired_effects": TYPE_ARRAY, "smoke": TYPE_BOOL, "bulwark": TYPE_INT, "advocate": TYPE_INT,
+	"marked": TYPE_INT, "damage_taken": TYPE_INT, "bulwark_progress": TYPE_INT, "bulwark_enabled": TYPE_BOOL,
+	"bulwark_gained": TYPE_BOOL, "nightsoul": TYPE_INT, "reborn_once": TYPE_BOOL, "taunt": TYPE_INT,
+	"reflect": TYPE_INT, "reflect_used": TYPE_BOOL, "reaction_tier": TYPE_STRING, "buffs": TYPE_ARRAY,
+}
+
+## hand / enemy_hand / deck_cards / discard_cards / enemy_discard_cards 里的卡是 Card 对象：
+## 22 个公开字段的 typeof()（顺序同 card.gd 的声明）。
+const CARD_FIELDS: Dictionary = {
+	"id": TYPE_STRING, "display_name": TYPE_STRING, "type": TYPE_STRING, "cost": TYPE_INT,
+	"operation_cost": TYPE_INT, "element": TYPE_STRING, "unit_class": TYPE_STRING, "keywords": TYPE_ARRAY,
+	"abilities": TYPE_ARRAY, "attack": TYPE_INT, "defense": TYPE_INT, "kind": TYPE_STRING, "power": TYPE_INT,
+	"aura_amount": TYPE_FLOAT, "target": TYPE_STRING, "effect": TYPE_STRING, "duration": TYPE_INT,
+	"desc": TYPE_STRING, "choice": TYPE_ARRAY, "limit": TYPE_INT, "rarity": TYPE_STRING, "nation": TYPE_STRING,
+}
+
+const LINE_KEYS: Array[String] = ["enemy_support", "front", "player_support"]
+const FIELD_ENTRY_KEYS: Array[String] = ["id", "name", "abilities", "turns"]
+const PAYOFF_ENTRY_KEYS: Array[String] = ["threshold", "name", "desc", "affordable", "times"]
+const STYLE_ENTRY_KEYS: Array[String] = ["id", "name", "desc", "cost", "scope", "needs_target", "ready", "reason"]
+const CHOICE_OPTION_KEYS: Array[String] = ["label", "desc", "label_en", "desc_en", "add_card"]
+const GRAVE_ENTRY_KEYS: Array[String] = ["owner", "card", "name"]
+const GRAVE_CARD_KEYS: Array[String] = ["id", "name", "type", "cost", "attack", "defense", "element",
+	"unit_class", "keywords", "abilities", "operation_cost", "count"]
+
 
 func _initialize() -> void:
 	print("========== snapshot() 契约锁（docs/snapshot-schema.md） ==========")
@@ -50,6 +92,7 @@ func _initialize() -> void:
 	_test_shape()
 	_test_values()
 	_test_stable()
+	_test_nested()
 	_finish()
 
 
@@ -300,6 +343,254 @@ func _test_stable() -> void:
 	var s2 := b.snapshot()
 	_check(s2.has("energy") and s2["energy"] == 2 and s0.size() == 40,
 		"[5] 对返回值 erase('energy') 后下一次快照仍有 energy=2（每次都是新顶层字典，不污染内部状态）")
+
+
+# ---------------------------------------------------------------- [6] 嵌套形状锁
+
+func _test_nested() -> void:
+	print("[6] 嵌套形状锁：写死期望，逐条断言真实 snapshot() 的嵌套结构")
+	var b := _new_battle()
+	var ally := _unit("s_ally", 10, 2, "player")
+	var foe := _unit("s_foe", 8, 3, "enemy")
+	var placed: bool = b.board.place(ally, "player_support", 2) and b.board.place(foe, "front", 1)
+
+	# 场地：打出一张被动场地卡 f01（fld_f01 = passive，不触发 on_deploy 改盘面）
+	var field_card: Card = b._card_by_id("f01")
+	b.hand.append(field_card)
+	b.energy = 10
+	var laid: bool = b.play_card(field_card, null)
+
+	# 制式装备：两方各一件；敌方规格额外带一个 extra 字段（equips 允许数据侧多带字段）
+	var eq_p: bool = b.add_equip("player", {"id": "s_equip", "name": "SchemaEquip", "unit_class": "infantry", "attack": 1, "defense": 2})
+	var eq_e: bool = b.add_equip("enemy", {"id": "s_equip_e", "name": "EnemyEquip", "unit_class": "tank", "attack": 2, "defense": 3, "extra": "x"})
+
+	# 国家：蒙德 + 回合开始充能；claimed 塞一个阈值（验证 claimed[i] 是 int）
+	var set_ok: bool = b.set_nation("player", "mondstadt")
+	b.charge_event("player", "turn_start")
+	b.nation_claimed["player"].append(3)
+
+	# HQ 能力列表与 active_used：塞 String（验证元素类型）
+	var ab1: Array[String] = ["nat_mondstadt_a"]
+	var ab2: Array[String] = ["schema_probe"]
+	b.board.PLAYER_HQ.abilities = ab1
+	b.board.ENEMY_HQ.abilities = ab2
+	b.active_used["player"].append("schema_probe")
+
+	# 墓地：真实走一次 _sweep_dead → _remove_unit，产出一条阵亡记录（s_grave 不是卡 id → 走 fallback 规格）
+	var dead_u := _unit("s_grave", 1, 1, "player")
+	var dead_placed: bool = b.board.place(dead_u, "player_support", 3)
+	dead_u.hp = 0
+	b._sweep_dead()
+
+	# 待抉择：打出一张抉择牌（研发·自由风纪）生成 pending_choice
+	var research: Card = b._card_by_id("res_mondstadt")
+	b.hand.append(research)
+	b.energy = 12
+	var choice_played: bool = b.play_card(research, null)
+	var s := b.snapshot()
+
+	# --- [6.1] lines：三条线 × 5 槽，槽内只有 Unit 或 null
+	var lines_shape_ok: bool = _same_keys(s["lines"], LINE_KEYS)
+	var line_bad: Array[String] = []
+	for line in LINE_KEYS:
+		var arr: Variant = s["lines"].get(line, null)
+		if typeof(arr) != TYPE_ARRAY or (arr as Array).size() != 5:
+			lines_shape_ok = false
+			continue
+		for i in range((arr as Array).size()):
+			var cell: Variant = (arr as Array)[i]
+			if cell != null and not (cell is Unit):
+				line_bad.append("%s[%d]" % [line, i])
+	_check(placed and lines_shape_ok and line_bad.is_empty(),
+		"[6] lines：写死三条线 × 5 槽，槽内只有 Unit 或 null（异常槽：%s）" % ("、".join(line_bad) if not line_bad.is_empty() else "无"))
+
+	# --- [6.2] lines 槽位指向放置的 Unit；order 三线皆为 Array[Unit]（只含存活非 HQ）
+	var order_shape_ok: bool = _same_keys(s["order"], LINE_KEYS)
+	var order_bad: Array[String] = []
+	for line in LINE_KEYS:
+		var arr2: Variant = s["order"].get(line, null)
+		if typeof(arr2) != TYPE_ARRAY:
+			order_shape_ok = false
+			continue
+		for u in (arr2 as Array):
+			if not (u is Unit):
+				order_bad.append(line)
+	_check(placed and s["lines"]["player_support"][2] == ally and s["lines"]["front"][1] == foe
+		and order_shape_ok and order_bad.is_empty()
+		and s["order"]["player_support"] == [ally] and s["order"]["front"] == [foe]
+		and (s["order"]["enemy_support"] as Array).is_empty(),
+		"[6] lines 槽位指向放置的 Unit；order 三线皆为 Array[Unit]（存活非 HQ：player_support=[ally]、front=[foe]、enemy_support=[]）")
+
+	# --- [6.3] lines 里的单位条目是 Unit 对象：37 个字段写死期望类型
+	var unit_bad: Array[String] = []
+	for k in UNIT_FIELDS.keys():
+		var v: Variant = ally.get(str(k))
+		if typeof(v) != int(UNIT_FIELDS[k]):
+			unit_bad.append("%s(期望 %s 实际 %s)" % [str(k), type_string(int(UNIT_FIELDS[k])), type_string(typeof(v))])
+	_check(unit_bad.is_empty() and ally.display_name == "s_ally" and ally.owner == "player"
+		and ally.hp == 10 and ally.attack == 2 and ally.is_hq == false,
+		"[6] lines 里的单位条目是 Unit 对象：37 个字段写死期望类型全部对型（异常：%s）" % ("、".join(unit_bad) if not unit_bad.is_empty() else "无"))
+
+	# --- [6.4] 两条支援线槽 0 的 HQ 也是 Unit
+	var phq: Unit = s["lines"]["player_support"][0]
+	var ehq: Unit = s["lines"]["enemy_support"][0]
+	_check(phq == b.board.PLAYER_HQ and ehq == b.board.ENEMY_HQ and phq.is_hq and ehq.is_hq
+		and phq.owner == "player" and ehq.owner == "enemy" and typeof(phq.abilities) == TYPE_ARRAY,
+		"[6] 两条支援线槽 0 的 HQ 也是 Unit（is_hq=true、owner 正确、abilities 为 Array）")
+
+	# --- [6.5] 5 个 Card 数组的元素全是 Card
+	var card_bad: Array[String] = []
+	for key in ["hand", "enemy_hand", "deck_cards", "discard_cards", "enemy_discard_cards"]:
+		var carr: Variant = s[key]
+		if typeof(carr) != TYPE_ARRAY:
+			card_bad.append(key)
+			continue
+		for i in range((carr as Array).size()):
+			if not ((carr as Array)[i] is Card):
+				card_bad.append("%s[%d]" % [key, i])
+	_check(card_bad.is_empty() and (s["hand"] as Array).size() > 0 and (s["discard_cards"] as Array).size() >= 1,
+		"[6] 5 个 Card 数组（hand / enemy_hand / deck_cards / discard_cards / enemy_discard_cards）元素全是 Card（异常：%s）" % ("、".join(card_bad) if not card_bad.is_empty() else "无"))
+
+	# --- [6.6] hand[0] 是 Card 对象：22 个字段写死期望类型
+	var c0: Card = s["hand"][0]
+	var card_field_bad: Array[String] = []
+	for k in CARD_FIELDS.keys():
+		var cv: Variant = c0.get(str(k))
+		if typeof(cv) != int(CARD_FIELDS[k]):
+			card_field_bad.append("%s(期望 %s 实际 %s)" % [str(k), type_string(int(CARD_FIELDS[k])), type_string(typeof(cv))])
+	_check(card_field_bad.is_empty() and c0 == b.hand[0],
+		"[6] hand[0] 是 Card 对象且 == battle.hand[0]：22 个字段写死期望类型全部对型（异常：%s）" % ("、".join(card_field_bad) if not card_field_bad.is_empty() else "无"))
+
+	# --- [6.7] fields.player[0] 是精确 4 字段字典
+	var fp: Variant = s["fields"].get("player", null)
+	var field_ok: bool = laid and typeof(fp) == TYPE_ARRAY and (fp as Array).size() == 1 and typeof((fp as Array)[0]) == TYPE_DICTIONARY
+	if field_ok:
+		var f0: Dictionary = (fp as Array)[0]
+		field_ok = _same_keys(f0, FIELD_ENTRY_KEYS) and typeof(f0["id"]) == TYPE_STRING and typeof(f0["name"]) == TYPE_STRING \
+			and typeof(f0["abilities"]) == TYPE_ARRAY and typeof(f0["turns"]) == TYPE_INT
+		if field_ok:
+			for a in (f0["abilities"] as Array):
+				if typeof(a) != TYPE_STRING:
+					field_ok = false
+		field_ok = field_ok and f0["id"] == "f01" and f0["name"] == field_card.display_name \
+			and f0["abilities"] == field_card.abilities and f0["turns"] == 2
+	_check(field_ok and s["fields"]["enemy"] == [],
+		"[6] fields.player[0] 是写死 4 字段字典 {id:String, name:String, abilities:Array[String], turns:int}，值来自打出的场地卡（f01 / 悬木人 / turns=2）；fields.enemy 为空")
+
+	# --- [6.8] equips.player[0] / equips.enemy[0]：5 个必备字段对型；额外字段原样保留
+	var ep: Variant = (s["equips"]["player"] as Array)[0] if (s["equips"]["player"] as Array).size() > 0 else null
+	var ee: Variant = (s["equips"]["enemy"] as Array)[0] if (s["equips"]["enemy"] as Array).size() > 0 else null
+	var equip_ok: bool = eq_p and eq_e and typeof(ep) == TYPE_DICTIONARY and typeof(ee) == TYPE_DICTIONARY
+	if equip_ok:
+		for d in [ep, ee]:
+			for ek in ["id", "name", "unit_class"]:
+				if typeof((d as Dictionary).get(ek)) != TYPE_STRING:
+					equip_ok = false
+			for ek2 in ["attack", "defense"]:
+				if typeof((d as Dictionary).get(ek2)) != TYPE_INT:
+					equip_ok = false
+		equip_ok = equip_ok and (ep as Dictionary)["id"] == "s_equip" and (ep as Dictionary)["unit_class"] == "infantry" \
+			and (ep as Dictionary)["attack"] == 1 and (ep as Dictionary)["defense"] == 2 and (ee as Dictionary).get("extra") == "x"
+	_check(equip_ok,
+		"[6] equips.player[0] / equips.enemy[0]：id / name / unit_class 为 String、attack / defense 为 int；敌方规格的额外字段 extra 原样保留")
+
+	# --- [6.9] nation.player.payoffs[0]：精确 5 字段；claimed 为 Array[int]
+	var pn: Dictionary = s["nation"]["player"]
+	var pay_ok: bool = typeof(pn.get("payoffs")) == TYPE_ARRAY and (pn["payoffs"] as Array).size() >= 1 and typeof((pn["payoffs"] as Array)[0]) == TYPE_DICTIONARY
+	if pay_ok:
+		var p0: Dictionary = (pn["payoffs"] as Array)[0]
+		pay_ok = _same_keys(p0, PAYOFF_ENTRY_KEYS) and typeof(p0.get("threshold")) == TYPE_INT and typeof(p0.get("name")) == TYPE_STRING \
+			and typeof(p0.get("desc")) == TYPE_STRING and typeof(p0.get("affordable")) == TYPE_BOOL and typeof(p0.get("times")) == TYPE_INT \
+			and p0["threshold"] == 3 and p0["times"] == 1
+	var claimed_ok: bool = typeof(pn.get("claimed")) == TYPE_ARRAY and pn["claimed"] == [3] and typeof((pn["claimed"] as Array)[0]) == TYPE_INT
+	_check(set_ok and pay_ok and claimed_ok and typeof(pn.get("charge")) == TYPE_INT and pn["charge"] == 1,
+		"[6] nation.player.payoffs[0] 是写死 5 字段字典 {threshold:int, name:String, desc:String, affordable:bool, times:int}（threshold=3、times=1）；claimed 为 Array[int]（[3]）；charge 为 int")
+
+	# --- [6.10] nation.player.style_a / style_b：非空时精确 8 字段
+	var style_ok: bool = true
+	for slot in ["style_a", "style_b"]:
+		var st: Variant = pn.get(slot)
+		if typeof(st) != TYPE_DICTIONARY or (st as Dictionary).is_empty() or not _same_keys(st, STYLE_ENTRY_KEYS):
+			style_ok = false
+			continue
+		var sd: Dictionary = st
+		if typeof(sd.get("id")) != TYPE_STRING or typeof(sd.get("name")) != TYPE_STRING or typeof(sd.get("desc")) != TYPE_STRING \
+				or typeof(sd.get("cost")) != TYPE_INT or typeof(sd.get("scope")) != TYPE_STRING \
+				or typeof(sd.get("needs_target")) != TYPE_BOOL or typeof(sd.get("ready")) != TYPE_BOOL \
+				or typeof(sd.get("reason")) != TYPE_STRING or not (sd["reason"] in ["", "used", "energy"]):
+			style_ok = false
+	if style_ok:
+		style_ok = (pn["style_a"] as Dictionary)["id"] == "nat_mondstadt_a" and (pn["style_b"] as Dictionary)["id"] == "nat_mondstadt_b"
+	_check(style_ok,
+		"[6] nation.player.style_a / style_b 非空且各为写死 8 字段字典 {id,name,desc: String, cost:int, scope:String, needs_target,ready:bool, reason:String}；蒙德两技能齐全")
+
+	# --- [6.11] pending_choice 活动态：选项字典是卡数据 choice 的原样透传
+	var pc: Dictionary = s["pending_choice"]
+	var pc_ok: bool = choice_played and _same_keys(pc, ["active", "owner", "source_name", "options"]) \
+		and typeof(pc.get("active")) == TYPE_BOOL and typeof(pc.get("owner")) == TYPE_STRING \
+		and typeof(pc.get("source_name")) == TYPE_STRING and typeof(pc.get("options")) == TYPE_ARRAY \
+		and pc["active"] == true and pc["owner"] == "player" and pc["source_name"] == research.display_name \
+		and (pc["options"] as Array).size() == 2
+	if pc_ok:
+		for o in (pc["options"] as Array):
+			if typeof(o) != TYPE_DICTIONARY or not _same_keys(o, CHOICE_OPTION_KEYS):
+				pc_ok = false
+				continue
+			for okv in (o as Dictionary).values():
+				if typeof(okv) != TYPE_STRING:
+					pc_ok = false
+		if pc_ok:
+			pc_ok = (pc["options"] as Array)[0] == research.choice[0] and (pc["options"] as Array)[1] == research.choice[1] \
+				and (pc["options"] as Array)[0]["add_card"] == "res_mondstadt_1"
+	_check(pc_ok,
+		"[6] pending_choice 活动态：{active:bool, owner:String, source_name:String, options:Array}；2 个选项字典各 5 个 String 字段（label/desc/label_en/desc_en/add_card），内容 == research.choice 原样透传")
+
+	# --- [6.12] grave[0]：精确 3 字段；card 精确 12 字段
+	var g_ok: bool = dead_placed and typeof(s["grave"]) == TYPE_ARRAY and (s["grave"] as Array).size() == 1 and typeof((s["grave"] as Array)[0]) == TYPE_DICTIONARY
+	if g_ok:
+		var g0: Dictionary = (s["grave"] as Array)[0]
+		g_ok = _same_keys(g0, GRAVE_ENTRY_KEYS) and typeof(g0.get("owner")) == TYPE_STRING and typeof(g0.get("name")) == TYPE_STRING \
+			and typeof(g0.get("card")) == TYPE_DICTIONARY and g0["owner"] == "player" and g0["name"] == dead_u.display_name
+		if g_ok:
+			var spec: Dictionary = g0["card"]
+			g_ok = _same_keys(spec, GRAVE_CARD_KEYS) and typeof(spec.get("id")) == TYPE_STRING and typeof(spec.get("name")) == TYPE_STRING \
+				and typeof(spec.get("type")) == TYPE_STRING and typeof(spec.get("cost")) == TYPE_INT and typeof(spec.get("attack")) == TYPE_INT \
+				and typeof(spec.get("defense")) == TYPE_INT and typeof(spec.get("element")) == TYPE_STRING and typeof(spec.get("unit_class")) == TYPE_STRING \
+				and typeof(spec.get("keywords")) == TYPE_ARRAY and typeof(spec.get("abilities")) == TYPE_ARRAY \
+				and typeof(spec.get("operation_cost")) == TYPE_INT and typeof(spec.get("count")) == TYPE_INT \
+				and spec["id"] == "s_grave" and spec["type"] == "unit" and spec["count"] == 1 \
+				and spec["defense"] == dead_u.max_hp and spec["cost"] == dead_u.operation_cost
+			if g_ok:
+				for sub in ["keywords", "abilities"]:
+					for x in (spec[sub] as Array):
+						if typeof(x) != TYPE_STRING:
+							g_ok = false
+	_check(g_ok,
+		"[6] grave[0] 是写死 {owner:String, card:Dictionary, name:String}；card 精确 12 字段（id/name/type/element/unit_class:String, cost/attack/defense/operation_cost/count:int, keywords/abilities:Array[String]）")
+
+	# --- [6.13] HQ 能力表 / active_used：Array[String]；line_capacity / line_used：三线 int
+	var hq_ok: bool = typeof(s["player_hq_abilities"]) == TYPE_ARRAY and typeof(s["enemy_hq_abilities"]) == TYPE_ARRAY
+	if hq_ok:
+		for key in ["player_hq_abilities", "enemy_hq_abilities"]:
+			for x in (s[key] as Array):
+				if typeof(x) != TYPE_STRING:
+					hq_ok = false
+		hq_ok = hq_ok and s["player_hq_abilities"] == ["nat_mondstadt_a"] and s["enemy_hq_abilities"] == ["schema_probe"]
+	var au: Dictionary = s["active_used"]
+	var au_ok: bool = _same_keys(au, SIDES) and typeof(au.get("player")) == TYPE_ARRAY and typeof(au.get("enemy")) == TYPE_ARRAY
+	if au_ok:
+		for x in (au["player"] as Array):
+			if typeof(x) != TYPE_STRING:
+				au_ok = false
+		au_ok = au_ok and au["player"] == ["schema_probe"] and (au["enemy"] as Array).is_empty()
+	var lc: Dictionary = s["line_capacity"]
+	var lu: Dictionary = s["line_used"]
+	var nums_ok: bool = _same_keys(lc, LINE_KEYS) and _same_keys(lu, LINE_KEYS)
+	for lk in LINE_KEYS:
+		if typeof(lc.get(lk)) != TYPE_INT or typeof(lu.get(lk)) != TYPE_INT:
+			nums_ok = false
+	_check(hq_ok and au_ok and nums_ok and lu["player_support"] == 1 and lu["front"] == 1 and lu["enemy_support"] == 0,
+		"[6] player_hq_abilities / enemy_hq_abilities 为 Array[String]；active_used.player 为 Array[String]；line_capacity / line_used 三线值全为 int（已用 1/1/0：阵亡的 s_grave 不计入）")
 
 
 # ---------------------------------------------------------------- 断言 / 夹具

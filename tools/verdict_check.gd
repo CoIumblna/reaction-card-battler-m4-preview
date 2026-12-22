@@ -138,8 +138,8 @@ func _test_table() -> void:
 	var eff: Dictionary = p4.get("effect", {})
 	_ok(str(eff.get("kind", "")) == "verdict",
 		"effect.kind == verdict（实际「%s」）" % str(eff.get("kind", "")))
-	_ok(int(eff.get("value", 0)) == 4,
-		"effect.value == 4（实际 %d）" % int(eff.get("value", 0)))
+	_ok(int(eff.get("value", 0)) == 6,
+		"effect.value == 6（第二十二轮平衡调优后的值；实际 %d）" % int(eff.get("value", 0)))
 
 
 # ---------------------------------------------------------------- 2. 没有立案单位 → 不打人
@@ -174,8 +174,9 @@ func _test_marked() -> void:
 	var hp0: int = marked.hp
 	var plain0: int = plain.hp
 	_ok(_spend(b, 4), "有立案单位时「有罪判决」能花出去")
-	_ok(marked.hp == hp0 - 4,
-		"已立案单位掉满 4 点（%d -> %d）" % [hp0, marked.hp])
+	var v := _payoff_value(4)
+	_ok(v > 0 and marked.hp == hp0 - v,
+		"已立案单位掉满 %d 点（%d -> %d）" % [v, hp0, marked.hp])
 	_ok(plain.hp == plain0,
 		"未立案的干扰项没被误伤（%d -> %d）" % [plain0, plain.hp])
 
@@ -191,8 +192,9 @@ func _test_shield() -> void:
 	_ok(_put(b, foe, "enemy_support"), "带 5 点护盾的已立案单位放上场")
 	var hp0: int = foe.hp
 	_ok(_spend(b, 4), "带护盾的立案单位也能定罪")
-	_ok(foe.hp == hp0 - 4,
-		"护盾没吃掉伤害，血量照样 -4（%d -> %d）" % [hp0, foe.hp])
+	var v := _payoff_value(4)
+	_ok(v > 0 and foe.hp == hp0 - v,
+		"护盾没吃掉伤害，血量照样 -%d（%d -> %d）" % [v, hp0, foe.hp])
 	_ok(foe.shield == 5, "护盾值原封不动（%d）" % foe.shield)
 
 
@@ -224,8 +226,9 @@ func _test_threshold3() -> void:
 	hq.hp = hq.max_hp - 10
 	var hp0: int = hq.hp
 	_ok(_spend(b, 3), "只花 3 点档「休庭」")
-	_ok(hq.hp == hp0 + 3,
-		"3 点档「休庭」仍按原样治疗全体友军 3 点（总部 %d -> %d）" % [hp0, hq.hp])
+	var hv := _payoff_value(3)
+	_ok(hv > 0 and hq.hp == hp0 + hv,
+		"3 点档「休庭」仍按数据治疗全体友军 %d 点（总部 %d -> %d）" % [hv, hp0, hq.hp])
 	var claimed: Array = b.nation_claimed.get("player", [])
 	_ok(claimed.has(3) and not claimed.has(4),
 		"只花 3 点档时 4 点档没有被顺带结算（%s）" % str(claimed))
@@ -248,3 +251,17 @@ func _initialize() -> void:
 		return
 	print("FAIL")
 	quit(1)
+
+
+## 从数据读枫丹某档 payoff 的 effect.value（平衡调优会改数值 → 行为断言不写死）。
+func _payoff_value(threshold: int) -> int:
+	var DataLoader = load("res://src/core/data_loader.gd")
+	var raw: Dictionary = DataLoader.load_json("res://data/tables/nations.json")
+	for n in raw.get("nations", []):
+		if typeof(n) != TYPE_DICTIONARY or str(n.get("id", "")) != "fontaine":
+			continue
+		for p in n.get("payoffs", []):
+			if typeof(p) == TYPE_DICTIONARY and int(p.get("threshold", 0)) == threshold:
+				var e: Dictionary = p.get("effect", {})
+				return int(e.get("value", 0))
+	return 0

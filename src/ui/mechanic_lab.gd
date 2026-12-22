@@ -18,6 +18,19 @@ extends Control
 ## battle.tscn 是整屏 1280x800 的正式对战界面（顶部有牌库/弃牌/换牌按钮、
 ## 底部是玩家手牌），要演示单个机制反而看不清。这里只要一张棋盘 + 一份战报，
 ## 所以直接复用 board_view（它只认 snapshot）与 fx_layer（只认坐标）。
+##
+## ## 编辑器模式（第二十七轮）
+## 静态界面全部在 scenes/mechanic_lab.tscn 里（节点路径 → 变量见下面 @onready）：
+##   Background / BackgroundTex / InfoCard/InfoCol/{CurrentTitle, CurLabel} / StateLabel /
+##   Side/SideCol/{SideTitle, SideHint, SideScroll/SideList/{Head_*, Grid_*/Btn_*}} /
+##   TopBar/TopRow/{TopTitle, FiredLabel, TopSpacer, ResetButton, BackButton} /
+##   LogPanel/LogVBox/{LogTitle, LogScroll/LogLabel}
+## 运行时才挂进树的两个脚本节点：_board（board_view.gd，插回 InfoCard 之前的旧下标）与
+## _fx_layer（fx_layer.gd，最后追加）。棋盘内部节点仍由 board_view.gd 自己建。
+## 本脚本只负责：@onready 绑定、按 CATEGORIES 填 5 组标题 + 47 个按钮文案并连 pressed、_mount_nodes()；
+## 战报文本 / 局面读数 / 按钮行与特效仍是运行时生成（数据驱动）。
+## 左侧 47 个按钮在 .tscn 里的名字是 Btn_<kind>（与 CATEGORIES 的 members 一一对应）；
+## 改了 CATEGORIES 的成员或分组后要同步重跑 tools/_gen_mechanic_lab_scene.gd（或手改节点名）。
 
 ## 47 种 kind，顺序与 tools/mechanic_levels.gd 的 ALL_KINDS 完全一致。
 const KIND_ORDER := [
@@ -84,15 +97,30 @@ var _guard: Unit = null
 var _weak: Unit = null
 var _sibling: Unit = null
 
-# ---------------------------------------------------------------- 界面节点
+# ---------------------------------------------------------------- 界面引用（场景节点）
+# 静态骨架在 scenes/mechanic_lab.tscn 里（节点路径 → 变量见下）；运行时才挂进树的是 _board / _fx_layer。
+@onready var _info_card: Panel = $InfoCard
+@onready var _log_label: Label = $LogPanel/LogVBox/LogScroll/LogLabel
+@onready var _log_scroll: ScrollContainer = $LogPanel/LogVBox/LogScroll
+@onready var _side_scroll: ScrollContainer = $Side/SideCol/SideScroll
+@onready var _state_label: Label = $StateLabel
+@onready var _cur_label: Label = $InfoCard/InfoCol/CurLabel
+@onready var _fired_label: Label = $TopBar/TopRow/FiredLabel
+# ---- 只用于填当前语言文案 / 连信号的静态节点
+@onready var _side_title: Label = $Side/SideCol/SideTitle
+@onready var _side_hint: Label = $Side/SideCol/SideHint
+@onready var _side_list: VBoxContainer = $Side/SideCol/SideScroll/SideList
+@onready var _top_title: Label = $TopBar/TopRow/TopTitle
+@onready var _reset_btn: Button = $TopBar/TopRow/ResetButton
+@onready var _back_btn: Button = $TopBar/TopRow/BackButton
+@onready var _cur_title: Label = $InfoCard/InfoCol/CurrentTitle
+@onready var _log_title: Label = $LogPanel/LogVBox/LogTitle
+
+# ---- 运行时才创建的两个脚本节点：棋盘（board_view.gd）与演出层（fx_layer.gd）
 var _board: Control = null
 var _fx_layer: Control = null
-var _log_label: Label = null
-var _log_scroll: ScrollContainer = null
-var _side_scroll: ScrollContainer = null
-var _state_label: Label = null
-var _cur_label: Label = null
-var _fired_label: Label = null
+
+# ---- 运行状态（_buttons：kind → .tscn 里的 Btn_<kind>，_bind_ui 时填）
 var _buttons: Dictionary = {}
 
 # ---------------------------------------------------------------- 运行状态
@@ -109,147 +137,63 @@ var last_text: String = ""
 func _ready() -> void:
 	theme = UiTheme.make_theme()
 	_pool = DataLoader.load_cards()
-	_build_ui()
+	_bind_ui()
 	reset()
 
 
-# ================================================================ 建界面
+# ================================================================ 绑定界面（旧 _build_ui 的运行时一半）
 
-func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = UiTheme.BG
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-
-	var bg_path := "res://assets/ui/bg_battle.png"
-	if ResourceLoader.exists(bg_path):
-		var res := load(bg_path)
-		if res is Texture2D:
-			var tex := TextureRect.new()
-			tex.texture = res
-			tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-			tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tex.stretch_mode = TextureRect.STRETCH_SCALE
-			tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(tex)
-
-	# 顺序有讲究：棋盘必须先加，左栏后加。
-	# board_view 的每条阵线是一个 mouse_filter=STOP 的命中区，且为了「底带横贯整桌」
-	# 它从 -_band_bleed 起铺到视口右沿 —— 也就是铺满整个屏幕宽度（含左栏底下）。
-	# 如果左栏先加，棋盘的命中区就盖在按钮上，真实鼠标点击会被阵线吃掉，
-	# 按钮点不动（fire() 直调能过，所以只有真点才暴露）。这里让左栏后加 = 画在上层，
-	# GUI 命中测试按绘制顺序从上往下，按钮先拿到点击。
-	_build_stage()
-	_build_sidebar()
-	_build_topbar()
-	_build_log_panel()
-
-	# 演出层最后加、z_index 由 fx_layer 自己给（65）：盖在棋盘与面板之上，不吃鼠标。
-	_fx_layer = load("res://src/ui/fx_layer.gd").new()
-	add_child(_fx_layer)
+## 旧 _build_ui() 先建棋盘（_build_stage），再建左栏 / 顶栏 / 战报，最后加演出层。
+## 现在静态节点已经在 .tscn 里；这里只做三件事：
+##   1. 按 CATEGORIES 把 5 个分组标题 / 47 个按钮的文案填成当前语言，并把 pressed 连到 _on_kind_pressed；
+##   2. 把 _board（board_view.gd）插回旧位置 —— 必须在 InfoCard / 左栏之前，否则它的阵线命中区会盖住左栏按钮；
+##   3. 把 _fx_layer（fx_layer.gd）最后追加（z_index 由它自己给 65）。
+func _bind_ui() -> void:
+	_bind_texts()
+	_bind_actions()
+	_mount_nodes()
 
 
-## 左侧：标题 + 五个类别分组 + 47 个按钮（两列，可滚动）。
-func _build_sidebar() -> void:
-	var side := Panel.new()
-	side.position = Vector2(0, 0)
-	side.size = Vector2(SIDE_W, 800)
-	side.add_theme_stylebox_override("panel", _box_style(UiTheme.PANEL, 0.96, 0, 8))
-	side.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(side)
-
-	var col := VBoxContainer.new()
-	col.position = Vector2(12, 10)
-	col.size = Vector2(SIDE_W - 24.0, 780)
-	col.add_theme_constant_override("separation", 6)
-	side.add_child(col)
-
-	var title := UiTheme.label(UiText.t("lab_title"), UiTheme.FONT_LG, UiTheme.ACCENT)
-	col.add_child(title)
-
-	var hint := UiTheme.label(UiText.t("lab_hint"), UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	hint.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	hint.custom_minimum_size = Vector2(SIDE_W - 24.0, 34)
-	col.add_child(hint)
-
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(SIDE_W - 24.0, 690)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-	_side_scroll = scroll
-
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
-
+## 把 .tscn 里的占位文案换成当前语言的文案（key 与旧建界面代码里的 UiText.t / UiTheme.label 调用逐个对应）。
+func _bind_texts() -> void:
+	_side_title.text = UiText.t("lab_title")
+	_side_hint.text = UiText.t("lab_hint")
+	_top_title.text = UiText.t("lab_title")
+	_cur_title.text = UiText.t("lab_current")
+	_reset_btn.text = UiText.t("lab_reset")
+	_back_btn.text = UiText.t("lab_back")
+	_log_title.text = UiText.t("lab_log")
+	# 左侧 5 个分组标题 + 47 个按钮（节点按 CATEGORIES 命名：Head_<cat> / Grid_<cat> / Btn_<kind>）；
+	# 旧版在创建按钮时 connect + 记进 _buttons，这里绑到 .tscn 的固定按钮上。
 	for cat in CATEGORIES:
-		var head := UiTheme.label(UiText.t(str(cat.get("key", ""))), UiTheme.FONT_MD,
-			UiTheme.WARN)
-		head.custom_minimum_size = Vector2(SIDE_W - 32.0, 22)
-		list.add_child(head)
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 6)
-		grid.add_theme_constant_override("v_separation", 5)
-		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_child(grid)
+		var key := str(cat.get("key", ""))
+		var suffix := key.trim_prefix("lab_cat_")
+		(_side_list.get_node("Head_" + suffix) as Label).text = UiText.t(key)
+		var grid := _side_list.get_node("Grid_" + suffix) as GridContainer
 		for k in cat.get("members", []):
 			var kind := str(k)
-			var btn := Button.new()
+			var btn := grid.get_node("Btn_" + kind) as Button
 			btn.text = UiText.t("lab_m_" + kind)
-			btn.tooltip_text = kind
-			btn.add_theme_font_size_override("font_size", UiTheme.FONT_SM)
-			btn.custom_minimum_size = Vector2(128, 30)
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			btn.pressed.connect(_on_kind_pressed.bind(kind))
-			grid.add_child(btn)
 			_buttons[kind] = btn
 
 
-## 顶栏：标题 + 上一次触发了什么 + 重置 / 返回。
-func _build_topbar() -> void:
-	var top := Panel.new()
-	top.position = Vector2(SIDE_W, 0)
-	top.size = Vector2(1280.0 - SIDE_W, TOP_H)
-	top.add_theme_stylebox_override("panel", _box_style(UiTheme.PANEL_HI, 0.97, 0, 0))
-	add_child(top)
-
-	var row := HBoxContainer.new()
-	row.position = Vector2(14, 10)
-	row.size = Vector2(1280.0 - SIDE_W - 28.0, 34)
-	row.add_theme_constant_override("separation", 14)
-	top.add_child(row)
-
-	var t := UiTheme.label(UiText.t("lab_title"), UiTheme.FONT_LG, UiTheme.TEXT)
-	row.add_child(t)
-
-	_fired_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.ACCENT)
-	row.add_child(_fired_label)
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-
-	var reset_btn := Button.new()
-	reset_btn.text = UiText.t("lab_reset")
-	reset_btn.custom_minimum_size = Vector2(120, 32)
-	reset_btn.pressed.connect(_on_reset)
-	row.add_child(reset_btn)
-
-	var back := Button.new()
-	back.text = UiText.t("lab_back")
-	back.custom_minimum_size = Vector2(130, 32)
-	back.pressed.connect(_on_back)
-	row.add_child(back)
+## 信号连线（旧版在创建按钮时 connect，现在绑到 .tscn 的固定节点上）。
+func _bind_actions() -> void:
+	_reset_btn.pressed.connect(_on_reset)
+	_back_btn.pressed.connect(_on_back)
 
 
-## 右侧舞台：棋盘（复用 board_view）+ 右栏「当前机制 / 局面读数」。
-## 棋盘只占 330..986，右栏从 1002 起 —— 两块之间有 16px 实缝，不靠「恰好没错位」。
-func _build_stage() -> void:
+## 运行时才存在的两个脚本节点。
+## 【子节点顺序不能变】旧 _build_ui() 是先 _build_stage()（棋盘排最前）再建左栏的：
+## board_view 的每条阵线是一个 mouse_filter=STOP 的命中区，且为了「底带横贯整桌」
+## 它从 -_band_bleed 起铺到视口右沿 —— 也就是铺满整个屏幕宽度（含左栏底下）。
+## 如果棋盘排在左栏之后，棋盘的命中区就盖在按钮上，真实鼠标点击会被阵线吃掉，
+## 按钮点不动（fire() 直调能过，所以只有真点才暴露）。所以这里把 _board 插回 InfoCard 之前
+## 的旧下标（Background、BackgroundTex 之后），_fx_layer 依旧最后追加。
+func _mount_nodes() -> void:
 	_board = load("res://src/ui/board_view.gd").new()
+	_board.name = "BoardView"
 	_board.position = BOARD_POS
 	# board_view 不认识 Battle：攻击力的真实值由这里注入（与 battle_screen 同样的分层）。
 	_board.set("_atk_of", Callable(self, "_attack_of"))
@@ -257,71 +201,11 @@ func _build_stage() -> void:
 	# 左栏面板是不透明的且后加（在上层），会把出血段盖住，视觉上正好被切断在 300px 处。
 	_board.set("_band_bleed", BOARD_POS.x)
 	add_child(_board)
-
-	var card := Panel.new()
-	card.position = Vector2(RIGHT_X, INFO_Y)
-	card.size = Vector2(RIGHT_W, INFO_H)
-	card.add_theme_stylebox_override("panel", _box_style(UiTheme.PANEL, 0.92, 1, 6))
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(card)
-
-	var ccol := VBoxContainer.new()
-	ccol.position = Vector2(8, 8)
-	ccol.size = Vector2(RIGHT_W - 16.0, INFO_H - 16.0)
-	ccol.add_theme_constant_override("separation", 6)
-	card.add_child(ccol)
-
-	ccol.add_child(UiTheme.label(UiText.t("lab_current"), UiTheme.FONT_SM, UiTheme.TEXT_DIM))
-	_cur_label = UiTheme.label(UiText.t("lab_hint_pick"), UiTheme.FONT_MD, UiTheme.TEXT)
-	_cur_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	_cur_label.custom_minimum_size = Vector2(RIGHT_W - 16.0, 120)
-	ccol.add_child(_cur_label)
-
-	_state_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT)
-	_state_label.position = Vector2(RIGHT_X, STATE_Y)
-	_state_label.size = Vector2(RIGHT_W, STATE_H)
-	_state_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	add_child(_state_label)
-
-
-## 战报面板（右侧下方，滚动到底）。
-func _build_log_panel() -> void:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",
-		_box_style(UiTheme.PANEL, 0.94, 1, 6))
-	panel.position = Vector2(LOG_X, LOG_Y)
-	panel.size = Vector2(LOG_W, LOG_H)
-	add_child(panel)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	panel.add_child(col)
-
-	col.add_child(UiTheme.label(UiText.t("lab_log"), UiTheme.FONT_MD, UiTheme.ACCENT))
-
-	_log_scroll = ScrollContainer.new()
-	_log_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(_log_scroll)
-
-	_log_label = UiTheme.label("", UiTheme.FONT_SM, Color(0.88, 0.85, 0.78, 1.0))
-	_log_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	_log_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_log_scroll.add_child(_log_label)
-
-
-## 深色面板底（纸/金属贴图在左栏这种大面积上会糊，所以用纯色 + 细边）。
-func _box_style(fill: Color, alpha: float, border: int, radius: int) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(fill.r, fill.g, fill.b, alpha)
-	sb.set_corner_radius_all(radius)
-	sb.set_border_width_all(border)
-	sb.border_color = UiTheme.LINE
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
-	return sb
+	move_child(_board, _info_card.get_index())
+	# 演出层最后加、z_index 由 fx_layer 自己给（65）：盖在棋盘与面板之上，不吃鼠标。
+	_fx_layer = load("res://src/ui/fx_layer.gd").new()
+	_fx_layer.name = "FxLayer"
+	add_child(_fx_layer)
 
 
 # ================================================================ 造局面

@@ -172,6 +172,26 @@ var _stage: Node2D = null
 ## 「这个动作到底播了演出没有」唯一可靠的判据，见 _host() 的说明。
 var emit_count: int = 0
 
+## 【第二十七轮性能：每帧共享的并行时间线】
+## 原来每个节点 / 每条线条 / 每个飘字都各自 create_tween()：一次流星叠加特效能同时挂 100+ 个
+## Tween 对象，SceneTree 每帧要逐个推进它们；但同一帧发起的演出，起点时间其实完全一样。
+## 这里把「同一帧内、起点为 0、纯并行」的补间挂到同一条 Tween 上（每个补间仍保留自己的
+## duration / delay / trans / ease，时间线与原来逐项一致），只是不再为它们各建一个 Tween 对象。
+## 注意：只有「本帧创建且尚未被推进过（elapsed == 0）」的共享 Tween 才可复用；
+## 若是在 Tween 回调里才发起的下一拍，会拿到一条全新的 Tween —— 起始帧与旧实现完全一样。
+var _batch_tw: Tween = null
+var _batch_frame: int = -1
+
+
+func _batch() -> Tween:
+	var fr := Engine.get_process_frames()
+	if _batch_tw == null or _batch_frame != fr or not _batch_tw.is_valid() \
+			or _batch_tw.get_total_elapsed_time() > 0.0:
+		_batch_tw = create_tween()
+		_batch_tw.set_parallel(true)
+		_batch_frame = fr
+	return _batch_tw
+
 
 ## 把演出节点挂到「当前舞台」。所有造节点的工具函数都走这里，
 ## 于是 _stage 一设，整组形状就整体缩放、整体压暗（靠舞台的 scale/modulate 继承，
@@ -224,14 +244,12 @@ func _free_after(node: Node, delay: float) -> void:
 	if node == null:
 		return
 	var oid := node.get_instance_id()
-	var tw := create_tween()
-	tw.tween_interval(delay)
-	tw.tween_callback(func() -> void:
+	_batch().tween_callback(func() -> void:
 		if not is_instance_id_valid(oid):
 			return
 		var n := instance_from_id(oid) as Node
 		if n != null:
-			n.queue_free())
+			n.queue_free()).set_delay(delay)
 
 
 ## 收掉临时舞台。**不能立刻 free**：舞台里的子节点还在跑 Tween，立刻 free 会把动画一起砍掉。
@@ -297,11 +315,9 @@ func _fade_out(node: CanvasItem, life: float, delay: float = 0.0) -> void:
 		return
 	if node.get_parent() == null:
 		return   # 已经不在树上了（关动画时被摘掉），不用再挂 Tween
-	var tw := create_tween()
-	if delay > 0.0:
-		tw.tween_interval(delay)
-	tw.tween_property(node, "modulate:a", 0.0, life)
-	tw.tween_callback(node.queue_free)
+	var tw := _batch()
+	tw.tween_property(node, "modulate:a", 0.0, life).set_delay(delay)
+	tw.tween_callback(node.queue_free).set_delay(delay + life)
 
 
 ## 带描边的大号飘字（伤害红 / 治疗绿 / 护盾蓝 / 反应金）。
@@ -321,8 +337,7 @@ func _float_text(pos: Vector2, text: String, color: Color, big: bool = false) ->
 	l.add_theme_constant_override("outline_size", 8)
 	_host(l)
 
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	# 弹一下出场（比旧版直接淡入更像「打出来的数字」）
 	l.scale = Vector2(0.55, 0.55)
 	tw.tween_property(l, "scale", Vector2.ONE, 0.16)\
@@ -330,7 +345,7 @@ func _float_text(pos: Vector2, text: String, color: Color, big: bool = false) ->
 	tw.tween_property(l, "position:y", l.position.y - NUM_RISE, NUM_LIFE)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "modulate:a", 0.0, NUM_LIFE * 0.5).set_delay(NUM_LIFE * 0.5)
-	tw.chain().tween_callback(l.queue_free)
+	tw.tween_callback(l.queue_free).set_delay(NUM_LIFE)
 
 
 ## 冲击环：从一个小圆快速放大并淡出（命中/部署通用）。默认半径即「最终半径」。
@@ -356,13 +371,12 @@ func _ring(pos: Vector2, color: Color, radius: float = HIT_RING_R) -> void:
 	_host(p)
 
 	var grown := Vector2(radius, radius) * 2.0
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(p, "size", grown, RING_LIFE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "position", pos - grown * 0.5, RING_LIFE)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "modulate:a", 0.0, RING_LIFE * 0.9).set_delay(RING_LIFE * 0.1)
-	tw.chain().tween_callback(p.queue_free)
+	tw.tween_callback(p.queue_free).set_delay(RING_LIFE)
 
 
 ## 冲击环（可控时长版）：_ring_panel 的形态，但由调用方决定淡出与时长。
@@ -386,15 +400,15 @@ func _ring_slow(pos: Vector2, color: Color, radius: float, life: float, delay: f
 	p.add_theme_stylebox_override("panel", sb)
 	_host(p)
 	var grown := Vector2(radius, radius) * 2.0
-	var tw := create_tween()
-	if delay > 0.0:
-		tw.tween_interval(delay)
-	tw.set_parallel(true)
+	var tw := _batch()
+	# 【保持旧时间线】旧实现是 `tween_interval(delay)` 之后才 `set_parallel(true)`：
+	# Godot 会把随后追加的补间并入上一步的并行组，于是 delay 与属性补间重叠、不推迟起播
+	# （全库调用点 life 都大于 delay）。这里原样保留这个既有行为，不给环额外加延迟。
 	tw.tween_property(p, "size", grown, life).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "position", pos - grown * 0.5, life)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "modulate:a", 0.0, life * 0.85).set_delay(life * 0.15)
-	tw.chain().tween_callback(p.queue_free)
+	tw.tween_callback(p.queue_free).set_delay(maxf(life, delay))
 	return p
 
 
@@ -532,12 +546,11 @@ func _rays(at: Vector2, color: Color, n: int = 8, inner: float = 12.0,
 		line.add_child(hot)
 		line.position = at
 		line.scale = Vector2(0.35, 0.35)
-		var tw := create_tween()
-		tw.set_parallel(true)
+		var tw := _batch()
 		tw.tween_property(line, "scale", Vector2(1.15, 1.15), 0.26)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(line, "modulate:a", 0.0, 0.24).set_delay(0.04)
-		tw.chain().tween_callback(line.queue_free)
+		tw.tween_callback(line.queue_free).set_delay(0.28)
 
 
 ## 内部：返回一个「正在扩大的圆」节点（_ring 的形态），让调用方能自定义淡出时长。
@@ -555,15 +568,14 @@ func _ring_panel(pos: Vector2, color: Color, radius: float) -> Panel:
 	p.add_theme_stylebox_override("panel", sb)
 	_host(p)
 	var grown := Vector2(radius, radius) * 2.0
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(p, "size", grown, 0.60).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "position", pos - grown * 0.5, 0.60).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	# 【泄漏修复】旧版到这里就 return 了：它既没有淡出也没有 queue_free，
 	# 节点一挂上就永久留在本层（和 _ring / _ring_slow 的收尾完全不一致）。
 	# 目前没有调用方，属于「随时会踩到的地雷」—— 补上和 _ring 相同的淡出 + 释放。
 	tw.tween_property(p, "modulate:a", 0.0, 0.60 * 0.85).set_delay(0.60 * 0.15)
-	tw.chain().tween_callback(p.queue_free)
+	tw.tween_callback(p.queue_free).set_delay(0.60)
 	return p
 # ---------------------------------------------------------------- 新形状小工具
 
@@ -658,33 +670,30 @@ func _seg(a: Vector2, b: Vector2, color: Color, thickness: float) -> ColorRect:
 ##   3) 再叠一颗半径 55% 的纯白圆芯（深底上真正进 >170 亮像素档的就是这一层）。
 func _flash(pos: Vector2, radius: float, color: Color, life: float = 0.20) -> void:
 	var r_in: float = radius * 1.25
+	var tw: Tween = null
 	var halo := _disc(pos, r_in * 2.0, Color(color.r, color.g, color.b, 0.62))
 	if halo.get_parent() != null:
 		halo.scale = Vector2(0.5, 0.5)
-		var th := create_tween()
-		th.set_parallel(true)
-		th.tween_property(halo, "scale", Vector2(1.5, 1.5), life)
-		th.tween_property(halo, "modulate:a", 0.0, life)
-		th.chain().tween_callback(halo.queue_free)
+		tw = _batch()
+		tw.tween_property(halo, "scale", Vector2(1.5, 1.5), life)
+		tw.tween_property(halo, "modulate:a", 0.0, life)
+		tw.tween_callback(halo.queue_free).set_delay(life)
 	var f := _disc(pos, r_in, Color(color.r, color.g, color.b, 1.0))
 	if f.get_parent() == null:
 		return
 	f.scale = Vector2(0.4, 0.4)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	if tw == null:
+		tw = _batch()
 	tw.tween_property(f, "scale", Vector2(1.5, 1.5), life)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(f, "modulate:a", 0.0, life)
-	tw.chain().tween_callback(f.queue_free)
+	tw.tween_callback(f.queue_free).set_delay(life)
 	# 纯白芯：不打 Tween 的 delay，和实心圆同一拍放大，但先灭半拍 —— 读起来是「闪一下」
 	var hot := _disc(pos, r_in * 0.55, Color(1, 1, 1, 1.0))
 	if hot.get_parent() == null:
 		return
 	hot.scale = Vector2(0.4, 0.4)
-	var tf := create_tween()
-	tf.set_parallel(true)
-	tf.tween_property(hot, "scale", Vector2(1.35, 1.35), life * 0.85)\
+	tw.tween_property(hot, "scale", Vector2(1.35, 1.35), life * 0.85)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tf.tween_property(hot, "modulate:a", 0.0, life * 0.75)
-	tf.chain().tween_callback(hot.queue_free)
-
+	tw.tween_property(hot, "modulate:a", 0.0, life * 0.75)
+	tw.tween_callback(hot.queue_free).set_delay(life * 0.85)

@@ -19,6 +19,14 @@ extends Control
 ## **当前合法动作列表**）。客户端把每项渲染成一个按钮，点哪个就发哪个。
 ## 于是「什么动作合法」只有房主算一遍（单一真源），客户端连规则都不用实现，
 ## 也就不可能出现「客户端以为能打、房主一拒」的漂移——这正是 bug A 的教训。
+##
+## ## 编辑器模式（第二十七轮）
+## 静态骨架全部在 scenes/pvp.tscn 里（节点路径 → 变量见下面 @onready）：
+##   Background / Title / Subtitle / LobbyPanel/LobbyCol/{IpRow, PortRow, ButtonRow, StatusLabel} /
+##   BackButton / BoardBox / HqLabel / EnergyLabel / HandLabel / ActionBox / LogLabel
+## 本脚本只负责：@onready 绑定、填当前语言文案与端口初值、连信号。
+## BoardBox / ActionBox 里的行与动作按钮、状态 / 读数 / 日志文本仍是运行时生成（数据驱动）。
+## 节点改名/移动时要同步改下面 @onready 的路径。
 
 const DEFAULT_PORT := NetLink.DEFAULT_PORT
 ## 房主对局步进的节流：每 0.12 秒检查一次「是否有需要广播的变化」。
@@ -41,132 +49,52 @@ var _broadcast_timer := 0.0
 var _needs_broadcast := false
 var _last_turn_logged := -1
 
-# ---- UI 引用
-var _ip_edit: LineEdit
-var _port_edit: LineEdit
-var _host_btn: Button
-var _join_btn: Button
-var _back_btn: Button
-var _status_label: Label
-var _board_box: VBoxContainer
-var _action_box: VBoxContainer
-var _log_label: Label
-var _hq_label: Label
-var _energy_label: Label
-var _hand_label: Label
+# ---- UI 引用（场景节点，全部来自 scenes/pvp.tscn；顺序与旧 _build() 的 add_child 一致）
+@onready var _ip_edit: LineEdit = $LobbyPanel/LobbyCol/IpRow/IpEdit
+@onready var _port_edit: LineEdit = $LobbyPanel/LobbyCol/PortRow/PortEdit
+@onready var _host_btn: Button = $LobbyPanel/LobbyCol/ButtonRow/HostButton
+@onready var _join_btn: Button = $LobbyPanel/LobbyCol/ButtonRow/JoinButton
+@onready var _back_btn: Button = $BackButton
+@onready var _status_label: Label = $LobbyPanel/LobbyCol/StatusLabel
+@onready var _board_box: VBoxContainer = $BoardBox
+@onready var _action_box: VBoxContainer = $ActionBox
+@onready var _log_label: Label = $LogLabel
+@onready var _hq_label: Label = $HqLabel
+@onready var _energy_label: Label = $EnergyLabel
+@onready var _hand_label: Label = $HandLabel
+
+# ---- 只用于填当前语言文案的静态标签
+@onready var _title_label: Label = $Title
+@onready var _subtitle_label: Label = $Subtitle
+@onready var _ip_tag: Label = $LobbyPanel/LobbyCol/IpRow/IpTag
+@onready var _port_tag: Label = $LobbyPanel/LobbyCol/PortRow/PortTag
 
 
 func _ready() -> void:
 	theme = UiTheme.make_theme()
-	_build()
+	_bind_static()
 
 
-func _build() -> void:
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = UiTheme.BG
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-
-	var title := UiTheme.label(UiText.t("pvp_title"), UiTheme.FONT_XXL, UiTheme.TEXT)
-	title.position = Vector2(80, 44)
-	add_child(title)
-
-	var sub := UiTheme.label(UiText.t("pvp_subtitle"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	sub.position = Vector2(82, 88)
-	add_child(sub)
-
-	# ---------------- 大厅面板
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PANEL
-	sb.set_corner_radius_all(10)
-	sb.set_border_width_all(1)
-	sb.border_color = UiTheme.LINE
-	sb.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.position = Vector2(80, 130)
-	panel.size = Vector2(560, 250)
-	add_child(panel)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	panel.add_child(col)
-
-	var ip_row := HBoxContainer.new()
-	ip_row.add_theme_constant_override("separation", 8)
-	col.add_child(ip_row)
-	var ip_tag := UiTheme.label(UiText.t("pvp_ip"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	ip_tag.custom_minimum_size = Vector2(120, 0)
-	ip_row.add_child(ip_tag)
-	_ip_edit = LineEdit.new()
-	_ip_edit.text = "127.0.0.1"
-	_ip_edit.custom_minimum_size = Vector2(240, 36)
-	ip_row.add_child(_ip_edit)
-
-	var port_row := HBoxContainer.new()
-	port_row.add_theme_constant_override("separation", 8)
-	col.add_child(port_row)
-	var port_tag := UiTheme.label(UiText.t("pvp_port"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	port_tag.custom_minimum_size = Vector2(120, 0)
-	port_row.add_child(port_tag)
-	_port_edit = LineEdit.new()
+## 旧 _build() 的运行时一半：静态骨架（底色/标题/大厅面板/按钮/牌桌读数区/日志）都在 .tscn 里；
+## 这里只填当前语言文案与端口初值、把三个按钮的信号接上。动态行与读数由 _render() 填。
+func _bind_static() -> void:
+	_bind_texts()
 	_port_edit.text = str(NetLink.configured_port())
-	_port_edit.custom_minimum_size = Vector2(120, 36)
-	port_row.add_child(_port_edit)
-
-	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 10)
-	col.add_child(btn_row)
-	_host_btn = Button.new()
-	_host_btn.text = UiText.t("pvp_button_host")
-	_host_btn.custom_minimum_size = Vector2(160, 44)
 	_host_btn.pressed.connect(_on_host_pressed)
-	btn_row.add_child(_host_btn)
-	_join_btn = Button.new()
-	_join_btn.text = UiText.t("pvp_button_join")
-	_join_btn.custom_minimum_size = Vector2(160, 44)
 	_join_btn.pressed.connect(_on_join_pressed)
-	btn_row.add_child(_join_btn)
-
-	_status_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.WARN)
-	col.add_child(_status_label)
+	_back_btn.pressed.connect(_on_back_pressed)
 	_refresh_status()
 
-	_back_btn = Button.new()
+
+## 把 .tscn 里的占位文案换成当前语言的文案（key 与旧 _build() 的 UiText.t 调用逐个对应）。
+func _bind_texts() -> void:
+	_title_label.text = UiText.t("pvp_title")
+	_subtitle_label.text = UiText.t("pvp_subtitle")
+	_ip_tag.text = UiText.t("pvp_ip")
+	_port_tag.text = UiText.t("pvp_port")
+	_host_btn.text = UiText.t("pvp_button_host")
+	_join_btn.text = UiText.t("pvp_button_join")
 	_back_btn.text = UiText.t("pvp_button_back")
-	_back_btn.custom_minimum_size = Vector2(150, 44)
-	_back_btn.position = Vector2(1090, 700)
-	_back_btn.pressed.connect(_on_back_pressed)
-	add_child(_back_btn)
-
-	# ---------------- 牌桌区（连上之后才用）
-	_board_box = VBoxContainer.new()
-	_board_box.add_theme_constant_override("separation", 6)
-	_board_box.position = Vector2(680, 130)
-	_board_box.size = Vector2(500, 320)
-	add_child(_board_box)
-
-	_hq_label = UiTheme.label("", UiTheme.FONT_LG, UiTheme.TEXT)
-	_hq_label.position = Vector2(680, 460)
-	add_child(_hq_label)
-	_energy_label = UiTheme.label("", UiTheme.FONT_MD, UiTheme.ACCENT)
-	_energy_label.position = Vector2(680, 492)
-	add_child(_energy_label)
-	_hand_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_hand_label.position = Vector2(680, 520)
-	add_child(_hand_label)
-
-	_action_box = VBoxContainer.new()
-	_action_box.add_theme_constant_override("separation", 6)
-	_action_box.position = Vector2(80, 400)
-	_action_box.size = Vector2(560, 340)
-	add_child(_action_box)
-
-	_log_label = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	_log_label.position = Vector2(80, 750)
-	_log_label.size = Vector2(1160, 40)
-	add_child(_log_label)
 
 
 # ================================================================ 大厅动作

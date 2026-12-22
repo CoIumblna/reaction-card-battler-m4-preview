@@ -56,7 +56,7 @@
 "C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe" --path .
 ```
 
-或者用 `run_tests.bat` 旁边的编辑器启动脚本 `tools/launch_editor.bat`。
+或者直接用 Godot 编辑器打开 `project.godot`（旧的 `tools/launch_editor.bat` 历史 workaround 已在 tools 清理中删除）。
 
 主场景是 `res://scenes/main_menu.tscn`（`project.godot` 里已注册），窗口 1280×800，`canvas_items` 拉伸。
 

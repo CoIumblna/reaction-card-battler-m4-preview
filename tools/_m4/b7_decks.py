@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# ⚠ M4 整改的一次性数据脚本（已执行）：默认 dry-run；加 --write 会整体重写 data/decks/*.json。先读说明再决定，见 tools/_m4/README.md。
 """批次 7：14 套牌组主题化（用户要求 5 / 第十六轮任务表 B7）。
 
 原则：

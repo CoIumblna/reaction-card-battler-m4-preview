@@ -1,4 +1,5 @@
 #!/bin/bash
+# ⚠ 归档：硬编码本机路径（C:/Users/LD/.../M4-preview 与 Godot exe），换机器前先改；见 tools/_m4/README.md。
 # 跑全部数据门禁，日志落在 logs/m4/<name>.log
 cd "C:/Users/LD/Desktop/资料/whk/test/M4-preview" || exit 1
 GODOT='C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'

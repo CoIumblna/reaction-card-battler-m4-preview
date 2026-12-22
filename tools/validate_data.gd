@@ -29,6 +29,11 @@ const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bo
 # v3 起复合元素 id（electro_charged / frozen）整个删了 —— 感电/冻结改成「两槽共存 + 挂状态」，
 # 不再有"反应产物也能当附着元素"这种东西。卡上写了非法元素就报错，别让人手填出怪卡。
 const CARD_CHOICE_ELEMENTS := ["none", "fire", "water", "lightning", "ice", "wind", "geo", "dendro"]
+## 第二十七轮数据字段清理：cards.json 里这些字段已确认没有读点并删除，禁止回潮。
+## ability / defer_deploy_for 是更早的旧字段（后者是 Battle 级开关，不是卡字段），本轮确认卡表 0 条。
+const REMOVED_CARD_FIELDS := ["derived", "ability", "defer_deploy_for"]
+## akasha_pool.json 的条目只认 {id, rare}；name 是 cards.json 的冗余副本，已删。
+const REMOVED_AKASHA_POOL_FIELDS := ["name"]
 
 ## 特效表（effects.json）的三维枚举。出处：src/core/effect_kinds.gd。
 const EFFECT_TRIGGERS: Array[String] = EffectKindsScript.TRIGGERS
@@ -62,6 +67,7 @@ func _initialize() -> void:
 	_check_keywords()
 	_check_effects(_load_array("res://data/tables/effects.json", "effects"))
 	_check_cards(cards, statuses, element_ids)
+	_check_removed_fields(cards)
 	_check_hqs(_load_array("res://data/tables/hqs.json", "hqs"), element_ids)
 	_check_enemies(element_ids)
 	_check_nations(_load_array("res://data/tables/nations.json", "nations"))
@@ -288,6 +294,29 @@ func _as_array(v: Variant) -> Array:
 	if typeof(v) == TYPE_ARRAY:
 		return v
 	return []
+
+
+## 已删字段防回潮（第二十七轮）：命中就报 error，干净时一行输出也不增加。
+## derived 是旧研发链标记，全仓库无读点；ability（旧单数）已被 abilities 取代；
+## defer_deploy_for 是 Battle 运行期字段，不属于 cards.json；
+## akasha_pool.json 的 name 与 cards.json 重复，显示名一律按 id 查卡表。
+func _check_removed_fields(cards: Array) -> void:
+	for c in cards:
+		if typeof(c) != TYPE_DICTIONARY:
+			continue
+		for field in REMOVED_CARD_FIELDS:
+			if c.has(field):
+				_error("cards.json/%s" % str(c.get("id", "?")),
+					"字段 `%s` 已删除（第二十七轮数据字段清理），禁止回潮" % field)
+	var ak = _read_json("res://data/tables/akasha_pool.json")
+	if typeof(ak) == TYPE_DICTIONARY:
+		for c in _as_array(ak.get("cards", [])):
+			if typeof(c) != TYPE_DICTIONARY:
+				continue
+			for field in REMOVED_AKASHA_POOL_FIELDS:
+				if c.has(field):
+					_error("akasha_pool.json/%s" % str(c.get("id", "?")),
+						"字段 `%s` 已删除（第二十七轮数据字段清理），禁止回潮" % field)
 
 
 # ---------------------------------------------------------------- 词条 / 特效 / 总部（M3.10）

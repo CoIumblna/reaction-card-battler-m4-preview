@@ -51,7 +51,7 @@ func _build() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(bg)
 
-	# KARDS 风的桌面底纹（旧地图 + 等高线 + 暗角），生成脚本见 tools/gen_ui_bg.py。
+	# KARDS 风的桌面底纹（旧地图 + 等高线 + 暗角）。
 	# 没有这张图也能跑（退回上面的纯色底），所以用 ResourceLoader.exists 探一下。
 	var bg_path := "res://assets/ui/bg_battle.png"
 	if ResourceLoader.exists(bg_path):

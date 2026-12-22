@@ -205,12 +205,11 @@ func _glow_pool(a: Vector2, b: Vector2, color: Color, base_px: float = 0.0) -> v
 	if tr.get_parent() == null:
 		return
 	tr.scale = Vector2(0.80, 0.80)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(tr, "scale", Vector2.ONE, 0.20)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(tr, "modulate:a", 0.0, 0.34).set_delay(0.12)
-	tw.chain().tween_callback(tr.queue_free)
+	tw.tween_callback(tr.queue_free).set_delay(0.46)
 
 
 # ================================================================ 攻击：国家级附加层
@@ -337,13 +336,13 @@ func _atk_mondstadt(from: Vector2, to: Vector2, _color: Color) -> void:
 			return
 		arc.position = from
 		arc.scale = Vector2(0.55, 0.55)
-		var tw := create_tween()
-		tw.tween_interval(0.06 * float(k))
-		tw.set_parallel(true)
+		# 旧实现 `tween_interval` 后紧跟 `set_parallel(true)`：并入同一并行组（delay 不推迟起播，
+		# 只保证组时长不短于它）。按同一时间线写进共享时间线。
+		var tw := _batch()
 		tw.tween_property(arc, "scale", Vector2.ONE, 0.22)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(arc, "modulate:a", 0.0, 0.30).set_delay(0.14)
-		tw.chain().tween_callback(arc.queue_free)
+		tw.tween_callback(arc.queue_free).set_delay(maxf(0.06 * float(k), 0.44))
 		# 【r19 补亮】vision 判「蒙德这格最不明显」——青绿在暖色桌布上本来就吃亏，
 		# 再加一道**掺白的窄芯**贴着主弧走（比主弧细一半、几乎全白），把青绿轮廓勾出来。
 		if k == 0:
@@ -354,12 +353,11 @@ func _atk_mondstadt(from: Vector2, to: Vector2, _color: Color) -> void:
 			if hi.get_parent() != null:
 				hi.position = from
 				hi.scale = Vector2(0.55, 0.55)
-				var th := create_tween()
-				th.set_parallel(true)
+				var th := _batch()
 				th.tween_property(hi, "scale", Vector2.ONE, 0.22)\
 					.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 				th.tween_property(hi, "modulate:a", 0.0, 0.26).set_delay(0.16)
-				th.chain().tween_callback(hi.queue_free)
+				th.tween_callback(hi.queue_free).set_delay(0.42)
 	# 羽毛：沿弧线上的扁长条，朝上飘
 	for i in range(7):
 		var t := float(i) / 6.0
@@ -367,12 +365,11 @@ func _atk_mondstadt(from: Vector2, to: Vector2, _color: Color) -> void:
 		var feather := _bar(Color(pale.r, pale.g, pale.b, 0.96), 5, 20)
 		feather.position = p - Vector2(2.5, 10)
 		feather.rotation = -0.5 + float(i) * 0.16
-		var tf := create_tween()
-		tf.set_parallel(true)
+		var tf := _batch()
 		tf.tween_property(feather, "position:y", feather.position.y - 34.0, 0.42)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tf.tween_property(feather, "modulate:a", 0.0, 0.36).set_delay(0.10)
-		tf.chain().tween_callback(feather.queue_free)
+		tf.tween_callback(feather.queue_free).set_delay(0.46)
 	_burst(to, wind, ART_SPARK, 14, 170.0, 16.0)
 
 
@@ -394,13 +391,12 @@ func _atk_liyue(from: Vector2, to: Vector2, _color: Color) -> void:
 			return
 		poly.rotation = float(i) * 0.5
 		poly.scale = Vector2(0.3, 0.3)
-		var tw := create_tween()
-		tw.set_parallel(true)
+		var tw := _batch()
 		tw.tween_property(poly, "scale", Vector2.ONE, 0.16)\
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(poly, "rotation", poly.rotation + 1.4, 0.30)
 		tw.tween_property(poly, "modulate:a", 0.0, 0.26).set_delay(0.10)
-		tw.chain().tween_callback(poly.queue_free)
+		tw.tween_callback(poly.queue_free).set_delay(0.36)
 	# 厚重震荡环：两道慢速宽环（岩的「重」靠「环走得慢、边框粗」表达）
 	_ring_slow(to, Color(gold.r, gold.g, gold.b, 0.92), 74.0, 0.48, 0.04, 10)
 	_ring_slow(to, Color(pale.r, pale.g, pale.b, 0.85), 44.0, 0.40, 0.00, 8)
@@ -429,10 +425,9 @@ func _atk_inazuma(from: Vector2, to: Vector2, _color: Color) -> void:
 		if line.get_parent() == null:
 			return
 		line.rotation = 0.0
-		var tw := create_tween()
-		tw.tween_interval(0.03 * float(k))
-		tw.tween_property(line, "modulate:a", 0.0, 0.14)
-		tw.tween_callback(line.queue_free)
+		var tw := _batch()
+		tw.tween_property(line, "modulate:a", 0.0, 0.14).set_delay(0.03 * float(k))
+		tw.tween_callback(line.queue_free).set_delay(0.03 * float(k) + 0.14)
 		# 短促频闪：再闪一下
 		var flash := _stroke(pts, Color(1, 1, 1, 0.90), 3.0)
 		if flash.get_parent() != null:
@@ -472,12 +467,11 @@ func _atk_sumeru(from: Vector2, to: Vector2, _color: Color) -> void:
 			4.0, Color(0.72, 1.0, 0.62, 0.92))
 		if sp.get_parent() == null:
 			continue
-		var tw := create_tween()
-		tw.set_parallel(true)
+		var tw := _batch()
 		tw.tween_property(sp, "position:y", sp.position.y - 48.0, 0.50)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tw.tween_property(sp, "modulate:a", 0.0, 0.44).set_delay(0.06)
-		tw.chain().tween_callback(sp.queue_free)
+		tw.tween_callback(sp.queue_free).set_delay(0.50)
 	_burst(to, leaf, ART_SPARK, 14, 150.0, 16.0)
 
 
@@ -507,13 +501,12 @@ func _atk_fontaine(from: Vector2, to: Vector2, _color: Color) -> void:
 			return
 		arc.position = from
 		arc.scale = Vector2(0.6, 0.7)
-		var tw := create_tween()
-		tw.tween_interval(0.05 * float(k))
-		tw.set_parallel(true)
+		# 同蒙德：旧实现的 interval 并入并行组，不推迟起播；保留原时间线。
+		var tw := _batch()
 		tw.tween_property(arc, "scale", Vector2.ONE, 0.24)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(arc, "modulate:a", 0.0, 0.32).set_delay(0.16)
-		tw.chain().tween_callback(arc.queue_free)
+		tw.tween_callback(arc.queue_free).set_delay(maxf(0.05 * float(k), 0.48))
 	# 水珠：沿落点向外飞散的小圆 + 一条压扁的水花
 	for i in range(9):
 		var a := -PI * 0.5 + (float(i) / 8.0 - 0.5) * PI * 1.5
@@ -521,13 +514,12 @@ func _atk_fontaine(from: Vector2, to: Vector2, _color: Color) -> void:
 		var drop := _disc(to + dirv * 14.0, 5.0, Color(aqua.r, aqua.g, aqua.b, 0.95))
 		if drop.get_parent() == null:
 			continue
-		var td := create_tween()
-		td.set_parallel(true)
+		var td := _batch()
 		td.tween_property(drop, "position",
 			to + dirv * (44.0 + float(i % 3) * 14.0) - Vector2(5, 5), 0.26)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		td.tween_property(drop, "modulate:a", 0.0, 0.24).set_delay(0.06)
-		td.chain().tween_callback(drop.queue_free)
+		td.tween_callback(drop.queue_free).set_delay(0.30)
 	_burst(to, aqua, ART_SPARK, 16, 180.0, 18.0)
 
 
@@ -553,12 +545,13 @@ func _atk_natlan(from: Vector2, to: Vector2, _color: Color) -> void:
 		if under.get_parent() != null:
 			under.rotation = ang - PI * 0.5
 			under.scale = Vector2(0.4, 0.4)
-			var tu := create_tween()
-			tu.tween_interval(0.025 * float(i))
-			tu.parallel().tween_property(under, "scale", Vector2(1.25, 1.25), 0.22)\
+			# 旧实现：interval 与 parallel 的 scale 同属第一步（从 0 起播），
+			# 第二步是带 delay 0.10 的淡出 —— 第一步 0.22 后第二步才起算。
+			var tu := _batch()
+			tu.tween_property(under, "scale", Vector2(1.25, 1.25), 0.22)\
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tu.tween_property(under, "modulate:a", 0.0, 0.24).set_delay(0.10)
-			tu.tween_callback(under.queue_free)
+			tu.tween_property(under, "modulate:a", 0.0, 0.24).set_delay(0.22 + 0.10)
+			tu.tween_callback(under.queue_free).set_delay(0.56)
 		var tongue := _poly(p, PackedVector2Array([
 			Vector2(-w, 0), Vector2(0, -h), Vector2(w, 0)]),
 			Color(fire.r, fire.g, fire.b, 0.96) if i % 2 == 0
@@ -567,23 +560,21 @@ func _atk_natlan(from: Vector2, to: Vector2, _color: Color) -> void:
 			return
 		tongue.rotation = ang - PI * 0.5
 		tongue.scale = Vector2(0.4, 0.4)
-		var tw := create_tween()
-		tw.tween_interval(0.025 * float(i))
-		tw.parallel().tween_property(tongue, "scale", Vector2(1.15, 1.15), 0.20)\
+		var tw := _batch()
+		tw.tween_property(tongue, "scale", Vector2(1.15, 1.15), 0.20)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(tongue, "modulate:a", 0.0, 0.22).set_delay(0.10)
-		tw.tween_callback(tongue.queue_free)
+		tw.tween_property(tongue, "modulate:a", 0.0, 0.22).set_delay(0.20 + 0.10)
+		tw.tween_callback(tongue.queue_free).set_delay(0.52)
 	# 火星：小方点向上飞
 	for i in range(10):
 		var p: Vector2 = from.lerp(to, 0.25 + 0.06 * float(i)) + nrm * (float(i % 5) * 14.0 - 28.0)
 		var sp := _bar(Color(ember.r, ember.g, ember.b, 0.96), 7, 7)
 		sp.position = p - Vector2(3.5, 3.5)
-		var ts := create_tween()
-		ts.set_parallel(true)
+		var ts := _batch()
 		ts.tween_property(sp, "position", p + Vector2(float(i % 3) * 8.0 - 8.0, -46.0) - Vector2(3.5, 3.5), 0.36)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		ts.tween_property(sp, "modulate:a", 0.0, 0.30).set_delay(0.06)
-		ts.chain().tween_callback(sp.queue_free)
+		ts.tween_callback(sp.queue_free).set_delay(0.36)
 	_burst(to, fire, ART_FIRE, 16, 190.0, 24.0)
 
 
@@ -619,14 +610,13 @@ func _atk_snezhnaya(from: Vector2, to: Vector2, _color: Color) -> void:
 			continue
 		crystal.position = to
 		crystal.scale = Vector2(0.35, 0.35)
-		var tc := create_tween()
-		tc.tween_interval(0.03 * float(k))
-		tc.set_parallel(true)
+		# 旧实现 interval 并入并行组，不推迟起播；组时长取 max。
+		var tc := _batch()
 		tc.tween_property(crystal, "scale", Vector2.ONE, 0.22)\
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tc.tween_property(crystal, "rotation", 0.5 + 0.3 * float(k), 0.42)
 		tc.tween_property(crystal, "modulate:a", 0.0, 0.30).set_delay(0.14)
-		tc.tween_callback(crystal.queue_free)
+		tc.tween_callback(crystal.queue_free).set_delay(maxf(0.03 * float(k), 0.44))
 	# 中心实心冰晶：让落点有一个「冰蓝色的核」，而不是只有一圈线
 	var core_hex := PackedVector2Array()
 	for i in range(6):
@@ -635,12 +625,11 @@ func _atk_snezhnaya(from: Vector2, to: Vector2, _color: Color) -> void:
 	var core := _poly(to, core_hex, Color(ice.r, ice.g, ice.b, 0.88))
 	if core.get_parent() != null:
 		core.scale = Vector2(0.4, 0.4)
-		var tcore := create_tween()
-		tcore.set_parallel(true)
+		var tcore := _batch()
 		tcore.tween_property(core, "scale", Vector2(1.3, 1.3), 0.26)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tcore.tween_property(core, "modulate:a", 0.0, 0.30).set_delay(0.10)
-		tcore.chain().tween_callback(core.queue_free)
+		tcore.tween_callback(core.queue_free).set_delay(0.40)
 	_burst(to, ice, ART_SPARK, 16, 170.0, 18.0)
 
 
@@ -683,12 +672,11 @@ func _hit_impact(at: Vector2, color: Color, dir: Vector2 = Vector2(0, -1),
 	# 一块实心暖白光斑 —— 命中端在整段收尾里始终有锚点。
 	var ember := _disc(at, 56.0 * k, Color(1.0, 0.95, 0.86, 0.82))
 	ember.scale = Vector2(0.66, 0.66)
-	var tw_e := create_tween()
-	tw_e.set_parallel(true)
+	var tw_e := _batch()
 	tw_e.tween_property(ember, "scale", Vector2(1.32, 1.32), 0.50)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw_e.tween_property(ember, "modulate:a", 0.0, 0.24).set_delay(0.26)
-	tw_e.chain().tween_callback(ember.queue_free)
+	tw_e.tween_callback(ember.queue_free).set_delay(0.50)
 
 
 ## 斩击：一道从中点向两侧「扫开」的粗弧线（发光 + 白芯）+ 弧上火花 + 命中爆散。
@@ -717,32 +705,29 @@ func _fx_slash(from: Vector2, to: Vector2, color: Color) -> void:
 	var glow := _poly_line(rel_pts, Color(color.r, color.g, color.b, 0.80), 58.0)
 	glow.position = mid
 	glow.scale = Vector2(0.60, 0.60)
-	var twg := create_tween()
-	twg.set_parallel(true)
+	var twg := _batch()
 	twg.tween_property(glow, "scale", Vector2(1.10, 1.10), 0.26)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	twg.tween_property(glow, "modulate:a", 0.0, 0.26).set_delay(0.14)
-	twg.chain().tween_callback(glow.queue_free)
+	twg.tween_callback(glow.queue_free).set_delay(0.40)
 	# 中间色刃：粗、实（14 → 24px）
 	var edge := _poly_line(rel_pts, color.lerp(Color(1, 1, 1), 0.30), 24.0)
 	edge.position = mid
 	edge.scale = Vector2(0.60, 0.60)
-	var twe := create_tween()
-	twe.set_parallel(true)
+	var twe := _batch()
 	twe.tween_property(edge, "scale", Vector2(1.06, 1.06), 0.20)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	twe.tween_property(edge, "modulate:a", 0.0, 0.22).set_delay(0.10)
-	twe.chain().tween_callback(edge.queue_free)
+	twe.tween_callback(edge.queue_free).set_delay(0.32)
 	# 白色主刀光：细、亮、先出现（6 → 11px）
 	var core := _poly_line(rel_pts, Color(1, 1, 1, 1.0), 11.0)
 	core.position = mid
 	core.scale = Vector2(0.60, 0.60)
-	var twc := create_tween()
-	twc.set_parallel(true)
+	var twc := _batch()
 	twc.tween_property(core, "scale", Vector2(1.06, 1.06), 0.18)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	twc.tween_property(core, "modulate:a", 0.0, 0.20).set_delay(0.08)
-	twc.chain().tween_callback(core.queue_free)
+	twc.tween_callback(core.queue_free).set_delay(0.28)
 	# 刃口高光：沿法线把刀身外沿再描两条纯白细弧。
 	# 旧版只有「白芯一根」——vision 只能看到「一条横向的白线」；补上刃口之后
 	# 才有「一柄刀划过去」的厚度，而不是一根发亮的横杠。
@@ -754,12 +739,11 @@ func _fx_slash(from: Vector2, to: Vector2, color: Color) -> void:
 		# 【偏移必须在节点层面做】rel_pts 已有各自的位置，再整体平移一点最省事；
 		# 用 position 而不是改点集，才能让它在 scale 动画里跟着一起张。
 		rim.position = mid + off
-		var twr2 := create_tween()
-		twr2.set_parallel(true)
+		var twr2 := _batch()
 		twr2.tween_property(rim, "scale", Vector2(1.06, 1.06), 0.18)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		twr2.tween_property(rim, "modulate:a", 0.0, 0.18).set_delay(0.08)
-		twr2.chain().tween_callback(rim.queue_free)
+		twr2.tween_callback(rim.queue_free).set_delay(0.26)
 	# 余辉弧：与原弧同路径的一条细亮线，0.14s 才起淡、0.48s 消失。
 	# 它是 anim_capture 的 f08（演出时钟 0.437s）上唯一还留在屏幕上的「刀迹」，
 	# 没有它，f08 就只剩卡面 —— 复核报告判「没有明显攻击特效」正是从此而来。
@@ -767,21 +751,18 @@ func _fx_slash(from: Vector2, to: Vector2, color: Color) -> void:
 	# 太亮会和 0 秒那一刀的实刃抢主次。
 	var after := _poly_line(rel_pts, Color(1.0, 0.99, 0.96, 0.92), 14.0)
 	after.position = mid
-	var twa := create_tween()
+	var twa := _batch()
 	# 先满亮撑住、后半段才淡：anim_capture 的 f08 拍在演出时钟 ~0.39s，
 	# 若「一出现就开始淡」，那一刻已经掉到 0.3 以下，vision 判「没有刀迹」。
-	twa.tween_interval(0.30)
-	twa.tween_property(after, "modulate:a", 0.0, 0.22)
-	twa.tween_callback(after.queue_free)
+	twa.tween_property(after, "modulate:a", 0.0, 0.22).set_delay(0.30)
+	twa.tween_callback(after.queue_free).set_delay(0.30 + 0.22)
 	# 沿弧线撒几颗亮点（每 3 个取 1，别把节点堆爆）
 	var few := PackedVector2Array()
 	for i in range(0, abs_pts.size(), 3):
 		few.append(abs_pts[i])
 	_sparkle(few, Color(1.0, 0.98, 0.92, 1.0), 7.0, 0.02)
 	# 落点：45ms 顿帧 + 公共命中层（白闪 / 快环 / 定向粒子都在里面）
-	var twr := create_tween()
-	twr.tween_interval(0.075)
-	twr.tween_callback(func() -> void: _hit_impact(to, color, dir, 1.0))
+	_batch().tween_callback(func() -> void: _hit_impact(to, color, dir, 1.0)).set_delay(0.075)
 
 
 ## 突刺：一条白芒从起点**瞬间拉长**到终点（scale.x 0.06 → 1），随后终点炸冲击环。
@@ -800,29 +781,26 @@ func _fx_thrust(from: Vector2, to: Vector2, color: Color) -> void:
 		return
 	if glow.get_parent() != null:
 		glow.scale = Vector2(0.10, 1.0)
-		var twg := create_tween()
-		twg.set_parallel(true)
+		var twg := _batch()
 		twg.tween_property(glow, "scale:x", 1.0, 0.14)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		twg.tween_property(glow, "modulate:a", 0.0, 0.20).set_delay(0.08)
-		twg.chain().tween_callback(glow.queue_free)
+		twg.tween_callback(glow.queue_free).set_delay(0.28)
 	edge.scale = Vector2(0.10, 1.0)
-	var twe := create_tween()
-	twe.set_parallel(true)
+	var twe := _batch()
 	twe.tween_property(edge, "scale:x", 1.0, 0.12)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	twe.tween_property(edge, "modulate:a", 0.0, 0.18).set_delay(0.08)
-	twe.chain().tween_callback(edge.queue_free)
+	twe.tween_callback(edge.queue_free).set_delay(0.26)
 	# 白色枪身比色光更细更快，读完是「一道芒」而不是「一条带子」
 	var shaft := _seg(from, to, Color(1, 1, 1, 0.98), 9.0)
 	if shaft.get_parent() != null:
 		shaft.scale = Vector2(0.06, 1.0)
-		var tws := create_tween()
-		tws.set_parallel(true)
+		var tws := _batch()
 		tws.tween_property(shaft, "scale:x", 1.0, 0.09)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tws.tween_property(shaft, "modulate:a", 0.0, 0.14).set_delay(0.07)
-		tws.chain().tween_callback(shaft.queue_free)
+		tws.tween_callback(shaft.queue_free).set_delay(0.21)
 	# 枪风：沿飞行线撒一串亮点，读作「撕裂空气」
 	for i in range(6):
 		var t := float(i + 1) / 7.0
@@ -830,9 +808,7 @@ func _fx_thrust(from: Vector2, to: Vector2, color: Color) -> void:
 		d2.position = from.lerp(to, t) - Vector2(5, 5)
 		_fade_out(d2, 0.24, 0.02 * float(i))
 	# 命中：环 + 一点火花（延迟到刀尖刚到的那一刻）
-	var tw := create_tween()
-	tw.tween_interval(0.09)
-	tw.tween_callback(func() -> void: _hit_impact(to, color, d.normalized(), 0.95))
+	_batch().tween_callback(func() -> void: _hit_impact(to, color, d.normalized(), 0.95)).set_delay(0.09)
 
 
 func _thrust_impact(at: Vector2, color: Color) -> void:
@@ -851,19 +827,16 @@ func _fx_blunt(from: Vector2, to: Vector2, color: Color) -> void:
 	if core.get_parent() == null:
 		return
 	core.scale = Vector2(1.5, 0.72)
-	var tw0 := create_tween()
-	tw0.set_parallel(true)
+	var tw0 := _batch()
 	tw0.tween_property(core, "scale", Vector2(2.2, 1.0), 0.26)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw0.tween_property(core, "modulate:a", 0.0, 0.28)
-	tw0.chain().tween_callback(core.queue_free)
+	tw0.tween_callback(core.queue_free).set_delay(0.28)
 	# 三道同心环：半径与延迟都错开，堆出「重量」
 	for i in range(3):
 		var delay := 0.05 * float(i)
 		var rad := 62.0 + 22.0 * float(i)
-		var tw := create_tween()
-		tw.tween_interval(delay)
-		tw.tween_callback(func() -> void: _ring(to, color, rad))
+		_batch().tween_callback(func() -> void: _ring(to, color, rad)).set_delay(delay)
 	# 方片抖动：短距离弹开后马上定住，模拟「画面被砸得一抖」
 	for i in range(10):
 		var a := float(i) / 10.0 * TAU + 0.2
@@ -872,14 +845,13 @@ func _fx_blunt(from: Vector2, to: Vector2, color: Color) -> void:
 		if shard.get_parent() == null:
 			return
 		shard.position = to + dirv * 14.0 - Vector2(7, 7)
-		var tw2 := create_tween()
-		tw2.set_parallel(true)
+		var tw2 := _batch()
 		tw2.tween_property(shard, "position",
 			to + dirv * (58.0 + float(i % 3) * 16.0) - Vector2(7, 7), 0.16)\
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw2.tween_property(shard, "rotation", dirv.angle() + 0.8, 0.16)
 		tw2.tween_property(shard, "modulate:a", 0.0, 0.22).set_delay(0.08)
-		tw2.chain().tween_callback(shard.queue_free)
+		tw2.tween_callback(shard.queue_free).set_delay(0.30)
 	_burst(to, Color(0.66, 0.64, 0.61), ART_SMOKE, 14, 110.0, 30.0)
 	_burst(to, color, ART_SPARK, 18, 150.0, 16.0)
 	# 钝击是全部形态里「最重」的一档：公共命中层给到 1.25 倍（白闪 60px / 白环 220px）
@@ -898,9 +870,7 @@ func _fx_blunt(from: Vector2, to: Vector2, color: Color) -> void:
 	_fade_out(hit_core, 0.26, 0.02)
 	for j in range(2):
 		var wr := 46.0 + 20.0 * float(j)
-		var tww := create_tween()
-		tww.tween_interval(0.03 * float(j))
-		tww.tween_callback(func() -> void: _ring(to, Color(1, 1, 1, 0.95), wr))
+		_batch().tween_callback(func() -> void: _ring(to, Color(1, 1, 1, 0.95), wr)).set_delay(0.03 * float(j))
 
 
 ## 箭矢：一条粗长轨迹线铺满全程 + 一个亮点沿线掠过 + 终点爆散 + 箭羽钉住。
@@ -934,27 +904,23 @@ func _fx_arrow(from: Vector2, to: Vector2, color: Color) -> void:
 	# 飞行亮点 + 尾羽（外垫一层更大的同色光晕，读作「一道白光掠过」）
 	var halo := _disc(from, 22.0, Color(1.0, 1.0, 1.0, 0.42))
 	if halo.get_parent() != null:
-		var tv := create_tween()
-		tv.set_parallel(true)
+		var tv := _batch()
 		tv.tween_property(halo, "position", to - Vector2(22, 22), 0.12)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tv.tween_property(halo, "modulate:a", 0.0, 0.06).set_delay(0.10)
-		tv.chain().tween_callback(halo.queue_free)
+		tv.tween_callback(halo.queue_free).set_delay(0.16)
 	var head := _bar(Color(1, 1, 1, 1.0), 20, 20)
 	if head.get_parent() == null:
 		return
 	head.position = from - Vector2(10, 10)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(head, "position", to - Vector2(10, 10), 0.12)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(head, "modulate:a", 0.0, 0.05).set_delay(0.11)
-	tw.chain().tween_callback(head.queue_free)
-	var tw2 := create_tween()
-	tw2.tween_interval(0.12)
-	tw2.tween_callback(func() -> void:
+	tw.tween_callback(head.queue_free).set_delay(0.16)
+	_batch().tween_callback(func() -> void:
 		_arrow_hit(to, color)
-		_hit_impact(to, color, d.normalized(), 0.85))
+		_hit_impact(to, color, d.normalized(), 0.85)).set_delay(0.12)
 
 
 func _arrow_hit(at: Vector2, color: Color) -> void:
@@ -1024,19 +990,16 @@ func _fx_magic(from: Vector2, to: Vector2, color: Color) -> void:
 		pip.position = Vector2(8, 8)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var dl := 0.035 * float(i)
-		var tw := create_tween()
-		tw.set_parallel(true)
+		var tw := _batch()
 		tw.tween_property(sq, "position", to - Vector2(14, 14), 0.22)\
 			.set_delay(dl).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(sq, "rotation", ang + 2.6, 0.24).set_delay(dl)
 		tw.tween_property(sq, "scale", Vector2(0.35, 0.35), 0.22).set_delay(dl)
 		tw.tween_property(sq, "modulate:a", 0.0, 0.06).set_delay(0.22 + dl)
-		tw.chain().tween_callback(sq.queue_free)
-	var tw2 := create_tween()
-	tw2.tween_interval(0.26)
-	tw2.tween_callback(func() -> void:
+		tw.tween_callback(sq.queue_free).set_delay(0.28 + dl)
+	_batch().tween_callback(func() -> void:
 		_magic_burst(to, color)
-		_hit_impact(to, color, d.normalized(), 1.0))
+		_hit_impact(to, color, d.normalized(), 1.0)).set_delay(0.26)
 
 
 func _magic_burst(at: Vector2, color: Color) -> void:
@@ -1062,18 +1025,15 @@ func _fx_claw(from: Vector2, to: Vector2, color: Color) -> void:
 		var col := Color(1, 1, 1, 0.98) if i == 1 else Color(color.r, color.g, color.b, 0.92)
 		var line := _stroke(PackedVector2Array([a, mid, b]), col, 10.0)
 		var dl := 0.04 * float(i)
-		var tw := create_tween()
-		tw.tween_interval(dl)
-		tw.tween_property(line, "modulate:a", 0.0, 0.22)
-		tw.tween_callback(line.queue_free)
+		var tw := _batch()
+		tw.tween_property(line, "modulate:a", 0.0, 0.22).set_delay(dl)
+		tw.tween_callback(line.queue_free).set_delay(dl + 0.22)
 		var tip := _bar(col, 12, 12)
 		tip.position = b - Vector2(6, 6)
 		_fade_out(tip, 0.24, dl + 0.02)
-	var tw2 := create_tween()
-	tw2.tween_interval(0.12)
-	tw2.tween_callback(func() -> void:
+	_batch().tween_callback(func() -> void:
 		_ring(to, color, 64.0)
-		_hit_impact(to, color, d.normalized(), 0.90))
+		_hit_impact(to, color, d.normalized(), 0.90)).set_delay(0.12)
 
 
 ## 拳击：一个**快速放大**的实心圆 + 白闪 + 一条压过来的拳风 + 放射冲击。
@@ -1083,26 +1043,22 @@ func _fx_fist(from: Vector2, to: Vector2, color: Color) -> void:
 	if ball.get_parent() == null:
 		return
 	ball.scale = Vector2(0.18, 0.18)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(ball, "scale", Vector2(1.7, 1.7), 0.16)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(ball, "modulate:a", 0.0, 0.24).set_delay(0.05)
-	tw.chain().tween_callback(ball.queue_free)
+	tw.tween_callback(ball.queue_free).set_delay(0.29)
 	_flash(to, 40.0, Color(1, 1, 1), 0.16)
 	var wind := _seg(from, to, Color(1, 1, 1, 0.75), 32.0)
 	if wind.get_parent() != null:
 		wind.scale = Vector2(0.20, 1.0)
-		var tw2 := create_tween()
-		tw2.set_parallel(true)
+		var tw2 := _batch()
 		tw2.tween_property(wind, "scale:x", 1.0, 0.12)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw2.tween_property(wind, "modulate:a", 0.0, 0.12).set_delay(0.04)
-		tw2.chain().tween_callback(wind.queue_free)
-	var tw3 := create_tween()
-	tw3.tween_interval(0.07)
-	tw3.tween_callback(func() -> void:
-		_hit_impact(to, color, (to - from).normalized(), 1.15))
+		tw2.tween_callback(wind.queue_free).set_delay(0.16)
+	_batch().tween_callback(func() -> void:
+		_hit_impact(to, color, (to - from).normalized(), 1.15)).set_delay(0.07)
 
 
 # ---------------------------------------------------------------- 对外：角色专属彩蛋
@@ -1151,41 +1107,40 @@ func _sig_plum(at: Vector2, d: Vector2, _color: Color) -> void:
 		var petal := _disc(Vector2(cos(a), sin(a)) * 20.0, 15.0, petal_col, flower)
 		petal.rotation = a
 	_disc(Vector2.ZERO, 9.0, Color(1.0, 0.90, 0.66, 0.98), flower)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	# 旧实现：scale 0.22 一步 → 之后 position/rotation/alpha 同一步（0.90 / 0.90 / 0.56+0.36）
+	var tw := _batch()
 	tw.tween_property(flower, "scale", Vector2.ONE, 0.22)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_property(flower, "position", center + Vector2(-26.0 * d.x, 80.0), 0.90)\
+	tw.tween_property(flower, "position", center + Vector2(-26.0 * d.x, 80.0), 0.90)\
+		.set_delay(0.22)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(flower, "rotation", 2.6, 0.90)
-	tw.parallel().tween_property(flower, "modulate:a", 0.0, 0.36).set_delay(0.56)
-	tw.chain().tween_callback(flower.queue_free)
+	tw.tween_property(flower, "rotation", 2.6, 0.90).set_delay(0.22)
+	tw.tween_property(flower, "modulate:a", 0.0, 0.36).set_delay(0.22 + 0.56)
+	tw.tween_callback(flower.queue_free).set_delay(1.14)
 	# 花瓣碎屑：五片小瓣向外飞
 	for i in range(5):
 		var a := float(i) / 5.0 * TAU
 		var bit := _bar(petal_col, 10, 10)
 		bit.position = at - Vector2(5, 5)
-		var tb := create_tween()
-		tb.set_parallel(true)
+		var tb := _batch()
 		tb.tween_property(bit, "position", at + Vector2(cos(a), sin(a)) * 60.0 - Vector2(5, 5), 0.42)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tb.tween_property(bit, "rotation", a + 2.0, 0.42)
 		tb.tween_property(bit, "modulate:a", 0.0, 0.36).set_delay(0.08)
-		tb.chain().tween_callback(bit.queue_free)
+		tb.tween_callback(bit.queue_free).set_delay(0.44)
 	# 幽蓝鬼火：半透明的蓝团，边升边缩
 	for i in range(2):
 		var ghost := _disc(at + Vector2(float(i) * 34.0 - 17.0, 20.0), 16.0,
 			Color(0.48, 0.78, 1.0, 0.78))
 		if ghost.get_parent() == null:
 			continue
-		var tg := create_tween()
-		tg.set_parallel(true)
+		var tg := _batch()
 		tg.tween_property(ghost, "position",
 			ghost.position + Vector2(-14.0 + 28.0 * float(i), -76.0), 0.86)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tg.tween_property(ghost, "scale", Vector2(0.30, 0.30), 0.86)
 		tg.tween_property(ghost, "modulate:a", 0.0, 0.70).set_delay(0.12)
-		tg.chain().tween_callback(ghost.queue_free)
+		tg.tween_callback(ghost.queue_free).set_delay(0.86)
 	_burst(at, Color(1.0, 0.54, 0.46), ART_SPARK, 22, 180.0, 16.0)
 	_ring(at, Color(1.0, 0.58, 0.50), 62.0)
 
@@ -1206,9 +1161,9 @@ func _sig_bolt(at: Vector2, _d: Vector2, _color: Color) -> void:
 		var line := _stroke(pts, col, 14.0 if k == 0 else 8.0)
 		if k == 0:
 			_sparkle(pts, Color(0.90, 0.84, 1.0), 8.0, 0.0)
-		var tw := create_tween()
+		var tw := _batch()
 		tw.tween_property(line, "modulate:a", 0.0, 0.22).set_delay(0.18 + 0.10 * float(k))
-		tw.tween_callback(line.queue_free)
+		tw.tween_callback(line.queue_free).set_delay(0.18 + 0.10 * float(k) + 0.22)
 	_flash(at, 44.0, Color(0.90, 0.86, 1.0), 0.16)
 	_ring(at, Color(0.78, 0.60, 1.0), 84.0)
 	_ring(at, Color(1, 1, 1, 0.85), 50.0)
@@ -1230,12 +1185,11 @@ func _sig_pillar(at: Vector2, _d: Vector2, _color: Color) -> void:
 		col.pivot_offset = Vector2(w * 0.5, h)
 		col.position = Vector2(at.x + x - w * 0.5, at.y + 30.0 - h)
 		col.scale = Vector2(1.0, 0.05)
-		var tw := create_tween()
-		tw.tween_interval(0.04 * float(i))
-		tw.tween_property(col, "scale:y", 1.0, 0.18)\
+		var tw := _batch()
+		tw.tween_property(col, "scale:y", 1.0, 0.18).set_delay(0.04 * float(i))\
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(col, "modulate:a", 0.0, 0.30).set_delay(0.14)
-		tw.tween_callback(col.queue_free)
+		tw.tween_property(col, "modulate:a", 0.0, 0.30).set_delay(0.04 * float(i) + 0.18 + 0.14)
+		tw.tween_callback(col.queue_free).set_delay(0.04 * float(i) + 0.62)
 	# 柱顶高光小方（让柱子有「切面」）
 	for i in range(4):
 		var hx: float = at.x + (float(i) - 1.5) * 38.0
@@ -1248,12 +1202,11 @@ func _sig_pillar(at: Vector2, _d: Vector2, _color: Color) -> void:
 	var dust := _pill(base, 140.0, 14.0, Color(0.92, 0.82, 0.56, 0.75))
 	if dust.get_parent() != null:
 		dust.scale = Vector2(0.5, 1.0)
-		var td := create_tween()
-		td.set_parallel(true)
+		var td := _batch()
 		td.tween_property(dust, "scale", Vector2(1.6, 1.0), 0.30)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		td.tween_property(dust, "modulate:a", 0.0, 0.34)
-		td.chain().tween_callback(dust.queue_free)
+		td.tween_callback(dust.queue_free).set_delay(0.34)
 	_ring(at, gold, 74.0)
 	_burst(at, Color(0.94, 0.86, 0.58), ART_SMOKE, 16, 130.0, 30.0)
 	_burst(at, gold, ART_SPARK, 20, 180.0, 18.0)
@@ -1311,22 +1264,19 @@ func _sig_icicle(at: Vector2, d: Vector2, _color: Color) -> void:
 		return
 	shard.rotation = d.angle()
 	shard.scale = Vector2(0.5, 0.5)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(shard, "scale", Vector2(1.6, 1.6), 0.12)
 	tw.tween_property(shard, "position", at, 0.18)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(shard, "rotation", d.angle() + 0.5, 0.18)
 	tw.tween_property(shard, "modulate:a", 0.0, 0.07).set_delay(0.17)
-	tw.chain().tween_callback(shard.queue_free)
-	var tw2 := create_tween()
-	tw2.tween_interval(0.17)
-	tw2.tween_callback(func() -> void:
+	tw.tween_callback(shard.queue_free).set_delay(0.24)
+	_batch().tween_callback(func() -> void:
 		_flash(at, 30.0, Color(1, 1, 1), 0.14)
 		_ring(at, ice, 68.0)
 		_ring(at, Color(1, 1, 1, 0.85), 40.0)
 		_burst(at, Color(0.92, 0.99, 1.0), ART_SPARK, 26, 200.0, 18.0)
-		_burst(at, ice, ART_SMOKE, 10, 90.0, 30.0))
+		_burst(at, ice, ART_SMOKE, 10, 90.0, 30.0)).set_delay(0.17)
 
 
 ## 迪卢克：一道又宽又慢的火焰弧（比普通斩击粗得多）+ 暗红余烬往上飘 + 火环。
@@ -1347,33 +1297,30 @@ func _sig_flame_arc(at: Vector2, d: Vector2, _color: Color) -> void:
 	var arc := _poly_line(outer, fire, 26.0)
 	arc.position = c
 	arc.scale = Vector2(0.60, 0.60)
-	var tw := create_tween()
-	tw.set_parallel(true)
+	var tw := _batch()
 	tw.tween_property(arc, "scale", Vector2(1.10, 1.10), 0.30)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(arc, "modulate:a", 0.0, 0.30).set_delay(0.12)
-	tw.chain().tween_callback(arc.queue_free)
+	tw.tween_callback(arc.queue_free).set_delay(0.42)
 	var core := _poly_line(inner, hot, 8.0)
 	core.position = c
 	core.scale = Vector2(0.60, 0.60)
-	var twc := create_tween()
-	twc.set_parallel(true)
+	var twc := _batch()
 	twc.tween_property(core, "scale", Vector2(1.08, 1.08), 0.26)
 	twc.tween_property(core, "modulate:a", 0.0, 0.26).set_delay(0.08)
-	twc.chain().tween_callback(core.queue_free)
+	twc.tween_callback(core.queue_free).set_delay(0.34)
 	# 暗红余烬：从落点往上飘
 	for i in range(10):
 		var ember := _disc(at + Vector2(float(i % 4) * 16.0 - 24.0, 12.0), 5.0,
 			Color(0.94, 0.30, 0.16, 0.92))
 		if ember.get_parent() == null:
 			continue
-		var te := create_tween()
-		te.set_parallel(true)
+		var te := _batch()
 		te.tween_property(ember, "position",
 			ember.position + Vector2(-14.0 + 28.0 * float((i * 7) % 5) * 0.25, -70.0),
 			0.68 + 0.06 * float(i % 3)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		te.tween_property(ember, "modulate:a", 0.0, 0.56).set_delay(0.12)
-		te.chain().tween_callback(ember.queue_free)
+		te.tween_callback(ember.queue_free).set_delay(0.68 + 0.06 * float(i % 3))
 	_flash(at, 34.0, Color(1.0, 0.86, 0.56), 0.16)
 	_ring(at, fire, 76.0)
 	_burst(at, fire, ART_FIRE, 22, 200.0, 26.0)
@@ -1390,10 +1337,9 @@ func _sig_blink(at: Vector2, _d: Vector2, _color: Color) -> void:
 		var p1: Vector2 = at + dirv * 84.0
 		var mid: Vector2 = at + dirv.orthogonal() * 7.0
 		var line := _stroke(PackedVector2Array([p0, mid, p1]), violet, 10.0)
-		var tw := create_tween()
-		tw.tween_interval(0.05 * float(i))
-		tw.tween_property(line, "modulate:a", 0.0, 0.16)
-		tw.tween_callback(line.queue_free)
+		var tw := _batch()
+		tw.tween_property(line, "modulate:a", 0.0, 0.16).set_delay(0.05 * float(i))
+		tw.tween_callback(line.queue_free).set_delay(0.05 * float(i) + 0.16)
 		var tip := _bar(Color(1, 1, 1, 0.98), 12, 12)
 		tip.position = p1 - Vector2(6, 6)
 		_fade_out(tip, 0.20, 0.05 * float(i))
@@ -1401,5 +1347,3 @@ func _sig_blink(at: Vector2, _d: Vector2, _color: Color) -> void:
 	_ring(at, violet, 74.0)
 	_rays(at, violet, 7, 12.0, 70.0, 7.0)
 	_burst(at, violet, ART_SPARK, 24, 200.0, 18.0)
-
-

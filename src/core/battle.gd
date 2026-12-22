@@ -2677,6 +2677,7 @@ func _draw_into(owner:String, n: int) -> void:
 		draw_blocked[owner] = int(draw_blocked.get(owner, 0)) - 1
 		_log("%s被断抽，本次不抽牌" % ("我方" if owner == "player" else "敌方"))
 		return
+	var drawn := 0
 	for i in range(n):
 		if _deck_of(owner).is_empty():
 			_hq_of(owner).hp = max(0,_hq_of(owner).hp-_fatigue_add(owner))
@@ -2685,6 +2686,11 @@ func _draw_into(owner:String, n: int) -> void:
 			_hand_of(owner).append(_deck_of(owner).front())
 		else :_discard_of(owner).append(_deck_of(owner).front())
 		_deck_of(owner).pop_front()
+		drawn += 1
+	# 须弥「每抽 2 张 +1 知识」：_note_draw 写好后一直零调用（M6 审计发现的断线），这里接上。
+	# 只算真的从牌库抽到手的张数：抽空吃疲劳不记；开局发牌时 nation_id 还没 set_nation → 自然不记。
+	if drawn > 0:
+		_note_draw(owner, drawn)
 
 
 func _enemy_names() -> String:

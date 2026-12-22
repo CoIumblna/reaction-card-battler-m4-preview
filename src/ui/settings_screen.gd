@@ -4,6 +4,15 @@ extends Control
 ## 规格：docs/implementation-tasks.md §37.11
 ## 真正的读写都在 Settings（src/ui/settings.gd）里，这里只是控件绑定。
 ##
+## 编辑器模式（第二十七轮）：静态骨架全部在 scenes/settings.tscn 里，节点路径 → 变量见下面 @onready。
+##   Background                                     全屏底色
+##   Panel/Col/{Title, VolumeRow, SfxRow, MusicRow, FxRow, LangRow,
+##              DisplayDivider, ScaleRow, PresetRow, SizeRow, FullRow, BorderRow,
+##              Spacer, ApplyButton, CloseButton}     面板（600x708 @ 340,46）与 15 行控件
+##   每行：Label（140 宽）+ 控件；音量行的 Value（80 宽）显示 dB / 百分比。
+## 本脚本只负责：按路径取节点、填当前语言文案、把 Settings 当前值回填到控件、连信号。
+## 节点改名/移动时要同步改下面 @onready 的路径。
+##
 ## 【为什么窗口尺寸有「预设」和「手填」两套控件】
 ## 用户原话是「给屏幕分辨率做成可调的，窗口大小也做成可调的」。
 ## 预设解决「我就想要个大的」，手填解决「我显示器是 21:9，你那几个预设都不合适」。
@@ -13,27 +22,52 @@ extends Control
 ## src/ui/*.gd 不许出现中文字面量（tools/ui_check.ps1 [3] 扫），文案只能在
 ## data/tables/ui_text.json 里。本轮的写权限不含 data/**，所以先按 key 取、
 ## 取不到就退到英文兜底：等有人把 key 补进 ui_text.json，界面自动变中文，代码不用动。
+## （.tscn 里的 text 只是编辑器预览；运行时由 _bind_texts() 用当前语言覆盖。）
 
 var _sg = null
-var _vol_slider: HSlider
-var _vol_label: Label
-var _sfx_slider: HSlider
-var _sfx_label: Label
-var _music_slider: HSlider
-var _music_label: Label
-var _fx_check: CheckBox
-var _lang_opt: OptionButton
-
-var _scale_opt: OptionButton
-var _preset_opt: OptionButton
-var _w_spin: SpinBox
-var _h_spin: SpinBox
-var _full_check: CheckButton
-var _border_check: CheckButton
-var _apply_btn: Button
-
-## 同步期间屏蔽回调，避免「改 A → 回填 B → B 的回调又改 A」的循环。
 var _syncing := false
+
+# ---- 场景节点（全部来自 scenes/settings.tscn）
+@onready var _title_label: Label = $Panel/Col/Title
+
+@onready var _vol_caption: Label = $Panel/Col/VolumeRow/Label
+@onready var _vol_slider: HSlider = $Panel/Col/VolumeRow/Slider
+@onready var _vol_label: Label = $Panel/Col/VolumeRow/Value
+
+@onready var _sfx_caption: Label = $Panel/Col/SfxRow/Label
+@onready var _sfx_slider: HSlider = $Panel/Col/SfxRow/Slider
+@onready var _sfx_label: Label = $Panel/Col/SfxRow/Value
+
+@onready var _music_caption: Label = $Panel/Col/MusicRow/Label
+@onready var _music_slider: HSlider = $Panel/Col/MusicRow/Slider
+@onready var _music_label: Label = $Panel/Col/MusicRow/Value
+
+@onready var _fx_caption: Label = $Panel/Col/FxRow/Label
+@onready var _fx_check: CheckBox = $Panel/Col/FxRow/Check
+
+@onready var _lang_caption: Label = $Panel/Col/LangRow/Label
+@onready var _lang_opt: OptionButton = $Panel/Col/LangRow/Option
+
+@onready var _display_label: Label = $Panel/Col/DisplayDivider/DisplayLabel
+
+@onready var _scale_caption: Label = $Panel/Col/ScaleRow/Label
+@onready var _scale_opt: OptionButton = $Panel/Col/ScaleRow/Option
+
+@onready var _preset_caption: Label = $Panel/Col/PresetRow/Label
+@onready var _preset_opt: OptionButton = $Panel/Col/PresetRow/Option
+
+@onready var _size_caption: Label = $Panel/Col/SizeRow/Label
+@onready var _w_spin: SpinBox = $Panel/Col/SizeRow/WSpin
+@onready var _h_spin: SpinBox = $Panel/Col/SizeRow/HSpin
+
+@onready var _full_caption: Label = $Panel/Col/FullRow/Label
+@onready var _full_check: CheckButton = $Panel/Col/FullRow/Check
+
+@onready var _border_caption: Label = $Panel/Col/BorderRow/Label
+@onready var _border_check: CheckButton = $Panel/Col/BorderRow/Check
+
+@onready var _apply_btn: Button = $Panel/Col/ApplyButton
+@onready var _close_btn: Button = $Panel/Col/CloseButton
 
 
 func _ready() -> void:
@@ -43,7 +77,7 @@ func _ready() -> void:
 	# 把磁盘上的音量立刻推给 AudioBus：否则「上次调小了」要等用户再拖一次才生效。
 	AudioBus.instance().set_sfx_volume(float(_sg.get("sfx_volume")))
 	AudioBus.instance().set_music_volume(float(_sg.get("music_volume")))
-	_build()
+	_bind_ui()
 
 
 ## 取文案：优先 ui_text.json，缺 key 时用英文兜底（见文件头）。
@@ -52,247 +86,97 @@ func _txt(key: String, fallback: String) -> String:
 	return fallback if s == UiText.FALLBACK else s
 
 
-func _build() -> void:
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = UiTheme.BG
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+## 旧 _build() 的运行时一半：静态节点/样式在 .tscn 里，这里填文案、回填配置值、连信号。
+func _bind_ui() -> void:
+	_bind_texts()
+	_bind_controls()
 
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PANEL
-	sb.set_corner_radius_all(12)
-	sb.set_border_width_all(1)
-	sb.border_color = UiTheme.LINE
-	sb.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", sb)
-	# 1280x800 的固定 viewport 上，600x680 居中偏上。加了显示区之后 400 高装不下。
-	panel.position = Vector2(340, 46)
-	panel.size = Vector2(600, 708)
-	add_child(panel)
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	panel.add_child(col)
+## 把 .tscn 里的占位文案换成当前语言的文案（text 的来源与旧 _build() 逐个对应）。
+func _bind_texts() -> void:
+	_title_label.text = UiText.t("settings_title")
+	_vol_caption.text = UiText.t("settings_volume")
+	_sfx_caption.text = _txt("settings_sfx_volume", "SFX volume")
+	_music_caption.text = _txt("settings_music_volume", "Music volume")
+	_fx_caption.text = UiText.t("settings_fx")
+	_lang_caption.text = UiText.t("settings_language")
+	_display_label.text = _txt("settings_display", "Display")
+	_scale_caption.text = _txt("settings_resolution", "Resolution")
+	_preset_caption.text = _txt("settings_preset", "Preset")
+	_size_caption.text = _txt("settings_window_size", "Window size")
+	_full_caption.text = _txt("settings_fullscreen", "Fullscreen")
+	_border_caption.text = _txt("settings_borderless", "Borderless")
+	_apply_btn.text = _txt("settings_apply", "Apply")
+	_close_btn.text = UiText.t("settings_close")
 
-	var title := UiTheme.label(UiText.t("settings_title"), UiTheme.FONT_XL, UiTheme.TEXT)
-	col.add_child(title)
 
-	# ---- 音量
-	var vrow := HBoxContainer.new()
-	vrow.add_theme_constant_override("separation", 16)
-	col.add_child(vrow)
-	var vl := UiTheme.label(UiText.t("settings_volume"), UiTheme.FONT_MD, UiTheme.TEXT)
-	vl.custom_minimum_size = Vector2(140, 0)
-	vrow.add_child(vl)
-
-	_vol_slider = HSlider.new()
-	_vol_slider.min_value = -40.0
-	_vol_slider.max_value = 6.0
-	_vol_slider.step = 1.0
+## 旧 _build() 里「创建控件之后」的那一半：回填 Settings 当前值、填下拉项、连信号。
+## 顺序与旧版一致 —— 先设初值再连信号（避免设值时触发回调，_syncing 之外的重复写入）。
+func _bind_controls() -> void:
+	# ---- 音量（总音量 dB，历史遗留）
 	_vol_slider.value = float(_sg.get("volume"))
-	_vol_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vol_label.text = "%d dB" % int(_sg.get("volume"))
 	_vol_slider.value_changed.connect(_on_volume)
-	vrow.add_child(_vol_slider)
 
-	_vol_label = UiTheme.label("%d dB" % int(_sg.get("volume")), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	_vol_label.custom_minimum_size = Vector2(80, 0)
-	vrow.add_child(_vol_label)
-
-	# ---- 音效音量 / 音乐音量
-	# 【为什么单独两行】上面那条 volume 是历史遗留的总音量（dB），没接到实际播放器上。
-	# 这两条才是真正生效的：0~100 的滑条 → Settings 存 0.0~1.0 → AudioBus 换算成 dB。
-	# 文本一律走 UiText（src/ui 里不许有中文字面量），key 缺失时退英文兜底。
-	var sfx_row := _add_volume_row(col, "settings_sfx_volume", "SFX volume")
-	_sfx_slider = sfx_row["slider"]
-	_sfx_label = sfx_row["label"]
+	# ---- 音效音量 / 音乐音量（0~100 滑条 → Settings 存 0.0~1.0 → AudioBus 换算成 dB）
 	_sfx_slider.value = float(_sg.get("sfx_volume")) * 100.0
 	_sfx_label.text = "%d%%" % int(round(_sfx_slider.value))
 	_sfx_slider.value_changed.connect(_on_sfx_volume)
 
-	var music_row := _add_volume_row(col, "settings_music_volume", "Music volume")
-	_music_slider = music_row["slider"]
-	_music_label = music_row["label"]
 	_music_slider.value = float(_sg.get("music_volume")) * 100.0
 	_music_label.text = "%d%%" % int(round(_music_slider.value))
 	_music_slider.value_changed.connect(_on_music_volume)
 
 	# ---- 动画
-	var frow := HBoxContainer.new()
-	frow.add_theme_constant_override("separation", 16)
-	col.add_child(frow)
-	var fl := UiTheme.label(UiText.t("settings_fx"), UiTheme.FONT_MD, UiTheme.TEXT)
-	fl.custom_minimum_size = Vector2(140, 0)
-	frow.add_child(fl)
-	_fx_check = CheckBox.new()
 	_fx_check.button_pressed = bool(_sg.get("fx_enabled"))
 	_fx_check.toggled.connect(_on_fx)
-	frow.add_child(_fx_check)
 
-	# ---- 语言
-	var lrow := HBoxContainer.new()
-	lrow.add_theme_constant_override("separation", 16)
-	col.add_child(lrow)
-	var ll := UiTheme.label(UiText.t("settings_language"), UiTheme.FONT_MD, UiTheme.TEXT)
-	ll.custom_minimum_size = Vector2(140, 0)
-	lrow.add_child(ll)
-	_lang_opt = OptionButton.new()
+	# ---- 语言（可选项来自 Settings.available_languages()，元数据存语言码）
 	for code in _sg.call("available_languages"):
 		var c := str(code)
 		_lang_opt.add_item(UiText.t("lang_" + c))
 		_lang_opt.set_item_metadata(_lang_opt.item_count - 1, c)
 	_lang_opt.selected = 0
 	_lang_opt.item_selected.connect(_on_lang)
-	lrow.add_child(_lang_opt)
 
-	# ================================================================ 显示
-	col.add_child(_divider(_txt("settings_display", "Display")))
-
-	# ---- 分辨率缩放
-	var srow := HBoxContainer.new()
-	srow.add_theme_constant_override("separation", 16)
-	col.add_child(srow)
-	var sl := UiTheme.label(_txt("settings_resolution", "Resolution"), UiTheme.FONT_MD, UiTheme.TEXT)
-	sl.custom_minimum_size = Vector2(140, 0)
-	srow.add_child(sl)
-	_scale_opt = OptionButton.new()
-	_scale_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# ---- 分辨率缩放（档位来自 Settings.available_scales()）
 	for s in _sg.call("available_scales"):
 		_scale_opt.add_item("%.2fx" % float(s))
 	_scale_opt.item_selected.connect(_on_scale)
-	srow.add_child(_scale_opt)
 
-	# ---- 预设
-	var prow := HBoxContainer.new()
-	prow.add_theme_constant_override("separation", 16)
-	col.add_child(prow)
-	var pl := UiTheme.label(_txt("settings_preset", "Preset"), UiTheme.FONT_MD, UiTheme.TEXT)
-	pl.custom_minimum_size = Vector2(140, 0)
-	prow.add_child(pl)
-	_preset_opt = OptionButton.new()
-	_preset_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# ---- 预设（来自 Settings.presets()）
 	for p in _sg.call("presets"):
 		_preset_opt.add_item(str((p as Dictionary)["label"]))
 	_preset_opt.item_selected.connect(_on_preset)
-	prow.add_child(_preset_opt)
 
-	# ---- 窗口宽高
-	var wrow := HBoxContainer.new()
-	wrow.add_theme_constant_override("separation", 16)
-	col.add_child(wrow)
-	var wl := UiTheme.label(_txt("settings_window_size", "Window size"), UiTheme.FONT_MD, UiTheme.TEXT)
-	wl.custom_minimum_size = Vector2(140, 0)
-	wrow.add_child(wl)
-
+	# ---- 窗口宽高（min/max 来自 Settings.bounds()；值来自当前配置）
 	var bnd: Dictionary = _sg.call("bounds")
-	_w_spin = SpinBox.new()
 	_w_spin.min_value = float(bnd["min_w"])
 	_w_spin.max_value = float(bnd["max_w"])
 	_w_spin.step = 1
 	_w_spin.value = float(_sg.get("window_width"))
-	_w_spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_w_spin.value_changed.connect(_on_size_changed)
-	wrow.add_child(_w_spin)
 
-	var times := UiTheme.label("x", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	wrow.add_child(times)
-
-	_h_spin = SpinBox.new()
 	_h_spin.min_value = float(bnd["min_h"])
 	_h_spin.max_value = float(bnd["max_h"])
 	_h_spin.step = 1
 	_h_spin.value = float(_sg.get("window_height"))
-	_h_spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_h_spin.value_changed.connect(_on_size_changed)
-	wrow.add_child(_h_spin)
 
 	# ---- 全屏
-	var fullrow := HBoxContainer.new()
-	fullrow.add_theme_constant_override("separation", 16)
-	col.add_child(fullrow)
-	var full_l := UiTheme.label(_txt("settings_fullscreen", "Fullscreen"), UiTheme.FONT_MD, UiTheme.TEXT)
-	full_l.custom_minimum_size = Vector2(140, 0)
-	fullrow.add_child(full_l)
-	_full_check = CheckButton.new()
 	_full_check.button_pressed = bool(_sg.get("fullscreen"))
 	_full_check.toggled.connect(_on_fullscreen)
-	fullrow.add_child(_full_check)
 
 	# ---- 无边框
-	var brow := HBoxContainer.new()
-	brow.add_theme_constant_override("separation", 16)
-	col.add_child(brow)
-	var border_l := UiTheme.label(_txt("settings_borderless", "Borderless"), UiTheme.FONT_MD, UiTheme.TEXT)
-	border_l.custom_minimum_size = Vector2(140, 0)
-	brow.add_child(border_l)
-	_border_check = CheckButton.new()
 	_border_check.button_pressed = bool(_sg.get("borderless"))
 	_border_check.toggled.connect(_on_borderless)
-	brow.add_child(_border_check)
 
 	# ---- 应用 + 关闭
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(spacer)
-
-	_apply_btn = Button.new()
-	_apply_btn.text = _txt("settings_apply", "Apply")
-	_apply_btn.custom_minimum_size = Vector2(0, 46)
 	_apply_btn.pressed.connect(_on_apply)
-	col.add_child(_apply_btn)
-
-	var back := Button.new()
-	back.text = UiText.t("settings_close")
-	back.custom_minimum_size = Vector2(0, 46)
-	back.pressed.connect(_on_close)
-	col.add_child(back)
+	_close_btn.pressed.connect(_on_close)
 
 	# 初值回填：让三个下拉/数字控件反映磁盘上的真实配置。
 	_sync_from_settings()
-
-
-## 一条「标签 + 0~100 滑条 + 百分比」的音量行。
-## 返回 {"slider": HSlider, "label": Label}，调用方负责回填初值和接信号。
-##
-## 【为什么抽成函数】音效和音乐两行结构完全一样，抄两遍的话
-## 「标签宽度 140 / 百分比宽度 80」这两个魔法数字就有了两个副本，
-## 将来改版式必然漏改一处。
-func _add_volume_row(parent: Control, key: String, fallback: String) -> Dictionary:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	parent.add_child(row)
-
-	var title := UiTheme.label(_txt(key, fallback), UiTheme.FONT_MD, UiTheme.TEXT)
-	title.custom_minimum_size = Vector2(140, 0)
-	row.add_child(title)
-
-	var slider := HSlider.new()
-	slider.min_value = 0.0
-	slider.max_value = 100.0
-	slider.step = 1.0
-	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(slider)
-
-	var value_label := UiTheme.label("0%", UiTheme.FONT_MD, UiTheme.TEXT_DIM)
-	value_label.custom_minimum_size = Vector2(80, 0)
-	row.add_child(value_label)
-	return {"slider": slider, "label": value_label}
-
-
-
-func _divider(text: String) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	var lab := UiTheme.label(text, UiTheme.FONT_SM, UiTheme.TEXT_DIM)
-	row.add_child(lab)
-	var line := ColorRect.new()
-	line.color = UiTheme.LINE
-	line.custom_minimum_size = Vector2(0, 1)
-	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(line)
-	return row
 
 
 ## 把 settings 的当前值刷到控件上（不触发回调）。

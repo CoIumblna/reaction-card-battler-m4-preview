@@ -1,4 +1,4 @@
-﻿# 实现任务卡（每个文件要你写什么、用什么手段、怎么验收）
+# 实现任务卡（每个文件要你写什么、用什么手段、怎么验收）
 
 > **▶ 现在只看这一节： [§42.16 逐步作业单 · 第 1 步](#s4216-step1) —— 魔物元素盾。**
 > 九步总表与当前进度也在 §42.16 顶部。规格细节：数值 §42.3、结算顺序 §42.4、九步指引 §42.13、
@@ -1994,7 +1994,7 @@ $env:NO_PAUSE=1; cmd /c run_tests.bat
 |---|---|---|
 | 1 | 全量验收三件套：`run_tests.bat`、`validate_data`、`tools/check.bat` | 退出码全 0；主套 **22 文件 / 641 项**（`elemental_shield_test` + `ai_order_test` 都启用后） |
 | 2 | `balance_sim --games 200 --seed 1` 与 `--games 100 --seed 42` 数字写进 README 状态段 | 与 `balance-report` 一致 |
-| 3 | README「怎么开一局（命令行）」段落：`launch_editor.bat` / 直接跑 godot 的路径都对 | 人工照着跑一遍 |
+| 3 | README「怎么开一局（命令行）」段落：直接跑 godot 的路径都对（原文的 `launch_editor.bat` 已在 tools 清理中删除） | 人工照着跑一遍 |
 | 4 | HANDOFF §0/§4/§7 收口到「M3 全部完成」；issue #4/#5/#6 全关（回帖带验收数字） | milestone M3 关闭率 100% |
 | 5 | `git tag -a v0.3 -m "M3 完成：关键词/兵科/卡池20+/元素v3/per-card limit/AI指令卡/元素盾/平衡"` + push tag | `git ls-remote --tags origin` 有 v0.3 |
 

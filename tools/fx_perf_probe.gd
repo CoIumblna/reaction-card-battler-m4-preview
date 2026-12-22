@@ -11,7 +11,7 @@ extends SceneTree
 ##   Godot --path . --script res://tools/fx_perf_probe.gd
 ## 末行 CHECKS=n FAILS=m EXPECTED=n
 
-const EXPECTED_CHECKS := 10
+const EXPECTED_CHECKS := 12
 ## 连做多少次攻击来测稳态（要超过一次演出的长度，才能看到「叠加时」的表现）
 const ROUNDS := 8
 

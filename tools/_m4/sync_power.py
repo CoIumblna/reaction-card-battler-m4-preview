@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# ⚠ 一次性迁移脚本（M4 数据整改已执行完毕）：重跑会把 cards.json 的 power 再次对齐写入，不要再运行；仅留档。见 tools/_m4/README.md。
 """把 cards.json 的 power 字段对齐到 effects.json 的主 effect value。
 
 背景：`tools/lore_check.gd` 的「检查 6」报「power vs effect.value 不一致 N 张」。

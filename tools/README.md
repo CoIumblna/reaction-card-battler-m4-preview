@@ -1,8 +1,8 @@
 # tools/ —— 工具链目录
 
 > 这里**不是游戏本体**（不打包进发行版），而是数据/规则/界面/特效的验收脚本、数据管线与手工工具。
-> 本文件是**目录 + 运行约定**；最近一次全量盘点（删了什么、为什么留）见 `docs/第二十六轮-tools清理.md`（2026-12-22，基线 `e844689`）。
-> 当前规模：**114 个 `.gd` + 42 个 `.py`**（顶层 28 + `_m4/` 14）+ 5 个 `.ps1` + 7 个 `.bat` + 4 个 `.sh` + 2 个 `.tscn` + 7 个原始 `.json` + `elem_src/` 7 个图标（另有 1 个 `godot_path.txt`）。共 311 个文件。
+> 本文件是**目录 + 运行约定**；盘点记录：第一轮 `docs/第二十六轮-tools清理.md`（2026-12-22，基线 `e844689`，删 7 个一次性诊断）；第二轮 `docs/第二十七轮-tools清理2.md`（2026-12-23，处置上一轮的 14 项待确认、又删 4 个文件）。两轮之后上一版的「⚠待确认」清单已清零。
+> 当前规模（2026-12-23 00:16 实测）：本次清理后的**跟踪内文件 306 个**——113 个 `.gd` + 113 个 `.uid` + 41 个 `.py`（`_m4/` 14）+ 6 个 `.bat` + 5 个 `.ps1` + 3 个 `.sh` + 2 个 `.tscn` + 7 个原始 `.json` + `elem_src/` 7 个图标（+ 7 个 `.import`）+ 1 个 `godot_path.txt` + 1 个 `README.md`；再加本轮新增的 `_m4/README.md` 共 307。**另有并行任务在途新增（未 commit、暂无 `.uid`，数量随落盘增加）**：`fx_perf_matrix.gd`、`fx_trace_check.gd`、`data_fields_audit.py`、`_gen_workshop_scene.gd`、`_gen_settings_scene.gd`、`_gen_pvp_scene.gd`、`_gen_mechanic_lab_scene.gd`（见 §3 末尾「并行在途新增」；以 `git status --short tools` 为准）。含这些在途文件，目录内共 314 个文件（不含被忽略的 `__pycache__/`）。
 
 ## 0. 先看这里的纪律
 
@@ -51,7 +51,7 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 ## 3. 分类目录
 
 > 运行方式默认 §1 的 headless 模板；表里「跑法备注」只写**例外**。
-> 标「⚠待确认」的见 `docs/第二十六轮-tools清理.md` §6。
+> 标「**老**」的是早期（12-03~12-12）的一次性自检 / 截图：2026-12-22 逐个实跑过，**仍可用、有断言或出图**，所以没删；但不属常驻门禁，只作手工取证用。逐项结果见 `docs/第二十七轮-tools清理2.md` §3。
 
 ### ⓪ 被依赖的库 / 基座（不单独运行）
 
@@ -81,6 +81,7 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `p0_cards_check.gd` | P0 复核：mark/verdict 无视护盾伤害；bounce 指向总部不摘总部 | |
 | `check_ai_agent_path.gd` | 架构约束可执行版：AI 必须走 `PlayerAgent.do_action` 同一动作入口 | |
 | `fx_asset_check.gd` | 特效素材接口自检（headless，不读像素）：manifest 的 key 与代码调用对得上 | |
+| `data_fields_audit.py` | 数据字段审计（并行新增，未 commit）：`data/tables/*.json` + `data/decks/*.json` 每个字段「谁在读」的实证盘点；`python tools/data_fields_audit.py` 打印 Markdown 表，`--check` 只查已删字段是否回潮（退出码 0/1），`--json` 机读 | python（仓库根目录） |
 
 ### ② 测试与自检（headless 断言 / 回归）
 
@@ -115,15 +116,14 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `attack_parity_check.gd` | `legal_attacks()` 与 `attack_unit()` 判据一致性（bug A 回归） | |
 | `audio_check.gd` | 音效系统自检 | |
 | `bounce_check.gd` | 逼退规则（前线→支援线→手牌 / 支援线→手牌） | |
-| `damage_check.gd` | 伤害链对账：主伤害 + 反应附加 − 减伤 − 护盾（⚠待确认） | |
+| `damage_check.gd` | 伤害链对账：主伤害 + 反应附加 − 减伤 − 护盾（**老** · 实跑 CHECKS=10/10 通过；与 tests 部分重叠） | |
 | `deploy_target_check.gd` | 指向性部署（core 层）：先上场 → 延迟 → 点目标才结算 | |
 | `ui_deploy_target_check.gd` | 指向性部署的真实界面路径（挂 battle.tscn） | |
 | `dragdrop_check.gd` | 真实拖拽链路：按下 → 拖动 → 松手（指向指令 / 指向部署 / 攻击） | 需真渲染 |
 | `drag_attack_verdict.gd` | 真实鼠标把单位拖到敌方单位上：`_attack` 与特效是否真的发生 | 需真渲染 |
-| `draw_anim_check.gd` | 抽牌动画 / 结算面板出场的取证脚本（走真实 UI 回调） | 需真渲染 |
+| `draw_anim_check.gd` | 抽牌动画 / 结算面板出场的取证脚本（**老** · 实跑 CHECKS=9/9 通过：抽牌峰 26→归零、结算层淡入 alpha 0.23→0.99、scale 0.90→1） | 需真渲染 |
 | `effect_dispatch_check.gd` | 特效派发缺口回归（on_destroyed / 场地 summon / also / 减伤 / 附着 / 受击 / passive also） | |
 | `enter_front_check.gd` | 常态特效 / 前线触发核对 | |
-| `fx_enhanced_check.gd` | 增强特效自检：逐个调用新增特效不崩、Tween 播完节点归零（⚠待确认，已被 `fx_leak_check.gd` 124 项覆盖） | |
 | `fx_leak_check.gd` | 演出层节点泄漏自检（124 项）：57 个演出 × 峰值出现 + 结束后归零 | |
 | `fx_probe_attack.gd` | 攻击特效专项自检：「打击感」与「播完自己消失」同时成立 | 需真渲染（不加 `--headless`） |
 | `hq_guard_check.gd` | 总部保护回归（bug B：指向总部的 bounce 不摘总部） | |
@@ -139,11 +139,11 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `stack_probe.gd` | 回归：拖拽让位提示期间反复 refresh，单位牌位置幂等（不漂移） | 自带 checks |
 | `style_btn_probe.gd` | 流派按键 / 总部技能可达性探针（36 项，真实玩家手势） | 需真渲染 |
 | `ui_drag_unit_check.gd` | 场上拖拽：真实鼠标事件 press → motion → release 走完整事件链 | 需真渲染 |
-| `ui_reaction_check.gd` | 真人操作模拟：点手牌 → 点目标，验证超载额外 2 伤（⚠待确认） | 需真渲染 |
+| `ui_reaction_check.gd` | 真人操作模拟：点手牌 → 点目标，验证超载额外 2 伤（**老** · 实跑通过：雷击 5 + 超载 2 = 掉 7，出图 `logs/ui_reaction_check.png`） | 需真渲染 |
 | `ui_skill_check.gd` | 界面：单位技能「右键拖动」路径能否放出来 | 需真渲染 |
 | `ui_skill_click_check.gd` | 界面：单位技能「右键点按」路径（无目标技能）+ 技能列表完整性 | 需真渲染 |
 | `workshop_check.gd` | 卡牌工坊页签自检：两个制作工具都能在壳里建出来并互相切换 | |
-| `play_smoke.gd` | 交互冒烟 6 项：场景挂起 → 模拟点击 → 能玩（⚠待确认） | 需真渲染 |
+| `play_smoke.gd` | 交互冒烟 6 项：场景挂起 → 模拟点击 → 能玩（**老** · 实跑 `PLAY SMOKE PASS`：部署 / 选单位 / 结束回合 AI / 拖场地牌） | 需真渲染 |
 | `play_like_human.gd` | 只用 PlayerPort 真实鼠标事件打一局（14 项，绝不直接改状态） | 需真渲染 |
 | `ai_plays_via_port.gd` | AIBrain 决策 + PlayerPort 真实鼠标执行打整局（12 项） | 需真渲染 |
 | `ai_fx_probe.gd` | 敌方 AI 行动时玩家看不看得见演出（8 项，带断言） | 需真渲染 |
@@ -157,31 +157,33 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `align_shot.gd` | 三条阵线各放一个单位后截图 → 看单位是否与桌布底带对齐 |
 | `align_audit.gd` | 对齐量测（headless 也可，但真渲染更准）：打印底带 / 命中区 / 单位牌真实矩形并与背景木纹对照 |
 | `anim_capture.gd` | 动画帧序列验收：走真实 UI 回调，在动作后多个时间点连拍，证明「动画真在动且会自己收尾」 |
-| `fix_shot.gd` | 把战场摆成能看清攻/血显示、贴膜浮窗的状态并直接存图 |
+| `fix_shot.gd`（老 · 实跑通过，出 2 张图） | 把战场摆成能看清攻/血显示、贴膜浮窗的状态并直接存图 |
 | `showcase_shot.gd` | 把战斗界面塞成「中局进行时」的样子再截图 |
-| `hover_shot.gd` | 悬停手牌 → 右侧放大卡 |
-| `pin_shot.gd` | 点一张手牌 → 右侧钉住放大卡（牌效摊开） |
-| `pile_shot.gd` | 打开「牌库」查看器，验证三种卡片显示态不同 |
-| `ui_detail_shot.gd` | 卡牌详情浮层 + 悬停放大卡 |
+| `hover_shot.gd`（老 · 实跑通过） | 悬停手牌 → 右侧放大卡 |
+| `pin_shot.gd`（老 · 实跑通过） | 点一张手牌 → 右侧钉住放大卡（牌效摊开） |
+| `pile_shot.gd`（老 · 实跑通过） | 打开「牌库」查看器，验证三种卡片显示态不同 |
+| `ui_detail_shot.gd`（老 · 实跑通过） | 卡牌详情浮层 + 悬停放大卡 |
 | `right_col_shot.gd` | 右栏排布截图（P2-1 回归的可视取证）：与 `cast_check.gd` `[6b]/[6c]` 的几何断言互为补充 |
-| `ui_drag_shot.gd` | 拖动中的手牌 + 指令触发展示窗（真实鼠标事件） |
-| `ui_drag_unit_shot.gd` | 场上单位拖到前线时的红色箭头 |
+| `ui_drag_shot.gd`（老 · 实跑通过，出 2 张图） | 拖动中的手牌 + 指令触发展示窗（真实鼠标事件） |
+| `ui_drag_unit_shot.gd`（老 · 实跑通过） | 场上单位拖到前线时的红色箭头 |
 | `overlap_shot.gd` | 三条阵线全部摆满 → 看是否重叠 / 是否与底带对齐 |
 | `hud_shot.gd` | HUD 组件自检：行为断言 + 截图 |
-| `shot_demo_field.gd` | 挂战斗场景开 demo（双方 AI 自动打）跑到指定帧存图 |
-| `shot_field_ui.gd` | 「场地」机制在界面上的样子（双方各铺 2 张后截图） |
+| `shot_demo_field.gd`（老 · 实跑通过） | 挂战斗场景开 demo（双方 AI 自动打）跑到指定帧存图 |
+| `shot_field_ui.gd`（老 · 实跑通过） | 「场地」机制在界面上的样子（双方各铺 2 张后截图） |
 | `shot_elem_auras.gd` | 验证「元素附着图标」在场上卡面下方居中显示（原神官方图标） |
 | `fx_shot.gd` | 演出层截图：触发一个动作，在动画播到一半截一张 |
-| `fx_combo_shot.gd` | 「国家 × 卡型」组合指令特效对照截图（两层画法能否同时读出来） |
-| `fx_nation_shot.gd` | 七国部署特效对照（各截一张拼 4×2） |
-| `fx_order_nation_shot.gd` | 七国「国家专属指令形状」对照（4×2） |
-| `fx_style_shot.gd` | 特效风格对照：attack_style 7 种 / order_fx 6 种 / 角色彩蛋 7 种 / 表现力若干 |
-| `fx_style_shot2.gd` | 七国「攻击附加层」对照（r19 任务 B 验收） |
-| `mechanic_levels_shot.gd` | 机制测试关卡的可视化版：真实 battle 场景播一遍并截图 |
-| `lab_shot.gd` | 机制测试关卡截图工具（`src/ui/mechanic_lab.gd` 引用） |
+| `fx_combo_shot.gd`（老 · 实跑通过） | 「国家 × 卡型」组合指令特效对照截图（两层画法能否同时读出来） |
+| `fx_nation_shot.gd`（老 · 实跑通过） | 七国部署特效对照（各截一张拼 4×2） |
+| `fx_order_nation_shot.gd`（老 · 实跑通过） | 七国「国家专属指令形状」对照（4×2） |
+| `fx_style_shot.gd`（老 · 实跑通过 `--group styles`） | 特效风格对照：attack_style 7 种 / order_fx 6 种 / 角色彩蛋 7 种 / 表现力若干 |
+| `fx_style_shot2.gd`（老 · 实跑通过） | 七国「攻击附加层」对照（r19 任务 B 验收） |
+| `mechanic_levels_shot.gd`（老 · 实跑通过） | 机制测试关卡的可视化版：真实 battle 场景播一遍并截图（`LEVELSHOT=SAVED:1`） |
+| `lab_shot.gd`（老 · 实跑通过） | 机制测试关卡截图工具（`src/ui/mechanic_lab.gd` 引用） |
 | `verify_shot.gd` | 卡面截图工具：指定卡卡面导出 PNG 供 vision 判读「卡面文字 vs cards.json」 |
 | `tutorial_shot.gd` | 新手引导截图：3 步各截一张，并验证点完之后不再弹 |
 | `rule_overlay.py` | 在截图上叠标尺（每 20px 细线、每 100px 粗线 + 数字）：`python tools/rule_overlay.py <in.png> <out.png>` |
+
+> **「老」截图实跑记录（2026-12-22）**：上表 16 个标「老」的 `*_shot.gd` 逐个用真渲染跑了一遍（`--resolution 1280x800`，每个 90s 超时）：**16/16 正常退出并产出图片**——共 18 张 PNG（`ui_drag_shot` 出 `drag_mid.png` + `cast_panel.png`，`fix_shot` 出 `fix_verify_board.png` + `fix_verify_hover.png`），逐文件核对存在，输出里无 `SCRIPT ERROR` / `Parse Error` / `[FAIL]`。实跑图落在 `logs/r27_*.png` 等（`logs/` 被 `.gitignore` 忽略，不入库）。其余截图脚本（`align_shot` / `showcase_shot` / `right_col_shot` / `fx_shot` / `verify_shot` / `tutorial_shot` / `anim_capture` / `hud_shot` / `overlap_shot` / `shot_elem_auras`）本轮未实跑，原样保留。
 
 ### ④ 数据生成与迁移（Python + 1 个 CLI）
 
@@ -198,11 +200,10 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `auto_cost.py` | 自动转译卡的费用模型 + 兜底效果表（gen_auto / gen_fields 共用） | 模块，无 `__main__` |
 | `order_value.py` | 指令卡统一定价（手写表与自动转译同一套锚点） | 模块 |
 | `add_unit_card.gd` | 命令行往 `data/tables/cards.json` 加一张单位卡（走 CardLib 校验+行级写回） | `& $env:GODOT --headless --path . --script res://tools/add_unit_card.gd -- --id … --name … --cost 3 --attack 3 --defense 4` |
-| `apply_nation_decks.py` | 给牌组文件写 `nation` / `ally_nation` 字段（M4 迁移） | 一次性迁移 |
+| `apply_nation_decks.py` | 给牌组文件写 `nation` / `ally_nation` 字段（M4 迁移） | 一次性迁移（已执行，留档） |
 | `classify_nation.py` | 七圣召唤 659 张卡 → 七国的国家分类器（读 `_gcg/cards_parsed.json`） | |
-| `rebalance_units.py` | 单位卡数值回归：把攻防拉回价值曲线（一次性，别反复叠） | |
+| `rebalance_units.py` | 单位卡数值回归：把攻防拉回价值曲线（一次性，别反复叠；已执行，留档） | |
 | `reprice_orders.py` | 按 KARDS 官方 1662 张卡实测锚点重定指令卡价（读 `_kards/official_cards.json`） | |
-| `nation_power.py` | 按国家给单位做力量微调（**一次性脚本，跑两次会叠两次，别在调平衡时重跑**） | |
 
 ### ⑤ AI / 平衡 / 性能模拟
 
@@ -213,7 +214,6 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `deck_matrix.gd` | 牌组强度矩阵：两国用同一个国家机制（默认蒙德）只换牌组 | |
 | `nation_matrix3.gd` | 七国两两对打矩阵（单进程版，`nation_matrix2.sh` 的重写） | |
 | `nation_matrix2.sh` | 七国两两对打矩阵（真实牌组 + 真实总部/流派技能；`GAMES=30 bash tools/nation_matrix2.sh`） | bash |
-| `nation_matrix.sh` | 旧版七国矩阵（每对起一个 Godot 进程）（⚠待确认） | bash |
 | `nation_duel.sh` | 单国 vs 其他国胜率（`GAMES=30 tools/nation_duel.sh 1` → deck_01 打 deck_02..07） | bash |
 | `nation_isolate.gd` | 国情值 / 总部技能的「纯机制」强度测量（隔离牌组差异） | |
 | `nation_pace_probe.gd` | 七国国情值达阈速度对比（多少回合吃到 T3 / T6 payoff） | |
@@ -221,6 +221,8 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `card_value.py` | 卡牌价值模型（KARDS 口径，给每张卡估「力量分」对比费用） | python |
 | `perf_check.gd` | 性能基线：真实战斗界面统计 `_refresh()` / `snapshot()` 次数与帧时间（配 `perf_probe_screen.gd`） | 需真渲染 |
 | `fx_perf_probe.gd` | 特效性能定量：一次攻击 / 一次指令新建多少节点、卡多少毫秒（12 项） | headless |
+| `fx_perf_matrix.gd` | fx 层逐特效定量探针（并行新增，未 commit）：每个对外演出单独播一次，记 `sync_ms` / `nodes` / `children` / `tweens` / `tw_peak` / `frames` / `frame_ms` / `work_ms` / `emit`，并查脚本有无 `_process` / `_draw` / `queue_redraw` | headless + `--fixed-fps 60` |
+| `fx_trace_check.gd` | fx 层视觉等价性逐帧轨迹对比（并行新增，未 commit）：固定种子播演出，每帧把所有子孙节点关键可见属性序列化取 SHA-256 写 JSON（`-- --out=…`）；只证「视觉/时长/节点树没变」，配合同批的 `fx_trace_diff.py` 对比（该文件截至 2026-12-23 00:13 尚未落盘，以该任务交付为准） | headless + `--fixed-fps 60` |
 
 ### ⑥ 牌面 / 美术 / 音频管线
 
@@ -249,11 +251,14 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `ui_check.ps1` | M4 UI 综合体检（开窗冒烟 / 字体 / 字面量 / 分层 / pending） |
 | `ui_smoke.bat` | 只跑 `tests/ui_*_test.gd` 的冒烟 runner |
 | `ai_order_report.ps1` | M3.8a AI 打指令卡验收报表（固定 seed 可复现 + 每局打了几张指令卡） |
-| `launch_editor.bat` | 带 user-data 重定向启动编辑器（历史 workaround，根因已修，仅后备）（⚠待确认） |
 | `setup_git.ps1` / `setup_git.bat` | 另一台机器 / 新克隆首次配 git（身份、remote、autocrlf、safe.directory） |
-| `_gen_menu_scene.gd` | 主菜单 `.tscn` 生成器（留档 + 可选重建；**重跑会覆盖 `scenes/main_menu.tscn`**）（⚠待确认） |
+| `_gen_menu_scene.gd` | 主菜单 `scenes/main_menu.tscn` 生成器（**仅留档** + 可选重建；**重跑会覆盖手调布局**，手改过就先别跑；`--headless` 可跑，另见 `docs/编辑器模式.md`） |
+| `_gen_workshop_scene.gd` | 卡牌工坊壳 `scenes/workshop.tscn` 的初版生成器（**仅留档** + 可选重建；重跑会覆盖手调布局）（并行新增，未 commit） |
+| `_gen_settings_scene.gd` | 设置界面 `scenes/settings.tscn` 的初版生成器（**仅留档** + 可选重建；重跑会覆盖手调布局）（并行新增，未 commit） |
+| `_gen_pvp_scene.gd` | 局域网对战大厅 `scenes/pvp.tscn` 的初版生成器（**仅留档** + 可选重建；重跑会覆盖手调布局）（并行新增，未 commit） |
+| `_gen_mechanic_lab_scene.gd` | 机制测试场 `scenes/mechanic_lab.tscn` 的初版生成器（**仅留档** + 可选重建；重跑会覆盖手调布局）（并行新增，未 commit） |
 | `godot_path.txt` | Godot exe 路径（根 `play_game.bat` 读取） |
-| `_m4/gates.sh` | M4 数据整改的门禁批跑脚本（归档，一次性；硬编码了本机路径） |
+| `_m4/gates.sh` | M4 数据整改的门禁批跑脚本（归档，一次性；硬编码了本机路径与 Godot exe 路径） |
 
 ### ⑧ 手工调试 / 归档资产
 
@@ -262,9 +267,11 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `_gcg/*.json`（6 个） | 七圣召唤抓取原始数据（`cards_parsed.json`、`auto_cards.json`、`auto_fields.json`、`fields_raw.json`、`nations.json`、`nations_real.json`）：`gen_auto.py / gen_fields.py / gen_cards.py / classify_nation.py` 的输入 |
 | `_kards/official_cards.json` | KARDS 官方 1662 张卡库（`reprice_orders.py` 的锚点数据） |
 | `elem_src/*.png` + `.import` | 七元素图标源图（`gen_element_icons.py` 的输入） |
-| `_m4/*.py`（14 个） | M4 数据整改批次：只读扫描器（`leak_check.py`、`promise_check.py`、`num_sync.py`、`desc_sync.py`、`passive_sum.py`、`art_stale.py`、`diff_report.py`、`report_scan.py`、`datalib.py`）可复跑；修复脚本（`b6_fix.py`、`b7_decks.py`、`fix_leaks.py`、`fix_promise.py`、`sync_power.py`）是**一次性改数据，不要重跑**。详见 `docs/M4数据整改交付报告.md` |
+| `_m4/*.py`（14 个） | M4 数据整改批次：只读扫描器（`leak_check.py`、`promise_check.py`、`num_sync.py`、`desc_sync.py`、`passive_sum.py`、`art_stale.py`、`diff_report.py`、`report_scan.py`、`datalib.py`）可复跑；修复脚本（`b6_fix.py`、`b7_decks.py`、`fix_leaks.py`、`fix_promise.py`、`sync_power.py`）是**一次性改数据，不要重跑**（文件头已加 ⚠ 警示）。**先读 `_m4/README.md`**，完整记录见 `docs/M4数据整改交付报告.md` |
 
-> 现在**没有**纯调试的 `debug_*.gd` / 临时探针了——已删清单见 §5。
+> 现在**没有**纯调试的 `debug_*.gd` / 临时探针了——已删清单见 §5（两轮共删 11 个文件 + 9 个 `.uid`/`.uid` 配套）。
+
+**并行在途新增（2026-12-22/23 其他任务落盘、尚未 commit，本表按落盘时点登记）**：`data_fields_audit.py`（①）、`fx_perf_matrix.gd` 与 `fx_trace_check.gd`（⑤）、`_gen_workshop_scene.gd` / `_gen_settings_scene.gd` / `_gen_pvp_scene.gd` / `_gen_mechanic_lab_scene.gd`（⑦，场景生成器留档）。这些在途 `.gd` 暂无 `.uid`（等 `--import`），内容以各自文件头注释与对应任务报告为准；若其后又有新文件未列入本表，以 `git status --short tools` 为准并顺手补表。
 
 ## 4. 新增工具的命名约定
 
@@ -277,7 +284,7 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 | `*_sim.gd` | 批量模拟（对局、统计） | 参数可复现（固定 seed）；输出 CSV / 汇总 |
 | `gen_*.py` | 数据 / 素材生成器（可重复跑） | 输出进 `data/` 或 `assets/`；依赖 `_gcg/`、`_kards/`、`elem_src/`；新模块放 `tools/` 顶层，脚本 `sys.path` 已含 `tools/` |
 | `fetch_*.py` | 从外部抓素材 | 网络依赖，失败要能重试 |
-| `_*.gd` / `_*.py` / `_m4/` | 一次性 / 留档脚本（归档） | 默认不进 preflight；不要再往 `_m4/` 加新东西 |
+| `_*.gd` / `_*.py` / `_m4/` | 留档脚本 / 场景生成器 / 归档（如 `_gen_*_scene.gd`、`_m4/`） | 默认不进 preflight；**重跑会覆盖手调 `.tscn` 或改 `data/` 的，文件头必须写 ⚠ 警示**；不要再往 `_m4/` 加新东西 |
 | `*.sh` | bash 下的批量模拟循环 | 可用 `GODOT` 环境变量覆盖引擎路径 |
 | `*.ps1` / `*.bat` | 验收入口 / 启动器 | `.bat`：CRLF + 纯 ASCII；`.ps1` 含中文：UTF-8 **with BOM** |
 
@@ -287,9 +294,20 @@ $env:GODOT = 'C:\Users\LD\Desktop\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-sta
 - 文件名**不要**动已有活工具；要废弃就走「删 `.gd` + `.uid`，在本 README §5 与清理报告里记一笔」。
 - 不依赖界面、一条命令能跑、输出能直接看出「哪一行错了」。
 
-## 5. 已删清单（2026-12-22 · 第二十六轮）
+## 5. 已删清单（两轮合计：第二十六轮 2026-12-22 + 第二十七轮 2026-12-23）
 
-删除动作未 commit；需要找回时 `git checkout e844689 -- tools/<文件名> [tools/<文件名>.uid]` 即可。
+删除动作未 commit；需要找回时 `git checkout e844689 -- tools/<文件名> [tools/<文件名>.uid]` 即可（第二十七轮删的 4 个文件在 `e844689` 里也都还在，同一条命令可找回）。
+
+### 5a. 第二十七轮（2026-12-23）· 4 个文件 + 1 个 `.uid`
+
+| 已删文件 | 原用途 | 为什么删 |
+|---|---|---|
+| `fx_enhanced_check.gd`（+ `.uid`） | 早期增强特效自检（37 项：`deploy_nation` 七国 / `special_damage` / `combo` / `hq_hit` / `card_draw` 逐个调用不崩、2 秒后节点归零、关动画同步返回 false） | 2026-12-22 实跑 `CHECKS=37 FAILS=0 EXPECTED=37` 通过，但断言已被仍在的活门禁**完全覆盖**：`fx_leak_check.gd`（124 项：同样 7 国 + special_damage / combo / hq_hit / card_draw 的峰值与归零、连打、清场）+ `tests/ui_fx_test.gd`（关动画契约）——留着只是一份更弱的重复维护 |
+| `nation_matrix.sh` | 12-06 旧版七国两两对打矩阵：每个对局起一个 `balance_sim.gd` 进程，grep「玩家胜率」，默认 60 局 | 已被单进程版 `nation_matrix3.gd` + `nation_matrix2.sh`（真实牌组 + 真实总部/流派技能）取代；无任何活引用 |
+| `nation_power.py` | 12-06「按国家给 3~5 费常见单位 ±1 攻防」的一次性调数脚本（改 `data/tables/cards.json`） | docstring 自述「【一次性脚本，别在调平衡时反复跑】…跑两次就会叠两次…留在这里是为了让后人知道我当时怎么按国家补的」；属已执行完的历史迁移、不是常规工具，且再跑会把 12-06 的补偿叠到已拉平的七国上 |
+| `launch_editor.bat` | 带 user-data 重定向（`G:\constraction\_gduser`）的编辑器启动脚本 | 这台机器早期「C: 写不了 Godot 用户数据」的环境 workaround，根因已修、长期标「仅后备」；硬编码 G: 盘路径换机器即失效。活跃文档引用已同步改为「直接用 Godot 打开 `project.godot`」 |
+
+### 5b. 第二十六轮（2026-12-22）· 7 个一次性诊断（+ 7 个 `.uid`）
 
 | 已删文件 | 原用途 | 为什么删 |
 |---|---|---|

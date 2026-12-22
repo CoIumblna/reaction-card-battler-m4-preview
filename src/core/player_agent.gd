@@ -50,7 +50,7 @@ var _last_error: String = ""
 ## 【为什么要有这个计数】「AI 必须走玩家同一条路径」是一条**架构约束**，
 ## 而架构约束光靠注释是守不住的 —— 有人图省事在 battle.gd 里直接调
 ## _deploy_unit() 也不会让任何功能测试变红。这个计数器让
-## tools/ai_agent_path_check.gd 能直接断言「AI 做的每个动作都经过本类」，
+## tools/check_ai_agent_path.gd 能直接断言「AI 做的每个动作都经过本类」，
 ## 把约束变成会变红的检查。
 var do_action_calls: int = 0
 ## do_action() 里请求被 legal_actions() 拒绝的次数（正常应为 0）。

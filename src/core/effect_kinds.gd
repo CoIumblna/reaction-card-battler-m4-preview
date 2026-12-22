@@ -10,10 +10,12 @@ extends RefCounted
 ##
 ## 改这里的规矩（加/删一种 kind）：
 ##   1. 本文件 KINDS 加名字（排序随意，但别删旧名字 —— 旧数据会引用它）；
-##   2. src/core/battle.gd `_apply_one_effect` 加对应的 match 分支（真实现）；
+##   2. src/core/effect_rules.gd 的注册表（KIND_GLOBAL_HANDLERS / KIND_TARGET_HANDLERS）
+##      加一条 kind → `_apply_kind_<kind>` handler（真实现）；第二十七轮起 `_apply_one_effect`
+##      不再是一个大 match，只做查表分派；
 ##      触发派发处（on_enter_front 等）若该 kind 有特殊时机也要同步；
 ##   3. docs/新特效设计.md 记一笔；
-##   4. tests/effect_kinds_test.gd 会检查「KINDS 里每个 kind 在 battle.gd 源码里都有分支」。
+##   4. tests/effect_kinds_test.gd / kind_registry_test.gd 会检查「KINDS 里每个 kind 在 core 源文本里有分支、注册表覆盖它」。
 ##
 ## 注意：validate_data.gd 里的 `STATUS_EFFECT_KINDS`（statuses.json 的 effects[].kind：
 ## dot / disable / status / aura ...）是**状态效果**的种类，和这里的 effect kind 是两套东西。
@@ -28,7 +30,7 @@ const KINDS: Array[String] = [
 	"swap_hand", "tutor_type", "nightsoul", "equip", "intel_pick",
 	"taunt", "drain", "element_shift", "aura_drain", "chain",
 	"mirror", "steal_buff", "purge", "siphon", "reflect",
-	"push_back", "blood_pact",
+	"push_back", "blood_pact", "attach",
 ]
 
 const TRIGGERS: Array[String] = [

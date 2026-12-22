@@ -1,6 +1,423 @@
-[gd_scene load_steps=2 format=3 uid="uid://cmechlabscene01"]
+[gd_scene format=3 uid="uid://cmechlabscene01"]
 
-[ext_resource type="Script" path="res://src/ui/mechanic_lab.gd" id="1_ml"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_paper.png" id="1_qk7tg"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_paper.png" id="2_r05j5"]
+[ext_resource type="Script" path="res://src/ui/mechanic_lab.gd" id="3_r06tu"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg_battle.png" id="4_k1cj3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d3xah"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1275, 0.1195, 0.1075, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_snwge"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bcgfs"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.34928, 0.30136, 0.20108, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jyt5j"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2m035"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_qk7tg")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.62, 0.57, 0.5, 0.92)
+metadata/_outline = SubResource("StyleBoxFlat_jyt5j")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yfmfd"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.46367997, 0.38915998, 0.22447999, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jm64w"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.212, 0.196, 0.173, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3lkk1"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.094, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_le1wb"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.41219997, 0.34965, 0.21395, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rdua5"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.4694, 0.39354998, 0.22564998, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keft8"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.094, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mwdq0"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.094, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1pnjw"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b772u"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.212, 0.196, 0.173, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n3d1k"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.094, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5n2k7"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.212, 0.196, 0.173, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784, 0.635, 0.29, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbd8k"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_p7xmt"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_r05j5")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.3036, 0.26549998, 0.2193, 0.95)
+metadata/_outline = SubResource("StyleBoxFlat_tbd8k")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mc5om"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0fi7d"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_r05j5")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.33, 0.295, 0.255, 0.95)
+metadata/_outline = SubResource("StyleBoxFlat_mc5om")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_843tw"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.157, 0.145, 0.129, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yi25r"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.094, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="SystemFont" id="SystemFont_g278x"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "sans-serif")
+
+[sub_resource type="Theme" id="Theme_bi7t7"]
+default_font = SubResource("SystemFont_g278x")
+default_font_size = 15
+Button/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+Button/colors/font_disabled_color = Color(0.616, 0.58, 0.514, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_d3xah")
+Button/styles/focus = SubResource("StyleBoxFlat_snwge")
+Button/styles/hover = SubResource("StyleBoxFlat_bcgfs")
+Button/styles/normal = SubResource("StyleBoxTexture_2m035")
+Button/styles/pressed = SubResource("StyleBoxFlat_yfmfd")
+CheckBox/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+CheckBox/colors/font_hover_color = Color(1, 1, 1, 1)
+ItemList/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+ItemList/colors/font_selected_color = Color(1, 1, 1, 1)
+ItemList/styles/hovered = SubResource("StyleBoxFlat_jm64w")
+ItemList/styles/panel = SubResource("StyleBoxFlat_3lkk1")
+ItemList/styles/selected = SubResource("StyleBoxFlat_le1wb")
+ItemList/styles/selected_focus = SubResource("StyleBoxFlat_rdua5")
+Label/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+LineEdit/colors/caret_color = Color(0.784, 0.635, 0.29, 1)
+LineEdit/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+LineEdit/colors/font_placeholder_color = Color(0.616, 0.58, 0.514, 1)
+LineEdit/styles/focus = SubResource("StyleBoxFlat_keft8")
+LineEdit/styles/normal = SubResource("StyleBoxFlat_mwdq0")
+OptionButton/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+OptionButton/styles/focus = SubResource("StyleBoxFlat_1pnjw")
+OptionButton/styles/hover = SubResource("StyleBoxFlat_b772u")
+OptionButton/styles/normal = SubResource("StyleBoxFlat_n3d1k")
+OptionButton/styles/pressed = SubResource("StyleBoxFlat_5n2k7")
+Panel/styles/panel = SubResource("StyleBoxTexture_p7xmt")
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_0fi7d")
+PopupMenu/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+PopupMenu/styles/panel = SubResource("StyleBoxFlat_843tw")
+SpinBox/colors/font_color = Color(0.91, 0.878, 0.808, 1)
+SpinBox/styles/normal = SubResource("StyleBoxFlat_yi25r")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3ue0h"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.157, 0.145, 0.129, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v4o7e"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.157, 0.145, 0.129, 0.96)
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_abius"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.212, 0.196, 0.173, 0.97)
+border_color = Color(0.329, 0.302, 0.255, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r57m0"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.157, 0.145, 0.129, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.329, 0.302, 0.255, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="MechanicLab" type="Control"]
 layout_mode = 3
@@ -9,4 +426,620 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_ml")
+theme = SubResource("Theme_bi7t7")
+script = ExtResource("3_r06tu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.098, 0.094, 0.086, 1)
+
+[node name="BackgroundTex" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_k1cj3")
+expand_mode = 1
+
+[node name="InfoCard" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 1002.0
+offset_top = 62.0
+offset_right = 1272.0
+offset_bottom = 362.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_3ue0h")
+
+[node name="InfoCol" type="VBoxContainer" parent="InfoCard"]
+layout_mode = 1
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 262.0
+offset_bottom = 292.0
+theme_override_constants/separation = 6
+
+[node name="CurrentTitle" type="Label" parent="InfoCard/InfoCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.616, 0.58, 0.514, 1)
+text = "当前机制"
+
+[node name="CurLabel" type="Label" parent="InfoCard/InfoCol"]
+custom_minimum_size = Vector2(254, 120)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.91, 0.878, 0.808, 1)
+text = "（还没触发过）
+
+在左侧选一种机制试试。"
+autowrap_mode = 1
+
+[node name="StateLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 1002.0
+offset_top = 372.0
+offset_right = 1272.0
+offset_bottom = 540.0
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.91, 0.878, 0.808, 1)
+autowrap_mode = 1
+
+[node name="Side" type="Panel" parent="."]
+layout_mode = 1
+offset_right = 300.0
+offset_bottom = 800.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_v4o7e")
+
+[node name="SideCol" type="VBoxContainer" parent="Side"]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 288.0
+offset_bottom = 790.0
+theme_override_constants/separation = 6
+
+[node name="SideTitle" type="Label" parent="Side/SideCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.784, 0.635, 0.29, 1)
+text = "机制测试场"
+
+[node name="SideHint" type="Label" parent="Side/SideCol"]
+custom_minimum_size = Vector2(276, 34)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.616, 0.58, 0.514, 1)
+text = "点左边任意一个按钮：会在右侧最小战斗里真实触发这种机制，并播特效、写战报。可以反复点。"
+autowrap_mode = 1
+
+[node name="SideScroll" type="ScrollContainer" parent="Side/SideCol"]
+custom_minimum_size = Vector2(276, 690)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SideList" type="VBoxContainer" parent="Side/SideCol/SideScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Head_damage" type="Label" parent="Side/SideCol/SideScroll/SideList"]
+custom_minimum_size = Vector2(268, 22)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.627, 0.235, 1)
+text = "伤害类"
+
+[node name="Grid_damage" type="GridContainer" parent="Side/SideCol/SideScroll/SideList"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Btn_damage" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "damage"
+theme_override_font_sizes/font_size = 13
+text = "打击"
+
+[node name="Btn_splash" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "splash"
+theme_override_font_sizes/font_size = 13
+text = "穿透"
+
+[node name="Btn_drain" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "drain"
+theme_override_font_sizes/font_size = 13
+text = "汲取"
+
+[node name="Btn_reflect" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "reflect"
+theme_override_font_sizes/font_size = 13
+text = "镜反"
+
+[node name="Btn_push_back" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "push_back"
+theme_override_font_sizes/font_size = 13
+text = "击退"
+
+[node name="Btn_blood_pact" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "blood_pact"
+theme_override_font_sizes/font_size = 13
+text = "血契"
+
+[node name="Btn_verdict" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "verdict"
+theme_override_font_sizes/font_size = 13
+text = "定罪"
+
+[node name="Btn_execute" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_damage"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "execute"
+theme_override_font_sizes/font_size = 13
+text = "处决"
+
+[node name="Head_heal" type="Label" parent="Side/SideCol/SideScroll/SideList"]
+custom_minimum_size = Vector2(268, 22)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.627, 0.235, 1)
+text = "治疗 / 增益类"
+
+[node name="Grid_heal" type="GridContainer" parent="Side/SideCol/SideScroll/SideList"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Btn_heal" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "heal"
+theme_override_font_sizes/font_size = 13
+text = "治疗"
+
+[node name="Btn_shield" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "shield"
+theme_override_font_sizes/font_size = 13
+text = "护盾"
+
+[node name="Btn_stat_mod" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "stat_mod"
+theme_override_font_sizes/font_size = 13
+text = "增益"
+
+[node name="Btn_bulwark" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "bulwark"
+theme_override_font_sizes/font_size = 13
+text = "重嶂"
+
+[node name="Btn_advocate" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "advocate"
+theme_override_font_sizes/font_size = 13
+text = "辩护"
+
+[node name="Btn_nightsoul" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "nightsoul"
+theme_override_font_sizes/font_size = 13
+text = "夜魂"
+
+[node name="Btn_reduce_damage" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_heal"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "reduce_damage"
+theme_override_font_sizes/font_size = 13
+text = "减伤"
+
+[node name="Head_element" type="Label" parent="Side/SideCol/SideScroll/SideList"]
+custom_minimum_size = Vector2(268, 22)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.627, 0.235, 1)
+text = "元素反应类"
+
+[node name="Grid_element" type="GridContainer" parent="Side/SideCol/SideScroll/SideList"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Btn_element_shift" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_element"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "element_shift"
+theme_override_font_sizes/font_size = 13
+text = "染色"
+
+[node name="Btn_aura_drain" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_element"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "aura_drain"
+theme_override_font_sizes/font_size = 13
+text = "元素汲取"
+
+[node name="Btn_chain" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_element"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "chain"
+theme_override_font_sizes/font_size = 13
+text = "连锁"
+
+[node name="Btn_purge" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_element"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "purge"
+theme_override_font_sizes/font_size = 13
+text = "净化"
+
+[node name="Head_summon" type="Label" parent="Side/SideCol/SideScroll/SideList"]
+custom_minimum_size = Vector2(268, 22)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.627, 0.235, 1)
+text = "召唤 / 场地类"
+
+[node name="Grid_summon" type="GridContainer" parent="Side/SideCol/SideScroll/SideList"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Btn_summon" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_summon"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "summon"
+theme_override_font_sizes/font_size = 13
+text = "召唤"
+
+[node name="Btn_resurrect" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_summon"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "resurrect"
+theme_override_font_sizes/font_size = 13
+text = "还魂"
+
+[node name="Btn_equip" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_summon"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "equip"
+theme_override_font_sizes/font_size = 13
+text = "制式装备"
+
+[node name="Head_mechanic" type="Label" parent="Side/SideCol/SideScroll/SideList"]
+custom_minimum_size = Vector2(268, 22)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.627, 0.235, 1)
+text = "机制类"
+
+[node name="Grid_mechanic" type="GridContainer" parent="Side/SideCol/SideScroll/SideList"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Btn_draw" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "draw"
+theme_override_font_sizes/font_size = 13
+text = "抽牌"
+
+[node name="Btn_deny_draw" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "deny_draw"
+theme_override_font_sizes/font_size = 13
+text = "断抽"
+
+[node name="Btn_add_card" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "add_card"
+theme_override_font_sizes/font_size = 13
+text = "加入手牌"
+
+[node name="Btn_no_counter" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "no_counter"
+theme_override_font_sizes/font_size = 13
+text = "无反击"
+
+[node name="Btn_forbid_move" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "forbid_move"
+theme_override_font_sizes/font_size = 13
+text = "禁移"
+
+[node name="Btn_ramp" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "ramp"
+theme_override_font_sizes/font_size = 13
+text = "回能"
+
+[node name="Btn_mill" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "mill"
+theme_override_font_sizes/font_size = 13
+text = "弃牌"
+
+[node name="Btn_insight" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "insight"
+theme_override_font_sizes/font_size = 13
+text = "洞察"
+
+[node name="Btn_swap_hand" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "swap_hand"
+theme_override_font_sizes/font_size = 13
+text = "置换"
+
+[node name="Btn_tutor_type" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "tutor_type"
+theme_override_font_sizes/font_size = 13
+text = "检索"
+
+[node name="Btn_akasha" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "akasha"
+theme_override_font_sizes/font_size = 13
+text = "虚空调取"
+
+[node name="Btn_tutor_high" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "tutor_high"
+theme_override_font_sizes/font_size = 13
+text = "定向抽"
+
+[node name="Btn_intel_pick" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "intel_pick"
+theme_override_font_sizes/font_size = 13
+text = "情报"
+
+[node name="Btn_suppress" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "suppress"
+theme_override_font_sizes/font_size = 13
+text = "压制"
+
+[node name="Btn_bounce" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "bounce"
+theme_override_font_sizes/font_size = 13
+text = "逼退"
+
+[node name="Btn_seal" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "seal"
+theme_override_font_sizes/font_size = 13
+text = "封印"
+
+[node name="Btn_taunt" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "taunt"
+theme_override_font_sizes/font_size = 13
+text = "守域"
+
+[node name="Btn_mirror" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "mirror"
+theme_override_font_sizes/font_size = 13
+text = "镜像"
+
+[node name="Btn_steal_buff" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "steal_buff"
+theme_override_font_sizes/font_size = 13
+text = "夺取"
+
+[node name="Btn_siphon" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "siphon"
+theme_override_font_sizes/font_size = 13
+text = "抽能"
+
+[node name="Btn_mark" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "mark"
+theme_override_font_sizes/font_size = 13
+text = "立案"
+
+[node name="Btn_sacrifice" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "sacrifice"
+theme_override_font_sizes/font_size = 13
+text = "献祭"
+
+[node name="Btn_recall" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "recall"
+theme_override_font_sizes/font_size = 13
+text = "回手"
+
+[node name="Btn_smoke" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "smoke"
+theme_override_font_sizes/font_size = 13
+text = "烟幕"
+
+[node name="Btn_reset_action" type="Button" parent="Side/SideCol/SideScroll/SideList/Grid_mechanic"]
+custom_minimum_size = Vector2(128, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "reset_action"
+theme_override_font_sizes/font_size = 13
+text = "蓄势"
+
+[node name="TopBar" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 300.0
+offset_right = 1280.0
+offset_bottom = 54.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_abius")
+
+[node name="TopRow" type="HBoxContainer" parent="TopBar"]
+layout_mode = 1
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 966.0
+offset_bottom = 44.0
+theme_override_constants/separation = 14
+
+[node name="TopTitle" type="Label" parent="TopBar/TopRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.91, 0.878, 0.808, 1)
+text = "机制测试场"
+
+[node name="FiredLabel" type="Label" parent="TopBar/TopRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.784, 0.635, 0.29, 1)
+
+[node name="TopSpacer" type="Control" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResetButton" type="Button" parent="TopBar/TopRow"]
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+text = "重置局面"
+
+[node name="BackButton" type="Button" parent="TopBar/TopRow"]
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+text = "返回主菜单"
+
+[node name="LogPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+offset_left = 330.0
+offset_top = 552.0
+offset_right = 1272.0
+offset_bottom = 788.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_r57m0")
+
+[node name="LogVBox" type="VBoxContainer" parent="LogPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LogTitle" type="Label" parent="LogPanel/LogVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.784, 0.635, 0.29, 1)
+text = "战报"
+
+[node name="LogScroll" type="ScrollContainer" parent="LogPanel/LogVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LogLabel" type="Label" parent="LogPanel/LogVBox/LogScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.88, 0.85, 0.78, 1)
+autowrap_mode = 1

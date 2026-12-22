@@ -22,7 +22,7 @@ func _initialize() -> void:
 	var T: Array = EffectKindsScript.TRIGGERS
 	var S: Array = EffectKindsScript.SCOPES
 	var C: Array = EffectKindsScript.CARD_KINDS
-	_check_eq(K.size(), 47, "[1] EffectKinds.KINDS 有 47 种")
+	_check_eq(K.size(), 48, "[1] EffectKinds.KINDS 有 48 种（第二十七轮补上 attach）")
 	_check_eq(C.size(), 16, "[1] EffectKinds.CARD_KINDS 有 16 种")
 	_check(_no_dup(K) and _no_dup(T) and _no_dup(S) and _no_dup(C), "[1] 四张清单无重复项")
 	_check(EffectKindsScript.has_kind("blood_pact") and EffectKindsScript.has_kind("damage") and not EffectKindsScript.has_kind("nope"),
