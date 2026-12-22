@@ -9,7 +9,7 @@ extends Control
 ##   标题区：    Header/{Band,Trim,TitleBar,Title,Subtitle,ElementRow/*}
 ##   牌组面板：  DeckPanel/DeckVBox/{DeckTitle,DeckRule,DeckScroll/DeckList,DeckHint}
 ##   对手面板：  LevelPanel/LevelVBox/{LevelTitle,LevelRule,LevelList,LevelOrnament,StartButton}
-##   右侧按钮：  RightButtons/{ContinueButton,SettingsButton,WorkshopButton,PvpButton,LabButton,QuitButton}
+##   右侧按钮：  RightButtons/{ContinueButton,StoryButton,SettingsButton,WorkshopButton,PvpButton,LabButton,QuitButton}
 ## 静态骨架（底色、标题、面板、按钮）全部在 .tscn 里，可以在 Godot 编辑器里直接选中/拖动/改属性；
 ## 本脚本只负责：按路径取节点、填当前语言文案、连信号、把数据驱动的牌组行 / 对手行塞进 DeckList / LevelList。
 ## 改动节点名时要同步改下面 @onready 的路径。
@@ -22,6 +22,7 @@ var _settings = null
 var _deck_index: int = 0
 var _level_index: int = 0
 var _deck_buttons: Array = []
+var _deck_entries: Array = []
 var _level_buttons: Array = []
 
 # ---- 场景节点（全部来自 scenes/main_menu.tscn）
@@ -34,6 +35,7 @@ var _level_buttons: Array = []
 @onready var _level_list: VBoxContainer = $LevelPanel/LevelVBox/LevelList
 @onready var _start_btn: Button = $LevelPanel/LevelVBox/StartButton
 @onready var _continue_btn: Button = $RightButtons/ContinueButton
+@onready var _story_btn: Button = $RightButtons/StoryButton
 @onready var _settings_btn: Button = $RightButtons/SettingsButton
 @onready var _workshop_btn: Button = $RightButtons/WorkshopButton
 @onready var _pvp_btn: Button = $RightButtons/PvpButton
@@ -42,6 +44,8 @@ var _level_buttons: Array = []
 
 
 func _ready() -> void:
+	# 回到主菜单 = 离开剧情：清掉残留的剧情章节（战斗顶栏 / 结算 / 剧情界面三条返回路径统一在这里兜底）。
+	GameState.story_chapter = ""
 	# 运行时主题仍由 UiTheme 生成（.tscn 里静态节点的字体/配色/样式是显式 override，编辑器里看到的即所得）
 	theme = UiTheme.make_theme()
 	_menu = load("res://src/ui/main_menu.gd").new()
@@ -63,12 +67,14 @@ func _bind_texts() -> void:
 	_level_title.text = UiText.t("menu_levels")
 	_start_btn.text = UiText.t("menu_start")
 	_continue_btn.text = UiText.t("menu_continue")
+	_story_btn.text = UiText.t("menu_story")
 	_settings_btn.text = UiText.t("menu_settings")
 	_workshop_btn.text = UiText.t("menu_workshop")
 	_pvp_btn.text = UiText.t("menu_pvp")
 	_lab_btn.text = UiText.t("menu_lab")
 	_quit_btn.text = UiText.t("menu_quit")
 	_continue_btn.disabled = not bool(states.get("continue", false))
+	_story_btn.disabled = not bool(states.get("story", true))
 	_settings_btn.disabled = not bool(states.get("settings", true))
 	_quit_btn.disabled = not bool(states.get("quit", true))
 
@@ -76,6 +82,9 @@ func _bind_texts() -> void:
 ## 信号连线（原来在 _build() 里每个按钮 `pressed.connect(...)`，现在绑到 .tscn 的固定节点上）。
 func _bind_actions() -> void:
 	_continue_btn.pressed.connect(_on_continue)
+	# 剧情模式（对抗圣土化）：章节选择界面
+	_story_btn.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/story.tscn"))
 	_settings_btn.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://scenes/settings.tscn"))
 	_workshop_btn.pressed.connect(_on_workshop)
@@ -88,6 +97,7 @@ func _bind_actions() -> void:
 ## 牌组面板：一套牌组一行（名字 + 总部 + 张数）。行按钮是动态的，装进 .tscn 的 DeckList。
 func _populate_decks() -> void:
 	var decks: Array = _menu.call("deck_entries")
+	_deck_entries = decks
 	if decks.is_empty():
 		var none := UiTheme.label(UiText.t("battle_detail_none"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
 		_deck_list.add_child(none)
@@ -161,6 +171,10 @@ func _pick_deck(i: int) -> void:
 	_deck_index = i
 	for k in range(_deck_buttons.size()):
 		(_deck_buttons[k] as Button).button_pressed = (k == i)
+	# 剧情模式不经过「开始战斗」按钮（它自己进 battle.tscn），所以牌组一选中就写进 GameState，
+	# 让「剧情模式」也用当前高亮的这套牌。deck_locked 时别抢测试设好的值。
+	if not GameState.deck_locked and i >= 0 and i < _deck_entries.size():
+		GameState.selected_deck = str((_deck_entries[i] as Dictionary).get("path", ""))
 
 
 func _pick_level(i: int) -> void:
@@ -183,8 +197,12 @@ func _start() -> void:
 	# 自动化测试走「真实点开始战斗」这条路时，不做这一步每一局都不同）。
 	if not GameState.seed_locked:
 		GameState.seed_value = int(Time.get_unix_time_from_system() * 1000.0) % 1000000007
+	# 从主菜单「开始战斗」进的是普通自由对战，别带着上次剧情章节的残留。
+	GameState.story_chapter = ""
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 
 func _on_continue() -> void:
+	# 「继续」也是普通对局入口（不是接着上次剧情），清掉剧情标记。
+	GameState.story_chapter = ""
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")

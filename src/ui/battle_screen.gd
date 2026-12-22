@@ -116,6 +116,12 @@ func _new_battle(seed_value: int = 1) -> void:
 	# 每个对手自带一套牌组（deck 字段）和一张总部（hq 字段）。
 	# 原来这里完全不读 GameState、敌人名写死，三个对手开局一模一样。
 	var level: Dictionary = _level_entry(int(GameState.selected_level))
+	# 【剧情模式】story_chapter 非空时，对手改成该章 story_chapters.json 里的 enemy：
+	# 剧情对手不进 enemies.json（否则主菜单的关卡列表会多出 9 个），所以这里单独取。
+	if GameState.story_chapter != "":
+		var story_level := _story_level(GameState.story_chapter)
+		if not story_level.is_empty():
+			level = story_level
 	var enemy_deck_path: String = str(level.get("deck", ""))
 	if enemy_deck_path == "" or not FileAccess.file_exists(enemy_deck_path):
 		enemy_deck_path = FALLBACK_ENEMY_DECK_PATH
@@ -129,6 +135,12 @@ func _new_battle(seed_value: int = 1) -> void:
 	if lvl_hp > 0:
 		ehq = ehq.duplicate()
 		ehq["defense"] = lvl_hp
+	# 【剧情模式】试炼的 HQ 元素对齐该章元素（hqs.json 里净善宫自带的是 geo，而须弥试炼是「草」）。
+	if GameState.story_chapter != "" and not ehq.is_empty():
+		var lvl_el := str(level.get("element", "none"))
+		if lvl_el != "" and lvl_el != "none":
+			ehq = ehq.duplicate()
+			ehq["element"] = lvl_el
 
 	var me := Unit.from_dict({
 		"id": "player", "name": UiText.t("battle_player_name"), "hp": 60, "attack": 0,
@@ -160,6 +172,11 @@ func _new_battle(seed_value: int = 1) -> void:
 		e_nation = str(ehq.get("nation", ""))
 	battle.set_nation("player", p_nation)
 	battle.set_nation("enemy", e_nation)
+	# 【剧情模式】AI 流派的来源：AIBrain 的优先级是「显式 > enemies.json(按国家) > 牌组推断」。
+	# 剧情敌人不在 enemies.json 里，所以把章节数据里的 ai_profile 显式设进去。
+	var lvl_profile := str(level.get("ai_profile", ""))
+	if lvl_profile != "":
+		battle.set_ai_profile("enemy", lvl_profile)
 	battle.ai_sides = {"player": false, "enemy": true}
 	# --demo：双方都交给 AI，用来截「打了几回合」的展示图（正常游玩不加这个参数）。
 	if _demo:
@@ -203,6 +220,30 @@ func _level_entry(index: int) -> Dictionary:
 		"deck": str(e.get("deck", "")),
 		"hq": str(e.get("hq", "")),
 		"nation": str(e.get("nation", "")),
+	}
+
+
+## 【剧情模式】剧情章节的对手条目：返回值形状与 _level_entry() 完全一致，
+## 直接喂给 _new_battle() 后面的建局逻辑（deck / hq / hp / element / nation / ai_profile）。
+## 章节查不到 / 没有 enemy 字段 → 空字典（调用方会退回普通的 _level_entry）。
+func _story_level(chapter_id: String) -> Dictionary:
+	var ch: Dictionary = StoryState.chapter_by_id(chapter_id)
+	if ch.is_empty():
+		return {}
+	var e = ch.get("enemy", {})
+	if typeof(e) != TYPE_DICTIONARY or (e as Dictionary).is_empty():
+		return {}
+	return {
+		"id": str(e.get("id", "")),
+		"display_name": StoryState.localized(e, "name"),
+		"hp": int(e.get("hp", 0)),
+		"attack": int(e.get("attack", 0)),
+		"element": str(e.get("element", "none")),
+		"immunities": e.get("immunities", []),
+		"deck": str(e.get("deck", "")),
+		"hq": str(e.get("hq", "")),
+		"nation": str(e.get("nation", "")),
+		"ai_profile": str(e.get("ai_profile", "")),
 	}
 
 

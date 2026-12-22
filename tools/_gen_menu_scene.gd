@@ -486,7 +486,7 @@ func _menu_btn_sb(bg: Color, border: Color, shadow: bool, expand: float = 0.0) -
 func _build_right_buttons() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
-	_fixed(col, 1078, 152, 156, 372)
+	_fixed(col, 1078, 152, 156, 434)
 	_add(_root, col, "RightButtons")
 
 	var normal := _menu_btn_sb(Color(0.125, 0.113, 0.096, 0.94), Color(0.43, 0.36, 0.25, 0.85), true)
@@ -497,6 +497,7 @@ func _build_right_buttons() -> void:
 
 	var defs := [
 		["ContinueButton", "继续游戏"],
+		["StoryButton", "剧情模式"],
 		["SettingsButton", "设置"],
 		["WorkshopButton", "卡牌工坊"],
 		["PvpButton", "局域网对战"],

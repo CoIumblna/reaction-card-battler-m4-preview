@@ -68,11 +68,12 @@ func level_entries() -> Array:
 	return out
 
 
-## 四个按钮的可用状态。continue 取决于槽位 1 有没有存档。
+## 按钮的可用状态。continue 取决于槽位 1 有没有存档。
 func button_states() -> Dictionary:
 	return {
 		"new_game": true,
 		"continue": SaveSystem.has_save(SAVE_SLOT),
+		"story": true,
 		"settings": true,
 		"quit": true,
 	}

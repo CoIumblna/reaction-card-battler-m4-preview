@@ -19,6 +19,10 @@ static var seed_locked: bool = false
 ## 当前高亮的那个牌组（默认 index 0 = deck_01）把 selected_deck 覆盖掉 ——
 ## 「我明明设了 player_deck，跑出来却是蒙德闪击」就是这么来的。
 static var deck_locked: bool = false
+## 剧情模式：当前要打的章节 id（data/tables/story_chapters.json 的 chapters[].id）。
+## 空字符串 = 普通自由对战（battle_screen 照旧用 selected_level 去 enemies.json 取关卡）。
+## 剧情模式里 selected_level 不参与选对手，battle_screen 用本字段去 story_chapters.json 取该章 enemy。
+static var story_chapter: String = ""
 
 
 static func reset() -> void:
@@ -27,3 +31,4 @@ static func reset() -> void:
 	seed_value = 1
 	seed_locked = false
 	deck_locked = false
+	story_chapter = ""

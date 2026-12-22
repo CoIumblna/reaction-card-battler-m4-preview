@@ -153,6 +153,9 @@ func _update_result(sheet: Dictionary) -> void:
 		return
 	# 胜负音只在「第一次弹出结算」时响（_result_layer 空 → 新建）。
 	AudioBus.instance().play("win" if str(sheet.get("outcome", "")) == "WIN" else "lose")
+	# 【剧情模式】胜利时把这一章记进进度（mark_cleared 幂等；重刷不会重复写）。
+	if str(sheet.get("outcome", "")) == "WIN" and GameState.story_chapter != "":
+		StoryState.mark_cleared(GameState.story_chapter)
 	screen._result_layer = Control.new()
 	screen._result_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen._result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -196,6 +199,17 @@ func _update_result(sheet: Dictionary) -> void:
 	screen._result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(screen._result_label)
 
+	# 【剧情模式】通关时把这一章的收束文案贴出来，让「打赢一场」有剧情落点。
+	if GameState.story_chapter != "" and str(sheet.get("outcome", "")) == "WIN":
+		var ch: Dictionary = StoryState.chapter_by_id(GameState.story_chapter)
+		if not ch.is_empty():
+			var vl := UiTheme.label(StoryState.localized(ch, "victory"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)
+			vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			vl.custom_minimum_size = Vector2(424, 0)
+			col.add_child(vl)
+			col.move_child(vl, 1)
+
 	var btns := HBoxContainer.new()
 	btns.alignment = BoxContainer.ALIGNMENT_CENTER
 	btns.add_theme_constant_override("separation", 16)
@@ -206,8 +220,17 @@ func _update_result(sheet: Dictionary) -> void:
 	again.pressed.connect(screen._on_restart)
 	btns.add_child(again)
 
+	# 【剧情模式】结算里多一个「返回剧情」的回程口（普通对战没有这个按钮）。
+	if GameState.story_chapter != "":
+		var story_back := Button.new()
+		story_back.text = screen.U("result_story_back")
+		story_back.pressed.connect(func() -> void:
+			screen.get_tree().change_scene_to_file("res://scenes/story.tscn"))
+		btns.add_child(story_back)
+
 	var menu := Button.new()
 	menu.text = screen.U("result_main_menu")
 	menu.pressed.connect(func() -> void:
+		GameState.story_chapter = ""
 		screen.get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
 	btns.add_child(menu)

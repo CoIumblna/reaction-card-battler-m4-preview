@@ -1,0 +1,379 @@
+{
+  "_note": "剧情模式「对抗圣土化」的章节表（九章：序章 + 七国救赎试炼 + 终章）。只被 StoryState 读取；battle_screen 在 GameState.story_chapter 非空时用本章的 enemy 作为对手，不动 enemies.json 的主菜单关卡表。enemy 的字段形状同 enemies.json 的条目。order 决定解锁顺序：第一章永远解锁，其余需通关上一章。",
+  "schema_version": 1,
+  "title": "圣土化 · 救赎试炼",
+  "title_en": "Sanctification · Trials of Redemption",
+  "subtitle": "死之执政若娜瓦以判罚之钉为锚，要把提瓦特重置回光界力的原初。完成七国天钉的救赎试炼，是让圣土化停下的唯一办法。",
+  "subtitle_en": "Ronova has anchored the Sanctification to the Nails of Judgment. Only the seven nations' Trials of Redemption can halt it.",
+  "chapters": [
+    {
+      "id": "prologue",
+      "order": 0,
+      "kind": "prologue",
+      "nation": "",
+      "title": "序章 · 天钉苏醒",
+      "title_en": "Prologue · The Nails Awaken",
+      "place": "至冬堡",
+      "place_en": "Zapolyarny Palace",
+      "principle": "",
+      "principle_en": "",
+      "epigraph": "雪落无声，钉鸣如钟。",
+      "epigraph_en": "Snow falls without a sound; the nails ring like bells.",
+      "story": [
+        "至冬堡的长桌铺开七国纹章，炉火压不住窗外的寒意。法尔伽抱臂倚墙，凝光指尖停在摊开的海图边，雷电影与纳西妲低声交换着同一份不安。女皇安娜丝塔夏立在首席，把一纸急报推入烛光。",
+        "「若娜瓦动手了。」她的话音未落，冰原尽头，一道苍白的光柱刺穿云层。死之执政以散落七国的判罚之钉为锚，唤醒了沉睡的钉。光所过处，草木褪成无色的光界；圣土化开始了，提瓦特的文明正被一笔一笔擦去。",
+        "「每一枚天钉下，都有一场救赎试炼。」女皇抬起手，掌心晶光摇曳，「向它证明，七国的神明仍在神圣规划之内，仍能回以答案。赢下试炼，钉子才会停下。」她望向门外风雪，「旅行者，这一程，请替这片土地走下去。」"
+      ],
+      "story_en": [
+        "The long table in Zapolyarny Palace was laid with the emblems of seven nations, and no amount of hearth fire could keep the cold outside. Varka leaned against the wall with folded arms; Ningguang's finger rested on the edge of a sea chart; Raiden Ei and Nahida exchanged a few quiet words, sharing the same unease. At the head of the table stood Tsaritsa Anastasia, pushing an urgent dispatch into the candlelight.",
+        "“Ronova has made her move.” Before the words had faded, a pale pillar of light pierced the clouds at the edge of the frozen plain. Using the Nails of Judgment scattered across the seven nations as anchors, the Ruler of Death had woken them. Wherever the light touched, grass and trees drained to the colorless hue of the original Light Realm. The Sanctification had begun, and the civilizations of Teyvat were being erased, stroke by stroke.",
+        "“Beneath every nail lies a Trial of Redemption.” The Tsaritsa raised her hand, a crystal glow trembling in her palm. “Prove that the gods of the seven nations still stand within the sacred design, and can still give an answer. Win the trials, and the nails will stop.” She turned toward the snow at the door. “Traveler, this time, walk the road for this land.”"
+      ],
+      "victory": "烛火重新挺直了腰。七国代表的手指落在地图上，沿着天钉亮起的方位一一按过——救赎之路，从下一座山崖开始。",
+      "victory_en": "The candles straightened again. Seven hands settled on the map, tracing each awakened nail in turn. The road of redemption would begin at the next cliff.",
+      "enemy": {
+        "id": "sanct_herald",
+        "name": "光界残影 · 先驱",
+        "name_en": "Echo of the Light Realm · Herald",
+        "hp": 20,
+        "attack": 4,
+        "element": "none",
+        "immunities": [],
+        "deck": "res://data/decks/enemy_deck.json",
+        "hq": "hq_nat_mondstadt",
+        "nation": "mondstadt",
+        "ai_profile": "midrange",
+        "desc": "圣土化漫过边境时最先醒来的东西：一道尚未成形的光界残影，毫无怜悯，也不知疲倦。",
+        "desc_en": "The first thing to wake as the Sanctification creeps over the border: an unformed echo of the Light Realm, pitiless and tireless."
+      }
+    },
+    {
+      "id": "trial_mondstadt",
+      "order": 1,
+      "kind": "trial",
+      "nation": "mondstadt",
+      "title": "第一章 · 风与自由",
+      "title_en": "Chapter I · Of Wind and Freedom",
+      "place": "风起地",
+      "place_en": "Windrise",
+      "principle": "自由",
+      "principle_en": "Freedom",
+      "epigraph": "风向会变，自由不会。",
+      "epigraph_en": "The wind may turn. Freedom does not.",
+      "story": [
+        "风起地的巨树垂下枝叶时，草海深处传来一声沉闷的钟鸣。半截天钉破土而出，苍白的光晕一圈圈荡开，蒲公英尚未飞起，便在光里褪成灰白。温迪立在树根间，指尖按住琴弦，任风掀起披风。",
+        "「天理要我们证明，神仍按他的规划行使权能。」温迪笑了一下，「那就证明吧。蒙德的自由，从不是无人管束，而是每个声音都能被听见。」琴音骤起，风墙化作试炼的边界，失色的飞鸟与石像从光中醒来，朝你扑来。",
+        "你踏着草浪迎上去，剑光与风刃在巨树前交叠。石像崩碎时，天钉的冷光短暂退潮。温迪在风里轻声说：「风向是会转变的，旅行者。让它们转回来。」你握紧剑，把最后一缕苍白从树梢上抹去。"
+      ],
+      "story_en": [
+        "When the great tree of Windrise let its branches droop, a low, muffled bell rang out from the depths of the grass sea. Half a nail broke through the earth; rings of pale light rippled outward, and the dandelion seeds had not yet lifted off when they faded to ashen white. Venti stood among the roots, fingers resting on his lyre, letting the wind lift his cape.",
+        "“The Heavenly Principles want us to prove that the gods still wield their power according to the design.” Venti smiled. “Then let us prove it. Freedom in Mondstadt was never the absence of rules. It is every voice being heard.” The lyre leapt to life. A wall of wind became the boundary of the trial, and colorless birds and statues woke from the light and lunged at you.",
+        "You charged through the waves of grass, blade and wind-blade crossing before the great tree. When the statues shattered, the nail's cold light briefly pulled back like a tide. “The wind can turn, Traveler,” Venti said softly. “Make it turn back.” You tightened your grip and wiped the last pale glow from the treetops."
+      ],
+      "victory": "风重新穿过巨树，灰白的草叶一层层染回青绿。天钉的光柱像被吹散的蒲公英，四散而去；温迪拨响最后一个音，蒙德的风，回到了它该去的地方。",
+      "victory_en": "Wind passed through the great tree once more, and the ashen blades of grass turned green layer by layer. The nail's pillar broke apart like scattered dandelion seeds. Venti plucked one last note, and the wind of Mondstadt returned to where it belonged.",
+      "enemy": {
+        "id": "shade_mondstadt",
+        "name": "天钉之影 · 风",
+        "name_en": "Shade of the Nail · Wind",
+        "hp": 24,
+        "attack": 5,
+        "element": "wind",
+        "immunities": [],
+        "deck": "res://data/decks/deck_01.json",
+        "hq": "hq_nat_mondstadt",
+        "nation": "mondstadt",
+        "ai_profile": "midrange",
+        "desc": "守在天钉之下的风之试炼：自由的风也懂得转身，它会逼你追上它的方向。",
+        "desc_en": "The wind's trial beneath the Nail: freedom knows how to turn, and it will make you chase its direction."
+      }
+    },
+    {
+      "id": "trial_liyue",
+      "order": 2,
+      "kind": "trial",
+      "nation": "liyue",
+      "title": "第二章 · 摩拉与契约",
+      "title_en": "Chapter II · A Mora's Contract",
+      "place": "层岩巨渊",
+      "place_en": "The Chasm",
+      "principle": "契约",
+      "principle_en": "Contracts",
+      "epigraph": "一诺既出，千岩不移。",
+      "epigraph_en": "A promise once made outweighs a thousand stones.",
+      "story": [
+        "层岩巨渊的矿灯一盏接一盏熄了。岩壁深处，天钉的微光从裂谷里渗出来，把千年的岩纹照得如纸般透亮。你沿着废弃的矿道下行，脚下传来低沉的震颤——整座矿脉都在为某种苏醒让路。",
+        "「一份契约，总要有见证。」钟离在你前方停步，取出一枚摩拉，金光在岩壁间荡开。「我以它为触媒，先一步下去探明天钉的规矩。试炼不是逼你赢，而是看你愿不愿意守约。」话音落定，他的身影没入光中，旋即传回一句：「契约仍在。」",
+        "天钉下，岩脊拔地而起，凝光的群玉阁灯火在远处天际亮成一线。钟离回首看你：「去吧，旅行者，把这份契约签完。」你举剑踏入光中，岩甲与敌人的碎岩在身旁炸开。每一击都像落下的印章，把约定敲得愈发清晰。"
+      ],
+      "story_en": [
+        "One by one, the miners' lamps of The Chasm went out. Deep in the rock, the nail's faint glow seeped from a rift and lit the ancient veins so clearly they seemed thin as paper. You followed the abandoned tunnel downward. A low tremor ran beneath your boots — the whole vein was making way for some awakening.",
+        "“A contract always needs a witness.” Zhongli stopped ahead of you and drew out a single Mora. Gold light spread across the rock. “With this as the catalyst, I will go down first and learn the nail's terms. The trial does not force you to win. It asks whether you are willing to keep your word.” His figure vanished into the light, and soon a short message came back: “The contract still stands.”",
+        "Beneath the nail, stone spires thrust up from the ground, and far off on the horizon the lights of Ningguang's Jade Chamber burned in a single line. Zhongli looked back at you. “Go, Traveler. Finish signing this contract.” You stepped into the light with your blade drawn as rock armor and enemy shards burst around you. Every blow fell like a seal, making the promise clearer still."
+      ],
+      "victory": "碎岩落地，天钉的光芒暗成温润的琥珀色。钟离把那枚摩拉放回你掌心：「契约已成，此地的重担，也可以放下了。」矿灯次第亮起，层岩巨渊又有了回声。",
+      "victory_en": "The shattered rock hit the ground, and the nail's glare softened to a warm amber. Zhongli placed the Mora back in your palm. “The contract is sealed. This land may set down its burden now.” The miners' lamps lit one by one, and The Chasm had an echo again.",
+      "enemy": {
+        "id": "shade_liyue",
+        "name": "天钉之影 · 岩",
+        "name_en": "Shade of the Nail · Rock",
+        "hp": 26,
+        "attack": 6,
+        "element": "geo",
+        "immunities": [],
+        "deck": "res://data/decks/deck_02.json",
+        "hq": "hq_nat_liyue",
+        "nation": "liyue",
+        "ai_profile": "control",
+        "desc": "契约的试炼以坚固著称：它等你先落笔，再用成规把你层层围住。",
+        "desc_en": "The trial of contracts is known for its solidity: it waits for you to sign first, then surrounds you with its terms."
+      }
+    },
+    {
+      "id": "trial_inazuma",
+      "order": 3,
+      "kind": "trial",
+      "nation": "inazuma",
+      "title": "第三章 · 雷光与永恒",
+      "title_en": "Chapter III · Lightning and Eternity",
+      "place": "鸣神岛",
+      "place_en": "Narukami Island",
+      "principle": "永恒",
+      "principle_en": "Eternity",
+      "epigraph": "电光石火，即是永恒。",
+      "epigraph_en": "A flash of lightning is its own eternity.",
+      "story": [
+        "鸣神大社的铃音在雷云里发颤。天钉从鸣神岛的山脊上缓缓升起，紫色的雷光与苍白的钉芒撞在一起，像有人往永恒静止的天幕上划开一道口子。雷电影立在鸟居下，目光沉静，指尖已按上刀柄。",
+        "「永恒若成了关住所有人的屋子，便是我的过错。」她低声说，「这一次，我不再替稻妻决定什么该留下。」她抬手，地脉间被束缚的原始雷元素奔涌而出，汇成紫色的潮。「无想的一刀——斩的不是敌人，是挡住去路的旧符号。」",
+        "刀光出鞘的一瞬，整座鸣神岛亮如白昼。天钉的影子在雷光中裂开，幻出往昔那些沉默的、拒绝改变的旧影，举着刀向你迫近。你侧身避开，刀锋与紫电同落，把每一道束缚都斩成飞扬的碎屑。"
+      ],
+      "story_en": [
+        "The bells of the Grand Narukami Shrine trembled beneath the thunderclouds. The nail rose slowly from the ridge of Narukami Island, and violet lightning clashed with its pale gleam, as if someone had slit open a sky frozen into eternity. Raiden Ei stood beneath the torii, her gaze calm, her fingers already on the hilt of her sword.",
+        "“If eternity has become a house that locks everyone in, then the fault is mine.” Her voice was low. “Not this time. I will not decide what Inazuma must keep.” She lifted her hand. The primal Electro, long bound beneath the land, surged upward and gathered into a violet tide around her. “The Musou no Hitotachi will not cut down an enemy. It will cut down the old symbol that blocks the road.”",
+        "The instant her blade cleared the sheath, all of Narukami Island blazed white. The nail's shadow split in the lightning and gave shape to the old, silent figures who refused to change, raising their swords as they closed in. You slipped aside, and your blade fell with the violet flash, cutting each binding into drifting fragments."
+      ],
+      "victory": "雷声退去，天钉的光收敛成檐角一盏小灯。雷电影收刀入鞘，望向山下亮起炊烟的稻妻城。永恒不必是凝固的——它也可以是重新开始的每一瞬。",
+      "victory_en": "The thunder withdrew, and the nail's light shrank to a small lamp under the eaves. Raiden Ei sheathed her sword and looked toward Inazuma City below, where cooking smoke was rising. Eternity need not stand still. It can be every moment that begins again.",
+      "enemy": {
+        "id": "shade_inazuma",
+        "name": "天钉之影 · 雷",
+        "name_en": "Shade of the Nail · Lightning",
+        "hp": 26,
+        "attack": 6,
+        "element": "lightning",
+        "immunities": [],
+        "deck": "res://data/decks/deck_03.json",
+        "hq": "hq_nat_inazuma",
+        "nation": "inazuma",
+        "ai_profile": "aggressive",
+        "desc": "永恒被锁进雷光：它不问你是否准备好，只在你还没站稳时便已出刀。",
+        "desc_en": "Eternity is locked within lightning: it never asks whether you are ready — the blade is drawn before you find your footing."
+      }
+    },
+    {
+      "id": "trial_sumeru",
+      "order": 4,
+      "kind": "trial",
+      "nation": "sumeru",
+      "title": "第四章 · 梦与智慧",
+      "title_en": "Chapter IV · Dream and Wisdom",
+      "place": "净善宫",
+      "place_en": "Sanctuary of Surasthana",
+      "principle": "智慧",
+      "principle_en": "Wisdom",
+      "epigraph": "答案在梦里，梦在脚下。",
+      "epigraph_en": "The answer waits in the dream; the dream lies beneath your feet.",
+      "story": [
+        "净善宫的穹顶浮在翠色里，一片新芽忽然从虚空中探出，紧接着，天钉的冷光如一滴墨落进清水。纳西妲坐在枝桠间，轻轻晃着双脚，耳边的世界树沙沙作响。她抬眼看你，笑意里藏着许多次推演的疲惫。",
+        "「所谓智慧，不是一出生就知道答案，而是走过一万次歧路后，还愿意再想一次。」她摊开掌心，青色微光化作无数分岔的回廊。「天钉要一个证明——那就让它看看，我们怎样在梦里把路走对。」",
+        "你踏进第一扇门，光里的幻影、陷阱与谎言依次展开。每到一个岔口，纳西妲的声音都像远处亮起的小灯，提醒你哪一步是歧路、哪一步藏着新的可能。你不急着取胜，只一扇门一扇门地看下去，直到所有歧路在脚下汇成一条。"
+      ],
+      "story_en": [
+        "The dome of the Sanctuary of Surasthana floated in green light. A new shoot pushed out of empty air, and then the nail's cold glare fell like a drop of ink into clear water. Nahida sat among the branches, swinging her feet, while the World Tree rustled beside her. She looked up at you, and her smile carried the weariness of many, many rehearsals.",
+        "“Wisdom is not being born with the answer. It is walking ten thousand wrong roads and still being willing to think once more.” She opened her palm, and blue-green light unfolded into countless branching corridors. “The nail wants proof. Let it watch how we find the right road in a dream.”",
+        "You stepped through the first door, and phantoms, traps, and lies unfolded in the light. At every fork Nahida's voice was a small lamp in the distance, showing you which step was a dead end and which held a new possibility. You did not hurry to win. You looked through door after door until every wrong road gathered into one beneath your feet."
+      ],
+      "victory": "冷光被满室新绿化开。纳西妲把一株嫩芽放进你掌心：「梦不是逃避的地方，是让人醒得更清楚的地方。」天钉的嗡鸣轻了，像一句被听懂的悄悄话。",
+      "victory_en": "The cold light dissolved into a room full of new green. Nahida laid a fresh sprout in your palm. “A dream is not a place to hide. It is where you wake up seeing more clearly.” The nail's hum faded, like a whisper finally understood.",
+      "enemy": {
+        "id": "shade_sumeru",
+        "name": "天钉之影 · 草",
+        "name_en": "Shade of the Nail · Verdure",
+        "hp": 26,
+        "attack": 5,
+        "element": "dendro",
+        "immunities": [],
+        "deck": "res://data/decks/deck_04.json",
+        "hq": "hq_nat_sumeru",
+        "nation": "sumeru",
+        "ai_profile": "combo",
+        "desc": "智慧的试炼在梦与蔓草之间反复推演：你每走一步，它都要问出新的一问。",
+        "desc_en": "The trial of wisdom unfolds again and again between dreams and vines: for every step you take, it finds a new question to ask."
+      }
+    },
+    {
+      "id": "trial_fontaine",
+      "order": 5,
+      "kind": "trial",
+      "nation": "fontaine",
+      "title": "第五章 · 正义的回响",
+      "title_en": "Chapter V · The Echo of Justice",
+      "place": "欧庇克莱歌剧院",
+      "place_en": "Opera Epiclese",
+      "principle": "正义",
+      "principle_en": "Justice",
+      "epigraph": "公正的判决，不问身份。",
+      "epigraph_en": "A just verdict asks not who you are.",
+      "story": [
+        "欧庇克莱歌剧院的铜钟敲了十三下，观众席却空无一人。舞台中央，天钉从水幕里斜斜刺出，苍白的冷光把镀金的包厢照得像一座空法庭。那维莱特立在台前，水色长袍无风自动，声音平稳如潮汐。",
+        "「正义从不只属于强者。它要求每一个裁决，都经得起时间的复读。」蓝色的水纹自他脚下铺满舞台，化作一面巨大的天平。天钉的幻象披上华服，居高临下地宣读你有罪。他抬手，水流横在光幕前：「那就请拿出证据，而我会听。」",
+        "水幕里浮出被隐去的真相：被撕毁的契约、被抹去的名字、被篡改的卷宗。法庭的幻影举着判词向你压来，你迎上去，剑光利落如笔锋，将一句句伪证劈成飞散的水花。每一声清响，都像法槌落定。"
+      ],
+      "story_en": [
+        "The bronze bell of the Opera Epiclese struck thirteen, and the seats were empty. At the center of the stage the nail drove obliquely through the curtain of water, its pale glare turning the gilded boxes into an empty courtroom. Neuvillette stood before the stage, the hem of his robes moving without wind, his voice steady as the tide.",
+        "“Justice has never belonged only to the strong. It asks that every ruling survive the reading of time.” Blue ripples spread from beneath his feet across the stage and became a vast set of scales. The nail's phantom put on fine robes and pronounced you guilty from on high. Neuvillette raised his hand, and a stream of water crossed the light. “Then show me your evidence. I will listen.”",
+        "Hidden truths rose in the water: contracts torn up, names wiped away, files altered. The courtroom phantom bore down on you with its verdict. You met it, your sword flashing like a brush, splitting each false statement into flying spray. Every bright sound was a gavel coming down."
+      ],
+      "victory": "水花落回地面，天平缓缓归正。天钉的冷光被水色洗净，退潮似的散去。那维莱特微微颔首：「判决已下。此案，至此终结。」空寂的歌剧院里，潮声久久回响。",
+      "victory_en": "The spray fell back to the floor, and the scales eased level. The nail's cold light was washed clean and drew back like an ebbing tide. Neuvillette gave a slight nod. “The verdict is given. This case is closed.” In the empty opera house, the tide sounded like long applause.",
+      "enemy": {
+        "id": "shade_fontaine",
+        "name": "天钉之影 · 水",
+        "name_en": "Shade of the Nail · Tide",
+        "hp": 28,
+        "attack": 5,
+        "element": "water",
+        "immunities": [],
+        "deck": "res://data/decks/deck_05.json",
+        "hq": "hq_nat_fontaine",
+        "nation": "fontaine",
+        "ai_profile": "control",
+        "desc": "正义的试炼端坐在水镜之前：它要把每一滴水的分量都称给你看。",
+        "desc_en": "The trial of justice sits before a mirror of water: it intends to weigh every drop for you to see."
+      }
+    },
+    {
+      "id": "trial_natlan",
+      "order": 6,
+      "kind": "trial",
+      "nation": "natlan",
+      "title": "第六章 · 竞逐与战争",
+      "title_en": "Chapter VI · The Race and the War",
+      "place": "圣火竞技场",
+      "place_en": "Stadium of the Sacred Flame",
+      "principle": "战争",
+      "principle_en": "War",
+      "epigraph": "战意不是仇恨，是心还在跳。",
+      "epigraph_en": "The will to fight is not hate; it is proof the heart still beats.",
+      "story": [
+        "圣火在竞技场中央盘成一道赤色的旋，热浪掀动看台上一面面彩旗。天钉的冷光自穹顶垂落，与圣火相触处嘶嘶作响，白雾漫过石阶。玛薇卡站在赛场尽头，活动了一下手腕，战意在她眼底燃成一簇明亮的火。",
+        "「战争不只是毁灭。它也是祖先们用双腿、用汗水、用每一次倒下又站起来争的那口气。」玛薇卡张开了双臂，火焰凝成与她面貌相同的分身，在你面前一字排开。「天钉要战，那便堂堂正正地战——以竞逐之名，跑完这一场。」",
+        "擂台四角腾起火光，分身们踏着鼓点疾奔，每一次交锋都迸出熔岩般的火星。你的脚步踏在灼热的石面上，心跳渐渐与鼓声重合。最后一道身影正面撞来，热浪掀翻了白雾，也掀翻了天钉冰冷的影子。"
+      ],
+      "story_en": [
+        "The Sacred Flame coiled into a red whirl at the heart of the stadium, its heat snapping the banners along the stands. The nail's cold light dropped from the dome and hissed where it met the fire; white mist spilled over the stone steps. Mavuika stood at the far end of the field, flexed one wrist, and let the will to fight kindle in her eyes.",
+        "“War is not only destruction. It is also the breath our ancestors fought for with their legs, their sweat, and every time they fell and stood up again.” Mavuika spread her arms. Flame gathered into doubles wearing her face and lined up before you. “The nail wants a war? Then let it be an honest one. In the name of the race, let us run it to the end.”",
+        "Fire leapt from the four corners of the arena. Her doubles sprinted to the beat of drums, and every clash struck sparks like molten rock. Your steps fell on the hot stone, and your heartbeat slowly matched the drumming. At the last, a figure drove straight at you; the heat-wave threw up the mist and threw down the nail's frozen shadow."
+      ],
+      "victory": "圣火收成盆中安静的一簇，天钉的白芒也被烤成暖色。彩旗重新舒展，热浪里，玛薇卡伸手将你拉起，笑得爽朗：「干得漂亮，旅行者！我们赢得痛快！」",
+      "victory_en": "The Sacred Flame gathered into a quiet handful in its brazier, and the nail's white glare was warmed to amber. The banners stirred again. Mavuika pulled you to your feet, laughing. “Well fought, Traveler! That was a fine victory!”",
+      "enemy": {
+        "id": "shade_natlan",
+        "name": "天钉之影 · 火",
+        "name_en": "Shade of the Nail · Flame",
+        "hp": 28,
+        "attack": 7,
+        "element": "fire",
+        "immunities": [],
+        "deck": "res://data/decks/deck_06.json",
+        "hq": "hq_nat_natlan",
+        "nation": "natlan",
+        "ai_profile": "aggressive",
+        "desc": "战争的试炼化作熊熊战火：它只认强者，只敬敢于一决高下的人。",
+        "desc_en": "The trial of war burns as a roaring blaze: it recognizes only the strong, and respects only those who dare to face it."
+      }
+    },
+    {
+      "id": "trial_snezhnaya",
+      "order": 7,
+      "kind": "trial",
+      "nation": "snezhnaya",
+      "title": "第七章 · 慈爱之雪",
+      "title_en": "Chapter VII · The Snow of Compassion",
+      "place": "至冬堡",
+      "place_en": "Zapolyarny Palace",
+      "principle": "慈爱",
+      "principle_en": "Compassion",
+      "epigraph": "雪覆为衣，火留为心。",
+      "epigraph_en": "Snow is her cloak; fire is the heart she keeps.",
+      "story": [
+        "风雪撞在至冬堡的高墙上，碎成细密的冰尘。天钉穿过铅灰的云层悬在宫殿上空，像一根钉住天空的冰锥。安娜丝塔夏独自走出殿门，紫白的长发在风里扬起。她没有唤来卫兵，只抬起手，让掌心落满雪花。",
+        "「慈爱不是把灾难挡在门外，而是有人愿意替所有人承受那份冷。」她望着掌心，声音被风吹得很轻。你想起东部的村庄、一车车送来的晶矿、尚未完成的槲寄生计划，也想起她以生命冻结灾难的誓言。她转过身，眼中倒映着你：「现在，轮到你替他们跑这一段。」",
+        "通往天钉的阶梯在身后合拢，冰霜凝成的幻影一层层从光里站起，沉默地挥下长刃。你把寒冷挡在剑外，一步一步向上，雪落在肩头又融化。殿前钟声敲响，安娜丝塔夏平静地注视着你，像看着自己的孩子。"
+      ],
+      "story_en": [
+        "Snow struck the high walls of Zapolyarny Palace and broke into fine ice dust. The nail hung above the palace through the lead-gray clouds like an icicle pinning the sky in place. Anastasia walked out of the great doors alone, violet-white hair lifting in the wind. She did not call her guards. She simply raised a hand and let snow fill her palm.",
+        "“Compassion is not only keeping disaster outside the gate. It is someone being willing to bear that cold for everyone.” She looked at her palm, her voice very light in the wind. You thought of the eastern villages, the crystal ore carted in wagonload by wagonload, the Mistletoe Plan not yet complete, and her vow to freeze the disaster at the price of her life. She turned, and you saw yourself in her eyes. “Now it is your turn to run this stretch for them.”",
+        "The stair to the nail closed behind you. Frost-formed phantoms rose from the light layer after layer, silently swinging long blades. You kept the cold outside your sword and climbed step by step, snow landing on your shoulders and melting there. The palace bell rang out, and Anastasia watched you, calm as a mother watching her child."
+      ],
+      "victory": "天钉在宫殿上空裂成细雪。安娜丝塔夏接住一片，任它化在掌心：「雪总会停的。」她按住胸口，那里尚有余温。至冬堡的灯火次第亮起，把整片冰原映暖。",
+      "victory_en": "The nail split into fine snow above the palace. Anastasia caught one flake and let it melt in her palm. “The snow always stops.” She pressed a hand to her chest, where warmth still stirred. The lamps of Zapolyarny Palace came on one by one and warmed the frozen plain.",
+      "enemy": {
+        "id": "shade_snezhnaya",
+        "name": "天钉之影 · 冰",
+        "name_en": "Shade of the Nail · Frost",
+        "hp": 30,
+        "attack": 7,
+        "element": "ice",
+        "immunities": [],
+        "deck": "res://data/decks/deck_07.json",
+        "hq": "hq_nat_snezhnaya",
+        "nation": "snezhnaya",
+        "ai_profile": "control",
+        "desc": "慈爱之雪并不温柔：要证明你配得上这片土地的眷顾，先得撑过它的严寒。",
+        "desc_en": "The snow of compassion is not gentle: to prove yourself worthy of this land's grace, you must first endure its bitter cold."
+      }
+    },
+    {
+      "id": "finale",
+      "order": 8,
+      "kind": "finale",
+      "nation": "",
+      "title": "终章 · 她所眷爱的世界",
+      "title_en": "Finale · The World She Cherished",
+      "place": "天空岛",
+      "place_en": "Celestia",
+      "principle": "",
+      "principle_en": "",
+      "epigraph": "世界值得被爱，所以值得留下。",
+      "epigraph_en": "A world worth loving is a world worth keeping.",
+      "story": [
+        "最后一枚天钉立在天空岛的石阶尽头。温迪抱着琴，自云间缓缓走来，面对天理冰冷的诘问，他没有辩解，只笑着拨响琴弦：「若自由是错的，那便让我用风，把答案再唱一遍。」苍白的光柱颤动了一下，仿佛连苍穹也在聆听。",
+        "而在风的下方，至冬堡的灯火渐次熄灭。安娜丝塔夏以生命为代价，把圣土化的寒潮冻结在自己的王座上，七颗神之心在她身周排成星环，将最后一点温度渡向整个世界。她最后望了一眼这片土地：「去吧，别回头。」",
+        "于是，天理——那位执掌律法的法大王——垂下了手指。「准予。」冰冷的声音落下，却像第一缕春风：所有天钉同时熄灭，光柱散去，层岩的回声、稻妻的雷、须弥的新芽、枫丹的潮水，一一回到了原本的位置。晨光里，云海被染成金色——那是她所眷爱的世界，如今还好好地在那里。"
+      ],
+      "story_en": [
+        "The last nail stood at the top of the stone stair on Celestia. Venti came slowly through the clouds with his lyre. Faced with the Heavenly Principles' cold questioning, he made no defense. He only smiled and plucked the strings. “If freedom is a mistake, then let me sing the answer once more on the wind.” The pale pillar of light shuddered, as if the sky itself were listening.",
+        "And below the wind, the lights of Zapolyarny Palace went out one by one. At the price of her own life, Anastasia froze the tide of the Sanctification upon her own throne. The seven Gnoses ranged around her like a ring of stars and passed the last of her warmth to the whole world. She looked one final time at the land. “Go. Do not look back.”",
+        "Then the Heavenly Principles — the great lawgiver — lowered a finger. “Granted.” The cold ruling fell, yet it felt like the first spring wind. Every nail went dark at once, the pillars scattered, and the echo of The Chasm, the lightning of Inazuma, the new shoot of Sumeru, the tides of Fontaine — one by one, each returned to its place. In the morning light the sea of clouds turned gold. This was the world she cherished, and it was still there, safe and whole."
+      ],
+      "victory": "最后一缕光散去，晨钟响彻天空岛。风从云隙间穿来，带着七国的草香与潮声。世界没有被推倒重来，它只是被好好地留下了。这是她所眷爱的世界。",
+      "victory_en": "The last light scattered into the clouds, and the morning bell rang across Celestia. Wind came through the gaps, carrying grass and tide from seven nations. The world had not been torn down and begun again; it had simply been kept. This is the world she cherished.",
+      "enemy": {
+        "id": "celestia_echo",
+        "name": "天理之影 · 终末诘问",
+        "name_en": "Shade of the Heavens · The Final Question",
+        "hp": 34,
+        "attack": 8,
+        "element": "none",
+        "immunities": [],
+        "deck": "res://data/decks/deck_07.json",
+        "hq": "hq_nat_snezhnaya",
+        "nation": "snezhnaya",
+        "ai_profile": "combo",
+        "desc": "最后的诘问披着至冬的风雪而来：它要你亲口回答，这个世界凭什么值得留下。",
+        "desc_en": "The last question comes wrapped in Snezhnaya's blizzard: it demands that you answer, in your own voice, why this world deserves to remain."
+      }
+    }
+  ]
+}

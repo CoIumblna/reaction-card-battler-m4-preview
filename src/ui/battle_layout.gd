@@ -138,6 +138,7 @@ func _build() -> void:
 	var back := Button.new()
 	back.text = screen.U("battle_back")
 	back.pressed.connect(func() -> void:
+		GameState.story_chapter = ""
 		screen.get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
 	row.add_child(back)
 

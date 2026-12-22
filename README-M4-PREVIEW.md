@@ -985,3 +985,17 @@ preflight            31 项 PASS           balance_sim 100 局        45.0% / 12
 `scope 字段缺失 → 技能不能释放` / `crop_upper top=0.02 → 截头` / `story 侧栏` /
 `_card_face_text 16 字 + 字号 24` / `pin_drag_anchored 指向型拖拽` /
 `board.insert_at 落点部署` / `cast_by_player/enemy 醒目条`
+
+---
+
+## 2026-12-23 追加：剧情模式「对抗圣土化」（主菜单 → 剧情模式）
+
+- **入口**：主菜单右侧新增「剧情模式」按钮（在「继续游戏」下面）。
+- **九章**：序章 · 天钉苏醒 → 第一章 风与自由（蒙德）→ 第二章 摩拉与契约（璃月）→ 第三章 雷光与永恒（稻妻）→ 第四章 梦与智慧（须弥）→ 第五章 正义的回响（枫丹）→ 第六章 竞逐与战争（纳塔）→ 第七章 慈爱之雪（至冬）→ 终章 · 她所眷爱的世界（天空岛）。
+  玩法：进章节 → 点「开始试炼」 → 与「天钉之影 · 风/岩/雷/草/水/火/冰」或「天理之影 · 终末诘问」打一局；**胜利即净化这枚判罚之钉并解锁下一章**。
+- **剧情**：参考原神 7.x 设定（若娜瓦「圣土化」、判罚之钉、七国「救赎试炼」= 自由/契约/永恒/智慧/正义/战争/慈爱 七个命题、至冬女皇安娜丝塔夏的七国会议、终章天理诘问）。每章 = 标题 + 地点 + 命题 + 引语 + 3 段正文 + 胜利文案，**中英双语**（跟界面语言切换）。
+- **数据/进度**：`data/tables/story_chapters.json`（9 章 + 每章的剧情敌人：血量 20→34 爬升、各用对应国家的牌组/总部/AI 流派）；进度存 `user://story_progress.json`（只记通关章节 id，可删档重来）。剧情敌人**不写进** `enemies.json`，所以主菜单的普通「对手」列表不受影响。
+- **界面**：左 9 条章节按钮（已净化 / 可挑战 / 未解锁）+ 右章节详情（标题、地点/命题、引语、正文、守卫、状态、「开始试炼」「返回主菜单」）+ 右上「天钉净化 N / 9」+ 底部当前牌组。
+- **战斗侧**：`GameState.story_chapter` 非空时 `battle_screen` 用该章的剧情敌人（否则照旧用主菜单所选的 ordinary 关卡）；结算面板通关时多一行 victory 文案 + 一个「返回剧情」按钮。
+- **验证**：`tests/story_test.gd` 88/88；`tools/story_battle_audit.gd` 43/43（9 章实跑核对手名/HQ hp/元素/AI 流派）；`tools/story_flow_check.gd` 7/7；`tools/story_screen_flow.gd` 5/5；`run_tests.bat` ALL GREEN 52 files + preflight 31 PASS；validate 0 错 0 警。截图 `logs/story_screen.png` / `logs/story_screen_en.png` / `logs/main_menu_story.png`。
+- 详见 `docs/第二十八轮-圣土化剧情模式.md`。
