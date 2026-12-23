@@ -26,6 +26,10 @@ var _state_line: Label
 var _start_btn: Button
 var _progress: Label
 var _deck_line: Label
+var _ending_btn: Button
+var _reset_btn: Button
+var _ending_layer: Control = null
+var _reset_armed: bool = false
 
 
 func _ready() -> void:
@@ -74,7 +78,7 @@ func _build() -> void:
 	var lh := UiTheme.label(UiText.t("story_chapters"), UiTheme.FONT_LG, UiTheme.ACCENT)
 	lv.add_child(lh)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(0, 540)
+	sc.custom_minimum_size = Vector2(0, 428)
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	lv.add_child(sc)
@@ -92,6 +96,22 @@ func _build() -> void:
 		b.pressed.connect(func() -> void: _select(idx))
 		list.add_child(b)
 		_chapter_btns.append(b)
+	# 章节列表下方：重看结局 / 重来一周目（两个都是「危险或回顾」性质的小按钮）
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 8)
+	lv.add_child(row2)
+	_ending_btn = Button.new()
+	_ending_btn.custom_minimum_size = Vector2(0, 32)
+	_ending_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ending_btn.add_theme_font_size_override("font_size", 12)
+	_ending_btn.pressed.connect(_on_ending_pressed)
+	row2.add_child(_ending_btn)
+	_reset_btn = Button.new()
+	_reset_btn.custom_minimum_size = Vector2(0, 32)
+	_reset_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reset_btn.add_theme_font_size_override("font_size", 12)
+	_reset_btn.pressed.connect(_on_reset_pressed)
+	row2.add_child(_reset_btn)
 
 	# ---- 右：章节详情
 	var right := PanelContainer.new()
@@ -175,6 +195,7 @@ func _select(i: int) -> void:
 	if i < 0 or i >= _chapters.size():
 		return
 	_selected = i
+	_reset_armed = false
 	for k in range(_chapter_btns.size()):
 		(_chapter_btns[k] as Button).button_pressed = (k == i)
 	_refresh()
@@ -219,8 +240,13 @@ func _refresh() -> void:
 
 	_start_btn.disabled = not unlocked
 	_start_btn.text = UiText.t("story_retry") if cleared else UiText.t("story_start")
-	_progress.text = UiText.tf("story_progress_fmt", [StoryState.cleared_count(), StoryState.total()])
+	var cleared_n := StoryState.cleared_count()
+	_progress.text = UiText.tf("story_progress_fmt", [cleared_n, StoryState.total()])
 	_deck_line.text = _deck_text()
+	_ending_btn.text = UiText.t("story_ending")
+	_ending_btn.disabled = not StoryState.is_cleared("finale")
+	_reset_btn.text = UiText.t("story_reset_confirm") if _reset_armed else UiText.t("story_reset")
+	_reset_btn.disabled = cleared_n == 0 and not _reset_armed
 
 
 func _deck_text() -> String:
@@ -246,3 +272,77 @@ func _on_start() -> void:
 	if not GameState.seed_locked:
 		GameState.seed_value = int(Time.get_unix_time_from_system() * 1000.0) % 1000000007
 	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+## 「重来一周目」：第一次点只是「上膛」（按钮换成确认文案），再点一次才真的清进度。
+func _on_reset_pressed() -> void:
+	if not _reset_armed:
+		if StoryState.cleared_count() == 0:
+			return
+		_reset_armed = true
+		_refresh()
+		return
+	_reset_armed = false
+	StoryState.reset_progress()
+	_close_ending()
+	_refresh_list()
+	_select(0)
+
+
+## 「重看结局」：仅终章已通关时可用 → 弹一个回顾层（终章全文 + victory）。
+func _on_ending_pressed() -> void:
+	if not StoryState.is_cleared("finale"):
+		return
+	_show_ending()
+
+
+func _show_ending() -> void:
+	_close_ending()
+	var ch: Dictionary = StoryState.chapter_by_id("finale")
+	if ch.is_empty():
+		return
+	var layer := Control.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(layer)
+	_ending_layer = layer
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.62)
+	layer.add_child(dim)
+	var box := PanelContainer.new()
+	box.position = Vector2(300, 70)
+	box.size = Vector2(680, 660)
+	box.add_theme_stylebox_override("panel", UiTheme.paper_box())
+	layer.add_child(box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	box.add_child(v)
+	v.add_child(UiTheme.label(UiText.t("story_ending_title"), UiTheme.FONT_LG, UiTheme.ACCENT))
+	v.add_child(UiTheme.label(StoryState.localized(ch, "title"), UiTheme.FONT_XL, UiTheme.TEXT))
+	var sub := StoryState.localized(ch, "place")
+	var principle := StoryState.localized(ch, "principle")
+	if principle != "":
+		sub = "%s   %s%s" % [sub, UiText.t("story_principle_prefix"), principle]
+	v.add_child(UiTheme.label(sub, UiTheme.FONT_MD, UiTheme.ACCENT))
+	v.add_child(UiTheme.label(
+		UiText.tf("story_epigraph_fmt", [StoryState.localized(ch, "epigraph")]),
+		UiTheme.FONT_MD, UiTheme.TEXT_DIM))
+	var body := UiTheme.label("", UiTheme.FONT_MD, UiTheme.TEXT)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.text = "\n\n".join(PackedStringArray(StoryState.story_paragraphs(ch)))\
+		+ "\n\n" + StoryState.localized(ch, "victory")
+	v.add_child(body)
+	var close := Button.new()
+	close.text = UiText.t("story_ending_close")
+	close.custom_minimum_size = Vector2(160, 40)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(_close_ending)
+	v.add_child(close)
+
+
+func _close_ending() -> void:
+	if _ending_layer != null and is_instance_valid(_ending_layer):
+		_ending_layer.queue_free()
+	_ending_layer = null

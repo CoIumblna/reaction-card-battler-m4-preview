@@ -539,6 +539,10 @@ func _begin_turn() -> void:
 	max_energy = min(max_energy+1,KREDIT_CAP)
 	turn += 1
 	energy = max_energy
+	# 【第二十九轮 · 先手补偿】后手方自己的第 3 个回合临时 +1 指挥点（只加 energy，不涨 max_energy）：
+	# 不是永久 ramp，下一回合照常回满到 max_energy。对称的另一半在 _enemy_turn()。
+	if turn == 3 and first_move == "enemy":
+		energy = mini(KREDIT_CAP, energy + 1)
 	# 回合开始的常态特效（回血 / 加攻 / 抽牌），总部也在内
 	_dispatch_turn_start("player")
 	if turn == 1 && first_move == "player":
@@ -703,6 +707,10 @@ func _enemy_turn(run_ai: bool = true) -> void:
 	enemy_turns_taken += 1
 	enemy_max_energy = min(enemy_max_energy + 1, KREDIT_CAP)
 	enemy_energy = enemy_max_energy
+	# 【第二十九轮 · 先手补偿】对称的另一半：敌方后手时，其第 3 个自己的回合临时 +1 指挥点
+	# （只加 enemy_energy，不涨 enemy_max_energy）。
+	if enemy_turns_taken == 3 and first_move == "player":
+		enemy_energy = mini(KREDIT_CAP, enemy_energy + 1)
 	_dispatch_turn_start("enemy")
 	if enemy_turns_taken != 1 || first_move != "enemy":
 		_draw_into("enemy", 1)

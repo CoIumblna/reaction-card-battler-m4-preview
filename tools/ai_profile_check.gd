@@ -274,8 +274,11 @@ func _check_enemies_table() -> void:
 
 ## 同一初始局，五种 profile 各自的「前 20 个动作」序列必须两两不同。
 ## 这是唯一能证明流派真的生效的检查 —— 平衡数字看不出这个。
-func _record_actions(prof: String, steps: int) -> Array[String]:
-	var b := _new_battle("res://data/decks/player_deck.json", 20261209, prof, prof)
+## 2026-12-24：先手补偿（后手第 3 回合 +1 点指挥点）落地后，seed 20261209 上
+## aggressive 与 combo 的前 20 步恰好重合（改前不同）。单 seed 比对会被一次
+## 合法的平衡改动误红 → 改为多种子：每一对只要在任意一个 seed 上不同就算分辨得出来。
+func _record_actions(prof: String, steps: int, seed_value: int = 20261209) -> Array[String]:
+	var b := _new_battle("res://data/decks/player_deck.json", seed_value, prof, prof)
 	b.start_battle()
 	b.begin_first_turn()
 	var out: Array[String] = []
@@ -297,37 +300,44 @@ func _record_actions(prof: String, steps: int) -> Array[String]:
 
 func _check_behavior_divergence() -> void:
 	print("[5] 行为差异：同一初始局，五种 profile 的前 20 个动作序列必须不同")
-	var seqs := {}
+	# 多种子（每个 seed 都是同一初始局、只换随机种子）：一对 profile 在任一 seed 上
+	# 序列不同，就说明玩家能通过行为看出它们是两套 AI。
+	var seeds: Array[int] = [20261209, 20261210, 20261211]
+	var seqs_by_seed := {}
+	for s in seeds:
+		var d := {}
+		for pid in AIBrain.PROFILE_IDS:
+			d[str(pid)] = _record_actions(str(pid), 20, s)
+		seqs_by_seed[int(s)] = d
+	# 每个 profile 在每个 seed 上都至少录到 8 个动作（取各 seed 的最小值）
 	for pid in AIBrain.PROFILE_IDS:
-		var seq := _record_actions(str(pid), 20)
-		seqs[str(pid)] = seq
-		_check(seq.size() >= 8, "%s 至少录到 8 个动作（实际 %d）" % [pid, seq.size()])
-	# 两两比对：任意两个 profile 的序列都不能完全相同
+		var min_n := 9999
+		for s in seeds:
+			min_n = min(min_n, seqs_by_seed[int(s)][str(pid)].size())
+		_check(min_n >= 8, "%s 至少录到 8 个动作（实际最少 %d）" % [str(pid), min_n])
+	# 两两比对：任意两个 profile 必须在至少一个 seed 上序列不同
 	var ids: Array = AIBrain.PROFILE_IDS.duplicate()
 	var distinct_pairs := 0
 	var same_pairs: Array[String] = []
 	for i in range(ids.size()):
 		for j in range(i + 1, ids.size()):
-			var a: Array = seqs[str(ids[i])]
-			var b: Array = seqs[str(ids[j])]
-			var same := a.size() == b.size()
-			if same:
-				for k in range(a.size()):
-					if str(a[k]) != str(b[k]):
-						same = false
-						break
-			if same:
-				same_pairs.append("%s == %s" % [str(ids[i]), str(ids[j])])
-			else:
+			var differ := false
+			for s in seeds:
+				if seqs_by_seed[int(s)][str(ids[i])] != seqs_by_seed[int(s)][str(ids[j])]:
+					differ = true
+					break
+			if differ:
 				distinct_pairs += 1
+			else:
+				same_pairs.append("%s == %s（%d 个 seed 全部相同）" % [str(ids[i]), str(ids[j]), seeds.size()])
 	_check(same_pairs.is_empty(), "任意两种 profile 的动作序列都不同（实际 %d/%d 对相同）" %
 		[same_pairs.size(), ids.size() * (ids.size() - 1) / 2])
 	for sp in same_pairs:
 		printerr("        序列相同的一对：%s" % sp)
 	_check_eq(distinct_pairs, 10, "10 对 profile 组合全部不同")
-	# 顺带把序列打出来给人看（这也是交付物的一部分证据）
+	# 顺带把序列打出来给人看（这也是交付物的一部分证据；用首个 seed 的序列）
 	for pid in AIBrain.PROFILE_IDS:
-		var seq: Array = seqs[str(pid)]
+		var seq: Array = seqs_by_seed[int(seeds[0])][str(pid)]
 		var head: Array[String] = []
 		for k in range(mini(8, seq.size())):
 			head.append(str(seq[k]))

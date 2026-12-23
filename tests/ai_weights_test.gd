@@ -11,6 +11,10 @@ extends "res://tests/lib/test_base.gd"
 ##
 ## 说明：基线表与 tests/ui_ai_step_test.gd 的 BASELINE 逐字一致；牌组构造也与它的
 ## `_unit_deck()` 逐字一致，否则基线失去意义。
+## 【2026-12-24 第二十九轮先手补偿】与 ui_ai_step_test.gd 同步重抓：
+## 后手方第 3 个自己的回合临时 +1 指挥点，本表里敌方先手的 20261206（LOSE 17→15）与
+## 20261208（LOSE 17→WIN 16）落在补偿回合上，其余 8 局不变；详见 docs/第二十九轮-先手补偿.md。
+## ai_weights.json 本身未动（[1]~[3] 全绿），变的只是 run_auto 的行为真值。
 
 var table: ReactionTable
 
@@ -20,9 +24,9 @@ const BASELINE := [
 	[20261203, "LOSE", 17],
 	[20261204, "LOSE", 16],
 	[20261205, "WIN", 17],
-	[20261206, "LOSE", 17],
+	[20261206, "LOSE", 15],
 	[20261207, "LOSE", 16],
-	[20261208, "LOSE", 17],
+	[20261208, "WIN", 16],
 	[20261209, "LOSE", 17],
 	[20261210, "WIN", 17],
 ]

@@ -34,6 +34,7 @@ signal drag_moved(global_pos: Vector2, button: int)
 signal drag_released(global_pos: Vector2, button: int)
 
 const LANE_LABEL_W := 62.0
+const BattleViewScript := preload("res://src/core/battle_view.gd")
 ## 命中区在可见底带之外，上下各多出的像素。
 ## 必须 <= GAP/2（=6），否则相邻两条线会重叠：
 ## pick_at 按线序命中，重叠部分会被上面那条线吃掉，
@@ -300,9 +301,10 @@ func _stop_slide(t: Control) -> void:
 
 ## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
 func refresh(sheet: Dictionary, moves: Dictionary, attacks: Dictionary, selected: Unit) -> void:
-	var lines: Dictionary = sheet.get("lines", {})
-	_line_used = sheet.get("line_used", {})
-	_line_cap = sheet.get("line_capacity", {})
+	var v := BattleViewScript.of(sheet)
+	var lines: Dictionary = v.lines()
+	_line_used = v.line_used()
+	_line_cap = v.line_capacity()
 	_sel = selected
 	_move_lanes.clear()
 	_attack_set.clear()

@@ -8,6 +8,8 @@ extends RefCounted
 ## 都得先 add_child 进场景树才有 size；纯 RefCounted 让「布局」和「渲染」彻底分开，
 ## 改视觉不会动到布局判据。
 
+const BattleViewScript := preload("res://src/core/battle_view.gd")
+
 ## 场上单位牌的尺寸。KARDS 的战场牌是**纵向**的（宽:高 ≈ 2:3），
 ## 参考图实测约 0.65 —— 之前这里是 150x110 的横牌，所以整张桌面显得又扁又挤。
 ## 现在 112x170（0.66），三条线 534px 高，正好铺满顶栏与手牌之间的桌面。
@@ -154,12 +156,12 @@ func centered_rects(line: String, count: int) -> Array:
 ## 【为什么不用 seats】死亡会在座位里留洞，新兵填第一个洞 → 老兵被挤到右边，
 ## 用户看到的就是「回合开始时同线单位顺序被交换」。
 func order_of(sheet: Dictionary, line: String) -> Array:
-	var od = sheet.get("order", {})
-	if od is Dictionary:
-		var lst = od.get(line, [])
-		if lst is Array:
-			return lst
-	return ordered_units(sheet.get("lines", {}), line)
+	var v := BattleViewScript.of(sheet)
+	var od: Dictionary = v.order()
+	var lst = od.get(line, [])
+	if lst is Array:
+		return lst
+	return ordered_units(v.lines(), line)
 
 
 ## 某条线上的单位列（按座位升序，**不含 HQ**）—— 渲染顺序的唯一依据。

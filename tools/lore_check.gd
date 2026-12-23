@@ -925,6 +925,15 @@ func _unit_score(c: Dictionary, effs: Dictionary) -> float:
 	return s
 
 
+## 研发三阶「终极单位」(res_*_3b) 是 6 费精英大件：设计白值本来就高于同费同兵科中位
+## （第二十二轮用户要求「终极兵器要有强度」、research_choice_test 断言攻击 ≥ 10），
+## 而且只能经三阶研发链获得、不进牌组 → 不参与「同费同兵科横向比较」的强度 P2 判定。
+## 其余检查（文案/数值一致、国家、机制）照常对它们跑。
+func _is_research_ultimate(c: Dictionary) -> bool:
+	var cid := str(c.get("id", ""))
+	return cid.begins_with("res_") and cid.ends_with("_3b")
+
+
 func _scan_strength(cards: Array, effs: Dictionary) -> void:
 	# 按 (兵科, 费用) 分组，比同组中位数
 	var groups: Dictionary = {}
@@ -946,12 +955,16 @@ func _scan_strength(cards: Array, effs: Dictionary) -> void:
 			continue          # 样本太小，中位数没意义
 		var scores: Array = []
 		for c in lst:
+			if _is_research_ultimate(c):
+				continue
 			scores.append(_unit_score(c, effs))
 		scores.sort()
 		var med: float = float(scores[scores.size() / 2])
 		if med <= 0.0:
 			continue
 		for c in lst:
+			if _is_research_ultimate(c):
+				continue
 			var s := _unit_score(c, effs)
 			var ratio := s / med
 			all_rows.append({"c": c, "key": key, "score": s, "med": med,

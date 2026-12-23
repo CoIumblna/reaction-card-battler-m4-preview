@@ -8,6 +8,7 @@ extends RefCounted
 ## 对外入口仍是 BattleScreen 上同名的 thin delegate，`screen.call(...)` / `get("...")` 全部照旧。
 
 const BattleScreenBase := preload("res://src/ui/battle_screen_base.gd")
+const BattleViewScript := preload("res://src/core/battle_view.gd")
 
 ## 宿主 BattleScreen（由 battle_screen.gd 在 _ready() 里注入）。
 var screen: BattleScreenBase
@@ -34,7 +35,8 @@ func _hq_skill_of(hq: Unit) -> Dictionary:
 	if screen.battle == null or hq == null:
 		return {}
 	var sheet := screen.battle.snapshot()
-	var ids: Array = sheet.get("player_hq_abilities", [])
+	var v := BattleViewScript.of(sheet)
+	var ids: Array = v.player_hq_abilities()
 	if hq.owner != "player":
 		return {}
 	for eid in ids:
@@ -48,8 +50,8 @@ func _hq_skill_of(hq: Unit) -> Dictionary:
 		# 而且盖住了「这个总部没有主动技能」的事实。
 		if not str(eid).begins_with("hq_"):
 			continue
-		var used: Array = sheet.get("active_used", {}).get("player", [])
-		var ready: bool = not used.has(str(eid)) and int(sheet.get("energy", 0)) >= int(e.get("cost", 0))
+		var used: Array = v.active_used_of("player")
+		var ready: bool = not used.has(str(eid)) and v.energy() >= int(e.get("cost", 0))
 		return {
 			"id": str(eid),
 			"name": str(e.get("name", eid)),
@@ -66,7 +68,8 @@ func _skill_flash(unit: Unit) -> void:
 	if unit == null or screen._fx_layer == null:
 		return
 	var sheet := screen.battle.snapshot()
-	var p: Vector2 = screen._board_view.call("unit_center", unit, (sheet.get("lines", {}) as Dictionary))
+	var v := BattleViewScript.of(sheet)
+	var p: Vector2 = screen._board_view.call("unit_center", unit, v.lines())
 	if p != Vector2.ZERO:
 		screen._fx_layer.call("skill", screen._to_fx(p), UiTheme.element_color(str(unit.element)))
 

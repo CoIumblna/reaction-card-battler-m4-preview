@@ -758,6 +758,71 @@ if (-not (Test-Path $cvTest)) {
         Say-Info "手动跑：& `$g --headless --path . --script res://tools/test_card_view.gd"
     }
 }
+# ---------------------------------------------------------------- 13. 补全：此前只在手工跑的 headless check（第二十九轮）
+# 这些脚本都是 extends SceneTree、headless 可跑：退出码 0 = 通过，再核对输出汇总行
+# （FAILS=0 / PLAY SMOKE PASS / LORE=P0:0 P1:0），并拒收 SCRIPT ERROR。
+# 新增前逐个实测过：不写玩家存档（story_flow_check 只用 user:// 临时文件且跑完自删），
+# 每项约 1–15 秒。判据以「退出码 + 汇总行」为准，不只认 PASS 字样。
+function Invoke-ExtraCheck {
+    param([string]$Script, [string]$Label, [string]$Expect = "FAILS=0")
+    $script:sectionTitle = ("[补] " + $Label + " — tools/" + $Script + ".gd")
+    $p = Join-Path $ProjectRoot ("tools\" + $Script + ".gd")
+    if (-not (Test-Path $p)) { Say-Info ("还没有 tools/{0}.gd，跳过" -f $Script); return }
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $o = & $Godot --headless --path $ProjectRoot --script ("res://tools/" + $Script + ".gd") 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    $sw.Stop()
+    $ok = ($code -eq 0) -and ($o -match $Expect) -and (-not ($o -match "SCRIPT ERROR"))
+    $secs = [math]::Round($sw.Elapsed.TotalSeconds, 1)
+    if ($ok) {
+        $mc = [regex]::Match($o, "CHECKS=(\d+)|共 (\d+) 项检查")
+        $cnt = ""
+        if ($mc.Success) { $cnt = if ($mc.Groups[1].Success) { $mc.Groups[1].Value } else { $mc.Groups[2].Value } }
+        if ($cnt -ne "") { Say-Ok ("{0}（{1} 项，{2}s）" -f $Label, $cnt, $secs) }
+        else { Say-Ok ("{0}（{1}s）" -f $Label, $secs) }
+    } else {
+        Say-Fail ("tools/{0}.gd 没过 —— {1}（退出码 {2}）" -f $Script, $Label, $code)
+        Show-Section
+        Write-Host $o
+        Say-Info ("手动跑：& `$g --headless --path . --script res://tools/{0}.gd" -f $Script)
+    }
+}
+
+Invoke-ExtraCheck "check_ai_agent_path" "AI 出牌路径（Agent 可走路径逐项断言）"
+Invoke-ExtraCheck "attack_parity_check" "攻击判据一致性（core 与 UI 判据不漂移）"
+Invoke-ExtraCheck "damage_check" "伤害数值链（主伤害+反应附加−减伤−护盾）"
+Invoke-ExtraCheck "bounce_check" "逼退规则（用户定稿的两条）"
+Invoke-ExtraCheck "enter_front_check" "进场/进前线触发条件"
+Invoke-ExtraCheck "hq_skill_reach_check" "总部技能可达性（所有总部技能都能放出来）"
+Invoke-ExtraCheck "skill_activation_check" "主动技能释放链路（active_skills_of 字段完整）"
+Invoke-ExtraCheck "skill_reach_check" "单位主动技能可达性（有主动技能的单位都能放）"
+Invoke-ExtraCheck "reaction_tier_check" "星烁/月耀反应档位"
+Invoke-ExtraCheck "novel_effects_check" "新机制特效（实际结算与卡面一致）"
+Invoke-ExtraCheck "effect_dispatch_check" "特效分发（效果按类型落到正确处理器）"
+Invoke-ExtraCheck "verdict_check" "攻击结果判定"
+Invoke-ExtraCheck "p0_cards_check" "P0 卡牌修复回归"
+Invoke-ExtraCheck "p0_data_check" "P0 数据修复（卡面写的 = 实际结算的）"
+Invoke-ExtraCheck "lore_check" "卡面文案/数值核对（827 张；P0/P1 为 0，P2 仅建议）" "LORE=P0:0 P1:0"
+Invoke-ExtraCheck "deploy_target_check" "指向性部署（先上场→延迟→点目标结算）"
+Invoke-ExtraCheck "dragdrop_check" "真实拖拽链路（按下→拖动→松手）"
+Invoke-ExtraCheck "order_check" "指令卡规则"
+Invoke-ExtraCheck "preview_clear_check" "预览清理（多个预览一次清干净）"
+Invoke-ExtraCheck "playthrough_check" "整条对局链路无断点"
+Invoke-ExtraCheck "play_smoke" "整局对战冒烟" "PLAY SMOKE PASS"
+Invoke-ExtraCheck "perf_check" "性能基线（_refresh/snapshot 次数与帧时间）"
+Invoke-ExtraCheck "pvp_check" "PvP 接口（两个 PlayerAgent 打完一整局）"
+Invoke-ExtraCheck "pvp_lan_check" "局域网 PvP（真跑 ENet 端到端）"
+Invoke-ExtraCheck "story_flow_check" "剧情模式端到端（临时进度文件，跑完自删）"
+Invoke-ExtraCheck "audio_check" "音效系统（音量夹取/静音/缓存/去重）"
+Invoke-ExtraCheck "fx_asset_check" "特效素材接口（manifest 与资源文件一致）"
+Invoke-ExtraCheck "fx_probe_attack" "攻击特效（打击感 + 播完自动回收）"
+Invoke-ExtraCheck "anim_geom_check" "演出几何（部署/攻击/指令 AOE 落点与包围盒）"
+Invoke-ExtraCheck "lane_full_check" "战线满员/槽位边界"
+Invoke-ExtraCheck "ui_key_check" "UI 文本键（157 个键都在 ui_text.json）"
+Invoke-ExtraCheck "ui_deploy_target_check" "界面指向性部署（真实 _play→等待→点目标）"
+Invoke-ExtraCheck "ui_skill_click_check" "界面主动技能点击（每个技能都能选到）"
+Invoke-ExtraCheck "ai_profile_check" "流派 AI（五种 profile 行为可分辨、阶段契约）"
+
 # ---------------------------------------------------------------- 结论
 Write-Host ("------------------------------")
 if ($fails -eq 0) {

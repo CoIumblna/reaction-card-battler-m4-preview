@@ -7,7 +7,7 @@ extends "res://tests/lib/test_base.gd"
 ##
 ## 不碰玩家真实进度：StoryState.progress_path 指到临时文件，跑完恢复并删掉。
 
-const EXPECTED_CHECKS := 89
+const EXPECTED_CHECKS := 114
 
 const STORY_PATH := "res://data/tables/story_chapters.json"
 const TMP_PROGRESS := "user://story_progress_test_tmp.json"
@@ -29,6 +29,8 @@ func _initialize() -> void:
 	_test_state()
 	_test_wiring()
 	_test_battle_hookup()
+	_test_story_rules()
+	_test_story_ui_extras()
 
 	_rm_progress()
 	StoryState.progress_path = _old_path
@@ -307,7 +309,9 @@ func _test_wiring() -> void:
 		"story_tag_cleared", "story_tag_open", "story_tag_locked", "story_progress_fmt",
 		"story_chapter_line_fmt", "story_enemy_fmt", "story_cleared_msg", "story_open_msg",
 		"story_locked_msg", "story_principle_prefix", "story_epigraph_fmt", "story_deck_fmt",
-		"story_deck_default", "story_deck_hint", "result_story_back"]
+		"story_deck_default", "story_deck_hint", "result_story_back",
+		"story_ending", "story_ending_title", "story_ending_close",
+		"story_reset", "story_reset_confirm"]
 	var miss := 0
 	for k in need:
 		if not zh.has(k) or not en.has(k):
@@ -320,7 +324,9 @@ func _test_wiring() -> void:
 			"story_tag_cleared", "story_tag_open", "story_tag_locked", "story_progress_fmt",
 			"story_chapter_line_fmt", "story_enemy_fmt", "story_cleared_msg", "story_open_msg",
 			"story_locked_msg", "story_principle_prefix", "story_epigraph_fmt", "story_deck_fmt",
-			"story_deck_default", "story_deck_hint"]:
+			"story_deck_default", "story_deck_hint",
+			"story_ending", "story_ending_title", "story_ending_close",
+			"story_reset", "story_reset_confirm"]:
 		if not story_src.contains(k):
 			used_ok = false
 	_check(used_ok, "[3] story_screen.gd 用到了上述剧情 key")
@@ -346,3 +352,62 @@ func _test_battle_hookup() -> void:
 	_check(inst.call("_story_level", "prologue").get("id", "") == "sanct_herald",
 		"[4] 序章敌人 id == sanct_herald")
 	inst.free()
+
+
+# ---------------------------------------------------------------- [5] 剧情专属规则接口
+
+func _test_story_rules() -> void:
+	print("[5] StoryRules —— 专属规则预留接口（第二十九轮）")
+	_check(ResourceLoader.exists("res://src/core/story_rules.gd"), "[5] src/core/story_rules.gd 存在")
+	_check_eq(StoryRules.RULE_FIELD, "rule", "[5] RULE_FIELD == rule")
+	_check(StoryRules.rule_of({}).is_empty(), "[5] 无 rule 的章节 → rule_of 空字典")
+	_check(StoryRules.rule_of({"rule": "x"}).is_empty(), "[5] rule 非字典 → 忽略")
+	_check(StoryRules.rule_of({"rule": {"id": ""}}).is_empty(), "[5] rule.id 为空 → 忽略")
+	var r := StoryRules.rule_of({"rule": {"id": "demo", "params": {"turns": 3}}})
+	_check_eq(str(r.get("id", "")), "demo", "[5] rule_of 返回 id")
+	_check(not StoryRules.apply(null, {"rule": {"id": "_no_such_rule_"}}),
+		"[5] 未注册的规则 id → apply false 且不崩")
+	var got_battle := [null]
+	var got_id := [""]
+	var got_turns := [0]
+	var handler := func(b, ch, rule) -> void:
+		got_battle[0] = b
+		got_id[0] = str(rule.get("id", ""))
+		got_turns[0] = int((rule.get("params", {}) as Dictionary).get("turns", 0))
+	_check(StoryRules.register("_probe_rule", handler), "[5] register 成功")
+	_check(StoryRules.has_handler("_probe_rule"), "[5] has_handler 为 true")
+	var dummy := {"fake": true}
+	var chapter := {"id": "x", "rule": {"id": "_probe_rule", "params": {"turns": 5}}}
+	_check(StoryRules.apply(dummy, chapter), "[5] 已注册规则 → apply true")
+	_check(typeof(got_battle[0]) == TYPE_DICTIONARY and bool(got_battle[0].get("fake", false)),
+		"[5] handler 收到 battle 参数")
+	_check_eq(got_id[0], "_probe_rule", "[5] handler 收到 rule.id")
+	_check_eq(got_turns[0], 5, "[5] handler 收到 rule.params.turns")
+	StoryRules.unregister("_probe_rule")
+	_check(not StoryRules.has_handler("_probe_rule"), "[5] unregister 生效")
+	_check(not StoryRules.register("", handler), "[5] 空 id 不能注册")
+	var bad := 0
+	for ch in StoryState.chapters():
+		if (ch as Dictionary).has("rule"):
+			var rr = ch.get("rule")
+			if typeof(rr) != TYPE_DICTIONARY or str((rr as Dictionary).get("id", "")) == "":
+				bad += 1
+	_check_eq(bad, 0, "[5] 章节表里没有非法 rule 字段（当前九章都没写 rule）")
+	var bsrc := FileAccess.get_file_as_string("res://src/ui/battle_screen.gd")
+	_check(bsrc.contains("StoryRules.apply("), "[5] battle_screen 在 start_battle 前调 StoryRules.apply")
+	StoryRules.clear_handlers()
+
+
+# ---------------------------------------------------------------- [6] 界面新增按钮
+
+func _test_story_ui_extras() -> void:
+	print("[6] 剧情界面新增：重看结局 / 重来一周目")
+	var src := FileAccess.get_file_as_string("res://src/ui/story_screen.gd")
+	_check(src.contains("_ending_btn"), "[6] story_screen 有 _ending_btn")
+	_check(src.contains("_reset_btn"), "[6] story_screen 有 _reset_btn")
+	_check(src.contains("reset_progress()"), "[6] 重来一周目调 StoryState.reset_progress()")
+	_check(src.contains("func _show_ending"), "[6] story_screen 有 _show_ending（结局回顾层）")
+	_check(src.contains("story_ending_title"), "[6] story_screen 用 story_ending_title")
+	_check(src.contains("story_ending_close"), "[6] story_screen 用 story_ending_close")
+	_check(src.contains("story_reset_confirm"), "[6] story_screen 用 story_reset_confirm")
+	_check(src.contains("_reset_armed"), "[6] 重来一周目是二次确认（_reset_armed）")

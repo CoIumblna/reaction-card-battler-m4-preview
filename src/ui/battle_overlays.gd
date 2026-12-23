@@ -9,6 +9,7 @@ extends RefCounted
 ## 对外入口仍是 BattleScreen 上同名的 thin delegate，`screen.call(...)` / `get("...")` 全部照旧。
 
 const BattleScreenBase := preload("res://src/ui/battle_screen_base.gd")
+const BattleViewScript := preload("res://src/core/battle_view.gd")
 
 ## 宿主 BattleScreen（由 battle_screen.gd 在 _ready() 里注入）。
 var screen: BattleScreenBase
@@ -24,8 +25,9 @@ func _init(host: BattleScreenBase) -> void:
 ## 卡牌描述分别改为需要抉择的不同特效，玩家点选」。所以这里不是普通按钮列表：
 ## 每张都是一个立着的卡面（有名字 + 描述），横排居中，像三张牌摊在桌上。
 func _update_choice(sheet: Dictionary) -> void:
-	var pc: Dictionary = sheet.get("pending_choice", {})
-	var active := bool(pc.get("active", false)) and str(pc.get("owner", "")) == "player"
+	var v := BattleViewScript.of(sheet)
+	var pc: Dictionary = v.pending_choice()
+	var active := v.pending_choice_active() and str(pc.get("owner", "")) == "player"
 	if not active:
 		if screen._choice_layer != null and is_instance_valid(screen._choice_layer):
 			screen._choice_layer.queue_free()
@@ -33,7 +35,7 @@ func _update_choice(sheet: Dictionary) -> void:
 		return
 	if screen._choice_layer != null and is_instance_valid(screen._choice_layer):
 		return   # 已经画好了就别每帧重建（会被玩家点到一半的 tween 重置）
-	var opts: Array = pc.get("options", [])
+	var opts: Array = v.pending_choice_options()
 	if opts.is_empty():
 		return
 	screen._choice_layer = Control.new()
@@ -142,6 +144,7 @@ func _on_choice_pressed(index: int) -> void:
 
 
 func _update_result(sheet: Dictionary) -> void:
+	var v := BattleViewScript.of(sheet)
 	var over := bool(screen.turn_ctl.call("should_show_result", sheet))
 	if not over:
 		if screen._result_layer != null and is_instance_valid(screen._result_layer):
@@ -152,9 +155,9 @@ func _update_result(sheet: Dictionary) -> void:
 		screen._result_label.text = str(screen.turn_ctl.call("result_text", sheet))
 		return
 	# 胜负音只在「第一次弹出结算」时响（_result_layer 空 → 新建）。
-	AudioBus.instance().play("win" if str(sheet.get("outcome", "")) == "WIN" else "lose")
+	AudioBus.instance().play("win" if v.outcome() == "WIN" else "lose")
 	# 【剧情模式】胜利时把这一章记进进度（mark_cleared 幂等；重刷不会重复写）。
-	if str(sheet.get("outcome", "")) == "WIN" and GameState.story_chapter != "":
+	if v.outcome() == "WIN" and GameState.story_chapter != "":
 		StoryState.mark_cleared(GameState.story_chapter)
 	screen._result_layer = Control.new()
 	screen._result_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -200,7 +203,7 @@ func _update_result(sheet: Dictionary) -> void:
 	col.add_child(screen._result_label)
 
 	# 【剧情模式】通关时把这一章的收束文案贴出来，让「打赢一场」有剧情落点。
-	if GameState.story_chapter != "" and str(sheet.get("outcome", "")) == "WIN":
+	if GameState.story_chapter != "" and v.outcome() == "WIN":
 		var ch: Dictionary = StoryState.chapter_by_id(GameState.story_chapter)
 		if not ch.is_empty():
 			var vl := UiTheme.label(StoryState.localized(ch, "victory"), UiTheme.FONT_MD, UiTheme.TEXT_DIM)

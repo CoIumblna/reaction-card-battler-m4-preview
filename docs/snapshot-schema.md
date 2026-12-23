@@ -334,7 +334,7 @@ var u: Unit = view.unit_at("front", 0)               # 空槽 / 越界 / 非法�
 | 静态锁（写死期望） | 真实 `snapshot()` 的顶层 + 嵌套形状（[1]–[6]，44 项） | `tests/snapshot_schema_test.gd` |
 | 运行时校验 | 任意字典的 schema 校验 + 报错路径；29 种人为破坏各恰好报 1 条（51 项） | `src/core/battle_view.gd` + `tests/battle_view_test.gd` |
 
-### 5.5 后续可迁移点（本轮**未动**任何 UI 文件）
+### 5.5 后续可迁移点（第二十七轮**未动**任何 UI 文件；**第二十九轮已迁 P0 四文件 + `board_view` / `board_layout`**）
 
 `snapshot()` 的返回本轮没改，30+ UI 文件零改动照常工作。想迁到 `BattleView` 的调用点按收益 / 风险排序：
 
@@ -354,6 +354,14 @@ var u: Unit = view.unit_at("front", 0)               # 空槽 / 越界 / 非法�
 `sheet["lines"][line][i]` 换成 `view.unit_at(line, i)`。没迁的调用点保持原样即可。
 `view.validate()` 适合在刷新入口做开发期断言（`OS.is_debug_build()` 下 `push_error`），
 不建议每帧跑（会遍历整个快照）。
+
+**第二十九轮进度**（详见 `docs/第二十九轮-UI迁BattleView.md`）：已迁 `battle_hud.gd`、`battle_skills.gd`、
+`battle_nation.gd`、`battle_overlays.gd`（P0）与 `board_view.gd`、`board_layout.gd`（P1）——6 个文件共 36 处
+`sheet.get`/`sheet[...]` 只读读取换成 `BattleView` getter（各文件顶部 `const BattleViewScript := preload(...)`，
+函数入口 `var v := BattleViewScript.of(sheet)`），行为逐字等价、函数签名不变、无 `snapshot()` 字段改动。
+仍未迁：P1 的 `battle_screen.gd` / `battle_anim.gd` / `battle_fx_state.gd`，P2 的 `battle_inspect.gd` /
+`battle_cast.gd` / `battle_targeting.gd` / `hand_controller.gd` / `battle_input.gd`；另 `fields`/`equips` 条目
+内部字段（`id/name/turns`）与 `pending_choice.owner/source_name` 等无专用 getter 的字典读取保留原样。
 
 ## 6. 修改流程（Checklist）
 

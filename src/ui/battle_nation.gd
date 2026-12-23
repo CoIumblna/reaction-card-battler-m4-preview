@@ -8,6 +8,7 @@ extends RefCounted
 ## 对外入口仍是 BattleScreen 上同名的 thin delegate，`screen.call(...)` / `get("...")` 全部照旧。
 
 const BattleScreenBase := preload("res://src/ui/battle_screen_base.gd")
+const BattleViewScript := preload("res://src/core/battle_view.gd")
 
 ## 宿主 BattleScreen（由 battle_screen.gd 在 _ready() 里注入）。
 var screen: BattleScreenBase
@@ -19,10 +20,8 @@ func _init(host: BattleScreenBase) -> void:
 
 ## 当前玩家主国 id（UI 层需要它来判「这个动作只有某国才有」）。
 func _nation_id() -> String:
-	var pack = (screen.battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
-	if typeof(pack) != TYPE_DICTIONARY:
-		return ""
-	return str((pack as Dictionary).get("id", ""))
+	var v := BattleViewScript.of(screen.battle.snapshot())
+	return str(v.nation_of("player").get("id", ""))
 
 
 # ================================================================ 国家流派（P1）
@@ -39,8 +38,8 @@ func _style_skill(state: Dictionary, which: String) -> Dictionary:
 func _refresh_nation(sheet: Dictionary) -> void:
 	if screen._nation_label == null:
 		return
-	var pack = (sheet.get("nation", {}) as Dictionary).get("player", {})
-	var st: Dictionary = pack if typeof(pack) == TYPE_DICTIONARY else {}
+	var v := BattleViewScript.of(sheet)
+	var st: Dictionary = v.nation_of("player")
 	var nid := str(st.get("id", ""))
 	if nid == "":
 		screen._nation_label.text = ""
@@ -60,8 +59,8 @@ func _refresh_nation(sheet: Dictionary) -> void:
 		screen._akasha_label.visible = nid == "sumeru"
 		if screen._akasha_label.visible:
 			screen._akasha_label.text = screen.U("battle_akasha_pool")
-	screen._set_style_button(screen._style_a_btn, screen._style_skill(st, "a"))
-	screen._set_style_button(screen._style_b_btn, screen._style_skill(st, "b"))
+	screen._set_style_button(screen._style_a_btn, v.style_of("player", "style_a"))
+	screen._set_style_button(screen._style_b_btn, v.style_of("player", "style_b"))
 	screen._refresh_payoffs(sheet, st)
 
 
@@ -76,9 +75,8 @@ func _refresh_nation(sheet: Dictionary) -> void:
 func _refresh_payoffs(sheet: Dictionary, st: Dictionary) -> void:
 	if screen._payoff_grid == null:
 		return
-	var opts = st.get("payoffs", [])
-	if typeof(opts) != TYPE_ARRAY:
-		opts = []
+	var v := BattleViewScript.of(sheet)
+	var opts: Array = v.payoffs_of("player")
 	# 不是自己回合（AI 在动 / 已经结束）时，档位键一律灰掉：
 	# 花点数是即时结算的动作，让它在对手回合生效会打乱回合制。
 	# 用 _refresh 已经算好的 sheet 判，不再额外打一次 snapshot()。
@@ -127,9 +125,8 @@ func _on_payoff_hover(btn: Button) -> void:
 		return
 	var cur := 0
 	if screen.battle != null:
-		var pack = (screen.battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
-		if typeof(pack) == TYPE_DICTIONARY:
-			cur = int((pack as Dictionary).get("charge", 0))
+		var v := BattleViewScript.of(screen.battle.snapshot())
+		cur = int(v.nation_of("player").get("charge", 0))
 	screen._hint.text = UiText.tf("battle_nation_payoff_lack", [nm, th, cur])
 
 
@@ -177,10 +174,8 @@ func _on_payoff_pressed(btn: Button) -> void:
 func _nation_charge_now() -> int:
 	if screen.battle == null:
 		return 0
-	var pack = (screen.battle.snapshot().get("nation", {}) as Dictionary).get("player", {})
-	if typeof(pack) != TYPE_DICTIONARY:
-		return 0
-	return int((pack as Dictionary).get("charge", 0))
+	var v := BattleViewScript.of(screen.battle.snapshot())
+	return int(v.nation_of("player").get("charge", 0))
 
 
 func _set_style_button(btn: Button, sk: Dictionary) -> void:
@@ -200,9 +195,8 @@ func _on_style_hover(btn: Button) -> void:
 	if btn == null or screen.battle == null:
 		return
 	var sheet := screen.battle.snapshot()
-	var pack = (sheet.get("nation", {}) as Dictionary).get("player", {})
-	var sk := screen._style_skill(pack if typeof(pack) == TYPE_DICTIONARY else {},
-		"a" if btn == screen._style_a_btn else "b")
+	var v := BattleViewScript.of(sheet)
+	var sk := v.style_of("player", "style_a" if btn == screen._style_a_btn else "style_b")
 	if sk.is_empty():
 		return
 	if bool(sk.get("ready", false)):
@@ -224,8 +218,8 @@ func _try_style(which: String) -> void:
 	if screen.battle == null or not bool(screen.turn_ctl.call("input_allowed", screen.battle.snapshot())):
 		return
 	var sheet := screen.battle.snapshot()
-	var pack = (sheet.get("nation", {}) as Dictionary).get("player", {})
-	var sk := screen._style_skill(pack if typeof(pack) == TYPE_DICTIONARY else {}, which)
+	var v := BattleViewScript.of(sheet)
+	var sk := v.style_of("player", "style_a" if which == "a" else "style_b")
 	if sk.is_empty():
 		return
 	var eid := str(sk.get("id", ""))

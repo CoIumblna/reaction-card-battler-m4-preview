@@ -181,6 +181,11 @@ func _new_battle(seed_value: int = 1) -> void:
 	# --demo：双方都交给 AI，用来截「打了几回合」的展示图（正常游玩不加这个参数）。
 	if _demo:
 		battle.ai_sides = {"player": true, "enemy": true}
+	# 【剧情专属规则】预留钩子：章节数据可选 "rule": {"id": "...", "params": {...}}；
+	# 九章现在都没写 rule、StoryRules.handlers 也是空的 → 这里等于 no-op。
+	# 时机在 start_battle() 之前，方便规则改初始状态（见 src/core/story_rules.gd 的接口说明）。
+	if GameState.story_chapter != "":
+		StoryRules.apply(battle, StoryState.chapter_by_id(GameState.story_chapter))
 	battle.start_battle()
 	# 【换牌阶段】start_battle() 之后停在 opening_phase，等玩家点「确认换牌」。
 	# 原来这里紧跟一句 begin_first_turn()，而它第一行就是 opening_phase = false，

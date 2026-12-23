@@ -1,6 +1,6 @@
 {
-  "_note": "剧情模式「对抗圣土化」的章节表（九章：序章 + 七国救赎试炼 + 终章）。只被 StoryState 读取；battle_screen 在 GameState.story_chapter 非空时用本章的 enemy 作为对手，不动 enemies.json 的主菜单关卡表。enemy 的字段形状同 enemies.json 的条目。order 决定解锁顺序：第一章永远解锁，其余需通关上一章。",
-  "schema_version": 1,
+  "_note": "剧情模式「对抗圣土化」的章节表（九章：序章 + 七国救赎试炼 + 终章）。只被 StoryState 读取；battle_screen 在 GameState.story_chapter 非空时用本章的 enemy 作为对手，不动 enemies.json 的主菜单关卡表。enemy 的字段形状同 enemies.json 的条目。order 决定解锁顺序：第一章永远解锁，其余需通关上一章。可选字段 rule（第二十九轮预留，当前九章都没写）：{\"id\": \"<规则id>\", \"params\": {...}}，由 StoryRules.apply() 分派；见 src/core/story_rules.gd 与 docs/第二十八轮-圣土化剧情模式.md §8。",
+  "schema_version": 2,
   "title": "圣土化 · 救赎试炼",
   "title_en": "Sanctification · Trials of Redemption",
   "subtitle": "死之执政若娜瓦以判罚之钉为锚，要把提瓦特重置回光界力的原初。完成七国天钉的救赎试炼，是让圣土化停下的唯一办法。",

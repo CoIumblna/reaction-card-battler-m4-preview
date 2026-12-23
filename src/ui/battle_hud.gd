@@ -9,6 +9,7 @@ extends RefCounted
 ## 对外入口仍是 BattleScreen 上同名的 thin delegate，`screen.call(...)` / `get("...")` 全部照旧。
 
 const BattleScreenBase := preload("res://src/ui/battle_screen_base.gd")
+const BattleViewScript := preload("res://src/core/battle_view.gd")
 
 ## 宿主 BattleScreen（由 battle_screen.gd 在 _ready() 里注入）。
 var screen: BattleScreenBase
@@ -27,13 +28,13 @@ func _init(host: BattleScreenBase) -> void:
 func _refresh_hud(sheet: Dictionary) -> void:
 	if screen._hud == null:
 		return
-	var eh: Array = sheet.get("enemy_hand", [])
+	var v := BattleViewScript.of(sheet)
+	var eh: Array = v.enemy_hand()
 	screen._hud.call("set_enemy_hand", eh.size())
 	# 敌方上限曾经错写成 sheet["max_energy"]（=我方上限）—— 双方上限不同时
 	# 指挥点框会显示错的「当前/上限」。snapshot 现在有 enemy_max_energy 了。
 	screen._hud.call("set_energy",
-		int(sheet.get("energy", 0)), int(sheet.get("max_energy", 0)),
-		int(sheet.get("enemy_energy", 0)), int(sheet.get("enemy_max_energy", 0)))
+		v.energy(), v.max_energy(), v.enemy_energy(), v.enemy_max_energy())
 	screen._refresh_field_zone(sheet)
 
 
@@ -42,7 +43,8 @@ func _refresh_hud(sheet: Dictionary) -> void:
 func _refresh_field_zone(sheet: Dictionary) -> void:
 	if screen._field_zone == null:
 		return
-	var fp: Array = sheet.get("fields", {}).get("player", [])
+	var v := BattleViewScript.of(sheet)
+	var fp: Array = v.fields_of("player")
 	var byid := {}
 	var entries: Array = []
 	for f in fp:
@@ -66,15 +68,16 @@ func _refresh_field_zone(sheet: Dictionary) -> void:
 
 ## 场地栏：「名字×2」。没有场地时显示占位，让玩家知道这个机制存在。
 func _refresh_fields(sheet: Dictionary) -> void:
-	var fp: Array = sheet.get("fields", {}).get("player", [])
-	var fe: Array = sheet.get("fields", {}).get("enemy", [])
+	var v := BattleViewScript.of(sheet)
+	var fp: Array = v.fields_of("player")
+	var fe: Array = v.fields_of("enemy")
 	var parts: Array[String] = []
 	for f in fp:
 		parts.append(UiText.tf("battle_field_fmt", [str(f.get("name", "")),
 			int(f.get("turns", 0))]))
 	# 制式装备挂同一行：它也是「我方阵营里常驻的东西」，
 	# 单开一行会让左侧空隙更碎，所以拼在场地后面。
-	var eq: Array = sheet.get("equips", {}).get("player", [])
+	var eq: Array = v.equips_of("player")
 	for e2 in eq:
 		parts.append(screen.U("battle_equip_short") + str(e2.get("name", "")))
 	# 没场地就整行隐藏：常驻两行「-」会把战线上的空白挤得很脏。
@@ -88,7 +91,7 @@ func _refresh_fields(sheet: Dictionary) -> void:
 	for f in fe:
 		parts2.append(UiText.tf("battle_field_fmt", [str(f.get("name", "")),
 			int(f.get("turns", 0))]))
-	var eq2: Array = sheet.get("equips", {}).get("enemy", [])
+	var eq2: Array = v.equips_of("enemy")
 	for e3 in eq2:
 		parts2.append(screen.U("battle_equip_short") + str(e3.get("name", "")))
 	if parts2.is_empty():
@@ -105,12 +108,13 @@ func _refresh_fields(sheet: Dictionary) -> void:
 func _refresh_counters(sheet: Dictionary) -> void:
 	if screen._counter_label == null:
 		return
-	var n := int((sheet.get("counter_count", {}) as Dictionary).get("player", 0))
+	var v := BattleViewScript.of(sheet)
+	var n := v.counter_count_of("player")
 	if n <= 0:
 		screen._counter_label.text = ""
 		screen._counter_label.visible = false
 		return
-	var cap := int(sheet.get("counter_slots", 3))
+	var cap := v.counter_slots()
 	screen._counter_label.visible = true
 	var names: Array[String] = []
 	for c in screen.battle.counters_of("player"):
