@@ -225,6 +225,7 @@ func _update_result(sheet: Dictionary) -> void:
 		var story_back := Button.new()
 		story_back.text = screen.U("result_story_back")
 		story_back.pressed.connect(func() -> void:
+			GameState.story_chapter = ""
 			screen.get_tree().change_scene_to_file("res://scenes/story.tscn"))
 		btns.add_child(story_back)
 

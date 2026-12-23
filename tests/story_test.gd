@@ -7,7 +7,7 @@ extends "res://tests/lib/test_base.gd"
 ##
 ## 不碰玩家真实进度：StoryState.progress_path 指到临时文件，跑完恢复并删掉。
 
-const EXPECTED_CHECKS := 88
+const EXPECTED_CHECKS := 89
 
 const STORY_PATH := "res://data/tables/story_chapters.json"
 const TMP_PROGRESS := "user://story_progress_test_tmp.json"
@@ -288,6 +288,10 @@ func _test_wiring() -> void:
 		"[3] battle_screen.gd 有 _story_level 且读 story_chapter")
 	_check(overlays_src.contains("StoryState.mark_cleared"), "[3] battle_overlays.gd 胜利时调 StoryState.mark_cleared")
 	_check(overlays_src.contains("result_story_back"), "[3] battle_overlays.gd 有「返回剧情」按钮文案 key")
+	var back_at := overlays_src.find("result_story_back")
+	var back_seg := overlays_src.substr(back_at, 300) if back_at >= 0 else ""
+	_check(back_seg.contains("GameState.story_chapter = \"\""),
+		"[3] 「返回剧情」离开剧情战也清 story_chapter（与其余返回路径一致）")
 	var layout_src := FileAccess.get_file_as_string("res://src/ui/battle_layout.gd")
 	_check(menu_src.contains("GameState.story_chapter = \"\"")
 		and layout_src.contains("GameState.story_chapter = \"\"")
