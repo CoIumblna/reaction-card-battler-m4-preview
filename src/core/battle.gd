@@ -586,6 +586,14 @@ func _dispatch_turn_start(owner: String) -> void:
 				if kind == "draw":
 					_draw_into(owner, val)
 					continue
+				# 【第三十轮】其余 kind（verdict / tutor_type / insight / …）统一走标准结算入口
+				# _apply_effect_on_targets（它会自己解析 scope、也会处理 also 追加段）。
+				# 原来这里只 match heal / shield / stat_mod / damage 四种，别的 kind 静默消失 ——
+				# 所以「终审」(res_fontaine_3b_1，turn_start verdict)、「天领奉行」(jp_tenryou，turn_start tutor_type)
+				# 从第二十二/二十三轮回一直不生效（本轮修）。
+				if not (kind in ["heal", "shield", "stat_mod", "damage"]):
+					_apply_effect_on_targets(u, e, {})
+					continue
 				# 【scope 解析】原来是一串手写白名单，只认 5 个 scope；
 				# enemy_hq / enemy_unit / all_enemy 一律落到空数组 —— 效果静默消失。
 				# 现在统一走 _effect_targets（它 8 个 scope 全覆盖），

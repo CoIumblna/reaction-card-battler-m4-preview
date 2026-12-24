@@ -193,3 +193,11 @@
   改后 `lore_check`：`LORE=P0:0 P1:0 P2:0 CHECKED:827`；`research_choice_test` 98/98 PASS。
 - 21 张改动卡的三套卡面都已重生成：`assets/cards_full` 21、`assets/cards_full_en` 21（lore-p2 未同步的遗留已补）、`assets/mini` 21。
 - 最终结论：lore P2 由 21 降到 0——其中 14 张是真修，7 张 `res_*_3b` 是「设计豁免」。
+
+## 9. 第三十轮改定（2026-12-25）：豁免取消，7 张改为「强机制」
+
+- 用户 m54805：「终极兵器强度不一定非要体现在数值上，也可以是强机制，举个例子，kards中的豹式坦克D型（金卡）攻击时会对敌方总部造成等量伤害」。
+- 于是 `tools/lore_check.gd` 的 `_is_research_ultimate()` 函数及两处跳过**已删除**（豁免取消）；
+  7 张 `res_*_3b` 的攻击力降到 2~5（防御 9~12，璃月 12→11），强度改由机制承担（详见 `docs/第三十轮-终极兵器机制重做.md`）。
+- `tests/research_choice_test.gd:118` 的「attack >= 10」断言已改。`lore_check` 仍 `P0:0 P1:0 P2:0 CHECKED:827`。
+

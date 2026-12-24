@@ -18925,7 +18925,7 @@
       "nation": "mondstadt",
       "limit": 1,
       "rarity": "elite",
-      "attack": 9,
+      "attack": 4,
       "defense": 9,
       "operation_cost": 2,
       "unit_class": "infantry",
@@ -18933,14 +18933,14 @@
         "guard",
         "blitz"
       ],
-      "desc": "部署：全体友军攻击力 +2，并重新蓄势（可再行动一次）。在前线时，全体友军攻击力 +1。",
+      "desc": "部署：全体友军攻击力 +2，并重新蓄势（可再行动一次）。攻击后：我方其他所有单位重新蓄势（可再行动一次）。",
       "count": 1,
       "abilities": [
         "res_mondstadt_3b_0",
         "res_mondstadt_3b_1"
       ],
       "name_en": "Oathbound Knight",
-      "desc_en": "Deploy: All allied units gain +2 Attack and reset action (they can act again). While this unit is on the front line, all allied units gain +1 Attack.",
+      "desc_en": "Deploy: All allied units gain +2 Attack and reset their actions (they can act again). After attacking: all other allied units reset their actions (they can act again).",
       "story_en": ""
     },
     {
@@ -19009,22 +19009,23 @@
       "nation": "liyue",
       "limit": 1,
       "rarity": "elite",
-      "attack": 8,
-      "defense": 12,
+      "attack": 2,
+      "defense": 11,
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
         "guard",
         "entrench_kw"
       ],
-      "desc": "部署：为全体友军添加 4 点护盾，并获得重嶂 1 层。我方回合开始时，全体友军获得 2 点护盾。",
+      "desc": "部署：为全体友军添加 4 点护盾，并获得重嶂 1 层。我方回合开始时，全体友军获得 2 点护盾。此单位在场时，我方全体单位防御力 +1。",
       "count": 1,
       "abilities": [
         "res_liyue_3b_0",
-        "res_liyue_3b_1"
+        "res_liyue_3b_1",
+        "res_liyue_3b_2"
       ],
       "name_en": "Bedrock Guard",
-      "desc_en": "Deploy: Grant all allied units 4 Shield and give them 1 stack of Bulwark. At the start of your turn, all allied units gain 2 Shield.",
+      "desc_en": "Deploy: Grant all allied units 4 Shield and give them 1 stack of Bulwark. At the start of your turn, all allied units gain 2 Shield. While this unit is on the field, all allied units gain +1 Defense.",
       "story_en": ""
     },
     {
@@ -19093,7 +19094,7 @@
       "nation": "inazuma",
       "limit": 1,
       "rarity": "elite",
-      "attack": 10,
+      "attack": 3,
       "defense": 9,
       "operation_cost": 2,
       "unit_class": "infantry",
@@ -19101,14 +19102,14 @@
         "guard",
         "blitz"
       ],
-      "desc": "部署：对 1 个敌方单位造成 4 点雷元素伤害并封印 1 回合。攻击后：对敌方总部造成 2 点雷元素伤害。",
+      "desc": "部署：对 1 个敌方单位造成 4 点雷元素伤害并封印 1 回合。攻击时：对敌方总部造成等同于其攻击力的雷元素伤害。",
       "count": 1,
       "abilities": [
         "res_inazuma_3b_0",
         "res_inazuma_3b_1"
       ],
       "name_en": "Thunderfeather Samurai",
-      "desc_en": "Deploy: Deal 4 Electro damage to 1 enemy unit and seal it for 1 turn. After attacking: Deal 2 Electro damage to the enemy HQ.",
+      "desc_en": "Deploy: Deal 4 Electro damage to 1 enemy unit and seal it for 1 turn. When this unit attacks: deal Electro damage equal to its Attack to the enemy HQ.",
       "story_en": ""
     },
     {
@@ -19177,21 +19178,21 @@
       "nation": "sumeru",
       "limit": 1,
       "rarity": "elite",
-      "attack": 7,
+      "attack": 3,
       "defense": 12,
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
         "guard"
       ],
-      "desc": "部署：抽 2 张牌，令全体友军附着草元素。我方回合开始时，抽 1 张牌。",
+      "desc": "部署：抽 2 张牌，令全体友军附着草元素。我方回合开始时，获得 3 层洞察（本回合指令卡费用 -3），并抽 1 张牌。",
       "count": 1,
       "abilities": [
         "res_sumeru_3b_0",
         "res_sumeru_3b_1"
       ],
       "name_en": "Voidmind Warden",
-      "desc_en": "Deploy: Draw 2 cards and apply Dendro to all allied units. At the start of your turn, draw 1 card.",
+      "desc_en": "Deploy: Draw 2 cards and apply Dendro to all allied units. At the start of your turn, gain 3 stacks of Insight (your Order cards cost 3 less this turn) and draw 1 card.",
       "story_en": ""
     },
     {
@@ -19260,21 +19261,21 @@
       "nation": "fontaine",
       "limit": 1,
       "rarity": "elite",
-      "attack": 9,
+      "attack": 5,
       "defense": 11,
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
         "guard"
       ],
-      "desc": "部署：为 1 个敌方单位立案，并对其造成 4 点水元素伤害（无视护盾）。我方回合开始时，对 1 个已立案的敌方单位造成 3 点水系伤害（无视护盾）。",
+      "desc": "部署：为所有敌方单位立案，并对 1 个敌方单位造成 4 点水元素伤害（无视护盾）。我方回合开始时，对 1 个已立案的敌方单位造成 3 点水元素伤害（无视护盾）。",
       "count": 1,
       "abilities": [
         "res_fontaine_3b_0",
         "res_fontaine_3b_1"
       ],
       "name_en": "Tidebound Knight",
-      "desc_en": "Deploy: Mark 1 enemy unit and deal 4 Hydro damage to it (ignores Shield). At the start of your turn, deal 3 Hydro damage to 1 marked enemy unit (ignores Shield).",
+      "desc_en": "Deploy: Mark all enemy units, then deal 4 Hydro damage to 1 enemy unit (ignores Shield). At the start of your turn, deal 3 Hydro damage to 1 marked enemy unit (ignores Shield).",
       "story_en": ""
     },
     {
@@ -19343,7 +19344,7 @@
       "nation": "natlan",
       "limit": 1,
       "rarity": "elite",
-      "attack": 12,
+      "attack": 4,
       "defense": 10,
       "operation_cost": 2,
       "unit_class": "infantry",
@@ -19351,14 +19352,14 @@
         "guard",
         "fury"
       ],
-      "desc": "部署：获得 2 层夜魂，全体友军攻击力 +2。攻击后：对所有敌方单位造成 2 点火元素伤害。",
+      "desc": "部署：获得 2 层夜魂，全体友军攻击力 +2。攻击后：对所有敌方单位造成等同于其攻击力的火元素伤害。",
       "count": 1,
       "abilities": [
         "res_natlan_3b_0",
         "res_natlan_3b_1"
       ],
       "name_en": "Soulblaze Warrior",
-      "desc_en": "Deploy: Gain 2 stacks of Nightsoul; all allied units gain +2 Attack. After attacking: Deal 2 Pyro damage to all enemy units.",
+      "desc_en": "Deploy: Gain 2 stacks of Nightsoul; all allied units gain +2 Attack. After attacking: deal Pyro damage equal to its Attack to all enemy units.",
       "story_en": ""
     },
     {
@@ -19427,7 +19428,7 @@
       "nation": "snezhnaya",
       "limit": 1,
       "rarity": "elite",
-      "attack": 11,
+      "attack": 3,
       "defense": 10,
       "operation_cost": 2,
       "unit_class": "infantry",
@@ -19435,14 +19436,14 @@
         "guard",
         "veteran"
       ],
-      "desc": "部署：全体友军攻击力 +2、防御力 +2，并获得 2 点护盾。攻击后：被攻击的敌方单位被压制 1 回合。",
+      "desc": "部署：全体友军攻击力 +2、防御力 +2，并获得 2 点护盾。攻击后：压制所有敌方单位 1 回合。",
       "count": 1,
       "abilities": [
         "res_snezhnaya_3b_0",
         "res_snezhnaya_3b_1"
       ],
       "name_en": "Frostguard",
-      "desc_en": "Deploy: All allied units gain +2 Attack and +2 Defense, and gain 2 Shield. After attacking: The enemy unit that was attacked is suppressed for 1 turn.",
+      "desc_en": "Deploy: All allied units gain +2 Attack and +2 Defense, and gain 2 Shield. After attacking: suppress all enemy units for 1 turn.",
       "story_en": ""
     }
   ]

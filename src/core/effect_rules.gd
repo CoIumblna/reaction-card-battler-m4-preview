@@ -652,9 +652,10 @@ func _apply_kind_insight(ctx: Dictionary) -> bool:
 	var src: Unit = ctx["src"]
 	var e: Dictionary = ctx["e"]
 	var who_name: String = ctx["who_name"]
-	b.insight[src.owner] = int(b.insight.get(src.owner, 0)) + 1
+	# 【第三十轮】value 生效（原来固定 +1）：data 里的 value 就是本回合指令卡减免的指挥点数。
+	b.insight[src.owner] = int(b.insight.get(src.owner, 0)) + maxi(1, int(ctx["value"]))
 	b.akasha_rare[src.owner] = true
-	b._log("%s的「%s」生效：本回合指令 -1 费，下次虚空调取必出稀有" % [who_name, str(e.get("name", ""))])
+	b._log("%s的「%s」生效：本回合指令 -%d 费，下次虚空调取必出稀有" % [who_name, str(e.get("name", "")), maxi(1, int(ctx["value"]))])
 	return true
 
 
@@ -769,6 +770,11 @@ func _apply_kind_damage(ctx: Dictionary) -> int:
 	var who_name: String = ctx["who_name"]
 	var value: int = ctx["value"]
 	var t: Unit = ctx["t"]
+	# 【第三十轮】value_from == "attack"：实际数值取此刻 src 的攻击力（含增益），
+	# 用于「对敌方总部 / 全体敌人造成等同于其攻击力的伤害」（雷羽武士·雷罚、炽魂战士·焚灭）。
+	# data 里的 value 仍保留一个近似整数（AI 评分用），真正结算以这里为准。
+	if str(e.get("value_from", "")) == "attack":
+		value = maxi(0, b.stat_of(src, "attack"))
 	# 【2026-12-08 修】原来这里直接 `t.take_damage(value)`，三个后果：
 	#   1. 特效伤害完全绕过减伤 —— 重甲 / 铁壁 / 场地减伤 / 「受到伤害减 N」
 	#      这些被动只挂在 attack_unit 上，被指令卡或技能打中一点不减；
@@ -1001,9 +1007,14 @@ func _apply_kind_sacrifice(ctx: Dictionary) -> int:
 
 
 func _apply_kind_reset_action(ctx: Dictionary) -> int:
+	var src: Unit = ctx["src"]
 	var e: Dictionary = ctx["e"]
 	var who_name: String = ctx["who_name"]
 	var t: Unit = ctx["t"]
+	# 【第三十轮】skip_self：on_attack 派发的「其他友军重新蓄势」要跳过攻击者自己 ——
+	# 否则把自己也 reset 会把 has_attacked 清零 → 同一回合无限再动。
+	if bool(e.get("skip_self", false)) and t == src:
+		return KIND_TARGET_CONTINUE
 	t.reset_actions()
 	b._log("%s的「%s」让%s重新蓄势" % [who_name, str(e.get("name", "")), t.display_name])
 	return KIND_TARGET_DONE

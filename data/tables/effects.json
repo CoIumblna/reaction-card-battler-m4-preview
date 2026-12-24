@@ -25114,20 +25114,19 @@
     {
       "id": "res_mondstadt_3b_1",
       "name": "不羁之风",
-      "desc": "该单位在前线时，全体友军攻击力 +1。",
-      "trigger": "passive",
+      "desc": "攻击后，我方其他所有单位重新蓄势（可再行动一次）。",
+      "trigger": "on_attack",
       "scope": "all_friendly",
-      "kind": "stat_mod",
-      "stat": "attack",
+      "kind": "reset_action",
       "value": 1,
-      "condition": "self_in_front",
       "implemented": true,
       "unique": true,
       "owner": "res_mondstadt_3b",
-      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
       "element": "wind",
-      "desc_en": "While this unit is on the front line, all allied units gain +1 Attack.",
-      "name_en": "Unruly Wind"
+      "desc_en": "After attacking: all other allied units reset their actions (they can act again).",
+      "name_en": "Unruly Wind",
+      "skip_self": true
     },
     {
       "id": "res_liyue_3b_0",
@@ -25194,7 +25193,7 @@
     {
       "id": "res_inazuma_3b_1",
       "name": "雷罚",
-      "desc": "攻击后，对敌方总部造成 2 点雷元素伤害。",
+      "desc": "攻击时，对敌方总部造成等同于其攻击力的雷元素伤害。",
       "trigger": "on_attack",
       "scope": "enemy_hq",
       "kind": "damage",
@@ -25203,9 +25202,10 @@
       "implemented": true,
       "unique": true,
       "owner": "res_inazuma_3b",
-      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
-      "desc_en": "After attacking, deal 2 Electro damage to the enemy HQ.",
-      "name_en": "Thunder's Judgment"
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
+      "desc_en": "When this unit attacks, deal Electro damage equal to its Attack to the enemy HQ.",
+      "name_en": "Thunder's Judgment",
+      "value_from": "attack"
     },
     {
       "id": "res_sumeru_3b_0",
@@ -25234,25 +25234,35 @@
     {
       "id": "res_sumeru_3b_1",
       "name": "智慧之环",
-      "desc": "我方回合开始时，抽 1 张牌。",
+      "desc": "我方回合开始时，获得 3 层洞察（本回合指令卡费用 -3），并抽 1 张牌。",
       "trigger": "turn_start",
       "scope": "self",
-      "kind": "draw",
+      "kind": "insight",
       "value": 1,
       "implemented": true,
       "unique": true,
       "owner": "res_sumeru_3b",
-      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
       "element": "dendro",
-      "desc_en": "At the start of your turn, draw 1 card.",
-      "name_en": "Ring of Wisdom"
+      "desc_en": "At the start of your turn, gain 3 stacks of Insight (your Order cards cost 3 less this turn) and draw 1 card.",
+      "name_en": "Ring of Wisdom",
+      "also": [
+        {
+          "kind": "insight",
+          "value": 2
+        },
+        {
+          "kind": "draw",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "res_fontaine_3b_0",
       "name": "谕示立案",
-      "desc": "为一个敌方单位立案，并对其造成 4 点水元素伤害（无视护盾）。",
+      "desc": "为所有敌方单位立案，并对 1 个敌方单位造成 4 点水元素伤害（无视护盾）。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
+      "scope": "all_enemy",
       "kind": "mark",
       "value": 1,
       "also": [
@@ -25265,9 +25275,9 @@
       "implemented": true,
       "unique": true,
       "owner": "res_fontaine_3b",
-      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
       "element": "water",
-      "desc_en": "Mark an enemy unit and deal 4 Hydro damage to it (ignores Shield).",
+      "desc_en": "Mark all enemy units, then deal 4 Hydro damage to 1 enemy unit (ignores Shield).",
       "name_en": "Oratrice's Docket"
     },
     {
@@ -25313,7 +25323,7 @@
     {
       "id": "res_natlan_3b_1",
       "name": "焚灭",
-      "desc": "攻击后，对所有敌方单位造成 2 点火元素伤害。",
+      "desc": "攻击后，对所有敌方单位造成等同于其攻击力的火元素伤害。",
       "trigger": "on_attack",
       "scope": "all_enemy",
       "kind": "damage",
@@ -25322,9 +25332,10 @@
       "implemented": true,
       "unique": true,
       "owner": "res_natlan_3b",
-      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
-      "desc_en": "After attacking, deal 2 Pyro damage to all enemy units.",
-      "name_en": "Immolation"
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
+      "desc_en": "After attacking, deal Pyro damage equal to its Attack to all enemy units.",
+      "name_en": "Immolation",
+      "value_from": "attack"
     },
     {
       "id": "res_snezhnaya_3b_0",
@@ -25354,18 +25365,35 @@
     {
       "id": "res_snezhnaya_3b_1",
       "name": "凛冬威压",
-      "desc": "攻击后，被攻击的敌方单位被压制 1 回合。",
+      "desc": "攻击后，压制所有敌方单位 1 回合。",
       "trigger": "on_attack",
-      "scope": "enemy_unit",
+      "scope": "all_enemy",
       "kind": "suppress",
       "value": 1,
       "implemented": true,
       "unique": true,
       "owner": "res_snezhnaya_3b",
-      "src": "本项目（研发衍生·第二十二轮终极兵器重做）",
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
       "element": "ice",
-      "desc_en": "After attacking, the attacked enemy unit is suppressed for 1 turn.",
+      "desc_en": "After attacking, suppress all enemy units for 1 turn.",
       "name_en": "Wintry Oppression"
+    },
+    {
+      "id": "res_liyue_3b_2",
+      "name": "磐石之誓",
+      "desc": "此单位在场时，我方全体单位防御力 +1。",
+      "trigger": "passive",
+      "scope": "all_friendly",
+      "kind": "stat_mod",
+      "stat": "defense",
+      "value": 1,
+      "implemented": true,
+      "unique": true,
+      "owner": "res_liyue_3b",
+      "src": "本项目（研发衍生·第三十轮终极兵器机制重做）",
+      "element": "geo",
+      "desc_en": "While this unit is on the field, all allied units gain +1 Defense.",
+      "name_en": "Bedrock Oath"
     }
   ]
 }

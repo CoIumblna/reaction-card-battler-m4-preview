@@ -115,7 +115,11 @@ func _initialize() -> void:
 	_check(_hand_has(b7, "res_natlan_3b"), "拿到终极单位")
 	var un := _hand_card(b7, "res_natlan_3b")
 	_check(un != null and un.type == "unit", "终极兵器是单位卡")
-	_check(un != null and un.attack >= 10, "终极单位攻击力 >= 10（大件）")
+	# 【第三十轮】终极兵器不再靠白值：攻击降到 3~5，强度改由「强机制」承担（第三十轮机制重做）。
+	# 断言从「攻击 >= 10（大件）」改为「攻击 < 10 且带 ≥2 条专属技能」——正是本轮的设计变更。
+	_check(un != null and un.attack < 10 and un.abilities.size() >= 2,
+		"终极单位不再是大数值单位：攻击 %d、专属技能 %d 条（强度靠机制）" % [
+			un.attack if un != null else 0, un.abilities.size() if un != null else 0])
 	# --- [8] AI 侧能自动选完
 	print("[8] AI 打出抉择牌后 ai_step 会自动 resolve")
 	var b8 := _new_battle()

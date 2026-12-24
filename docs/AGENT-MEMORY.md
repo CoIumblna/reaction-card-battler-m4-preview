@@ -492,3 +492,13 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - **ai_profile_check 回归修复**：先手补偿后单 seed 20261209 上 `aggressive==combo` 前 20 步 → 改 `_check_behavior_divergence` 为 3 个 seed（20261209/20261210/20261211），一对只要任一 seed 不同即算分辨；检查数仍 82 → PASS；加回 preflight（→65）。
 - 最终验证：`run_tests.bat` **ALL GREEN 52 files** + preflight **65 PASS**；validate 0/0；balance 46.0%/9.1/52.5%（seed42）；research_choice 98/98；story_test 114/114。
 - 遗留：itch.io 上传用户周末自做；Seed42 胜率 46.0% 距下限 1pp；`workshop_check`/`hq_guard_check` 有引擎 ERROR 噪音疑真 bug 未处理；StoryState 每次点选重解析 JSON（旧 P2）。
+
+### 第三十轮（2026-12-25）：终极兵器「强机制」重做
+
+- 用户 m54805：「终极兵器强度不一定非要体现在数值上，也可以是强机制，举个例子，kards中的豹式坦克D型（金卡）攻击时会对敌方总部造成等量伤害」。总报告 `docs/第三十轮-终极兵器机制重做.md`。
+- **7 张 `res_*_3b` 白值降回 2~5、强度改机制**（防御未动，璃月 12→11）：蒙德 4/9 不羁之风→攻击后其他友军**重新蓄势**(`reset_action` all_friendly + `skip_self:true`)；璃月 2/11 新被动 `res_liyue_3b_2` 磐石之誓（passive stat_mod defense +1 all_friendly）；稻妻 3/9 雷罚→`damage` + `value_from:"attack"` scope enemy_hq；须弥 3/12 智慧之环→`insight` 1+also insight2 + draw1（turn_start，靠新修 `_dispatch_turn_start`）；枫丹 5/11 谕示立案→scope all_enemy；纳塔 4/10 焚灭→`value_from:"attack"` all_enemy；至冬 3/10 凛冬威压→`suppress` all_enemy。`tools/lore_check.gd` 删 `_is_research_ultimate` 豁免；`research_choice_test:118` 改断言（98 仍过）。
+- **core 修复**：①`effect_rules._apply_kind_damage` 支持 `value_from:"attack"`（`stat_of(src,"attack")`）；②`_apply_kind_reset_action` 支持 `skip_self`（`t==src` 时 CONTINUE）；③`_apply_kind_insight` 按 `maxi(1,value)` 层数并日志 `-%d 费`；④`battle._dispatch_turn_start` 在 draw 分支后补 `if not (kind in ["heal","shield","stat_mod","damage"]): _apply_effect_on_targets(u,e,{}); continue` —— 修 turn_start 的 verdict/tutor_type/insight 静默失效（`res_fontaine_3b_1` 终审、`jp_tenryou` tutor_type 首次生效）。
+- **新测试 `tests/ultimate_weapon_test.gd`** 28 项 PASS（数据 8 / 雷罚 2+2b / 焚灭 3 / 不羁之风 4 / 凛冬 3 / 谕示立案 3 / 磐石之誓 1 / 智慧之环 3）。注意 `_draw_into` 有「首回合先手不抽牌」规则 → 测 insight 的 draw 要先 `b.turn = 2`。
+- 三套卡面 21 个 webp 重生成；**wiki API 拉图很慢（~90s/张）** → 直接本地 `assets/cards/<id>.png` 调 `compose()`；`gen_card_index.py` 重生成。vision 抽检 7 张拼图（`logs/第三十轮_7张终极兵器_cn.jpg`）。
+- 发现未修：`effect_engine.stat_bonus()` 把 `on_deploy` 的 `stat_mod` 当常驻光环（全库 243 条非 passive/active stat_mod）→ 「部署：全体友军攻击 +2」在 `stat_of` 被再算一次（4 攻读成 6）。既有行为，不动，记在报告 §7。
+- 验证：`validate_data` 0/0；`lore_check` P0:0 P1:0 P2:0；`run_tests.bat` ALL GREEN 53 files；preflight 65 PASS；`gen_card_index` lines 1619 / cards 827 / effects 1386 / desc_value 0。
