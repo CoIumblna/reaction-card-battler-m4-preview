@@ -17,7 +17,7 @@ extends SceneTree
 
 var checks: int = 0
 var fails: int = 0
-const EXPECTED_CHECKS := 114
+const EXPECTED_CHECKS := 118
 
 var table: ReactionTable
 
@@ -364,7 +364,32 @@ func _t_apply_aura() -> void:
 	var d9 := b9.compute_damage(10, Element.LIGHTNING, foe9, src9)
 	_check_eq(str(d9.get("reaction", "")), "星超导", "compute_damage 带 source 能算出星超导（预览与结算一致）")
 	var d9b := b9.compute_damage(10, Element.LIGHTNING, foe9)
-	_check_eq(str(d9b.get("reaction", "")), "超导", "compute_damage 不传 source 时保守回落基础超导")
+	_check_eq(str(d9b.get("reaction", "")), "星超导",
+		"compute_damage 不传 source 也能靠场上祝福算星超导（第三十一轮：祝福=全场队伍光环）")
+
+	# ---- 第三十一轮：祝福改为全场队伍光环 —— 载体不必是这一击的攻方/守方本人
+	var b10 := _battle()
+	var foe10 := _unit("foe10", "enemy", 100)
+	b10.board.place(foe10, "enemy_support", 1)
+	foe10.add_or_refresh_aura(Element.LIGHTNING, 1.0, 2)
+	var src10 := _unit("src10", "player", 100)
+	b10.board.place(src10, "player_support", 2)
+	var carrier10 := _unit("carrier10", "player", 100)
+	carrier10.reaction_tier = "lunar"
+	b10.board.place(carrier10, "player_support", 1)
+	b10._apply_aura(foe10, Element.WATER, 1.0, src10)
+	_check_eq(foe10.hp, 98, "月兆载体在场（非攻守方）→ 月感电打 2 点（全场光环）")
+	_check(_has_buff(foe10, "thunder_cloud"), "月兆载体在场（非攻守方）→ 挂 thunder_cloud")
+
+	var b11 := _battle()
+	var foe11 := _unit("foe11", "enemy", 100)
+	b11.board.place(foe11, "enemy_support", 1)
+	foe11.add_or_refresh_aura(Element.LIGHTNING, 1.0, 2)
+	var src11 := _unit("src11", "player", 100)
+	b11.board.place(src11, "player_support", 2)
+	b11._apply_aura(foe11, Element.WATER, 1.0, src11)
+	_check_eq(foe11.hp, 100, "没有祝福者在场 → 仍是基础感电（不误升级）")
+	_check(_has_buff(foe11, "shock"), "没有祝福者在场 → 挂基础 shock")
 
 
 # ---------------------------------------------------------------- ④ 状态表

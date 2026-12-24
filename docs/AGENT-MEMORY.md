@@ -502,3 +502,15 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - 三套卡面 21 个 webp 重生成；**wiki API 拉图很慢（~90s/张）** → 直接本地 `assets/cards/<id>.png` 调 `compose()`；`gen_card_index.py` 重生成。vision 抽检 7 张拼图（`logs/第三十轮_7张终极兵器_cn.jpg`）。
 - 发现未修：`effect_engine.stat_bonus()` 把 `on_deploy` 的 `stat_mod` 当常驻光环（全库 243 条非 passive/active stat_mod）→ 「部署：全体友军攻击 +2」在 `stat_of` 被再算一次（4 攻读成 6）。既有行为，不动，记在报告 §7。
 - 验证：`validate_data` 0/0；`lore_check` P0:0 P1:0 P2:0；`run_tests.bat` ALL GREEN 53 files；preflight 65 PASS；`gen_card_index` lines 1619 / cards 827 / effects 1386 / desc_value 0。
+
+### 第三十一轮（2026-12-25）：星/月反应接入 + 5 张体系牌组 + 3 分钟宣传视频
+
+- 用户 m55318：「把原神的星和月反应加入，要有能够触发的卡组（要有体系），直接查询七圣召唤的反应表即可，你之前可能做过，但是没有接入。然后你生成一个宣传视频之类的东西，简介一下这个游戏，时长3min即可。不用配音，可以加字幕」。总报告 `docs/第三十一轮-星月反应接入与宣传视频.md`。
+- **根因**：`reactions.json` 早就有 `tiered`（月感电/月绽放/月结晶/星超导/星扩散）与 `blessings`（lunar 月兆 / stellar 星烁），载体 `g085` 哥伦比娅 / `a004` 丝柯克；但 ① 14 套牌组没有一套带 g085（只有 deck_07 带 a004×2）② `StatRules._reaction_tiers` 只查 `[target, source]` 两个单位 → 载体必须亲自参战才触发。
+- **修复**：`battle.gd` 新增 `var team_blessings: Dictionary = {"player": [], "enemy": []}`（reaction_table 下）、`setup()` 在 `reaction_table = table` 后调 `_refresh_team_blessings()`、新函数 `_refresh_team_blessings()` 对 `_deck_of(owner)` 的每张 Card 用**字典探针** `{"abilities": c.abilities, "keywords": c.keywords}` 调 `blessing_of`（直接传 Card 会因 `str(null)=="<null>"` 误判）。`stat_rules._reaction_tiers` 开头把 `b.team_blessings` 双方并入 out。**祝福=队伍级光环**（「本对局中」）：牌组带载体即整局生效，不需载体上场。
+- **5 张新牌组** `data/decks/deck_11..15.json`（全 39 张 / 有 name_en / hq_nat_snezhnaya）：11 月下雷潮（月感电，至冬+稻妻，盟 9，g085×1）、12 月下花海（月绽放，至冬+须弥，盟 12，g085×1）、13 月下玉璧（月结晶，至冬+璃月，盟 12，g085×1）、14 星陨凛冬（星超导，至冬+稻妻，盟 7，a004×2）、15 星风凛冬（星扩散，至冬+蒙德，盟 12，a004×2）。20 局 run_auto 实测：月感电 57 / 月绽放 58 / 月结晶 16 / 星超导 46+星扩散 14 / 星扩散 68 行（胜 5/5/7/7/5）。
+- **新测试 `tests/reaction_tier_deck_test.gd`** EXPECTED_CHECKS=33：[1] 牌组数据 15、[2] team_blessings 5、[3] pick_reaction 选到升级版 5、[4] run_auto 20 局内出现反应名 5（deck_15 走 seed 1002）、[5] 剔除载体回基础 3。
+- `tools/reaction_tier_check.gd` 114→**118**（d9b 期望改星超导；+b10 第三人载体；+b11 无祝福对照）。
+- **3 个旧测试的合成牌库剔除 g085/a004**（队伍级祝福会让 感电→月感电导致断言红）：`status_test._unit_only_cards()`、`order_test._new_battle()`、`battle_m1_smoke_test._initialize()`。
+- **宣传视频**（子智能体 promo-video）：`store/promo_3min.mp4` 180.000s / 1280×720 / 24fps / H.264+AAC 原创轻配乐 / 中文字幕烧录 / 19 镜头 5 章；`store/promo_poster.png` 1920×1080；`tools/gen_promo_video.py`；`docs/第三十一轮-宣传视频.md`。vision 抽帧判读 6 帧：标题「共鸣卡牌战」、827 卡牌/170 单位/1386 特效/46 种 kind（顶层 kind 去重）、核心玩法·拖拽、机制试炼场、新手教程、基础反应 11 类，文字清晰无裁切无重叠。
+- 验证：`reaction_tier_check` 118/118；`run_tests.bat` ALL GREEN **54 files** + preflight 65 PASS；`validate_data` 0/0；`balance_sim` 200 局 seed42 = 46.0% / 9.1 回合 / 先手侧 52.5%（未受扰动）；临时探针 `tools/_r31_probe*.gd` 已删。

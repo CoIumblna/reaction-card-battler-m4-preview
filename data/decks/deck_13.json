@@ -1,0 +1,99 @@
+{
+  "_note": "第三十一轮·星月反应接入：月结晶体系牌组（哥伦比娅的月兆祝福 + 岩/水双元素）。主国 至冬 / 盟国 璃月。39 张，盟国卡 12 张（上限 12）。",
+  "name": "月下玉璧",
+  "nation": "snezhnaya",
+  "ally_nation": "liyue",
+  "hq": "hq_nat_snezhnaya",
+  "win_condition": "月结晶体系：月兆祝福让岩+水反应升级为月结晶——水先附着、岩再结晶，叠盾并挂月笼持续磨血",
+  "cards": [
+    {
+      "id": "g085",
+      "count": 1
+    },
+    {
+      "id": "a033",
+      "count": 2
+    },
+    {
+      "id": "a023",
+      "count": 2
+    },
+    {
+      "id": "a038",
+      "count": 2
+    },
+    {
+      "id": "a051",
+      "count": 2
+    },
+    {
+      "id": "a060",
+      "count": 2
+    },
+    {
+      "id": "a061",
+      "count": 2
+    },
+    {
+      "id": "g030",
+      "count": 2
+    },
+    {
+      "id": "g022",
+      "count": 1
+    },
+    {
+      "id": "ret",
+      "count": 1
+    },
+    {
+      "id": "ao016",
+      "count": 2
+    },
+    {
+      "id": "ao210",
+      "count": 2
+    },
+    {
+      "id": "ao259",
+      "count": 2
+    },
+    {
+      "id": "ao317",
+      "count": 2
+    },
+    {
+      "id": "ao339",
+      "count": 2
+    },
+    {
+      "id": "ao392",
+      "count": 2
+    },
+    {
+      "id": "ao403",
+      "count": 2
+    },
+    {
+      "id": "ao152",
+      "count": 2
+    },
+    {
+      "id": "ao279",
+      "count": 2
+    },
+    {
+      "id": "ao187",
+      "count": 2
+    },
+    {
+      "id": "ao184",
+      "count": 1
+    },
+    {
+      "id": "ao320",
+      "count": 1
+    }
+  ],
+  "name_en": "Lunar Jade Bulwark"
+}

@@ -1,0 +1,95 @@
+{
+  "_note": "第三十一轮·星月反应接入：星扩散体系牌组（丝柯克的星烁祝福 + 冰/风双元素）。主国 至冬 / 盟国 蒙德。39 张，盟国卡 12 张（上限 12）。",
+  "name": "星风凛冬",
+  "nation": "snezhnaya",
+  "ally_nation": "mondstadt",
+  "hq": "hq_nat_snezhnaya",
+  "win_condition": "星扩散体系：丝柯克的星烁祝福让冰+风反应升级为星扩散——冰先附着、风吹全场，一扩散带一片并回盾",
+  "cards": [
+    {
+      "id": "a004",
+      "count": 2
+    },
+    {
+      "id": "a026",
+      "count": 2
+    },
+    {
+      "id": "a001",
+      "count": 2
+    },
+    {
+      "id": "a021",
+      "count": 2
+    },
+    {
+      "id": "a025",
+      "count": 2
+    },
+    {
+      "id": "a056",
+      "count": 2
+    },
+    {
+      "id": "g007",
+      "count": 1
+    },
+    {
+      "id": "g012",
+      "count": 2
+    },
+    {
+      "id": "a032",
+      "count": 2
+    },
+    {
+      "id": "a039",
+      "count": 2
+    },
+    {
+      "id": "a062",
+      "count": 2
+    },
+    {
+      "id": "g008",
+      "count": 1
+    },
+    {
+      "id": "ao058",
+      "count": 2
+    },
+    {
+      "id": "ao267",
+      "count": 2
+    },
+    {
+      "id": "ao077",
+      "count": 2
+    },
+    {
+      "id": "ao021",
+      "count": 2
+    },
+    {
+      "id": "ao093",
+      "count": 2
+    },
+    {
+      "id": "ao334",
+      "count": 2
+    },
+    {
+      "id": "ao187",
+      "count": 2
+    },
+    {
+      "id": "ao152",
+      "count": 2
+    },
+    {
+      "id": "ao184",
+      "count": 1
+    }
+  ],
+  "name_en": "Starwind Winter"
+}

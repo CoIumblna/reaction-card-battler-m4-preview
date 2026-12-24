@@ -1,0 +1,99 @@
+{
+  "_note": "第三十一轮·星月反应接入：月感电体系牌组（哥伦比娅的月兆祝福 + 雷/水双元素）。主国 至冬 / 盟国 稻妻。39 张，盟国卡 9 张（上限 12）。",
+  "name": "月下雷潮",
+  "nation": "snezhnaya",
+  "ally_nation": "inazuma",
+  "hq": "hq_nat_snezhnaya",
+  "win_condition": "月感电体系：月兆祝福让雷+水反应升级为月感电——水雷轮转给敌人挂雷暴云，用持续雷伤叠死对手",
+  "cards": [
+    {
+      "id": "g085",
+      "count": 1
+    },
+    {
+      "id": "a033",
+      "count": 2
+    },
+    {
+      "id": "a023",
+      "count": 2
+    },
+    {
+      "id": "a038",
+      "count": 2
+    },
+    {
+      "id": "a007",
+      "count": 2
+    },
+    {
+      "id": "a024",
+      "count": 2
+    },
+    {
+      "id": "a035",
+      "count": 2
+    },
+    {
+      "id": "a045",
+      "count": 2
+    },
+    {
+      "id": "g039",
+      "count": 1
+    },
+    {
+      "id": "g041",
+      "count": 1
+    },
+    {
+      "id": "g050",
+      "count": 1
+    },
+    {
+      "id": "dog",
+      "count": 2
+    },
+    {
+      "id": "ao210",
+      "count": 2
+    },
+    {
+      "id": "ao259",
+      "count": 2
+    },
+    {
+      "id": "o007",
+      "count": 2
+    },
+    {
+      "id": "ao409",
+      "count": 3
+    },
+    {
+      "id": "ao317",
+      "count": 2
+    },
+    {
+      "id": "ao392",
+      "count": 2
+    },
+    {
+      "id": "ao339",
+      "count": 1
+    },
+    {
+      "id": "ao403",
+      "count": 1
+    },
+    {
+      "id": "o025",
+      "count": 2
+    },
+    {
+      "id": "ao042",
+      "count": 2
+    }
+  ],
+  "name_en": "Lunar Thunder Tide"
+}

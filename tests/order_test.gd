@@ -37,7 +37,12 @@ func _new_battle() -> Battle:
 	var player := Unit.from_dict({ "id": "player", "name": "旅行者", "hp": 60 })
 	var enemy := Unit.from_dict({ "id": "enemy", "name": "训练假人", "hp": 9999 })
 	var enemies: Array[Unit] = [enemy]
-	b.setup(player, enemies, DataLoader.load_cards(), table, 20261122)
+	# 第三十一轮：剔除星/月祝福载体（队伍级祝福会把 感电→月感电），本文件测基础反应。
+	var deck: Array = []
+	for c in DataLoader.load_cards():
+		if c.id != "g085" and c.id != "a004":
+			deck.append(c)
+	b.setup(player, enemies, deck, table, 20261122)
 	_start(b)
 	return b
 

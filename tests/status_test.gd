@@ -32,6 +32,11 @@ func _unit_only_cards() -> Array:
 	var out: Array = []
 	for c in DataLoader.load_cards():
 		if c.type == "unit":
+			# 第三十一轮：星/月祝福是队伍级光环（牌组里带载体就整局生效）——
+			# g085（月兆）/ a004（星烁）会让 感电→月感电、超导→星超导。
+			# 本文件测的是基础反应与状态，合成牌库「全单位」里剔掉这两张载体卡。
+			if c.id == "g085" or c.id == "a004":
+				continue
 			out.append(c)
 	return out
 

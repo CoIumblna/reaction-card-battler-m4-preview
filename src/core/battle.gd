@@ -29,6 +29,12 @@ var enemies: Array[Unit] = []
 var deck: Array[Card] = []
 var hand: Array[Card] = []
 var reaction_table: ReactionTable 
+## 【第三十一轮·星/月反应接入】整支队伍（牌组）带着的祝福（"lunar" / "stellar"）。
+## 官方是「本对局中」的固有被动：只要队伍里编入了带祝福的卡（哥伦比娅的「月之领域」/
+## 丝柯克的「暗星的覆灭」），整局都生效 —— 不再要求载体先被抽到 / 上场 / 亲自参战。
+## setup() 时从双方牌组（deck / enemy_deck）扫描一次；`_reaction_tiers` 会与场上单位的
+## blessing 取并集。见 stat_rules.gd 的注释与 data/tables/reactions.json 的 blessings 段。
+var team_blessings: Dictionary = {"player": [], "enemy": []}
 var board = Board.new()
 var status_table: StatusTable = StatusTable.new()
 var first_move:String = ""
@@ -236,6 +242,7 @@ func setup(p_player: Unit, p_enemies: Array, p_deck: Array, table: ReactionTable
 	for i in e_src:
 		enemy_deck.append(i)
 	reaction_table = table
+	_refresh_team_blessings()
 	enemy_discard.clear()
 	enemy_fatigue_cnt = 0
 	enemy_turns_taken = 0
@@ -2785,6 +2792,28 @@ func _gain(owner:String, n:int) -> void:
 		energy = mini(KREDIT_CAP, energy + n)
 	else:
 		enemy_energy = mini(KREDIT_CAP, enemy_energy + n)
+
+## 【第三十一轮·星/月反应接入】从双方牌组扫描「整队祝福」。
+## 规则来自七圣召唤的「本对局中」固有被动：只要牌组里编入了带祝福的卡，
+## 整局都生效 —— 载体被抽到 / 上场 / 参战都不再是前提（不然 6 费 1/7 的哥伦比娅
+## 根本留不住，体系打不出来）。牌组可以在 setup 之后被改（测试直接 append）时，
+## `_reaction_tiers` 也会读；只在 setup 时算一次，足够覆盖正常对局。
+## 用 Dictionary 探针调 blessing_of：`blessing_of(Card)` 会把缺失的 reaction_tier
+## 读成 "<null>"，别直接对 Card 调。
+func _refresh_team_blessings() -> void:
+	team_blessings = {"player": [], "enemy": []}
+	if reaction_table == null:
+		return
+	for owner in ["player", "enemy"]:
+		var found: Array = []
+		for c in _deck_of(owner):
+			if c == null:
+				continue
+			var t := reaction_table.blessing_of({"abilities": c.abilities, "keywords": c.keywords})
+			if t != "" and not found.has(t):
+				found.append(t)
+		team_blessings[owner] = found
+
 
 func _hand_of(owner:String) -> Array[Card]:
 	return hand if owner == "player" else enemy_hand

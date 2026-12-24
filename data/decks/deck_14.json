@@ -1,0 +1,95 @@
+{
+  "_note": "第三十一轮·星月反应接入：星超导体系牌组（丝柯克的星烁祝福 + 冰/雷双元素）。主国 至冬 / 盟国 稻妻。39 张，盟国卡 7 张（上限 12）。",
+  "name": "星陨凛冬",
+  "nation": "snezhnaya",
+  "ally_nation": "inazuma",
+  "hq": "hq_nat_snezhnaya",
+  "win_condition": "星超导体系：丝柯克的星烁祝福让冰+雷反应升级为星超导——冰雷交叉打星辉，集中爆发并滚雪球",
+  "cards": [
+    {
+      "id": "a004",
+      "count": 2
+    },
+    {
+      "id": "a026",
+      "count": 2
+    },
+    {
+      "id": "a001",
+      "count": 2
+    },
+    {
+      "id": "a021",
+      "count": 2
+    },
+    {
+      "id": "a025",
+      "count": 2
+    },
+    {
+      "id": "a007",
+      "count": 2
+    },
+    {
+      "id": "a024",
+      "count": 2
+    },
+    {
+      "id": "a035",
+      "count": 2
+    },
+    {
+      "id": "a045",
+      "count": 2
+    },
+    {
+      "id": "g039",
+      "count": 1
+    },
+    {
+      "id": "g041",
+      "count": 1
+    },
+    {
+      "id": "g050",
+      "count": 1
+    },
+    {
+      "id": "dog",
+      "count": 2
+    },
+    {
+      "id": "o025",
+      "count": 2
+    },
+    {
+      "id": "ao267",
+      "count": 2
+    },
+    {
+      "id": "ao077",
+      "count": 2
+    },
+    {
+      "id": "ao021",
+      "count": 2
+    },
+    {
+      "id": "ao409",
+      "count": 2
+    },
+    {
+      "id": "o007",
+      "count": 2
+    },
+    {
+      "id": "ao093",
+      "count": 2
+    },
+    {
+      "id": "ao187",
+      "count": 2
+    }
+  ],
+  "name_en": "Starfall Winter"
+}

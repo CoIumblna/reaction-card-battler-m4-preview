@@ -24,7 +24,12 @@ func _initialize() -> void:
 	print("========== 战斗流程测试 ==========")
 	table = ReactionTable.new()
 	table.load_from_file("res://data/tables/reactions.json")
-	cards = DataLoader.load_cards()
+	# 第三十一轮：剔除星/月祝福载体（队伍级祝福会把 感电→月感电 / 超导→星超导），
+	# 本文件测的是 M1 基础反应。
+	cards = []
+	for c in DataLoader.load_cards():
+		if c.id != "g085" and c.id != "a004":
+			cards.append(c)
 
 	_test_setup()
 	_test_turn_advance()

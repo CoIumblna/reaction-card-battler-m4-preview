@@ -213,15 +213,34 @@ func _keyword_stat_bonus(unit: Unit, stat: String) -> int:
 
 
 func _reaction_tiers(source: Unit, target: Unit) -> Array:
+	# 【第三十一轮·星/月反应接入】祝福是**队伍级光环**，不是「这一击的攻守方」的属性。
+	#   官方：拥有月兆的一方，使敌方受到的感电 / 绽放 / 结晶(水) 改为月曜版；
+	#   星烁同理（丝柯克在场，冰+雷 → 星超导、冰+风 → 星扩散）。
+	# 旧实现只查 [target, source] 两个单位 → 必须让载体本人去攻击 / 挨打才触发，
+	# 卡组里永远做不出「体系」（这就是之前「做了数据但没接入」的根因）。
+	# 现在扫**全场双方**所有单位的 blessing（载体在场即生效），再补上传入的
+	# source / target（可能还没上棋盘，如测试里直接调 compute_damage）。
 	var out: Array = []
+	# 【第三十一轮·星/月反应接入】队伍级祝福：牌组里带着祝福卡 → 开局即生效
+	# （`Battle._refresh_team_blessings()` 在 setup 时扫双方牌组，见 battle.gd）。
+	if b != null and b.team_blessings != null:
+		for owner in ["player", "enemy"]:
+			for t in b.team_blessings.get(owner, []):
+				if str(t) != "" and not out.has(str(t)):
+					out.append(str(t))
+	for line in Board.LINES:
+		for u in b.board.units_in(line):
+			# 祝福由数据声明（reactions.json 的 blessings 段），可以挂在词条或常态特效上，
+			# 也可以由脚本/测试直接写 unit.reaction_tier 指定。见 ReactionTable.blessing_of。
+			var t := b.reaction_table.blessing_of(u)
+			if t != "" and not out.has(t):
+				out.append(t)
 	for u in [target, source]:
 		if u == null:
 			continue
-		# 祝福由数据声明（reactions.json 的 blessings 段），可以挂在词条或常态特效上，
-		# 也可以由脚本/测试直接写 unit.reaction_tier 指定。见 ReactionTable.blessing_of。
-		var t := b.reaction_table.blessing_of(u)
-		if t != "" and not out.has(t):
-			out.append(t)
+		var t2 := b.reaction_table.blessing_of(u)
+		if t2 != "" and not out.has(t2):
+			out.append(t2)
 	return out
 
 
