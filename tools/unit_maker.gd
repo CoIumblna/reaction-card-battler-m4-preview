@@ -85,6 +85,12 @@ var _status: Label
 var _errors: RichTextLabel
 var _save_btn: Button
 
+# ---- 自然语言效果输入区（第三十二轮；只对带 abilities 字段的文档建：单位卡 / 总部卡）
+var _nl_edit: TextEdit
+var _nl_name: LineEdit
+var _nl_status: Label
+var _nl_btn: Button
+
 
 func _ready() -> void:
 	theme = UiTheme.make_theme()
@@ -331,6 +337,11 @@ func _rebuild_form() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_form_box.add_child(hint)
 
+	# 【第三十二轮】带 abilities 字段的文档（单位卡 / 总部卡）：顶部放「自然语言效果」输入区。
+	# 放最上面（不是字段列表下面）—— abilities 的上千个多选框会把下面挤很远。
+	if _has_field("abilities"):
+		_form_box.add_child(_build_nl_box())
+
 	var forced: Dictionary = _doc.get("forced", {})
 	for f in _doc.get("fields", []):
 		var key := str(f.get("key", ""))
@@ -356,6 +367,143 @@ func _rebuild_form() -> void:
 	spring.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_form_box.add_child(spring)
 	_form_box.add_child(UiTheme.label("改动后按 Ctrl+S 保存", UiTheme.FONT_SM, UiTheme.TEXT_DIM))
+
+
+# ================================================================ 自然语言效果（第三十二轮）
+
+## 当前文档有没有某个字段（字段表驱动，别去认「unit / hq」这种文档名）。
+func _has_field(key: String) -> bool:
+	for f in _doc.get("fields", []):
+		if str(f.get("key", "")) == key:
+			return true
+	return false
+
+
+func _build_nl_box() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.add_child(UiTheme.label("自然语言技能效果（EffectNL）", UiTheme.FONT_MD, UiTheme.TEXT))
+	var hint := UiTheme.label(
+		"一行一条。例：部署：对 1 个敌方单位造成 2 点火元素伤害｜被动：全体友军攻击力 +1｜" +
+		"回合开始：抽 1 张牌；获得 1 点指挥点｜主动（2 点）：恢复 1 个友军单位 3 点生命。" +
+		" 点按钮 → 自动生成特效条目写进 effects.json，并挂到这张卡的 abilities 上。" +
+		" 完整语法见 docs/自然语言特效规范.md。",
+		UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	hint.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	box.add_child(hint)
+
+	_nl_edit = TextEdit.new()
+	_nl_edit.custom_minimum_size = Vector2(0, 84)
+	_nl_edit.placeholder_text = "部署：对 1 个敌方单位造成 2 点火元素伤害"
+	box.add_child(_nl_edit)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	_nl_name = LineEdit.new()
+	_nl_name.placeholder_text = "技能名（留空 = 自动起名）"
+	_nl_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_nl_name)
+	_nl_btn = Button.new()
+	_nl_btn.text = "解析并应用到卡牌"
+	_nl_btn.pressed.connect(_on_nl_apply)
+	row.add_child(_nl_btn)
+	box.add_child(row)
+
+	_nl_status = UiTheme.label("", UiTheme.FONT_SM, UiTheme.TEXT_DIM)
+	_nl_status.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	box.add_child(_nl_status)
+	return box
+
+
+func _set_nl_status(text: String, color: Color) -> void:
+	if _nl_status == null or not is_instance_valid(_nl_status):
+		_set_status(text, color)
+		return
+	_nl_status.text = text
+	_nl_status.add_theme_color_override("font_color", color)
+
+
+## 把新特效 id 勾进 abilities 的复选框区（没有这一项就补一个 CheckBox）。
+func _multi_ensure_checked(key: String, value: String, label: String) -> void:
+	if not _widgets.has(key):
+		return
+	var w = _widgets[key]
+	if not (w is Control):
+		return
+	for c in w.get_children():
+		if c is CheckBox and str(c.get_meta("value", "")) == value:
+			(c as CheckBox).button_pressed = true
+			return
+	var cb := CheckBox.new()
+	cb.text = label
+	cb.set_meta("value", value)
+	cb.toggled.connect(_on_field_changed)
+	cb.button_pressed = true
+	(w as Control).add_child(cb)
+
+
+## 「解析并应用到卡牌」：
+##   自然语言 → EffectNL.parse → EffectNL.build_entry（id/名字/desc/desc_en）→
+##   CardLib.validate_effect → CardLib.save_entry 写 effects.json →
+##   新 id 勾进 abilities 多选框 → _refresh_validation() → _save() 写 cards.json。
+func _on_nl_apply() -> void:
+	if _nl_edit == null:
+		return
+	var text := str(_nl_edit.text).strip_edges()
+	if text == "":
+		_set_nl_status("先在上面写一句规范的自然语言效果，例如：部署：对 1 个敌方单位造成 2 点火元素伤害", UiTheme.ERR)
+		return
+	var r := EffectNL.parse(text)
+	if not bool(r.get("ok", false)):
+		var errs0: Array = r.get("errors", [])
+		var first := str(errs0[0]) if errs0.size() > 0 else "解析失败"
+		_set_nl_status("✗ " + first, UiTheme.ERR)
+		return
+	var specs: Array = r.get("effects", [])
+	var card_id := ""
+	if _widgets.has("id") and _widgets["id"] is LineEdit:
+		card_id = str((_widgets["id"] as LineEdit).text).strip_edges()
+	if card_id == "":
+		_set_nl_status("✗ 先把卡牌 id 填上（或先保存这张卡），再应用自然语言效果", UiTheme.ERR)
+		return
+	var display := str(_nl_name.text).strip_edges()
+	var taken: Array = CardLib.known_effect_ids()
+	var created: Array = []
+	var idx := 1
+	for spec in specs:
+		var verrs_spec := EffectNL.validate_spec(spec)
+		if verrs_spec.size() > 0:
+			_set_nl_status("✗ 第 %d 条不合法：%s" % [idx, str(verrs_spec[0])], UiTheme.ERR)
+			return
+		var nm := display if (display != "" and specs.size() == 1) else ""
+		var entry := EffectNL.build_entry(card_id, idx, spec, nm, taken)
+		var verrs := CardLib.validate_effect(entry, taken)
+		if verrs.size() > 0:
+			_set_nl_status("✗ 第 %d 条没过校验：%s" % [idx, str(verrs[0])], UiTheme.ERR)
+			return
+		var werr := CardLib.save_entry(CardLib.EFFECTS_PATH, "effects", entry, "insert", CardLib.EFFECT_KEY_ORDER)
+		if werr != "":
+			_set_nl_status("✗ 写 effects.json 失败：%s" % werr, UiTheme.ERR)
+			return
+		taken.append(str(entry["id"]))
+		created.append(entry)
+		idx += 1
+	for entry in created:
+		var trig := str(entry.get("trigger", ""))
+		_multi_ensure_checked("abilities", str(entry["id"]),
+			"%s（%s）" % [str(entry["name"]), str(CardLib.EFFECT_TRIGGER_NAMES.get(trig, trig))])
+	_refresh_validation()
+	if _save_btn.disabled:
+		_set_nl_status("✗ 特效已写入 effects.json，但这个卡牌还有问题没修好：%s" % _errors.text.strip_edges(), UiTheme.ERR)
+		_reload()
+		return
+	var ids: Array = []
+	for entry in created:
+		ids.append(str(entry["id"]))
+	_save()
+	# _save() 里的 _reload() 会重建表单 → _nl_status 已是新控件，重新写一遍消息。
+	_set_nl_status("✓ 已应用 %d 条自然语言效果：%s → 写进 effects.json 并挂到 %s 的 abilities，卡牌已保存" % [created.size(), "、".join(ids), card_id], UiTheme.OK)
+	_set_status("自然语言效果已应用（%d 条）" % created.size(), UiTheme.OK)
 
 
 # ================================================================ 牌组页签（layout == "deck"）
@@ -866,6 +1014,17 @@ func _form_to_entry() -> Dictionary:
 			if not before.has(key) and _same_as_default(v, f.get("default", null)):
 				continue
 		entry[key] = v
+
+	# 【第三十二轮】表单里没有控件的原字段（desc / nation / story / name_en / desc_en / story_en /
+	# src / url …）原样保留 —— 否则在制作器里保存一次就会把这些字段抹掉（本轮接自然语言效果时
+	# 发现的老账：编辑既有单位卡只改攻击力，保存后 desc/nation 全没了）。
+	# 只保留「字段表里没有的键」；字段表有的仍以控件值为准（用户清空就真的清空）。
+	var known := {}
+	for f in _doc.get("fields", []):
+		known[str(f.get("key", ""))] = true
+	for k in before:
+		if not known.has(str(k)) and not entry.has(str(k)):
+			entry[str(k)] = before[k]
 	return entry
 
 
@@ -1572,7 +1731,7 @@ func _do_shot(path: String, frames: int) -> void:
 ##   截图只能证明画出来了；这个能证明信号连接、校验、写回、刷新整条链路都通。
 ## 用法：
 ##   godot --path . tools/unit_maker.tscn -- --selftest
-const SELFTEST_CHECKS := 114
+const SELFTEST_CHECKS := 127
 
 var _st_checks := 0
 var _st_fails := 0
@@ -1908,6 +2067,43 @@ func _run_selftest() -> void:
 			_st(not _save_btn.disabled, "改回 39 → 恢复可保存")
 	_st(_deck_total != null and _deck_total.text.contains("39"), "张数提示条显示 39（%s）" % (
 		_deck_total.text if _deck_total != null else "null"))
+
+	# ---- 19. 自然语言效果（第三十二轮）：写两句 → 解析 → 写 effects.json → 挂 abilities → 保存
+	_switch_doc("unit")
+	_select_id("footman")
+	_st(_nl_edit != null and _nl_btn != null, "单位卡页有自然语言输入区（EffectNL）")
+	_st(_nl_btn.text == "解析并应用到卡牌", "有「解析并应用到卡牌」按钮")
+	var eff_before := CardLib.effect_catalog().size()
+	_nl_edit.text = "部署：对 1 个敌方单位造成 2 点火元素伤害\n被动：全体友军攻击力 +1"
+	_nl_name.text = ""
+	_on_nl_apply()
+	var fm := CardLib.find_card(CardLib.read(CardLib.CARDS_PATH)["cards"], "footman")
+	var ab: Array = fm.get("abilities", [])
+	_st(CardLib.effect_catalog().size() == eff_before + 2,
+		"自然语言 2 条 → 特效 +2（现 %d 条）" % CardLib.effect_catalog().size())
+	_st(ab.size() >= 2, "新特效挂进 footman.abilities（%d 条）" % ab.size())
+	var nl_ids: Array = []
+	for id in ab:
+		if str(id).begins_with("nl_footman_"):
+			nl_ids.append(str(id))
+	_st(nl_ids.size() == 2, "abilities 里找到 2 条 nl_footman_*（%s）" % str(nl_ids))
+	var e_a: Dictionary = CardLib.find_entry(CardLib.effect_catalog(), str(nl_ids[0])) if nl_ids.size() > 0 else {}
+	_st(str(e_a.get("trigger", "")) == "on_deploy" and str(e_a.get("kind", "")) == "damage",
+		"第 1 条是 部署·伤害（%s/%s）" % [str(e_a.get("trigger", "")), str(e_a.get("kind", ""))])
+	_st(int(e_a.get("value", 0)) == 2 and str(e_a.get("scope", "")) == "enemy_unit",
+		"第 1 条 value=2 scope=enemy_unit（%s/%s）" % [str(e_a.get("value", "")), str(e_a.get("scope", ""))])
+	_st(str(e_a.get("desc_en", "")).contains("Deal 2"), "第 1 条带英文 desc_en")
+	var e_b: Dictionary = CardLib.find_entry(CardLib.effect_catalog(), str(nl_ids[1])) if nl_ids.size() > 1 else {}
+	_st(str(e_b.get("trigger", "")) == "passive" and str(e_b.get("kind", "")) == "stat_mod",
+		"第 2 条是 被动·属性（%s/%s）" % [str(e_b.get("trigger", "")), str(e_b.get("kind", ""))])
+	_st(str(e_b.get("stat", "")) == "attack" and int(e_b.get("value", 0)) == 1,
+		"第 2 条 stat=attack value=1（%s/%s）" % [str(e_b.get("stat", "")), str(e_b.get("value", ""))])
+	_st(str(_nl_status.text).begins_with("✓"), "界面给出成功提示（%s）" % _nl_status.text)
+	var eff_now := CardLib.effect_catalog().size()
+	_nl_edit.text = "随便写点什么"
+	_on_nl_apply()
+	_st(str(_nl_status.text).begins_with("✗"), "乱写的句子 → 报错不落盘")
+	_st(CardLib.effect_catalog().size() == eff_now, "报错时不改特效条数（%d）" % CardLib.effect_catalog().size())
 
 	# ---- 收尾：所有被自检碰过的文件都还原成自检前的样子
 	var werr1 := CardLib.write_text(CardLib.CARDS_PATH, bak_cards)
