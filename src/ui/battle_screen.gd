@@ -34,6 +34,7 @@ extends "res://src/ui/battle_screen_base.gd"
 # ---- 子域 helper 脚本（preload，不新增 class_name 全局类）
 const BattleLayout := preload("res://src/ui/battle_layout.gd")
 const BattleTutorial := preload("res://src/ui/battle_tutorial.gd")
+const BattleLesson := preload("res://src/ui/battle_lesson.gd")
 const BattleOverlays := preload("res://src/ui/battle_overlays.gd")
 const BattleCast := preload("res://src/ui/battle_cast.gd")
 const BattleHud := preload("res://src/ui/battle_hud.gd")
@@ -49,6 +50,7 @@ const BattleMultiTarget := preload("res://src/ui/battle_multi_target.gd")
 # ---- helper 实例（均在 _ready() 里创建；只持有本实例引用，状态仍在本实例上）
 var _h_layout: BattleLayout = null
 var _h_tutorial: BattleTutorial = null
+var _h_lesson: BattleLesson = null
 var _h_overlays: BattleOverlays = null
 var _h_cast: BattleCast = null
 var _h_hud: BattleHud = null
@@ -78,6 +80,7 @@ func _ready() -> void:
 	# 子域 helper 先就位（组合模式：只注入宿主引用，不建节点、不改树序），下面 _build()/刷新才会调到它们。
 	_h_layout = BattleLayout.new(self)
 	_h_tutorial = BattleTutorial.new(self)
+	_h_lesson = BattleLesson.new(self)
 	_h_overlays = BattleOverlays.new(self)
 	_h_cast = BattleCast.new(self)
 	_h_hud = BattleHud.new(self)
@@ -99,11 +102,29 @@ func _ready() -> void:
 # ================================================================ 开局
 
 func _new_battle(seed_value: int = 1) -> void:
+	# 【重开】清掉上一局残留的「等目标 / 拖拽」态（ops-audit F2）：
+	# 对局若停在「等钳击搭档」时结束，再点「再来一局」→ 新局点单位会被 _resolve_pincer_pick 吞掉。
+	_pincer_pending = false
+	_deploy_pending = false
+	_drag_kind = ""
+	_drag_card = null
+	_drag_unit = null
+	_target_hint = ""
+	_multi_card = null
+	_await_style = ""
+	_pinned_card = null
+	if _drag_layer != null:
+		_drag_layer.call("end")
+		_drag_layer.visible = false
+
 	var table := ReactionTable.new()
 	table.load_from_file("res://data/tables/reactions.json")
 
 	# 玩家牌组：主菜单选的（GameState.selected_deck），没选就用默认那套。
+	# 【玩法教学】tutorial_deck 非空时强制用教学那一节的牌组（不看主菜单选了什么）。
 	var player_deck_path := str(GameState.selected_deck)
+	if GameState.tutorial_deck != "":
+		player_deck_path = GameState.tutorial_deck
 	if player_deck_path == "" or not FileAccess.file_exists(player_deck_path):
 		player_deck_path = PLAYER_DECK_PATH
 	var deck := DataLoader.load_deck(player_deck_path)
@@ -116,6 +137,11 @@ func _new_battle(seed_value: int = 1) -> void:
 	# 每个对手自带一套牌组（deck 字段）和一张总部（hq 字段）。
 	# 原来这里完全不读 GameState、敌人名写死，三个对手开局一模一样。
 	var level: Dictionary = _level_entry(int(GameState.selected_level))
+	# 【玩法教学】tutorial_deck 非空时，对手用该节教学数据里的 enemy（enemies.json 的 id）。
+	if GameState.tutorial_deck != "":
+		var lesson_level := _lesson_level(GameState.tutorial_deck)
+		if not lesson_level.is_empty():
+			level = lesson_level
 	# 【剧情模式】story_chapter 非空时，对手改成该章 story_chapters.json 里的 enemy：
 	# 剧情对手不进 enemies.json（否则主菜单的关卡列表会多出 9 个），所以这里单独取。
 	if GameState.story_chapter != "":
@@ -200,6 +226,13 @@ func _new_battle(seed_value: int = 1) -> void:
 	_last_log_len = -1
 	_dirty = true
 
+	# 【玩法教学】进入 / 重开一局时：起右侧教学面板（普通对局 = 关掉）。
+	if _h_lesson != null:
+		if GameState.tutorial_deck != "":
+			_h_lesson.start(TutorialState.lesson_for_deck(GameState.tutorial_deck))
+		else:
+			_h_lesson.stop()
+
 
 ## 取关卡条目（下标越界就回落第一条；enemies.json 为空就返回空字典）。
 ## 直接读原始 JSON 而不是 DataLoader.load_enemies()：后者返回 Unit，
@@ -263,6 +296,22 @@ func _confirm_mulligan() -> void:
 	_refresh()
 
 
+## 【玩法教学】教学关卡的对手条目：形状与 _level_entry() 完全一致。
+## 教学数据（data/tables/deck_tutorials.json）的 enemy 字段是 enemies.json 里的 id，
+## 这里按 id 找到那一行、复用 _level_entry(i) 的映射（deck / hq / hp / element / nation）。
+func _lesson_level(deck_path: String) -> Dictionary:
+	var ls := TutorialState.lesson_for_deck(deck_path)
+	if ls.is_empty():
+		return {}
+	var eid := str(ls.get("enemy", ""))
+	var data := DataLoader.load_json(ENEMIES_PATH)
+	var list: Array = data.get("enemies", [])
+	for i in range(list.size()):
+		if typeof(list[i]) == TYPE_DICTIONARY and str(list[i].get("id", "")) == eid:
+			return _level_entry(i)
+	return {}
+
+
 # ================================================================ 共享文案 / 短期反馈
 
 func U(key: String) -> String:
@@ -284,6 +333,24 @@ func _refresh() -> void:
 	if battle == null:
 		return
 	var sheet := battle.snapshot()
+	# 【对局结束】把「还在等目标」的态清掉（ops-audit F2：play_like_human 在残局里停在
+	# 等钳击搭档，输了以后 _drag_kind='pincer_target' 一直残留；重开时也会被带进新局）。
+	if bool(sheet.get("is_over", false)) and (_pincer_pending or _deploy_pending or _multi_card != null
+			or _drag_kind != "" or _target_hint != "" or _await_style != ""):
+		if _pincer_pending and battle != null and battle.has_method("cancel_pincer"):
+			battle.call("cancel_pincer")
+		_pincer_pending = false
+		_deploy_pending = false
+		_multi_card = null
+		_drag_kind = ""
+		_drag_card = null
+		_drag_unit = null
+		_target_hint = ""
+		_await_style = ""
+		_pinned_card = null
+		if _drag_layer != null:
+			_drag_layer.call("end")
+			_drag_layer.visible = false
 	var moves := _legal_moves_map(sheet)
 	var attacks := _legal_attacks_map(sheet)
 	_refresh_fields(sheet)
@@ -346,6 +413,9 @@ func _refresh() -> void:
 	_update_result(sheet)
 	_update_choice(sheet)
 	_check_turn_banner(sheet)
+	# 【玩法教学】只在这里看胜负（win 步 / 失败提示）；面板不拦截任何输入。
+	if _h_lesson != null:
+		_h_lesson.observe(sheet)
 
 	# 钉住的牌效优先：刷新时用最新的快照重画（手牌可能已经变了）
 	if _hover != null and _pinned_card != null:
@@ -374,6 +444,8 @@ func _on_end_turn() -> void:
 	# 换牌阶段里「结束回合」= 不换直接开打，不能真的交回合（turn 还是 0）。
 	if battle.is_opening():
 		_confirm_mulligan()
+		if _h_lesson != null:
+			_h_lesson.note("mulligan")
 		return
 	AudioBus.instance().play("button")
 	turn_ctl.call("request_end_turn", battle)
@@ -382,6 +454,8 @@ func _on_end_turn() -> void:
 	play_ctl.call("cancel")
 	hand_ctl.call("clear_selection")
 	_ai_accum = 0.0
+	if _h_lesson != null:
+		_h_lesson.note("end_turn")
 	_refresh()
 
 
@@ -393,6 +467,8 @@ func _on_mulligan() -> void:
 	if not payload.is_empty():
 		battle.mulligan("player", payload)
 	_confirm_mulligan()
+	if _h_lesson != null:
+		_h_lesson.note("mulligan")
 
 
 func _on_restart() -> void:
@@ -718,6 +794,8 @@ func _load_reaction_names() -> void:
 
 func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 	_h_anim._play(card, target, at_pos)
+	if _h_lesson != null:
+		_h_lesson.note("play_" + str(card.type))
 
 
 func _play_order_fx(card: Card, target: Unit) -> void:
@@ -734,10 +812,14 @@ func _is_all_enemy_damage(card: Card) -> bool:
 
 func _move(u: Unit, line: String, index: int) -> void:
 	_h_anim._move(u, line, index)
+	if _h_lesson != null:
+		_h_lesson.note("move")
 
 
 func _attack(a: Unit, t: Unit) -> void:
 	_h_anim._attack(a, t)
+	if _h_lesson != null:
+		_h_lesson.note("attack")
 
 
 func _attack_style_of(u: Unit) -> String:

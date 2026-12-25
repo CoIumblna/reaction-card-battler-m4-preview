@@ -41,11 +41,14 @@ var _level_buttons: Array = []
 @onready var _pvp_btn: Button = $RightButtons/PvpButton
 @onready var _lab_btn: Button = $RightButtons/LabButton
 @onready var _quit_btn: Button = $RightButtons/QuitButton
+@onready var _tutorial_btn: Button = $TutorialButton
 
 
 func _ready() -> void:
 	# 回到主菜单 = 离开剧情：清掉残留的剧情章节（战斗顶栏 / 结算 / 剧情界面三条返回路径统一在这里兜底）。
 	GameState.story_chapter = ""
+	# 同理：回到主菜单 = 离开玩法教学。
+	GameState.tutorial_deck = ""
 	# 运行时主题仍由 UiTheme 生成（.tscn 里静态节点的字体/配色/样式是显式 override，编辑器里看到的即所得）
 	theme = UiTheme.make_theme()
 	_menu = load("res://src/ui/main_menu.gd").new()
@@ -73,6 +76,7 @@ func _bind_texts() -> void:
 	_pvp_btn.text = UiText.t("menu_pvp")
 	_lab_btn.text = UiText.t("menu_lab")
 	_quit_btn.text = UiText.t("menu_quit")
+	_tutorial_btn.text = UiText.t("menu_tutorial")
 	_continue_btn.disabled = not bool(states.get("continue", false))
 	_story_btn.disabled = not bool(states.get("story", true))
 	_settings_btn.disabled = not bool(states.get("settings", true))
@@ -90,6 +94,8 @@ func _bind_actions() -> void:
 	_workshop_btn.pressed.connect(_on_workshop)
 	_pvp_btn.pressed.connect(_on_pvp)
 	_lab_btn.pressed.connect(_on_lab)
+	_tutorial_btn.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/tutorials.tscn"))
 	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
 	_start_btn.pressed.connect(func() -> void: _start())
 

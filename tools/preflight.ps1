@@ -813,6 +813,7 @@ Invoke-ExtraCheck "perf_check" "性能基线（_refresh/snapshot 次数与帧时
 Invoke-ExtraCheck "pvp_check" "PvP 接口（两个 PlayerAgent 打完一整局）"
 Invoke-ExtraCheck "pvp_lan_check" "局域网 PvP（真跑 ENet 端到端）"
 Invoke-ExtraCheck "story_flow_check" "剧情模式端到端（临时进度文件，跑完自删）"
+Invoke-ExtraCheck "tutorial_flow_check" "玩法教学端到端（菜单→教学关→面板推进→通关落盘）"
 Invoke-ExtraCheck "audio_check" "音效系统（音量夹取/静音/缓存/去重）"
 Invoke-ExtraCheck "fx_asset_check" "特效素材接口（manifest 与资源文件一致）"
 Invoke-ExtraCheck "fx_probe_attack" "攻击特效（打击感 + 播完自动回收）"

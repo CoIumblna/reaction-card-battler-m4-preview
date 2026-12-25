@@ -523,6 +523,26 @@ func _build_right_buttons() -> void:
 		b.add_theme_color_override("font_disabled_color", Color(0.48, 0.45, 0.40, 0.85))
 		_add(col, b, str(d[0]))
 
+	# ---- 玩法教学：单独一个按钮放在按钮列下方（列内 7 个 × 50 + 6 × 12 = 422 已占满 434 高）
+	var tb := Button.new()
+	tb.text = "玩法教学"
+	tb.custom_minimum_size = Vector2(156, 48)
+	tb.add_theme_font_override("font", font_regular)
+	tb.add_theme_font_size_override("font_size", 15)
+	tb.add_theme_stylebox_override("normal", normal)
+	tb.add_theme_stylebox_override("hover", hover)
+	tb.add_theme_stylebox_override("pressed", pressed)
+	tb.add_theme_stylebox_override("disabled", disabled)
+	tb.add_theme_stylebox_override("focus", focus_sb)
+	tb.add_theme_color_override("font_color", Color(0.93, 0.89, 0.82))
+	tb.add_theme_color_override("font_hover_color", Color(1.0, 0.965, 0.88))
+	tb.add_theme_color_override("font_pressed_color", Color(1.0, 0.96, 0.86))
+	tb.add_theme_color_override("font_focus_color", Color(0.93, 0.89, 0.82))
+	tb.add_theme_color_override("font_hover_pressed_color", Color(1.0, 0.96, 0.86))
+	tb.add_theme_color_override("font_disabled_color", Color(0.48, 0.45, 0.40, 0.85))
+	_fixed(tb, 1078, 600, 156, 48)
+	_add(_root, tb, "TutorialButton")
+
 ## 保存后的文本归一化（只在生成时做一次）：
 ## - 去掉 pack 写出的 unique_id 噪音；
 ## - 把手工摆位 / 全屏铺满的节点标成编辑器的 Anchors 模式（layout_mode = 1 + anchors_preset），
@@ -549,4 +569,3 @@ func _normalize_scene(path: String) -> void:
 	out.store_string(t)
 	out.close()
 	print("[GEN] normalized ", path)
-

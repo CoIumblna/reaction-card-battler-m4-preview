@@ -44,6 +44,9 @@ func _init() -> void:
 
 
 func _build() -> void:
+	# 根节点铺满屏幕：以前的 detail 自己是 0×0（只有子节点 dim 设了 FULL_RECT），
+	# 结果遮罩画不出来、点面板外面也收不到点击（ops-audit F3）。
+	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0, 0, 0, 0.45)

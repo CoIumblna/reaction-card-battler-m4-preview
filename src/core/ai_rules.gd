@@ -5,6 +5,13 @@ extends RefCounted
 
 var _b_ref: WeakRef
 
+## 【第三十三轮·AI 拟人扰动】噪声专用 RNG。与牌局 rng、AIBrain._rng 都分开：
+## 只在 ai_noise > 0.0 时才会创建/消耗 → noise=0 时旧行为逐位不变（连 RNG 都不碰）。
+## 一局一脑：AIBrain 每次 setup 重建（引用变）或 b.ai_seed 被改 → 按 b.ai_seed 重新播种。
+var _noise_rng: RandomNumberGenerator = null
+var _noise_brain: AIBrain = null
+var _noise_rng_seed: int = 0
+
 ## 回指 Battle。用弱引用避免 RefCounted 强引用环导致整局 Battle 泄漏。
 var b: Battle:
 	get:
@@ -125,6 +132,12 @@ func _ai_do(brain: AIBrain, side: String, phase: String) -> bool:
 	var act: Dictionary = brain.decide_phase(b, side, phase)
 	if act.is_empty():
 		return false
+	# 【第三十三轮·拟人扰动】拿着 act 之后、翻译成请求之前掷骰打岔。
+	# ai_noise == 0.0 时整段跳过：不建 RNG、不消耗随机数、act 原样往下走。
+	if b.ai_noise > 0.0:
+		act = _ai_noise_inject(brain, side, act)
+		if act.is_empty():
+			return false
 	var req := b._brain_to_request(act)
 	if req.is_empty():
 		return false
@@ -148,6 +161,68 @@ func _ai_do(brain: AIBrain, side: String, phase: String) -> bool:
 		"attack":
 			return b._ai_exec_attack(side, req, act)
 	return false
+
+
+## 【第三十三轮·拟人扰动】噪声 RNG 的懒创建 / 重播种。
+## 固定盐把 ai_seed 打散；同一 seed + 同一 noise 的随机序列完全可复现。
+func _ai_noise_rng_for(brain: AIBrain) -> RandomNumberGenerator:
+	if _noise_rng == null or brain != _noise_brain or b.ai_seed != _noise_rng_seed:
+		_noise_rng = RandomNumberGenerator.new()
+		_noise_rng.seed = (b.ai_seed * 2654435761 + 0x9E37) & 0x7FFFFFFFFFFFFFFF
+		_noise_brain = brain
+		_noise_rng_seed = b.ai_seed
+	return _noise_rng
+
+
+## 【第三十三轮·拟人扰动】打岔判定（只有 ai_noise > 0.0 时才会被 _ai_do 调到）。
+##   第 1 次 randf() < ai_noise → 这一步「打岔」；否则原样返回 act。
+##   打岔后第 2 次 randf() < 0.5 → 尝试「换一个操作」（目前只支持 attack，见 _ai_noise_swap_attack）；
+##                              否则 → 这次不做了。
+## 返回：非空字典 = 本步要执行的动作（原 act 或换过的 act）；空字典 = 这次不做了（调用方 return false，
+##       ai_step 会自然推进到下一阶段，不会死循环）。
+func _ai_noise_inject(brain: AIBrain, side: String, act: Dictionary) -> Dictionary:
+	var rng := _ai_noise_rng_for(brain)
+	if rng.randf() >= b.ai_noise:
+		return act
+	if rng.randf() >= 0.5:
+		return {}
+	return _ai_noise_swap_attack(brain, side, act, rng)
+
+
+## 【第三十三轮·拟人扰动】「换一个操作」——目前只有 attack 有候选集。
+## 候选池：所有己方非 HQ 存活单位 × 它的 ordered_attack_candidates（= legal_attacks 的合法目标，
+## 与 AIBrain._pick_attack 同一来源），且：
+##   · 跳过 _failed_attackers（本半回合试过打不出去的攻击手，与 AIBrain._pick_attack 同规则）；
+##   · 目标是活着的、不是攻击者自己、不是我方单位、确实在 legal_attacks 里；
+##   · 排除原动作的 (attacker, target) —— 要「换一个」，原样不算换。
+## 从候选池等概率随机挑一对。非 attack 动作、或池子为空 → 返回 {} → 调用方退回「这次不做了」。
+func _ai_noise_swap_attack(brain: AIBrain, side: String, act: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if str(act.get("action", "")) != "attack":
+		return {}
+	var old_attacker: Unit = act.get("attacker")
+	var old_target: Unit = act.get("target")
+	var pairs: Array = []
+	for u in b.units_on_board(side):
+		if u == null or u.is_hq or u.hp <= 0:
+			continue
+		if brain._failed_attackers.has(u.get_instance_id()):
+			continue
+		var legal: Array[Unit] = b.legal_attacks(u)
+		if legal.is_empty():
+			continue
+		for t in brain.ordered_attack_candidates(b, u, side):
+			var tu: Unit = t
+			if tu == null or tu.hp <= 0 or tu == u or tu.owner == side:
+				continue
+			if not legal.has(tu):
+				continue
+			if u == old_attacker and tu == old_target:
+				continue
+			pairs.append([u, tu])
+	if pairs.is_empty():
+		return {}
+	var pick: Array = pairs[rng.randi_range(0, pairs.size() - 1)]
+	return {"action": "attack", "attacker": pick[0], "target": pick[1]}
 
 
 func _brain_to_request(act: Dictionary) -> Dictionary:

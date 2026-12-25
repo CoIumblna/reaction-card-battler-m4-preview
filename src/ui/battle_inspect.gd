@@ -24,7 +24,8 @@ func _on_field_card_clicked(id: String) -> void:
 		return
 	for c in DataLoader.load_cards():
 		if str(c.id) == id:
-			screen._detail.call("show_card", c)
+			# show_card 收的是卡牌 id（String）；以前传了 Card 对象 → 运行期类型错误、详情打不开（ops-audit F1）。
+			screen._detail.call("show_card", str(c.id))
 			screen._detail.visible = true
 			return
 

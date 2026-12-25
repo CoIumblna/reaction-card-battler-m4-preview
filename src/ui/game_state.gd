@@ -23,6 +23,10 @@ static var deck_locked: bool = false
 ## 空字符串 = 普通自由对战（battle_screen 照旧用 selected_level 去 enemies.json 取关卡）。
 ## 剧情模式里 selected_level 不参与选对手，battle_screen 用本字段去 story_chapters.json 取该章 enemy。
 static var story_chapter: String = ""
+## 玩法教学：当前正在打的教学关卡对应的牌组路径（data/decks/deck_XX.json）。
+## 空字符串 = 普通对局。非空时 battle_screen 强制用这套牌组、按 deck_tutorials.json
+## 的 enemy 取对手，并在右侧显示教学面板（battle_lesson.gd）。
+static var tutorial_deck: String = ""
 
 
 static func reset() -> void:
@@ -32,3 +36,4 @@ static func reset() -> void:
 	seed_locked = false
 	deck_locked = false
 	story_chapter = ""
+	tutorial_deck = ""

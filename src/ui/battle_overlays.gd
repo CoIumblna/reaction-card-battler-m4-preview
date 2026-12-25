@@ -232,6 +232,15 @@ func _update_result(sheet: Dictionary) -> void:
 			screen.get_tree().change_scene_to_file("res://scenes/story.tscn"))
 		btns.add_child(story_back)
 
+	# 【玩法教学】结算里多一个「返回教学列表」的回程口。
+	if GameState.tutorial_deck != "":
+		var lesson_back := Button.new()
+		lesson_back.text = screen.U("result_tutorial_back")
+		lesson_back.pressed.connect(func() -> void:
+			GameState.tutorial_deck = ""
+			screen.get_tree().change_scene_to_file("res://scenes/tutorials.tscn"))
+		btns.add_child(lesson_back)
+
 	var menu := Button.new()
 	menu.text = screen.U("result_main_menu")
 	menu.pressed.connect(func() -> void:

@@ -69,6 +69,7 @@ var rng = RandomNumberGenerator.new()
 ## 哪一方交给 AI 控制。人类对局时 player=false / enemy=true；run_auto 里两侧都是 true。
 ## 见 docs/implementation-tasks.md §44.1 语义定稿。
 var ai_sides: Dictionary = {"player": false, "enemy": true}
+var ai_noise: float = 0.0  ## 【拟人扰动】AI 每步打岔的概率（0=关，旧行为；1=每步都打岔）。见 ai_rules.gd。
 ## 断抽计数：deny_draw 特效的落地位置（§45.4.2 约定 1）。
 ## 它是「作用于对手、跨回合」的，记在单位身上会随单位退场而失效，所以放在战斗状态里。
 var draw_blocked: Dictionary = {"player": 0, "enemy": 0}

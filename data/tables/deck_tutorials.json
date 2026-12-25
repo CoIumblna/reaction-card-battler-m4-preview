@@ -1,0 +1,861 @@
+{
+  "schema_version": 1,
+  "_note": "每个牌组一节玩法教学关卡；steps[].check 是引擎自动推进步骤用的判定名，只能是 mulligan / play_unit / play_order / play_field / move / attack / end_turn / any / win。",
+  "lessons": [
+    {
+      "id": "tut_deck_01",
+      "deck": "res://data/decks/deck_01.json",
+      "name": "西风闪击",
+      "title": "西风闪击 · 玩法教学",
+      "title_en": "Westerly Blitz — Tutorial",
+      "summary": "蒙德纯风快攻。用临阵征兵、风之赌徒抢节奏，凯瑟琳与风系指令把敌人逼回支援阵线；等砂糖、特瓦林等铺好加攻，再一鼓作气推掉敌方总部。",
+      "summary_en": "Mondstadt's mono-Anemo blitz. Emergency Conscription and Wind Gambler seize the tempo while Katheryne and wind orders push enemies back to support; once Sucrose and Dvalin stack buffs, surge forward and topple the enemy HQ.",
+      "enemy": "slime",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留「凯瑟琳」和低费风系指令，把 5 费以上的大牌换掉，前两回合一定要抢到先手。",
+          "text_en": "Mulligan for Katheryne and cheap wind orders; trade away 5-cost cards so you can seize the first two turns."
+        },
+        {
+          "check": "play_order",
+          "text": "尽早打风系指令：风之赌徒花 1 费得 3 点指挥点（下回合不抽牌）；临阵征兵抽 3 张找凯瑟琳。",
+          "text_en": "Cast a wind order early: Wind Gambler turns 1 Kredit into 3 (you skip next turn's draw); Emergency Conscription draws 3 to find Katheryne."
+        },
+        {
+          "check": "play_unit",
+          "text": "费用够就把凯瑟琳放到支援阵线；手上没她，就等 4 费出砂糖、特瓦林或可莉站场。",
+          "text_en": "Deploy Katheryne to support once affordable; without her, wait for 4 Kredits and field Sucrose, Dvalin or Klee."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：先结束回合，让它下回合就绪后再战。",
+          "text_en": "A freshly deployed unit can't act this turn: end the turn and let it ready up for the next one."
+        },
+        {
+          "check": "play_order",
+          "text": "用 2 费指令：绪风之拥、毁裂风涡给单位加攻加盾；交给我吧！把敌方前排逼回支援阵线，为前压清路。",
+          "text_en": "Spend 2 Kredits on orders: Embrace of the Gentle Wind or Rending Vortex buffs a unit; Leave It to Me! pushes an enemy back to clear the way."
+        },
+        {
+          "check": "move",
+          "text": "点选支援阵线上已就绪的单位，再点空着的前线（或拖上去）：占住前线，下回合才能打到敌方总部。",
+          "text_en": "Click a ready unit in support, then the empty front line (or drag it up). Holding the front lets it reach the enemy HQ next turn."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了这个单位本回合的行动：结束回合，等它下回合重新就绪。",
+          "text_en": "Moving used this unit's action for the turn: end the turn and let it ready up again."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部：点自己的单位再点目标，或直接拖过去。若它倒下，就让砂糖、可莉、温迪从支援阵线远程补刀。",
+          "text_en": "Next turn, aim your front unit at the enemy HQ (click unit, then target, or drag). If it fell, hit from range with Sucrose, Klee or Venti."
+        },
+        {
+          "check": "win",
+          "text": "继续用逼退和加攻清场：保住前线，攒出蒙德「自由之风」的全体加攻，再把伤害灌向敌方总部。",
+          "text_en": "Keep clearing with pushes and buffs: hold the front, cash in Mondstadt's Wind of Freedom team buff, then pour damage into the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_02",
+      "deck": "res://data/decks/deck_02.json",
+      "name": "玉京壁垒",
+      "title": "玉京壁垒 · 玩法教学",
+      "title_en": "Yujing Bastion — Tutorial",
+      "summary": "璃月的岩盾反击。钟离、辛焱与「在地为化」给单位套上厚重护盾，重嶂再叠减伤；扛住对手前几波后，靠黑蛇骑士处决小单位、黄金王兽与群体岩伤反打取胜。",
+      "summary_en": "Liyue's shield-and-counter deck. Zhongli, Xinyan and Grounded Transformation wrap units in heavy shields while Bulwark cuts damage; weather the early waves, then strike back with Rockbreaker Ax's execution and sweeping Geo damage.",
+      "enemy": "slime",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 1 费「汐印石」和 4 费单位（辛焱、瑶瑶、黄金王兽），把 8 费大牌换掉，别卡手。",
+          "text_en": "Mulligan for 1-cost Tideseal Stone and 4-cost units like Xinyan, Yaoyao or Golden Wolflord; trade away the 8-cost finishers for now."
+        },
+        {
+          "check": "play_order",
+          "text": "开局先打黄金屋（2 费换 3 点指挥点），抢在对手前面出 4 费单位；异兽侵蚀可以边解场边削血。",
+          "text_en": "Open with Golden House (2 Kredits for 3) to deploy a 4-cost unit a turn early; Beastly Corrosion chips and clears enemies."
+        },
+        {
+          "check": "play_unit",
+          "text": "攒到 4 费（或靠黄金屋跳费）就部署 4 费单位：辛焱、瑶瑶、黄金王兽都能立刻赚到节奏。",
+          "text_en": "At 4 Kredits (or earlier via Golden House), deploy a 4-cost unit: Xinyan shields an ally, Yaoyao summons Yuegui, Golden Wolflord buffs the team."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合让它带着护盾和重嶂顶上去。",
+          "text_en": "Fresh units can't act this turn: end the turn and let it step up behind its shield and Bulwark next round."
+        },
+        {
+          "check": "play_order",
+          "text": "用「在地为化」（5 费）给核心单位加 6 护盾并炸 2 点岩伤；「削月筑阳真君」全体 3 点岩伤，留 1 费移动。",
+          "text_en": "Grounded Transformation (5) adds 6 Shield to your key unit and deals 2 to enemies; Moon Carver deals 3 Geo to all enemies. Keep 1 Kredit for moving."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（点选单位再点空位，或拖上去）；若前线有敌人挡路，先用指令清掉。",
+          "text_en": "Move a ready support unit to the empty front line (click it, then an empty slot, or drag). If an enemy blocks the front, clear it with orders first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动之后这个单位本回合不能再攻击：结束回合，让它在最前面替你扛住下一轮。",
+          "text_en": "After moving, this unit can't attack this turn: end the turn and let it soak the enemy's next wave up front."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位反打敌方总部或残血敌人：点自己单位再点目标，或拖过去；凝光、甘雨、夜兰在后方也能远程输出。",
+          "text_en": "Next turn, strike the enemy HQ or a wounded enemy with your front unit (click it, then target, or drag). Ningguang, Ganyu and Yelan can also fire from the rear."
+        },
+        {
+          "check": "win",
+          "text": "守住前线再反打：用黑蛇骑士处决小单位、用群体岩伤压血，等对手打空资源后一波推掉敌方总部。",
+          "text_en": "Hold, then counter: execute small threats with the Rockbreaker Ax, soften crowds with sweeping Geo damage, and push the enemy HQ once their resources run dry."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_03",
+      "deck": "res://data/decks/deck_03.json",
+      "name": "雷霆天守",
+      "title": "雷霆天守 · 玩法教学",
+      "title_en": "Thunderous Tenshukaku — Tutorial",
+      "summary": "稻妻与纳塔的雷火超载连锁。用雷伤与火伤交替附着触发超载，配合白垩之术回费与无相之雷的入场伤害抢节奏；进入中后期，靠九条裟罗加攻、雷电将军与八重神子收尾。",
+      "summary_en": "Inazuma and Natlan's Electro-Pyro Overload chain. Alternate Electro and Pyro hits to trigger Overload, ramp with Calx's Arts and press tempo with Electro Hypostasis's on-deploy damage; later, Kujou Sara buffs the team while Raiden Shogun and Yae Miko finish.",
+      "enemy": "slime",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费单位（火法师、铁甲熔火帝皇）和低费雷/火指令，别让第 2 回合空过。",
+          "text_en": "Mulligan for 2-cost units (Fire Mage, Emperor of Fire and Iron) and cheap Electro or Pyro orders so turn 2 isn't wasted."
+        },
+        {
+          "check": "play_order",
+          "text": "开局先打低费指令：白垩之术花 2 费得 3 点指挥点并挂雷，悲号回唱抽 2 张并压制敌人，抢节奏。",
+          "text_en": "Open with cheap orders: Calx's Arts trades 2 Kredits for 3 and attaches Electro; Grieving Echo draws 2 and suppresses a foe."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合就部署 2 费单位（火法师、铁甲熔火帝皇）；先打了白垩之术，则 3 费可直接出无相之雷。",
+          "text_en": "On turn 2, deploy a 2-cost unit (Fire Mage or Emperor of Fire and Iron); after Calx's Arts you can afford Electro Hypostasis at 3."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，等下回合用雷伤与火伤轮番触发超载。",
+          "text_en": "Fresh units can't act this turn: end it, then start alternating Electro and Pyro hits to trigger Overload."
+        },
+        {
+          "check": "play_order",
+          "text": "用「长野原龙势流星群」打 4 点火伤并压制，或用「断罪的余波」对敌方全体造成 3 点雷伤，把附着铺开。",
+          "text_en": "Clear with Naganohara Dragonfire Meteor Shower (4 Fire, suppress) or Aftermath of Conviction (3 Electro to all) to spread auras."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线。注意：若前线有敌方单位挡路，先用雷罚或指令解掉它。",
+          "text_en": "Move a ready support unit to the empty front line. If an enemy is already blocking the front, remove it with Thunder orders first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动会耗掉该单位本回合的行动：结束回合；下一回合它在最前面，就能出手了。",
+          "text_en": "Moving spends this unit's action: end the turn. Next turn, standing in front, it can strike."
+        },
+        {
+          "check": "attack",
+          "text": "让前线单位攻击敌方总部或残血敌人（点自己单位再点目标，或拖过去）；八重神子、九条裟罗、梦见月瑞希可远程输出。",
+          "text_en": "Send your front unit at the enemy HQ or a wounded foe (click it, then target, or drag). Yae Miko, Kujou Sara or Mizuki can hit from the rear."
+        },
+        {
+          "check": "win",
+          "text": "收尾靠雷火连锁：用雷音权现的入场与阵亡群伤、雷电将军的奥义持续压血，再把伤害灌向敌方总部。",
+          "text_en": "Close with the chain: use Thunder Manifestation's on-deploy and death damage plus Raiden Shogun's skill to wear the enemy down, then take the HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_04",
+      "deck": "res://data/decks/deck_04.json",
+      "name": "净善生长",
+      "title": "净善生长 · 玩法教学",
+      "title_en": "Surasthana Blooms — Tutorial",
+      "summary": "须弥与枫丹的草水绽放。用参量质变仪与过牌快速滚动费用，召唤物和回复把血线稳住；靠草、水附着触发的绽放与一波强化后的场面压垮对手。",
+      "summary_en": "Sumeru and Fontaine's Dendro-Hydro Bloom. Roll Kredits with Parametric Transformer and cheap draw, hold the line with summons and healing, then let Bloom triggers and buffed bodies overwhelm the opponent.",
+      "enemy": "slime",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：优先找「参量质变仪」和 1 费指令（灵光的代价）；留贪食匿叶龙山王、无相之水这类 3 费单位。",
+          "text_en": "Mulligan for Parametric Transformer and 1-cost orders like Price of Inspiration; keep 3-cost units such as Yumkasaur Mountain King or Hydro Hypostasis."
+        },
+        {
+          "check": "play_order",
+          "text": "先用低费指令过牌：为「死」而战、净觉花、灵光的代价都能找参量质变仪；知识的重量（1 费）还能回 1 点指挥点。",
+          "text_en": "Dig for the Transformer: Fight for 'Death', Flower of Purifying Enlightenment and Price of Inspiration draw cards; Weight of Knowledge refunds its cost."
+        },
+        {
+          "check": "play_unit",
+          "text": "把「参量质变仪」（1 费）放到支援阵线：每回合 0 费换 2 点指挥点；抽不到它就攒 3 费出贪食匿叶龙山王或无相之水。",
+          "text_en": "Deploy Parametric Transformer (1) to support: its free skill yields 2 Kredits a turn. Without it, save 3 Kredits for the Yumkasaur King or Hydro Hypostasis."
+        },
+        {
+          "check": "any",
+          "text": "用质变仪换来的费用出一张牌（召唤、过牌或强化都行），把费用滚成场面——它每回合都能再换一次 2 点。",
+          "text_en": "Spend the Kredits from the Transformer on any card: a summon, a draw or a buff. It repeats every turn, so keep the engine rolling."
+        },
+        {
+          "check": "end_turn",
+          "text": "铺完这一手就结束回合：刚上场的单位要下回合才就绪，手里的回复与护盾留着接对手的反扑。",
+          "text_en": "End the turn once the board is set: fresh units ready next turn, so hold your healing and shields for the enemy's counterattack."
+        },
+        {
+          "check": "move",
+          "text": "下回合，把已就绪的作战单位（别移 0 攻的参量质变仪）移到空着的前线；站住后下回合就能打到敌方总部。",
+          "text_en": "Next turn, move a ready combat unit (not the 0-Attack Transformer) to the empty front line; from there it can reach the enemy HQ."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动已经耗掉这个单位本回合的行动：结束回合，让它下回合带着护盾与回复站住前线。",
+          "text_en": "Moving spends its action for the turn: end it and let shields and healing keep your front unit alive next turn."
+        },
+        {
+          "check": "attack",
+          "text": "下回合让前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；若它被解掉，改用柯莱、纳西妲等远程单位输出。",
+          "text_en": "Next turn, attack the enemy HQ or a unit with your front unit (click it, then target, or drag). If it was removed, let Collei or Nahida fire from the rear."
+        },
+        {
+          "check": "win",
+          "text": "继续靠召唤物与过牌滚雪球：草、水附着触发绽放，「孢子增殖」给全队加攻，再把场面优势换成总部伤害。",
+          "text_en": "Keep snowballing with summons and draw: Dendro plus Hydro triggers Bloom, Spore Proliferation buffs the whole team, and that board becomes HQ damage."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_05",
+      "deck": "res://data/decks/deck_05.json",
+      "name": "沫芒审判",
+      "title": "沫芒审判 · 玩法教学",
+      "title_en": "Mermonian Judgment — Tutorial",
+      "summary": "枫丹的法庭控场。用治疗与高血线站住，靠「诡谲恶浪」立案、「异想零落的圆舞」处决点名，并用反制牌「原始胎海」吃掉对手的高费单位，拖到资源耗尽再反攻。",
+      "summary_en": "Fontaine's courtroom control. Heal and outlast with high-HP units, mark threats with Sinister Wave and remove them with Whimsical Dance, while the counter Primordial Sea dissolves costly enemy units; win the long game once they run dry.",
+      "enemy": "golem",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留低费过牌与治疗（甜点茶话、歌剧院、昔时浮想之思），以及 3 费的无相之水、吞星之鲸，稳住前期。",
+          "text_en": "Mulligan for cheap draw and healing (Iridescent Dessert Tea Party, Opera Epiclese), plus 3-cost units like Hydro Hypostasis or All-Devouring Narwhal."
+        },
+        {
+          "check": "play_order",
+          "text": "开局用低费指令过牌：虹彩缤纷的甜点茶话回血并抽 2 张，欧庇克莱歌剧院抽 2 张，梅洛彼得堡给全队 +2 攻。",
+          "text_en": "Open with cheap orders: Iridescent Dessert Tea Party heals and draws 2, Opera Epiclese draws 2, Fortress of Meropide gives your team +2 Attack."
+        },
+        {
+          "check": "play_unit",
+          "text": "到第 3 回合有 3 费：把无相之水、吞星之鲸或无相之冰放到支援阵线；它们站得住，是法庭的根基。",
+          "text_en": "At 3 Kredits on turn 3, deploy Hydro Hypostasis, All-Devouring Narwhal or Cryo Hypostasis; sturdy bodies are the courtroom's foundation."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，让治疗和水系单位在下回合开始接管场面。",
+          "text_en": "Fresh units can't act this turn: end it and let your healing and Hydro units take over the board next turn."
+        },
+        {
+          "check": "play_order",
+          "text": "用「诡谲恶浪」给敌人立案并打 3 点伤害；攻击力 ≤3 的敌人直接交给「异想零落的圆舞」处决。",
+          "text_en": "Mark a foe with Sinister Wave (3 piercing damage); finish any enemy with 3 Attack or less using Whimsical Dance of the Withered."
+        },
+        {
+          "check": "move",
+          "text": "把已就绪的支援阵线单位（优先血厚的）移到空着的前线；若敌方占着前线，先用指令清掉再推。",
+          "text_en": "Move a ready support unit — the sturdiest one — to the empty front line. If an enemy holds the front, clear it with orders first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了该单位本回合的行动：结束回合，让它在前面扛住；希格雯每回合会替全队回 1 点生命。",
+          "text_en": "Moving spends this unit's action: end the turn and let it tank; Sigewinne restores 1 HP to your whole team each turn."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；那维莱特、希格雯在支援阵线也能远程输出。",
+          "text_en": "Next turn, aim your front unit at the enemy HQ or a unit (click it, then target, or drag). Neuvillette and Sigewinne can also strike from support."
+        },
+        {
+          "check": "win",
+          "text": "拖到后期：治疗续航、处决点名，原始胎海溶解对手的高费单位；等资源见底，再让水系单位推掉敌方总部。",
+          "text_en": "Drag it to the late game: heal, execute key threats and let Primordial Sea dissolve 6-cost units; once they run dry, send your Hydro army into the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_06",
+      "deck": "res://data/decks/deck_06.json",
+      "name": "圣火燎原",
+      "title": "圣火燎原 · 玩法教学",
+      "title_en": "Sacred Flame Blaze — Tutorial",
+      "summary": "纳塔与蒙德的火焰群攻。浮槃之歌、夜魂的代价给全队叠攻，可莉、杜林与金焰绒翼龙暴君轮番群伤扫场；对手水法师的水盾正怕火，破盾后一波推平敌方总部。",
+      "summary_en": "Natlan and Mondstadt's firestorm. Streaming Song and Price of Nightsoul stack Attack while Klee, Durin and Goldflame Qucusaur Tyrant sweep the board; the Hydro Mage's water shield fears fire, so break it and flatten the enemy HQ in one wave.",
+      "enemy": "hydro_mage",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费火法师、铁甲熔火帝皇和 1 费「浮槃之歌」；高费大牌先换掉，这套牌要的是铺得快。",
+          "text_en": "Mulligan for 2-cost Fire Mage and Emperor of Fire and Iron plus Streaming Song; trade away expensive cards — this deck wants a fast board."
+        },
+        {
+          "check": "play_order",
+          "text": "开局先打「浮槃之歌」（1 费）：全体加 2 攻、抽 1 张并挂火；有费用再用「夜魂的代价」给主力叠夜魂。",
+          "text_en": "Turn one, play Streaming Song (1): all allies gain +2 Attack, draw 1 and attach Pyro; later Price of Nightsoul feeds Nightsoul to a key unit."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合把火法师（2 费）或铁甲熔火帝皇放到支援阵线；低费站场是这套牌滚雪球的第一步。",
+          "text_en": "On turn 2, deploy Fire Mage (2) or Emperor of Fire and Iron to support; cheap bodies are the first step of this deck's snowball."
+        },
+        {
+          "check": "end_turn",
+          "text": "回合结束前可让火法师用「火球术」补 2 点伤害；然后结束回合，刚上场的单位下回合才就绪。",
+          "text_en": "If you still have a Kredit, let Fire Mage's Fireball deal 2; then end the turn — fresh units ready next turn."
+        },
+        {
+          "check": "play_field",
+          "text": "场地也要准时下：沃陆之邦、圣火竞技场每回合回血并补 1 点火伤，抽到就先打出来。",
+          "text_en": "Drop your field on time: Collective of Plenty or Stadium of the Sacred Flame heals and adds 1 fire damage each turn; play it as soon as you draw it."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（优先高攻的）；若敌方占着前线，先用火伤或压制清掉挡路者。",
+          "text_en": "Move a ready support unit — the highest Attack first — to the empty front line. If an enemy holds it, clear the blocker with fire damage or suppression."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了这个单位本回合的行动：结束回合，让它下回合在最前面出手，别急着把费用花光。",
+          "text_en": "Moving spends this unit's action for the turn: end it and let it strike from the front next round; don't burn every Kredit."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；玛拉妮、伊法、可莉可从支援阵线远程输出。",
+          "text_en": "Next turn, strike the enemy HQ or a unit from the front (click unit, then target, or drag). Mualani, Ifa and Klee can fire from support."
+        },
+        {
+          "check": "win",
+          "text": "收尾时用「孤注的冲锋」或「仙跳墙」给主力加攻，再接「邪龙的苏醒」群攻扫场——伤害够了就一波灌向敌方总部。",
+          "text_en": "For the finish, add Desperate Charge or Adeptus' Temptation, then Fell Dragon's Awakening to sweep the board — pour it all into the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_07",
+      "deck": "res://data/decks/deck_07.json",
+      "name": "冬宫压境",
+      "title": "冬宫压境 · 玩法教学",
+      "title_en": "Winter Palace Advance — Tutorial",
+      "summary": "至冬的冰封控制。靠「制式装备·步兵」与冰系单位铺场，用霜役人、冰萤术士的压制与「冰封的代价」锁住对手行动；再以「深冬的清算」削薄对手牌库，在拉锯中拖垮对手。",
+      "summary_en": "Snezhnaya's frozen control. Build a board with Standard Equipment: Infantry and Cryo units, lock the opponent down with Frost Operative and Cryo Cicin Mage's suppression plus Price of the Frozen Seal, then mill their deck with Deepwinter Reckoning and win the long grind.",
+      "enemy": "fire_slime",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 1 费「制式装备·步兵」和 2 费的深渊使徒·激流；4 费的霜役人、冰萤术士也很重要。",
+          "text_en": "Mulligan for 1-cost Standard Equipment: Infantry and 2-cost Abyss Herald: Wicked Torrents; 4-cost Frost Operative and Cryo Cicin Mage are fine keeps too."
+        },
+        {
+          "check": "play_order",
+          "text": "开局先打「制式装备·步兵」（1 费）：所有步兵 +1 攻，最多叠 2 件；先把装备铺好，再让步兵上场吃收益。",
+          "text_en": "Open with Standard Equipment: Infantry (1): all infantry gain +1 Attack, up to 2 copies; play the gear first, then deploy infantry to cash in."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合有 2 费：部署深渊使徒·激流；没有它就等 3 费的无相之冰或 4 费的压制单位（霜役人）。",
+          "text_en": "Turn 2 with 2 Kredits: deploy Abyss Herald: Wicked Torrents; otherwise wait for Cryo Hypostasis at 3 or a 4-cost suppressor like Frost Operative."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合靠压制与冰伤让对手还不了手。",
+          "text_en": "Fresh units can't act this turn: end it, then lean on suppression and Cryo damage to keep the enemy from striking back."
+        },
+        {
+          "check": "play_order",
+          "text": "中期补控场：用「冰封的代价」压制敌方 2 个单位，或用「深冬的清算」弃掉对手牌库顶 5 张并抽 2 张。",
+          "text_en": "Mid-game, add control: Price of the Frozen Seal suppresses 2 enemies, or Deepwinter Reckoning mills the opponent's top 5 cards and draws you 2."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（优先攻高或血厚的）；若敌方占着前线，先用压制或指令处理。",
+          "text_en": "Move a ready support unit to the empty front line — pick the highest Attack or sturdiest body. If enemies hold the front, suppress or clear them first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了这个单位本回合的行动：结束回合，让它在前面顶住；下回合它就能带队往前压。",
+          "text_en": "Moving spends this unit's action for the turn: end it and let it hold the front; next round it leads the push."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；梦见月瑞希在支援阵线也能远程开火。",
+          "text_en": "Next turn, strike the enemy HQ or a unit from the front (click unit, then target, or drag). Yumemizuki Mizuki can also fire from support."
+        },
+        {
+          "check": "win",
+          "text": "赢法是把对手拖住：用压制锁行动、用「深冬的清算」削薄牌库；等对手手牌见底，让步兵与忍犬推掉敌方总部。",
+          "text_en": "Win the grind: suppress their actions, thin their deck with Deepwinter Reckoning, and once their hand is empty, march your infantry into the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_08",
+      "deck": "res://data/decks/deck_08.json",
+      "name": "风雷竞速",
+      "title": "风雷竞速 · 玩法教学",
+      "title_en": "Wind and Thunder Race — Tutorial",
+      "summary": "蒙德与稻妻的风雷速攻。用凯瑟琳、无相之雷等低费单位铺场，千年珍珠骏麟与无相之雷还能抢指挥点；风雷、火雷交替触发扩散与超载，争取在第六回合前结束战斗。",
+      "summary_en": "Mondstadt and Inazuma's Electro-Anemo blitz. Flood the board with cheap units like Katheryne and Electro Hypostasis, steal Kredits with Millennial Pearl Seahorse, and alternate Wind, Electro and Durin's Pyro to trigger Swirl and Overload before turn six.",
+      "enemy": "golem",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费凯瑟琳、3 费的无相之雷与千年珍珠骏麟；把高费牌换掉，前几回合每一点指挥点都要花在场上。",
+          "text_en": "Mulligan for 2-cost Katheryne plus 3-cost Electro Hypostasis and Millennial Pearl Seahorse; dump expensive cards so every Kredit hits the board early."
+        },
+        {
+          "check": "play_order",
+          "text": "低费时先打「风纪的代价」（1 费）：本回合指令减 1 费、抽 3 张；没有它就留费用给下回合。",
+          "text_en": "Early on, cast Price of Discipline (1): orders cost 1 less this turn and you draw 3; if you lack it, save Kredits for turn 2."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合把凯瑟琳（2 费）放到支援阵线，她负责逼退；没抽到就等 3 费出无相之雷或千年珍珠骏麟。",
+          "text_en": "On turn 2, deploy Katheryne (2) to support; she pushes enemies back. Without her, wait for 3 Kredits and field Electro Hypostasis or the Pearl Seahorse."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合用低费指令配合单位的入场伤害迅速抢血。",
+          "text_en": "Fresh units can't act this turn: end it, then pair cheap orders with on-deploy damage next turn to race."
+        },
+        {
+          "check": "play_field",
+          "text": "有场地就先下：风龙废墟让全队受伤 -1，镇守之森每回合召 1/2 并造成 1 点草伤；没抽到就继续过牌。",
+          "text_en": "Play a field when you have one: Stormterror's Lair cuts all incoming damage by 1; Chinju Forest summons a 1/2 and deals 1 Dendro each turn."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（点选单位再点空位，或拖上去）；若敌方占着前线，先用指令清掉。",
+          "text_en": "Move a ready support unit to the empty front line (click it, then an empty slot, or drag). If an enemy holds the front, clear it with orders first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动会耗掉该单位本回合的行动：结束回合，下回合让它从最前面冲起，别让节奏断掉。",
+          "text_en": "Moving spends this unit's action: end the turn, then let it charge from the front next round — keep the tempo alive."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；砂糖、温迪在支援阵线也能远程补伤害。",
+          "text_en": "Next turn, attack the enemy HQ or a unit with your front unit (click it, then target, or drag). Sucrose and Venti can add damage from support."
+        },
+        {
+          "check": "win",
+          "text": "别拖回合：用无相之雷、雷音权现的入场伤害清场，靠加攻与扩散、超载把伤害抢在第六回合前灌进敌方总部。",
+          "text_en": "Don't drag it out: clear with on-deploy damage from Electro Hypostasis and Thunder Manifestation, then race buffs, Swirl and Overload into the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_09",
+      "deck": "res://data/decks/deck_09.json",
+      "name": "岩水守望",
+      "title": "岩水守望 · 玩法教学",
+      "title_en": "Geo-Hydro Watch — Tutorial",
+      "summary": "璃月与枫丹的岩水守转攻。先靠钟离、汐印石与重嶂把护盾叠高，再用水系单位抽干敌人的元素附着、削弱其攻势；守住之后靠猜先有方、云堇和若陀龙王把攻击力推起来反打。",
+      "summary_en": "Liyue and Fontaine's Geo-Hydro pivot. Layer Zhongli's shields, Tideseal Stone and Bulwark to survive, drain enemy auras with Hydro units for free shields, then flip the switch with Turn Control, Yun Jin and Azhdaha.",
+      "enemy": "hydro_mage",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 1 费「汐印石」、摆渡人的账簿、猜先有方与 3 费的无相之水；前期靠减伤与过牌稳住。",
+          "text_en": "Mulligan for 1-cost Tideseal Stone, The Ferryman's Ledger and Turn Control, plus 3-cost Hydro Hypostasis; early on, lean on damage reduction and draw."
+        },
+        {
+          "check": "play_order",
+          "text": "先用低费指令：摆渡人的账簿花 2 费得 4 点指挥点，第 2 回合就能提前出无相之水；猜先有方给单位 +3 攻并蓄势。",
+          "text_en": "Cast a cheap order: The Ferryman's Ledger (2) grants 4 Kredits, letting you deploy Hydro Hypostasis on turn 2; Turn Control gives +3 Attack and readies a unit."
+        },
+        {
+          "check": "play_unit",
+          "text": "费用够就部署无相之水（3 费）或水形幻人（4 费）——它们能抽走敌方元素附着，每抽 1 槽还给自己 2 点护盾。",
+          "text_en": "Deploy Hydro Hypostasis (3) or Hydro Tulpa (4) when affordable: they drain enemy auras and gain 2 Shield per aura taken."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，让护盾和重嶂在前排替你挡下对手的第一波进攻。",
+          "text_en": "Fresh units can't act this turn: end it and let shields and Bulwark absorb the opponent's first strike."
+        },
+        {
+          "check": "play_order",
+          "text": "守转攻的关键：用「在地为化」或「黄油蟹蟹」给全队加盾，再靠「猜先有方」（+3 攻并蓄势）把单位变成输出。",
+          "text_en": "Flip from defense to offense: Grounded Transformation or Butter Crab shields the team, while Turn Control (+3 Attack, ready) turns a unit into a threat."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（点选后点空位，或拖上去）；若前线有敌人挡路，先用指令清掉。",
+          "text_en": "Move a ready support unit to the empty front line (click it, then an empty slot, or drag). If an enemy blocks it, clear the front with orders first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了这个单位本回合的行动：结束回合，让它在最前面撑住，等对手先交完资源。",
+          "text_en": "Moving spends this unit's action: end the turn and let it hold the front while the opponent spends their resources first."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位反打敌方总部或敌方单位（点自己单位再点目标，或拖过去）；凝光在支援阵线也能远程开火。",
+          "text_en": "Next turn, strike back at the enemy HQ or a unit with your front unit (click it, then target, or drag). Ningguang can also fire from support."
+        },
+        {
+          "check": "win",
+          "text": "守住再反打：把护盾与重嶂叠到对手打不动，等敌方资源枯竭后，用加攻后的单位与若陀龙王一波推掉敌方总部。",
+          "text_en": "Hold, then hit back: stack shields and Bulwark until attacks bounce off, and once the enemy runs dry, push the HQ with buffed units and Azhdaha."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_10",
+      "deck": "res://data/decks/deck_10.json",
+      "name": "草火生长",
+      "title": "草火生长 · 玩法教学",
+      "title_en": "Dendro-Pyro Bloom — Tutorial",
+      "summary": "须弥与纳塔的草火燃烧。用参量质变仪滚费用、召唤物铺场，先挂草再以火伤触发燃烧；等「孢子增殖」和浮槃之歌把全队攻击力堆高，火伤群攻一次清场后推平敌方总部。",
+      "summary_en": "Sumeru and Natlan's Dendro-Pyro burn. Parametric Transformer and summons build the board, Dendro then Pyro triggers Burning, and once Spore Proliferation and Streaming Song inflate your team, one fiery sweep clears the way to the enemy HQ.",
+      "enemy": "golem",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留「参量质变仪」、1 费「浮槃之歌」和「化城郭」；再留 2 费火法师、铁甲熔火帝皇，让前期有事做。",
+          "text_en": "Mulligan for Parametric Transformer, 1-cost Streaming Song and Gandharva Ville, plus 2-cost Fire Mage or Emperor of Fire and Iron."
+        },
+        {
+          "check": "play_order",
+          "text": "开局先打「浮槃之歌」（1 费）：全体加 2 攻、抽 1 张并挂火；有费用再用「孢子增殖」给全队 +3 攻。",
+          "text_en": "Open with Streaming Song (1): all allies gain +2 Attack, draw 1 and attach Pyro; follow up with Spore Proliferation (+3 Attack to all)."
+        },
+        {
+          "check": "play_unit",
+          "text": "把「参量质变仪」（1 费）放到支援阵线：它每回合能 0 费换 2 点指挥点；没有它就攒到 2 费出火法师或铁甲熔火帝皇。",
+          "text_en": "Deploy Parametric Transformer (1) to support: its free skill gives 2 Kredits each turn. Without it, save 2 for Fire Mage or Emperor of Fire and Iron."
+        },
+        {
+          "check": "any",
+          "text": "用刚拿到的费用出一张牌（召唤、加攻或再部署都行）：把质变仪滚出的费用变成场面，下回合它还会再产 2 点。",
+          "text_en": "Spend the Kredits the Transformer just made on any card — a summon, a buff or another unit — and turn the engine into board presence."
+        },
+        {
+          "check": "end_turn",
+          "text": "铺好场面后结束回合：刚上场的单位要下回合才就绪，别急着把费用花光——留着费用配合手牌打燃烧连招。",
+          "text_en": "End the turn once the board is set: fresh units ready next turn, so don't burn every Kredit — keep some for the Burning combo."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（优先攻击高的）；若前线被敌人占着，先用「送你一程」或火伤清掉它。",
+          "text_en": "Move a ready support unit to the empty front line — prefer the highest Attack. If an enemy holds it, clear it with Send Off or fire damage first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了这个单位本回合的行动：结束回合，让它在最前面扛住，等全队加攻到位再一起推进。",
+          "text_en": "Moving spends this unit's action: end the turn and let it hold the front until the team-wide buffs are ready."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；纳西妲、柯莱在支援阵线也能远程开火。",
+          "text_en": "Next turn, aim your front unit at the enemy HQ or a unit (click it, then target, or drag). Nahida and Collei can also fire from support."
+        },
+        {
+          "check": "win",
+          "text": "收尾靠一次清场：先挂草再用火伤触发燃烧，配合火法师的火球术与群攻扫掉残血，全队加攻后一波推平敌方总部。",
+          "text_en": "Finish with one sweep: attach Dendro, trigger Burning with Pyro, mop up with Fireball and fire AoE, then crash the buffed team into the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_11",
+      "deck": "res://data/decks/deck_11.json",
+      "name": "月下雷潮",
+      "title": "月下雷潮 · 玩法教学",
+      "title_en": "Lunar Thunder Tide — Tutorial",
+      "summary": "至冬与稻妻的月感电体系。带着哥伦比娅，她的「月兆祝福」便整局生效：雷与水反应升级为月感电，追加 2 点伤害并挂上雷暴云持续掉血。水雷轮转铺雷暴云，用持续伤害磨死对手。",
+      "summary_en": "Snezhnaya and Inazuma's Lunar Charged system. With Columbina in the deck, her Lunar Blessing applies all game: Electro plus Hydro upgrades to Lunar Charged, adding 2 damage and a Thundercloud that keeps ticking. Rotate the two elements to stack clouds and bleed the enemy out.",
+      "enemy": "fire_slime",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费的深渊使徒·激流、深渊咏者·紫电和低费过牌（亡雷凝蓄、白垩之术）；6 费哥伦比娅先换掉。",
+          "text_en": "Mulligan for 2-cost Abyss Herald: Wicked Torrents and Abyss Lector: Violet Lightning plus cheap draw; toss the 6-cost Columbina for now."
+        },
+        {
+          "check": "play_order",
+          "text": "先用 2 费指令：暗流涌动给敌群挂水并压制，白垩之术花 2 费得 3 点指挥点并挂雷——水雷相遇即触发月感电。",
+          "text_en": "Open with Surging Undercurrent (Hydro to all, suppress) and Calx's Arts (3 Kredits, Electro); the two auras trigger Lunar Charged."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合先部署 2 费单位（深渊使徒·激流或深渊咏者·紫电）；没抽到就等 4 费的雷系、水系单位。",
+          "text_en": "On turn 2, deploy Abyss Herald: Wicked Torrents or Abyss Lector: Violet Lightning; otherwise wait for 4-cost Hydro or Electro units."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合开始用雷、水两系轮番出手，把月感电的伤害滚起来。",
+          "text_en": "Fresh units can't act this turn: end it and start rotating Electro and Hydro next turn to get Lunar Charged rolling."
+        },
+        {
+          "check": "play_order",
+          "text": "给输出位加码：「突角龙」+2 攻并重新蓄势，让刚攻击过的单位再动一次；「雷萤浮闪」打 4 点雷伤并削对手牌库。",
+          "text_en": "Boost your damage: Tatankasaurus gives +2 Attack and readies a unit so it can act twice; Thunderflash deals 4 Electro and mills the opponent."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（点选单位再点空位，或拖上去）；若敌方占着前线，先用伤害或压制清路。",
+          "text_en": "Move a ready support unit to the empty front line (click it, then an empty slot, or drag). If an enemy holds it, clear it with damage or suppression first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了这个单位本回合的行动：结束回合，下回合让它在最前面继续打出雷水反应。",
+          "text_en": "Moving spends this unit's action: end the turn and let it keep driving the Electro-Hydro reactions from the front next round."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；哥伦比娅、八重神子、九条裟罗在后方也能远程开火。",
+          "text_en": "Next turn, strike the enemy HQ or a unit with your front unit (click it, then target, or drag). Columbina, Yae Miko and Kujou Sara can fire from the rear."
+        },
+        {
+          "check": "win",
+          "text": "挂上雷暴云后别停：继续水雷轮转触发月感电，用暗流涌动压制、雷萤浮闪补刀；持续雷伤会把对手慢慢磨死。",
+          "text_en": "Once Thunderclouds tick, keep rotating Hydro and Electro for Lunar Charged; suppress with Surging Undercurrent and finish with Thunderflash."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_12",
+      "deck": "res://data/decks/deck_12.json",
+      "name": "月下花海",
+      "title": "月下花海 · 玩法教学",
+      "title_en": "Lunar Blossom Sea — Tutorial",
+      "summary": "至冬与须弥的月绽放体系。带着哥伦比娅，月兆祝福整局生效：水草反应升级为月绽放，追加 2 点伤害并回 2 点生命。水草交替附着，边打边回血，靠达达利亚、艾尔海森终结对手。",
+      "summary_en": "Snezhnaya and Sumeru's Lunar Bloom. With Columbina in the deck, Lunar Blessing applies all game: Hydro plus Dendro upgrades to Lunar Bloom, adding 2 damage and healing 2. Alternate the two elements to stay healthy, pressure the board, and close with Tartaglia or Alhaitham.",
+      "enemy": "golem",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费深渊使徒·激流、3 费的贪食匿叶龙山王，以及过牌回费牌（为「死」而战、拨开雪翳之幕）。",
+          "text_en": "Mulligan for 2-cost Abyss Herald: Wicked Torrents, 3-cost Gluttonous Yumkasaur Mountain King and cheap draw or ramp like Fight for 'Death'."
+        },
+        {
+          "check": "play_order",
+          "text": "低费先过牌：为「死」而战抽 2 回 1 指挥点，拨开雪翳之幕 2 费得 3 点，小小灵蕈大幻戏 2 费抽 2。",
+          "text_en": "Cheap orders first: Fight for 'Death' draws 2 and refunds 1 Kredit; Part the Veil of Snow turns 2 into 3; Little Fungi's Grand Fantasia draws 2."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合先部署深渊使徒·激流（2 费）；没抽到就等 3 费的贪食匿叶龙山王或 4 费的草系单位。",
+          "text_en": "On turn 2, deploy Abyss Herald: Wicked Torrents (2); otherwise wait for 3-cost Yumkasaur Mountain King or a 4-cost Dendro unit."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合用水系单位与草系单位交替出手，触发月绽放回血。",
+          "text_en": "Fresh units can't act this turn: end it, then alternate your Hydro and Dendro units next turn to trigger Lunar Bloom and heal."
+        },
+        {
+          "check": "play_order",
+          "text": "用「暗流涌动」（2 费）给全体敌人挂水并压制，为草伤触发月绽放铺路；「镜锢之笼」还能给输出位 +2 攻并叠重嶂。",
+          "text_en": "Surging Undercurrent (2) attaches Hydro to all and suppresses them, setting up Lunar Bloom; Mirror's Cage adds +2 Attack and Bulwark."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（优先血厚或高攻的）；若敌方占着前线，先用暗流涌动清场。",
+          "text_en": "Move a ready support unit — sturdy or high Attack — to the empty front line. If an enemy holds it, clear the way with Surging Undercurrent."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了该单位本回合的行动：结束回合，下回合让它在前线用月绽放的回复边打边奶，站得更久。",
+          "text_en": "Moving spends its action: end the turn and let Lunar Bloom's healing keep it alive while it attacks from the front."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；哥伦比娅、纳西妲、提纳里在后方也能远程输出。",
+          "text_en": "Next turn, strike the enemy HQ or a unit from the front (click unit, then target, or drag). Columbina, Nahida and Tighnari can hit from the rear."
+        },
+        {
+          "check": "win",
+          "text": "把月绽放滚成雪球：水草交替附着，每次反应都追加伤害并回 2 血；靠达达利亚、艾尔海森与纳西妲的草伤压垮敌方总部。",
+          "text_en": "Snowball Lunar Bloom: alternate Hydro and Dendro so every reaction adds damage and heals 2; let Tartaglia, Alhaitham and Nahida finish the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_13",
+      "deck": "res://data/decks/deck_13.json",
+      "name": "月下玉璧",
+      "title": "月下玉璧 · 玩法教学",
+      "title_en": "Lunar Jade Bulwark — Tutorial",
+      "summary": "至冬与璃月的月结晶体系。带着哥伦比娅，月兆祝福整局生效：水先附着，岩再触发月结晶，获得 2 点护盾并给目标挂月笼持续掉血。叠盾、磨血，靠钟离与岩系重单位反击拿下对手。",
+      "summary_en": "Snezhnaya and Liyue's Lunar Crystallize. With Columbina in the deck, Lunar Blessing applies all game: attach Hydro first, then Geo triggers Lunar Crystallize for 2 Shield and Moon Lattice, a damage-over-time. Layer shields, grind with the lattice, then let Zhongli and heavy Geo units counterpunch.",
+      "enemy": "hydro_mage",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费深渊使徒·激流与低费过牌（拨开雪翳之幕、紫晶的花冠）；4 费黄金王兽、5 费钟离也可以留。",
+          "text_en": "Mulligan for 2-cost Abyss Herald: Wicked Torrents, plus ramp or draw like Part the Veil of Snow; Golden Wolflord and Zhongli are fine keeps too."
+        },
+        {
+          "check": "play_order",
+          "text": "低费时先过牌或回费：拨开雪翳之幕花 2 费得 3 点指挥点，紫晶的花冠弃 1 抽 2；「穿越晨霭的冒险」抽 2 并挂岩。",
+          "text_en": "Cast cheap orders first: Part the Veil of Snow turns 2 Kredits into 3, Amethyst Crown discards 1 and draws 2, and Morning Mist draws 2 with Geo."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合部署深渊使徒·激流（2 费）；没抽到就等 4 费的黄金王兽、5 费的钟离或 6 费的哥伦比娅。",
+          "text_en": "On turn 2, deploy Abyss Herald: Wicked Torrents (2); otherwise wait for Golden Wolflord (4), Zhongli (5) or Columbina (6)."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合让水系先挂水、岩系再接上，触发月结晶。",
+          "text_en": "Fresh units can't act this turn: end it, then attach Hydro first and follow with Geo next turn to trigger Lunar Crystallize."
+        },
+        {
+          "check": "play_order",
+          "text": "用「暗流涌动」给全体敌方挂水并压制，再用岩伤单位跟上；「镜锢之笼」「突角龙」给输出位 +2 攻。",
+          "text_en": "Surging Undercurrent attaches Hydro to all enemies and suppresses them; follow with Geo hits. Mirror's Cage or Tatankasaurus adds +2 Attack."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的岩系或高血单位移到空着的前线；若前线被敌方占着，先用暗流涌动或岩伤清掉挡路者。",
+          "text_en": "Move a ready Geo or high-HP unit to the empty front line. If an enemy holds it, clear the blocker with Surging Undercurrent or Geo damage."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了该单位本回合的行动：结束回合，让它在前面带着护盾与重嶂接住对手的反扑。",
+          "text_en": "Moving spends its action: end the turn and let it absorb the counterattack up front with Shield and Bulwark."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；凝光、哥伦比娅在支援阵线也能远程开火。",
+          "text_en": "Next turn, strike the enemy HQ or a unit from the front (click unit, then target, or drag). Ningguang and Columbina can fire from support."
+        },
+        {
+          "check": "win",
+          "text": "靠月结晶的护盾与月笼的持续伤害磨血：水先附着、岩再结晶，叠起护盾后用钟离、若陀龙王与凝光的岩伤一举反攻。",
+          "text_en": "Grind with Lunar Crystallize: Hydro first, Geo to crystallize, banking Shield and Moon Lattice damage; then Zhongli, Azhdaha and Ningguang pound the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_14",
+      "deck": "res://data/decks/deck_14.json",
+      "name": "星陨凛冬",
+      "title": "星陨凛冬 · 玩法教学",
+      "title_en": "Starfall Winter — Tutorial",
+      "summary": "至冬与稻妻的星超导体系。带着丝柯克，星烁祝福整局生效：冰雷反应升级为星超导，追加 3 点伤害并挂上星辉持续掉血。冰雷交叉出手叠星辉，靠丝柯克的处决滚雪球，集中爆发终结对手。",
+      "summary_en": "Snezhnaya and Inazuma's Star Superconduct system. With Skirk, Stellar Blessing applies all game: Cryo plus Electro upgrades to Star Superconduct, adding 3 damage and Starlight, a damage-over-time. Cross the two elements, snowball through Skirk's execution, and finish with a burst.",
+      "enemy": "golem",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费的深渊咏者·紫电与低费回费/过牌（拨开雪翳之幕、另一侧的霜月），再留 4 费左右的冰、雷单位。",
+          "text_en": "Mulligan for 2-cost Abyss Lector: Violet Lightning plus cheap ramp or draw (Part the Veil of Snow, Frost Moon); keep 4-cost Cryo or Electro units."
+        },
+        {
+          "check": "play_order",
+          "text": "低费时先挂冰：另一侧的霜月（2 费）回 3 点指挥点并造成 1 点冰伤；湮远挂冰并压制，白垩之术挂雷。",
+          "text_en": "Early on, attach Cryo: Frost Moon on the Other Side (2) gives 3 Kredits and 1 Cryo damage; Far to Fall and Calx's Arts attach Cryo and Electro."
+        },
+        {
+          "check": "play_unit",
+          "text": "第 2 回合先部署深渊咏者·紫电（2 费）或等 3 费的无相之冰；4 费的丝柯克、霜役人、冰萤术士都是好选择。",
+          "text_en": "Turn 2, deploy Abyss Lector: Violet Lightning (2) or wait for 3-cost Cryo Hypostasis; Skirk, Frost Operative and Cryo Cicin Mage at 4 are great too."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合开始冰雷交叉攻击——先冰后雷、先雷后冰都能打出星超导。",
+          "text_en": "Fresh units can't act this turn: end it, then cross Cryo and Electro next turn — either element first triggers Star Superconduct."
+        },
+        {
+          "check": "play_order",
+          "text": "中期用「雷萤浮闪」「雷与永恒」「湮远」打点并挂附着；给主力用「魔女的课业」+1 攻还能顺手挂冰。",
+          "text_en": "Mid-game, keep pinging with Thunderflash, Thunder and Eternity or Far to Fall; The Witch's Homework draws 2, gives +1 Attack and attaches Cryo."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（优先冰或雷的输出单位）；若敌方占着前线，先清掉或压住挡路的敌人。",
+          "text_en": "Move a ready Cryo or Electro striker to the empty front line. If an enemy holds the front, clear it or suppress the blocker first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了该单位本回合的行动：结束回合，下回合让它在最前面出手，把星辉挂到残血目标身上。",
+          "text_en": "Moving spends its action: end the turn and let it strike from the front next round to land Starlight on a wounded target."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；八重神子、九条裟罗在支援阵线也能远程开火。",
+          "text_en": "Next turn, strike the enemy HQ or a unit from the front (click unit, then target, or drag). Yae Miko and Kujou Sara can fire from support."
+        },
+        {
+          "check": "win",
+          "text": "把星超导滚起来：带星辉的敌人持续掉血，丝柯克用入场处决清掉小单位，忍犬带闪击抢节奏，再集中爆发推掉敌方总部。",
+          "text_en": "Roll Star Superconduct: Starlight drains marked enemies, Skirk executes small units on deploy, Ninja Dog's Blitz keeps tempo, then a burst takes the enemy HQ."
+        }
+      ]
+    },
+    {
+      "id": "tut_deck_15",
+      "deck": "res://data/decks/deck_15.json",
+      "name": "星风凛冬",
+      "title": "星风凛冬 · 玩法教学",
+      "title_en": "Starwind Winter — Tutorial",
+      "summary": "至冬与蒙德的星扩散体系。带着丝柯克，星烁祝福整局生效：先给目标挂冰，风再触发星扩散，对同线其他敌人各造成 2 点伤害，并添 2 点护盾。冰风交替横扫，靠法尔伽、丝柯克终结对手。",
+      "summary_en": "Snezhnaya and Mondstadt's Star Diffusion system. With Skirk, Stellar Blessing applies all game: attach Cryo to a target, then hit it with Wind to trigger Star Diffusion — 2 damage to the other enemies on that line and 2 Shield for you. Sweep with alternating Cryo and Wind, then let Varka and Skirk finish.",
+      "enemy": "hydro_mage",
+      "steps": [
+        {
+          "check": "mulligan",
+          "text": "换牌：留 2 费的挂冰与回费指令（另一侧的霜月、拨开雪翳之幕）和 3 费的无相之冰；6 费大牌先换掉。",
+          "text_en": "Mulligan for 2-cost Cryo or ramp orders (Frost Moon, Part the Veil of Snow) and 3-cost Cryo Hypostasis; cycle away 6-cost cards."
+        },
+        {
+          "check": "play_order",
+          "text": "低费先挂冰：拨开雪翳之幕 2 费得 3 点指挥点，另一侧的霜月回 3 点并造成 1 点冰伤；魔女的课业抽 2 并挂冰。",
+          "text_en": "Early on, attach Cryo: Part the Veil of Snow turns 2 Kredits into 3; Frost Moon gives 3 and deals 1 Cryo; The Witch's Homework draws 2 and attaches Cryo."
+        },
+        {
+          "check": "play_unit",
+          "text": "费用够就部署无相之冰（3 费）；4 费回合优先出丝柯克、冰萤术士、霜役人，把冰系输出铺起来。",
+          "text_en": "Deploy Cryo Hypostasis (3) once affordable; at 4 Kredits, prefer Skirk, Cryo Cicin Mage or Frost Operative to get Cryo damage going."
+        },
+        {
+          "check": "end_turn",
+          "text": "刚部署的单位本回合不能行动：结束回合，下回合先让冰系单位出手，再由风系单位接上触发星扩散。",
+          "text_en": "Fresh units can't act this turn: end it, then lead with Cryo next turn and follow with a Wind unit to trigger Star Diffusion."
+        },
+        {
+          "check": "play_order",
+          "text": "给风系输出加码：「翠绿之影」全体 +3 攻（我方总部受 2 伤）；「元素共鸣：迅捷之风」抽 2 并给敌方挂风。",
+          "text_en": "Power up your Wind hitters: Viridescent Venerer gives all allies +3 Attack for 2 damage to your HQ; Impetuous Wind draws 2 and attaches Wind."
+        },
+        {
+          "check": "move",
+          "text": "把支援阵线上已就绪的单位移到空着的前线（冰系或高血单位优先）；若敌方占着前线，先用冰伤或风伤清掉挡路的敌人。",
+          "text_en": "Move a ready Cryo or high-HP unit to the empty front line. If an enemy holds it, clear the blocker with Cryo or Wind damage first."
+        },
+        {
+          "check": "end_turn",
+          "text": "移动耗掉了该单位本回合的行动：结束回合，下回合让它在最前面出手，风系单位则在后排继续扩散。",
+          "text_en": "Moving spends its action: end the turn, then let it strike from the front while Wind units spread Star Diffusion from the rear."
+        },
+        {
+          "check": "attack",
+          "text": "下回合用前线单位攻击敌方总部或敌方单位（点自己单位再点目标，或拖过去）；温迪、砂糖、雅珂达在支援阵线也能远程开火。",
+          "text_en": "Next turn, attack the enemy HQ or a unit from the front (click unit, then target, or drag). Venti, Sucrose and Jahoda can fire from support."
+        },
+        {
+          "check": "win",
+          "text": "先挂冰，再让风系单位出手触发星扩散：同线敌人一起掉血，我方还白拿 2 点护盾；攒够加攻后让法尔伽、丝柯克收尾。",
+          "text_en": "Attach Cryo first, then hit with Wind to trigger Star Diffusion: the enemy line takes damage and you gain 2 Shield. Once buffs land, let Varka and Skirk finish."
+        }
+      ]
+    }
+  ]
+}

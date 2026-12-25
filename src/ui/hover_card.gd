@@ -159,6 +159,14 @@ func place_near(mouse: Vector2, area: Vector2) -> void:
 	var y: float = clampf(mouse.y - h * 0.5, MARGIN, maxf(MARGIN, area.y - h - MARGIN))
 	position = Vector2(x, y)
 	_layout_gained(w, h)
+	# 「已获得特效」框贴在放大卡正下方，高度以前没算进 clamp：
+	# 鼠标靠下时它会被屏幕底边裁掉（ops-audit F5）。这里整体上移，保证整块可见。
+	if _gained_box != null and _gained_box.visible:
+		var box_h: float = maxf(_gained_box.size.y, _gained_box.get_combined_minimum_size().y)
+		var bottom: float = position.y + h + 6.0 + box_h
+		var limit: float = area.y - MARGIN
+		if bottom > limit:
+			position.y = maxf(MARGIN, position.y - (bottom - limit))
 
 
 ## 兼容旧调用点（固定在屏幕右侧顶端）。

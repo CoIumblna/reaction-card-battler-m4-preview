@@ -12,6 +12,8 @@ extends SceneTree
 ##   --out PATH      输出 CSV 路径（可选；不写就只打印汇总）
 ##   --units-only    只用单位卡组（默认；E14 之前 AI 不打指令卡，混入指令卡会卡死）
 ##   --all-cards     用 cards.json 全牌库（E14 做完后可用，目前会大量 RUNNING）
+##   --noise P       【第三十三轮·拟人扰动】AI 每步打岔的概率 P（float，默认 0 = 旧行为）。
+##                   每局 b.setup(...) 之后写 b.ai_noise = P；同 seed 同 P 完全可复现。
 ##
 ## 规格：docs/m3-scope.md §M3.6；报告模板 docs/balance-report.md
 
@@ -31,6 +33,8 @@ func _initialize() -> void:
 	var seed0: int = int(args.get("seed", DEFAULT_SEED))
 	var max_turns: int = int(args.get("max-turns", DEFAULT_MAX_TURNS))
 	var out_path: String = str(args.get("out", ""))
+	# --noise：_parse_args 把值存成字符串 → float() 解析；不给参数默认 "0"（旧行为）。
+	var noise: float = float(str(args.get("noise", "0")))
 	# 默认用真实牌组（39 张 + 总部）；--units-only 才回到「全单位卡堆砌」的旧口径。
 	var units_only: bool = bool(args.get("units-only", false))
 	var real_decks: bool = not units_only
@@ -86,8 +90,8 @@ func _initialize() -> void:
 		quit(2)
 		return
 
-	print("[balance_sim] games=%d seed=%d max_turns=%d 玩家牌组=%d 张 敌方牌组=%d 张 显式牌组=%s" % [
-		games, seed0, max_turns, base_deck.size(), enemy_deck.size(), str(explicit_decks)])
+	print("[balance_sim] games=%d seed=%d max_turns=%d noise=%s 玩家牌组=%d 张 敌方牌组=%d 张 显式牌组=%s" % [
+		games, seed0, max_turns, str(noise), base_deck.size(), enemy_deck.size(), str(explicit_decks)])
 	var win := 0
 	var lose := 0
 	var running := 0
@@ -108,6 +112,8 @@ func _initialize() -> void:
 		var enemy := Unit.from_dict({ "id": "enemy", "name": "训练假人", "hp": 9999 })
 		var enemies: Array[Unit] = [enemy]
 		b.setup(player, enemies, base_deck, table, seed_value, hq_a, hq_b, enemy_deck)
+		# 【第三十三轮·拟人扰动】噪声是「每局配置」：setup 之后、start_battle 之前设。
+		b.ai_noise = noise
 		# 带指定牌组时还要把「主国」告诉 core，否则国情值/流派技能/至冬体系作战都不生效。
 		if deck_a != "":
 			b.set_nation("player", DataLoader.load_deck_nation("res://data/decks/%s" % deck_a))

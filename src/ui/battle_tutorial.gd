@@ -29,6 +29,9 @@ func _maybe_show_tutorial() -> void:
 		return
 	if screen._demo:
 		return
+	# 【玩法教学】教学关有自己的「教学面板」（battle_lesson.gd），不再叠 G10 新手引导弹窗。
+	if GameState.tutorial_deck != "":
+		return
 	var sg = load("res://src/ui/settings.gd").new()
 	sg.call("load")
 	if bool(sg.get("tutorial_done")):

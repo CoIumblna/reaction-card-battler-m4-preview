@@ -850,3 +850,25 @@ theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
 theme_override_fonts/font = SubResource("SystemFont_ip0br")
 theme_override_font_sizes/font_size = 15
 text = "退出"
+
+[node name="TutorialButton" type="Button" parent="."]
+custom_minimum_size = Vector2(156, 48)
+layout_mode = 1
+offset_left = 1078.0
+offset_top = 600.0
+offset_right = 1234.0
+offset_bottom = 648.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_c6nra")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qw82i")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1468l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_01xyg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_764ux")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_hover_color = Color(1, 0.965, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.45, 0.4, 0.85)
+theme_override_fonts/font = SubResource("SystemFont_ip0br")
+theme_override_font_sizes/font_size = 15
+text = "玩法教学"

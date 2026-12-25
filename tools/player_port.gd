@@ -526,7 +526,9 @@ func _ui_move(u, index: int) -> bool:
 	# 目标横坐标 = 前线该座位的位置（board_view 用同一套布局算得出来）
 	var to := p
 	if _bv != null and index >= 0:
-		var r: Rect2 = _bv.call("_layout").call("cell_rect", "front", index)
+		# _layout 是 board_view 的成员变量（BoardLayout 实例），不是方法。
+		# 以前 _bv.call("_layout") 报 "Nonexistent function '_layout'" → 经 PlayerPort 的移动全部静默失败（ops-audit F4）。
+		var r: Rect2 = _bv.get("_layout").call("cell_rect", "front", index)
 		if r.size.x > 1.0:
 			to = r.get_center()
 	if to == p:
