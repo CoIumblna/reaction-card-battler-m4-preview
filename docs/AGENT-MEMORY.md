@@ -546,3 +546,16 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - **ops-audit 巡检**（子智能体，只读；基线 e88b84a）：19 种操作方式 × 覆盖矩阵。既有 6 个 bug 本轮全修——F1 `battle_inspect.gd:27` show_card 传 Card→改 `str(c.id)`（点场地牌详情报类型错）；F4 `tools/player_port.gd:529` `_bv.call("_layout")`→`_bv.get("_layout")`（PlayerPort 移动全静默失败）；F2 对局结束/重开残留 `_pincer_pending/_drag_kind='pincer_target'`→`_refresh` is_over 时清 + `_new_battle` 开头清；F3 `card_detail` 根节点 0×0→`_build` 开头 `set_anchors_preset(PRESET_FULL_RECT)`；F5 `hover_card.place_near` 没把「已获得特效」框高度算进 clamp→越屏，改；F6 提示文案「点手牌出牌」与真实（出牌只能拖）不符→改 `battle_hint_idle`/`hand_hint` 中英。复测：`play_like_human` 14/14 PASS（修 F2 前 FAIL [11]）、`ai_plays_via_port` 12/12 PASS（修 F4 前带 2 条 SCRIPT ERROR）。F7 环境：settings.cfg 不存在（tutorial_done=false）时 G10 遮罩吞真实鼠标→7 个窗口检查假红，须写 `[settings]` + `tutorial_done=true`（无 BOM）；临时写过已删复原。
 - **AI 扰动**：`battle.gd:72 var ai_noise: float = 0.0`；`ai_rules._ai_do` 里 `if b.ai_noise>0: act=_ai_noise_inject(...)`（1-P 原样；P*0.5 不做；P*0.5 换操作，仅 attack 随机换合法 (attacker,target)）；噪声 RNG 懒创建 `seed=(ai_seed*2654435761+0x9E37)&0x7FFF...`；`balance_sim --noise P`（noise 0/0.1/0.2/0.3 → 玩家胜率 46.0/45.5/50.0/48.0%，平均回合 9.1/9.7/9.9/10.2）；`tests/ai_noise_test.gd` 27 项。
 - 验证：tutorial_test 70/70；tutorial_flow_check 19/19；i18n 34/34；ui_menu 16/16；ai_noise_test 27/27；play_like_human 14/14；ai_plays_via_port 12/12；run_tests / preflight 最终结果见收尾提交信息。
+
+### 第三十四轮（2026-12-27）：巡检 UI 级缺口补测（5 份新 tests）
+
+- 来源：第三十三轮 ops-audit 中的「已有实现、缺自动化断言」5 项。用户：「巡检列出的 UI 级缺口还没补测试：国策兑现按钮、弃牌堆、多目标箭头、重开/返回主菜单、换牌端到端——都是『已有实现、缺自动化断言』。这些你完成一下吧」。
+- 新增 5 份 `tests/*_test.gd`（run_tests 自动发现，57→62 份；共 130 项，全真加载 `scenes/battle.tscn`、headless、await process_frame）：
+  - `tests/ui_mulligan_flow_test.gd` 26 项：换牌端到端（点手牌勾选/取消 → 确认换牌 → 第 1 回合；不选牌确认；换牌阶段「结束回合」= 不换开打）。
+  - `tests/ui_payoff_button_test.gd` 24 项：兑现按钮（3 点档亮/6 点档灰、悬停两种文案、按下扣点+抽 1 张+×1、点数不够、无合法目标退款、不是自己回合）。
+  - `tests/ui_pile_view_test.gd` 25 项：弃牌堆 + 牌库查看器（标题/张数/空态/卡格/tooltip/点卡格开详情/关闭）。
+  - `tests/ui_multi_target_arrow_test.gd` 33 项：部署多目标（a021 两条指向特效 → 1/2 提示 + hover 箭头 → 点第 1 个仍等待 → 2/2 → 点第 2 个结算）与指令多目标（set_order_target_count(2) → 拖到第 1 个松手 → hover → 点第 2 个出牌）。
+  - `tests/ui_result_nav_test.gd` 22 项：真实 `change_scene_to_file(battle.tscn)` → 打掉 ENEMY_HQ → 结算面板 → 点「再来一局」回换牌 → 再赢 → 点「返回主菜单」→ current_scene == menu_screen.gd。
+- 踩坑：① `_on_restart` 用 `Time.get_unix_time_from_system()` 生成新 seed → `first_move` 可能变，断言按 `battle.get("first_move")` 算抽牌数；② 第 1 回合玩家先手时 `_draw_into("player",1)` 被跳过（`turn==1 && first_move=="player"`），抽牌断言要选敌方先手的 seed（20261227）；③ `battle.legal_targets(order)` 里含总部（西风大教堂），不合 `_drag_valid` → 指令多目标测试要筛 `not is_hq and owner=="enemy"` 的 Unit。
+- 文档：`docs/第三十四轮-UI缺口补测.md`；`docs/架构总览-给外部评审.md` tests 57→62。
+- 验证：`run_tests.bat` **ALL GREEN 62 files** + preflight **66 PASS**（exit 0）。首次全量 61 passed 1 failed —— `ai_noise_test` 在本机单跑 73.4s，全量串行被 90s 超时杀（[HUNG]）；`run_tests.bat` `:run_one` 加 `RG_TESTSEC`：ai_noise_test=240s、其余 90s（改 bat 后须无 BOM + CRLF，PowerShell `Set-Content -Encoding UTF8` 会加 BOM）。

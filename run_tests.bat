@@ -85,7 +85,9 @@ exit /b %RG_RC%
 :run_one
 set "T=%~1"
 set "LOG=%OUTDIR%\%T%.log"
-call :run_godot "res://tests/%T%.gd" "%LOG%" 90
+set "RG_TESTSEC=90"
+if "%T%"=="ai_noise_test" set "RG_TESTSEC=240"
+call :run_godot "res://tests/%T%.gd" "%LOG%" %RG_TESTSEC%
 set "BAD=0"
 if errorlevel 1 set "BAD=1"
 findstr /C:"PASS" "%LOG%" >nul
