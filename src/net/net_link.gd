@@ -332,10 +332,10 @@ func _send(to_id: int, kind: String, payload: Dictionary) -> bool:
 ## （它知道 Battle / Board；NetLink 不知道）。
 static func action_to_wire(action: Dictionary, pos_of: Callable) -> Dictionary:
 	var out := {"action": str(action.get("action", ""))}
-	for key in ["card_id", "skill_id", "to_line"]:
+	for key in ["card_id", "skill_id", "to_line", "label"]:
 		if action.has(key):
 			out[key] = action.get(key)
-	for key in ["hand_index", "to_index", "at_pos", "threshold"]:
+	for key in ["hand_index", "to_index", "at_pos", "threshold", "index"]:
 		if action.has(key):
 			out[key] = int(action.get(key))
 	for key in ["unit", "attacker", "target"]:
@@ -354,10 +354,10 @@ static func action_to_wire(action: Dictionary, pos_of: Callable) -> Dictionary:
 ## 解码失败（坐标上没有单位）时对应字段给 null，让 PlayerAgent 或 core 去拒。
 static func action_from_wire(wire: Dictionary, unit_at: Callable) -> Dictionary:
 	var out := {"action": str(wire.get("action", ""))}
-	for key in ["card_id", "skill_id", "to_line"]:
+	for key in ["card_id", "skill_id", "to_line", "label"]:
 		if wire.has(key):
 			out[key] = wire.get(key)
-	for key in ["hand_index", "to_index", "at_pos", "threshold"]:
+	for key in ["hand_index", "to_index", "at_pos", "threshold", "index"]:
 		if wire.has(key):
 			out[key] = int(wire.get(key))
 	for key in ["unit", "attacker", "target"]:

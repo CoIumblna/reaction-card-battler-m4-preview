@@ -1036,6 +1036,10 @@ func _effect_score(battle, owner: String, prof: String, e: Dictionary) -> float:
 		"equip":
 			if _friendly_count(battle, owner) <= 0:
 				return 0.0
+			# 装备槽满了就别再挑装备牌 → core 的 add_equip 会拒（返回 false），
+			# 被拒一次就被计进 ai_rejected、这一段 order 阶段也白过。
+			if (battle.equips.get(owner, []) as Array).size() >= int(battle.EQUIP_SLOTS):
+				return 0.0
 			return float(es["equip"]["value"])
 		"reset_action":
 			# 重置行动 = 让一个已出手的单位再打一次，价值极高

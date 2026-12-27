@@ -472,6 +472,12 @@ func _line_name(line: String) -> String:
 ## 房主侧：把一个动作字典描述成按钮文案（动作名从文案表取）。
 func _describe_action(a: Dictionary) -> String:
 	var act := str(a.get("action", ""))
+	if act == "resolve_choice":
+		var clabel := str(a.get("label", ""))
+		var ct := UiText.t("pvp_action_resolve_choice")
+		if ct == "?":
+			ct = act
+		return ("%s : %s" % [ct, clabel]) if clabel != "" else ct
 	var named := ""
 	var target := ""
 	if a.get("card") is Card:
@@ -496,6 +502,12 @@ func _describe_action(a: Dictionary) -> String:
 ## 客户端侧：wire 动作里的名字已经编码成坐标，只能显示动作类型。
 func _describe_wire(w: Dictionary) -> String:
 	var act := str(w.get("action", ""))
+	if act == "resolve_choice":
+		var clabel2 := str(w.get("label", ""))
+		var ct2 := UiText.t("pvp_action_resolve_choice")
+		if ct2 == "?":
+			ct2 = act
+		return ("%s : %s" % [ct2, clabel2]) if clabel2 != "" else ct2
 	var key := "pvp_action_%s" % act
 	var label := UiText.t(key)
 	if label == "?":

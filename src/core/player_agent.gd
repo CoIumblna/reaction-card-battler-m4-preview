@@ -227,6 +227,19 @@ func legal_actions() -> Array:
 	var out: Array = []
 	if not _can_act():
 		return out
+	# 【抉择（pending_choice）】有待抉择时只有「选选项」是合法动作 —— core 的 _choice_blocks()
+	# 会把其余动作全拒（play_card / use_*_active 回 false）。这里必须最先拦，否则代理打出
+	# 抉择牌（研发/自由风纪…）之后还会拿到一堆「看着合法」的动作，do_action 全被 core 拒。
+	if _battle.choice_pending():
+		if _battle.choice_owner() != _side:
+			return out
+		var copts: Array = _battle.choice_options()
+		for ci in range(copts.size()):
+			if typeof(copts[ci]) != TYPE_DICTIONARY:
+				continue
+			out.append({"action": "resolve_choice", "index": ci,
+				"label": str((copts[ci] as Dictionary).get("label", ""))})
+		return out
 	var sheet: Dictionary = _battle.snapshot()
 	var energy: int = _energy_from_sheet(sheet)
 	var my_hand: Array = _hand_from_sheet(sheet)
@@ -277,6 +290,9 @@ func legal_actions() -> Array:
 			# 不在这里过滤掉的话，代理会一直选中这张最高分的牌、一直失败，
 			# pvp_check 实测 4000 步里 3961 个非法动作、对局永远打不完。
 			if _order_needs_free_slot(card) and _first_empty_slot(sheet, sup) < 0:
+				continue
+			# 制式装备槽（2 个）满了 → core 会拒（stat_rules.add_equip）。剔除，别死循环。
+			if _order_is_equip(card) and _own_equip_count(sheet) >= int(Battle.EQUIP_SLOTS):
 				continue
 			if _order_needs_target(card):
 				var ts: Array = _order_targets(card)
@@ -440,6 +456,8 @@ func do_action(a: Dictionary) -> Dictionary:
 			return _do_hq_skill(hit)
 		"recall":
 			return _do_recall(hit)
+		"resolve_choice":
+			return _do_resolve_choice(hit)
 		"payoff":
 			return _do_payoff(hit)
 	return _fail("unknown_action", {"action": act})
@@ -612,6 +630,13 @@ func _do_recall(hit: Dictionary) -> Dictionary:
 	return {"ok": true, "reason": "", "detail": {"unit": u}}
 
 
+func _do_resolve_choice(hit: Dictionary) -> Dictionary:
+	var idx := int(hit.get("index", -1))
+	if not _battle.resolve_choice(idx):
+		return _fail("core_rejected", {"action": "resolve_choice", "index": idx})
+	return {"ok": true, "reason": "", "detail": {"index": idx}}
+
+
 func _do_payoff(hit: Dictionary) -> Dictionary:
 	var th := int(hit.get("threshold", 0))
 	if th <= 0:
@@ -703,6 +728,8 @@ func _same_request(req: Dictionary, cand: Dictionary) -> bool:
 			return _iid(req.get("unit")) == _iid(cand.get("unit"))
 		"payoff":
 			return int(req.get("threshold", 0)) == int(cand.get("threshold", 0))
+		"resolve_choice":
+			return int(req.get("index", -1)) == int(cand.get("index", -2))
 	return false
 
 
@@ -826,6 +853,12 @@ func _own_counter_count(sheet: Dictionary) -> int:
 	return maxi(n, 0)
 
 
+func _own_equip_count(sheet: Dictionary) -> int:
+	var all: Dictionary = sheet.get("equips", {}) as Dictionary
+	var arr: Array = all.get(_side, []) as Array
+	return arr.size() if typeof(arr) == TYPE_ARRAY else 0
+
+
 func _hq_abilities(sheet: Dictionary) -> Array:
 	var key := "player_hq_abilities" if _side == "player" else "enemy_hq_abilities"
 	var arr: Array = sheet.get(key, []) as Array
@@ -863,6 +896,22 @@ func _order_needs_free_slot(card) -> bool:
 	if e.is_empty():
 		return false
 	return str(e.get("kind", "")) == "summon"
+
+
+## 这张指令卡是不是「装制式装备」类（kind == equip）？这类牌在装备槽（EQUIP_SLOTS=2）
+## 满时 core 会拒绝结算（stat_rules.add_equip 返回 false）。legal_actions 必须把它们
+## 剔除 —— 否则代理会一直挑中它、一直被拒（第三十四轮自己和自己玩第 4 局实测：
+## 红方回合 14 连挑「制式装备·步兵」被拒 → 对局 RUNNING 卡死）。
+func _order_is_equip(card) -> bool:
+	if card == null:
+		return false
+	var eid := str(card.effect)
+	if eid == "":
+		return false
+	var e: Dictionary = _battle.effect_engine.get_effect(eid)
+	if e.is_empty():
+		return false
+	return str(e.get("kind", "")) == "equip"
 
 
 ## 指令卡主特效的 scope（空字符串 = 无 effect 或没有 scope）。

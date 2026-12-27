@@ -521,6 +521,33 @@ func _play_order_for(owner: String, card: Card, target: Unit) -> bool:
 		b._discard_of(owner).append(card)
 		b._log("%s打出的指令被打空了（反制）" % ("我方" if owner == "player" else "敌方"))
 		return true
+	# 【抉择卡】敌方侧（AI / PlayerAgent）也必须和玩家路径（battle.play_card）一样：
+	# 扣费、进弃牌堆、把选项挂到 pending_choice，等 resolve_choice 结算。
+	# 原来这里没有这条分支 —— 抉择牌掉进下面「老式指令卡」按 kind=draw/power=0 静默结算：
+	# 3 费拍出去什么也没发生，也不留 pending_choice。玩家侧却有（battle.gd:2005）。
+	# 第三十四轮「自己和自己玩」里，蓝方（玩家侧）打出研发牌后卡住才顺带查到这一条：
+	# 同一条规则换个人打效果就没了 —— 正是 §43.A.1「两条路径必须同一套结算」要消灭的漂移。
+	if card.type == "order" and not card.choice.is_empty():
+		var opts: Array = []
+		for raw in card.choice:
+			if typeof(raw) != TYPE_DICTIONARY:
+				continue
+			var o: Dictionary = (raw as Dictionary).duplicate(true)
+			if not o.has("label"):
+				o["label"] = card.display_name
+			opts.append(o)
+		if opts.is_empty():
+			return false
+		b._spend(owner, _pay)
+		b._hand_of(owner).erase(card)
+		b._discard_of(owner).append(card)
+		b.pending_choice = {
+			"owner": owner,
+			"source_card": card,
+			"options": opts,
+		}
+		b._log("「%s」等待抉择" % card.display_name)
+		return true
 	var e := b.effect_engine.get_effect(card.effect)
 	var extra := {}
 	if not e.is_empty():
