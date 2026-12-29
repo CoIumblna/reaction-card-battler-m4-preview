@@ -73,6 +73,8 @@ var ai_noise: float = 0.0  ## 【拟人扰动】AI 每步打岔的概率（0=关
 ## 断抽计数：deny_draw 特效的落地位置（§45.4.2 约定 1）。
 ## 它是「作用于对手、跨回合」的，记在单位身上会随单位退场而失效，所以放在战斗状态里。
 var draw_blocked: Dictionary = {"player": 0, "enemy": 0}
+## 【第三十九轮】指挥点冻结：owner → 下个己方回合被扣掉的指挥点数（一次性，用完清零）。
+var credit_freeze: Dictionary = {"player": 0, "enemy": 0}
 ## 本回合已经发动过的主动技能 id（once_per_turn），每回合各自清空（§45.4.2 约定 4）。
 var active_used: Dictionary = {"player": [], "enemy": []}
 ## 常态特效引擎。注意它**不存棋盘引用**（§45.4.1）。
@@ -547,12 +549,19 @@ func _begin_turn() -> void:
 	max_energy = min(max_energy+1,KREDIT_CAP)
 	turn += 1
 	energy = max_energy
+	# 【第三十九轮】冻点：本回合可用指挥点直接扣掉被冻结的数额（一次性）。
+	var frozen_pl: int = int(credit_freeze.get("player", 0))
+	if frozen_pl > 0:
+		credit_freeze["player"] = 0
+		energy = maxi(0, energy - frozen_pl)
+		_log("我方被冻结指挥点，本回合少 %d 点" % frozen_pl)
 	# 【第二十九轮 · 先手补偿】后手方自己的第 3 个回合临时 +1 指挥点（只加 energy，不涨 max_energy）：
 	# 不是永久 ramp，下一回合照常回满到 max_energy。对称的另一半在 _enemy_turn()。
 	if turn == 3 and first_move == "enemy":
 		energy = mini(KREDIT_CAP, energy + 1)
 	# 回合开始的常态特效（回血 / 加攻 / 抽牌），总部也在内
 	_dispatch_turn_start("player")
+	_kw_turn_extras("player")
 	if turn == 1 && first_move == "player":
 		return
 	_draw_into("player",1)
@@ -703,6 +712,25 @@ func _ai(owner: String) -> void:
 	_ai_rules._ai(owner)
 
 
+## 【第三十九轮】回合开始的「被动关键词」：再生（回复 1 点生命）、诗篇（在前线时抽 1 张）。
+func _kw_turn_extras(owner: String) -> void:
+	var ballad_done := false
+	for i in Board.LINES:
+		for u in board.units_in(i):
+			if u.owner != owner or u.hp <= 0 or u.is_hq:
+				continue
+			if u.has_keyword("regen") and u.hp < u.max_hp:
+				u.heal(1)
+				_log("%s的「再生」回复 1 点生命" % u.display_name)
+			if u.has_keyword("ballad") and not ballad_done:
+				var pos: Array = board.position_of(u)
+				if not pos.is_empty() and str(pos[0]) == "front":
+					ballad_done = true
+					_draw_into(owner, 1)
+					_log("%s的「诗篇」生效：%s抽 1 张牌" % [
+						u.display_name, "我方" if owner == "player" else "敌方"])
+
+
 func _enemy_turn(run_ai: bool = true) -> void:
 	turn_owner = "enemy"
 	turn_serial += 1
@@ -723,11 +751,18 @@ func _enemy_turn(run_ai: bool = true) -> void:
 	enemy_turns_taken += 1
 	enemy_max_energy = min(enemy_max_energy + 1, KREDIT_CAP)
 	enemy_energy = enemy_max_energy
+	# 【第三十九轮】冻点（敌方）：同上，一次性扣掉。
+	var frozen_en: int = int(credit_freeze.get("enemy", 0))
+	if frozen_en > 0:
+		credit_freeze["enemy"] = 0
+		enemy_energy = maxi(0, enemy_energy - frozen_en)
+		_log("敌方被冻结指挥点，本回合少 %d 点" % frozen_en)
 	# 【第二十九轮 · 先手补偿】对称的另一半：敌方后手时，其第 3 个自己的回合临时 +1 指挥点
 	# （只加 enemy_energy，不涨 enemy_max_energy）。
 	if enemy_turns_taken == 3 and first_move == "player":
 		enemy_energy = mini(KREDIT_CAP, enemy_energy + 1)
 	_dispatch_turn_start("enemy")
+	_kw_turn_extras("enemy")
 	if enemy_turns_taken != 1 || first_move != "enemy":
 		_draw_into("enemy", 1)
 	# 敌方回合结束（AI 跑完那一刻才叫结束）—— 未触发的反制牌作废、不返还。
@@ -2663,13 +2698,25 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	var pincer_atk: int = _pincer_extra_attack_damage(attacker)
 	if pincer_atk > 0:
 		_log("%s的钳击生效：本次攻击 +%d" % [attacker.display_name, pincer_atk])
-	var dam:Dictionary = compute_damage(stat_of(attacker,"attack") + pincer_atk,
+	# 【第三十九轮】关键词的伤害侧加成：狂热（打总部 +2）、定罪（打已立案 +2）、
+	# 静电（目标带元素附着 +1）。都并进 base_power，跟普通攻击走同一条公式。
+	var kw_atk: int = 0
+	if attacker.has_keyword("zeal") and target.is_hq:
+		kw_atk += 2
+	if attacker.has_keyword("condemn") and target.marked > 0:
+		kw_atk += 2
+	if attacker.has_keyword("static") and not (target.auras as Array).is_empty():
+		kw_atk += 1
+	var dam:Dictionary = compute_damage(stat_of(attacker,"attack") + pincer_atk + kw_atk,
 		attacker.element, target, attacker)
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
 	# 被 AI 评分 / 预览 / 指令卡共用；塞进去会让指令卡也吃 Heavy Armor（§45.4.2 约定 3）。
 	if not dam.get("immune", false):
 		var red := effect_engine.damage_reduction(target) + _keyword_damage_reduction(target) \
 			+ _field_damage_reduction(target.owner)
+		# 【第三十九轮】穿甲：无视重甲/重嶂/场地减伤与一次性减伤。
+		if attacker.has_keyword("sunder"):
+			red = 0
 		if red > 0:
 			dam["damage"] = max(0, int(dam["damage"]) - red)
 	# 伏击：被攻击的单位先来一下（KARDS Ambush），每场战斗一次
@@ -2702,6 +2749,7 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 			return true
 	# 【过盾】§42.4 入口 2：attack_unit 主伤害
 	var main_hit: int = _absorb_by_shield(target, int(dam["damage"]), attacker.element, _shield_reaction_type(dam))
+	var pre_hp: int = target.hp
 	var disc:int = target.take_damage(main_hit)
 	if not dam["immune"]:
 		_log("%s攻击%s,造成%d%s元素伤害"%[attacker.display_name,target.display_name,disc,Element.display_name(attacker.element)])
@@ -2710,6 +2758,22 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	if disc > 0:
 		_note_damaged(target, disc)
 		_dispatch_effects(target, EffectEngine.TRIGGER_ON_DAMAGED, {"target": attacker})
+	# 【第三十九轮】关键词的伤害后效果：
+	# 踏碎：击杀时溢出伤害打敌方总部。霜噬：令敌方下回合指挥点 -1。
+	# 博识：攻击后抽 1 张牌。嗜战：击杀敌方单位后永久 +1 攻击（见下方阵亡分支）。
+	if attacker.has_keyword("frostbite"):
+		credit_freeze[_opposite(attacker.owner)] = int(credit_freeze.get(_opposite(attacker.owner), 0)) + 1
+		_log("%s的「霜噬」令敌方下回合指挥点 -1" % attacker.display_name)
+	if attacker.has_keyword("erudition"):
+		_draw_into(attacker.owner, 1)
+		_log("%s的「博识」生效：抽 1 张牌" % attacker.display_name)
+	if attacker.has_keyword("trample") and not target.is_hq and target.hp <= 0:
+		var over: int = main_hit - pre_hp
+		if over > 0:
+			var ehq: Unit = _hq_of(_opposite(attacker.owner))
+			if ehq != null and ehq.hp > 0:
+				_effect_damage(ehq, over, "", attacker, "踏碎", attacker.display_name)
+				_log("%s的「踏碎」将 %d 点溢出伤害打向敌方总部" % [attacker.display_name, over])
 	if target.is_hq:
 		return true
 	if not no_counter(attacker,target) and not attacker.no_counter_once():
@@ -2734,6 +2798,10 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		if target.is_salvage():
 			_draw_into(target.owner, 1)
 			_log("%s的回收生效：抽 1 张牌" % target.display_name)
+		# 【第三十九轮】嗜战：击杀敌方单位后永久 +1 攻击（可叠加）。
+		if attacker.has_keyword("bloodlust") and attacker.hp > 0 and target.owner != attacker.owner:
+			attacker.attack += 1
+			_log("%s的「嗜战」生效：攻击力 +1" % attacker.display_name)
 		_remove_unit(target)
 		_log("%s退场"%target.display_name)
 	return true
@@ -2834,6 +2902,14 @@ func _enemy_names() -> String:
 func _remove_unit(u: Unit) -> void:
 	if u == null:
 		return
+	# 【第三十九轮】契约（璃月）：此单位阵亡时，己方全体友军攻击力 +1（永久）。
+	if u.has_keyword("contract") and not u.is_hq and not u.has_fired("kw_contract"):
+		u.fired_effects.append("kw_contract")
+		for ally in units_on_board(u.owner):
+			if ally == null or ally == u or ally.hp <= 0:
+				continue
+			ally.attack += 1
+		_log("%s的「契约」生效：己方全体攻击力 +1" % u.display_name)
 	# 钳击：把这条链接拆掉。**不是**为了「效果消失」（那个由 pincer_active 动态判定），
 	# 而是为了不把死单位一直挂在字典里 —— RefCounted 会被引用住，整局跑下来是纯泄漏。
 	_forget_pincer(u)

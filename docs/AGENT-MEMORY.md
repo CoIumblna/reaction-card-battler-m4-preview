@@ -1,4 +1,4 @@
-# AGENT-MEMORY（lead 的工作记忆文档）
+﻿# AGENT-MEMORY（lead 的工作记忆文档）
 
 ## ⚠️ 第一条铁律：任何识图操作都必须用 `vision` 工具
 
@@ -606,3 +606,14 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - 报告 `docs/第三十八轮-孤儿effect清理.md`。口径：`cards.json` 的 `abilities[]`/`effect` 不引用的 **436** 条 → 其中 21 条被 hqs/nations 引用（7 个 `hq_*` + 14 条 `nat_*`）、1 条 `mobilize` 被 keywords.json 引用 → **真孤儿 414 条删除**；`effects.json` 1395 → **981** 条（703381 → 544337 字节）。删的组成：ord_ao* 271 / hc* 43 / ord_o* 10 / sk_s* 9 / 杂项 81。保留下来的 22 条卡不引用但别处用。
 - 连带改夹具（删掉的 id 当测试夹具用）：`tests/effect_test.gd` 11 个 → `lk_a032_2`(front_pressure)、`hq_inazuma`(hq_barrage)、`sk_g009`(engineer_battalion)、`bulwark`(heavy_armor_1)、`lk_a002_1`(entrench)、`lk_a053_2`(afrika_korps)、`lk_a015_1`(field_repair，heal 2 → 断言 10→12 / 29→30)、`fld_f21`(hq_fortify)、`sk_g005`(shock_first, once)、`lk_a038_1`(hq_conscription, cost 2 → 能量 5→3)、`greyhound` 无条件等价 → 改直接断言 `engine.call("_applies",...)` 的 condition=self_in_front 语义，叠加改用 `sk_g009`+`sk_g018`。`tools/target_check.gd`: sk_g060→`hc8`、deploy_suppress→`ks1`；`tools/p0_data_check.gd` [A6] 断言改成「已清掉」；`tools/unit_maker.gd` selftest: heavy_armor_1→`bulwark`；`tools/gen_cards.py` 头部加「勿重跑」警示。
 - 验证：validate 0/0；lore P0/P1/P2=0；effect_test 40/40；target_check PASS；p0_data_check 82/82；unit_maker selftest 127/0；`run_tests.bat` ALL GREEN 69 files + preflight 66 项通过 0 提醒。
+
+### 第三十九轮（2026-12-30）：6 种新机制 + 12 条新关键词（用户 m59587）
+
+- 用户：「丰富一下卡牌效果和关键词……更有想象力，每个国家配几个独特的，总体大多通用，不要只是组合现有特效」。报告 `docs/第三十九轮-新机制与关键词.md`。
+- **6 个新 kind**（KINDS 48→54）：`grant_keyword`（赋词，友军永久获得一条关键词）、`set_stat`（定值：attack / hp 设为数值）、`discard_random`（对手随机弃 N 张手牌）、`credit_freeze`（对方下回合指挥点 -N，一次性）、`clone_unit`（支援线召唤复制体：现攻/血/关键词/元素附着，无 abilities）、`amplify`（攻击力 ×multiplier）。
+- **12 条新词条**（keywords.json 18→30）：通用 5 = trample 踏碎（击杀溢出打敌方总部） / undying 不屈（每局首次致命留 1 血） / zeal 狂热（打总部 +2） / regen 再生（回合始回 1） / sunder 穿甲（无视减伤）；国专属 7 = ballad 诗篇(蒙德 前线回合始抽 1) / contract 契约(璃月 阵亡全体 +1 攻) / static 静电(稻妻 目标有元素附着 +1) / erudition 博识(须弥 攻击后抽 1) / condemn 定罪(枫丹 打已立案 +2) / bloodlust 嗜战(纳塔 击杀永久 +1 攻) / frostbite 霜噬(至冬 攻击后敌方下回合指挥点 -1)。
+- 实现锚点：`battle.attack_unit` 的 `kw_atk` / sunder / trample / frostbite / erudition / bloodlust；`_kw_turn_extras(owner)`（regen + ballad，`_dispatch_turn_start` 后调用）；`_begin_turn` / `_enemy_turn` 的 `credit_freeze` 扣除；`unit.take_damage` 的 undying；`_remove_unit` 的 contract。`Battle.credit_freeze = {"player": 0, "enemy": 0}`。
+- 数据：effects 981→996（15 条 `r39_*`，落在 15 张卡）：g007 温迪 风之诗(blitz)、a051 钟离 磐岩之誓(guard)、g039 雷电将军 无想永劫(fury 部署，因该卡已有主动)、a001 女士 不灭之约(undying)、a024 雷萤术士 缴械(attack=0 主动1)、a016 圣骸角鳄 淬炼(attack=5 主动1)、a031 水形幻人 沉溺(hp=3 主动2)、a022 火债务 夜袭(discard1)、g084 阿蕾奇诺 劫掠(discard2 部署，因该卡已有主动)、a026 无相之冰 寒潮(freeze1)、a025 霜役人 凛冬封锁(freeze2 主动1)、a023 藏镜仕女 镜影分身(clone 主动3)、a028 无相之雷 雷影回响(自复制)、a037 爱可菲 战意高昂(amplify×2 主动2)、a043 翠翎恐蕈 血之狂潮(amplify×2 自 主动1)。36 张单位卡获得新关键词。45 张卡重生成卡面（cards_full + mini）。
+- 配套：`tools/gen_kw_icons.py`（+12 画法，图标 30 张）、`src/ui/icon_lib.gd` KW_ICON、`tools/gen_card_art.py` KW_EN/KW_CN（顺带补 pierce_smoke 中文）、`tools/validate_data.gd` KNOWN_KEYWORDS。
+- 测试：新 `tests/mech39_test.gd` EXPECTED 33（6 kind + 12 词条都有行为断言）；`tests/effect_kinds_test.gd` 48→54。`run_tests.bat` 见提交信息（70 files 期望）。`validate_data` 0/0。
+- 未做：`tools/mechanic_levels.gd` ALL_KINDS 仍 47（缺 attach + 本轮 6），只影响机制关卡演示；未做平衡回归。

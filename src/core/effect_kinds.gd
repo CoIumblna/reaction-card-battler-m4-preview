@@ -31,6 +31,8 @@ const KINDS: Array[String] = [
 	"taunt", "drain", "element_shift", "aura_drain", "chain",
 	"mirror", "steal_buff", "purge", "siphon", "reflect",
 	"push_back", "blood_pact", "attach",
+	"grant_keyword", "set_stat", "discard_random", "credit_freeze",
+	"clone_unit", "amplify",
 ]
 
 const TRIGGERS: Array[String] = [

@@ -34,6 +34,19 @@ const KW_ICON := {
 	"overwatch": "overwatch",
 	"entrench_kw": "entrench_kw",
 	"pierce_smoke": "pierce_smoke",
+	# 【第三十九轮】12 条新词条（5 通用 + 7 国专属）
+	"trample": "trample",
+	"undying": "undying",
+	"zeal": "zeal",
+	"regen": "regen",
+	"sunder": "sunder",
+	"ballad": "ballad",
+	"contract": "contract",
+	"static": "static",
+	"erudition": "erudition",
+	"condemn": "condemn",
+	"bloodlust": "bloodlust",
+	"frostbite": "frostbite",
 }
 
 ## buff / 状态 id → 图标。卡片上的附着用 "attach"，护盾用 "shield"。

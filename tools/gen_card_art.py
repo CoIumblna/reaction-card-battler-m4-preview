@@ -105,6 +105,10 @@ KW_EN = {
     'alpine': 'Alpine', 'pincer': 'Pincer', 'intel': 'Intel', 'covert': 'Covert',
     'salvage': 'Salvage', 'mobilize': 'Mobilize', 'veteran': 'Veteran',
     'overwatch': 'Overwatch', 'entrench_kw': 'Entrench', 'pierce_smoke': 'Smoke Pierce',
+    'trample': 'Trample', 'undying': 'Undying', 'zeal': 'Zeal', 'regen': 'Regen',
+    'sunder': 'Sunder', 'ballad': 'Ballad', 'contract': 'Contract', 'static': 'Static',
+    'erudition': 'Erudition', 'condemn': 'Condemn', 'bloodlust': 'Bloodlust',
+    'frostbite': 'Frostbite',
 }
 
 KW_CN = {
@@ -112,7 +116,10 @@ KW_CN = {
     'ambush': '伏击', 'heavy_armor': '重甲', 'shock': '震慑', 'bond': '羁绊',
     'alpine': '山地', 'pincer': '钳击', 'intel': '情报', 'covert': '隐蔽',
     'salvage': '回收', 'mobilize': '动员', 'veteran': '老兵',
-    'overwatch': '警戒', 'entrench_kw': '固守',
+    'overwatch': '警戒', 'entrench_kw': '固守', 'pierce_smoke': '穿烟',
+    'trample': '踏碎', 'undying': '不屈', 'zeal': '狂热', 'regen': '再生',
+    'sunder': '穿甲', 'ballad': '诗篇', 'contract': '契约', 'static': '静电',
+    'erudition': '博识', 'condemn': '定罪', 'bloodlust': '嗜战', 'frostbite': '霜噬',
 }
 
 

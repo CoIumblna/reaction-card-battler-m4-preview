@@ -218,6 +218,19 @@ KW = {
     'overwatch': lambda d: target(d),
     'entrench_kw': lambda d: pickaxe(d),
     'pierce_smoke': lambda d: pierce_smoke(d),
+    # 第三十九轮 · 12 条新词条
+    'trample': lambda d: arrow_right(d),
+    'undying': lambda d: star(d, r=5),
+    'zeal': lambda d: flame(d),
+    'regen': lambda d: plus(d),
+    'sunder': lambda d: pickaxe(d),
+    'ballad': lambda d: spark(d),
+    'contract': lambda d: chains(d),
+    'static': lambda d: bolt(d, cx=C + 1),
+    'erudition': lambda d: eye(d),
+    'condemn': lambda d: target(d),
+    'bloodlust': lambda d: flame(d, cx=C - 1),
+    'frostbite': lambda d: snow(d),
 }
 
 # 状态 / buff id -> 画法

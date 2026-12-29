@@ -420,6 +420,8 @@ const KIND_GLOBAL_HANDLERS := {
 	"tutor_type": "_apply_kind_tutor_type",
 	"equip": "_apply_kind_equip",
 	"intel_pick": "_apply_kind_intel_pick",
+	"discard_random": "_apply_kind_discard_random",
+	"credit_freeze": "_apply_kind_credit_freeze",
 }
 
 const KIND_TARGET_HANDLERS := {
@@ -454,6 +456,10 @@ const KIND_TARGET_HANDLERS := {
 	"push_back": "_apply_kind_push_back",
 	"blood_pact": "_apply_kind_blood_pact",
 	"attach": "_apply_kind_attach",
+	"grant_keyword": "_apply_kind_grant_keyword",
+	"set_stat": "_apply_kind_set_stat",
+	"clone_unit": "_apply_kind_clone_unit",
+	"amplify": "_apply_kind_amplify",
 }
 
 const KIND_TARGET_PRECHECKS := {
@@ -1412,3 +1418,144 @@ func _effect_damage(t: Unit, value: int, element: String, src: Unit,
 		b._dispatch_effects(t, EffectEngine.TRIGGER_ON_DAMAGED, {"target": src})
 		b._damaged_depth -= 1
 	return dealt
+
+
+# ───────────────────────────── 第三十九轮 · 6 种新机制 ─────────────────────────────
+# 目标：不是「现有 kind 的排列组合」，而是 6 类 engine 里此前没有的语义。
+#   grant_keyword  赋词：把一条关键词（闪击/护卫/狂怒/新增词条…）教给友军。
+#   set_stat       定值：把攻击力「设为」某个数（不是加减，能被缴械/蓄力）。
+#   discard_random 拆牌：直接动对手手牌（此前只有断抽/窥牌选最贵）。
+#   credit_freeze  冻点：扣的是「下回合指挥点」这个资源，不是血也不是牌。
+#   clone_unit     复制：在支援线召唤目标的复制体（当前攻/血/关键词/元素附着）。
+#   amplify        倍增：攻击力乘以倍数（区别于 stat_mod 的加法）。
+
+## 赋词：给目标友军永久获得一条关键词（离场即消失，因为关键词挂在 Unit 上）。
+## 设计边界：只复制「词条字符串」，不复制任何依赖额外字段的机制（如 heavy_armor 档位）。
+## 因此数据侧只能传单 id 词条；validate_data 会校验 keyword 必须在 keywords.json 里。
+func _apply_kind_grant_keyword(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var t: Unit = ctx["t"]
+	var kw := str(e.get("keyword", ""))
+	if kw == "" or t.has_keyword(kw):
+		return KIND_TARGET_CONTINUE
+	t.keywords.append(kw)
+	if kw == "smokescreen":
+		t.smoke = true
+	b._log("%s的「%s」为%s赋予词条「%s」" % [who_name, str(e.get("name", "")), t.display_name, kw])
+	return KIND_TARGET_DONE
+
+
+## 定值：把目标的攻击力（stat=attack）或最大生命（stat=hp）设为固定值。
+## 注意：只改 attack 字段，不走 stat_of 的加成（那些照常叠加）。设为 0 = 缴械，
+## 但目标仍能用技能/指令，只是普通攻击打不出血 —— 这才是「缴械」该有的样子。
+func _apply_kind_set_stat(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var t: Unit = ctx["t"]
+	var value: int = ctx["value"]
+	if t.is_hq:
+		return KIND_TARGET_CONTINUE
+	var stat := str(e.get("stat", "attack"))
+	if stat == "attack":
+		t.attack = maxi(0, value)
+		b._log("%s的「%s」将%s的攻击力定为 %d" % [who_name, str(e.get("name", "")), t.display_name, t.attack])
+		return KIND_TARGET_DONE
+	if stat == "hp":
+		t.max_hp = maxi(1, value)
+		t.hp = mini(t.hp, t.max_hp)
+		b._log("%s的「%s」将%s的最大生命定为 %d" % [who_name, str(e.get("name", "")), t.display_name, t.max_hp])
+		return KIND_TARGET_DONE
+	return KIND_TARGET_CONTINUE
+
+
+## 拆牌：令对手随机弃掉 value 张手牌（落进弃牌堆）。
+## 与 intel_pick 的区别：那个固定弃最贵（情报）、这个随机且可多张（干扰）。
+func _apply_kind_discard_random(ctx: Dictionary) -> bool:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var foe: String = str(ctx["foe"])
+	var value: int = maxi(1, int(ctx["value"]))
+	var foe_hand: Array = b._hand_of(foe)
+	var removed := 0
+	for i in range(value):
+		if foe_hand.is_empty():
+			break
+		var idx: int = b.rng.randi_range(0, foe_hand.size() - 1)
+		var card = foe_hand[idx]
+		foe_hand.remove_at(idx)
+		b._discard_of(foe).append(card)
+		removed += 1
+	if removed == 0:
+		b._log("%s的「%s」落空（对手没有手牌）" % [who_name, str(e.get("name", ""))])
+		return false
+	b._log("%s的「%s」令%s随机弃掉 %d 张手牌" % [
+		who_name, str(e.get("name", "")),
+		"我方" if foe == "player" else "敌方", removed])
+	return true
+
+
+## 冻点：令对手下个回合的指挥点少 value 点（一次性）。
+## 由 battle._begin_turn / _enemy_turn 在算完 max_energy 之后扣除并清零。
+func _apply_kind_credit_freeze(ctx: Dictionary) -> bool:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var foe: String = str(ctx["foe"])
+	var value: int = maxi(1, int(ctx["value"]))
+	b.credit_freeze[foe] = int(b.credit_freeze.get(foe, 0)) + value
+	b._log("%s的「%s」令%s下回合指挥点 -%d" % [
+		who_name, str(e.get("name", "")),
+		"我方" if foe == "player" else "敌方", value])
+	return true
+
+
+## 复制：在目标友军的支援线空位召唤一个复制体。
+## 复制体现值：攻击/最大生命取目标当前值，继承关键词/元素/兵科/操作费与当前元素附着；
+## 不复制 abilities（否则 on_deploy 会递归复制，且会放大成滚雪球）。
+func _apply_kind_clone_unit(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var t: Unit = ctx["t"]
+	if t.is_hq:
+		return KIND_TARGET_CONTINUE
+	var line := b._line_of(t.owner)
+	var slot := b.board.first_empty_unit_slot(line)
+	if slot == -1:
+		b._log("%s的「%s」失败：支援阵线没有空位" % [who_name, str(e.get("name", ""))])
+		return KIND_TARGET_CONTINUE
+	var dup := Unit.from_dict({
+		"id": t.id,
+		"name": t.display_name,
+		"hp": t.max_hp,
+		"attack": t.attack,
+		"owner": t.owner,
+		"element": t.element,
+		"unit_class": t.unit_class,
+		"keywords": t.keywords.duplicate(),
+		"operation_cost": t.operation_cost,
+	})
+	if not b.board.place(dup, line, slot):
+		return KIND_TARGET_CONTINUE
+	dup.block_actions()
+	for a in t.auras:
+		if typeof(a) == TYPE_DICTIONARY and not bool(a.get("innate", false)):
+			dup.auras.append((a as Dictionary).duplicate())
+	b._log("%s的「%s」复制了%s（%d/%d）" % [
+		who_name, str(e.get("name", "")), t.display_name, dup.attack, dup.max_hp])
+	return KIND_TARGET_DONE
+
+
+## 倍增：把目标友军的攻击力乘以 multiplier（缺省 2）。
+## 与 stat_mod 的加法不同：这是乘法（可被后续 +攻再次放大），所以数值要克制。
+func _apply_kind_amplify(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var t: Unit = ctx["t"]
+	if t.is_hq:
+		return KIND_TARGET_CONTINUE
+	var mult: int = maxi(2, int(e.get("multiplier", 2)))
+	var before: int = t.attack
+	t.attack = maxi(0, before * mult)
+	b._log("%s的「%s」令%s的攻击力变为 %d 倍（%d → %d）" % [
+		who_name, str(e.get("name", "")), t.display_name, mult, before, t.attack])
+	return KIND_TARGET_DONE

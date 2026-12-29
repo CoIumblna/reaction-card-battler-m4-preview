@@ -196,6 +196,11 @@ func take_damage(amount: int) -> int:
 		shield = 0
 		hp -= amount
 		hp = max(0,hp)
+		# 【第三十九轮】不屈：每局首次受到致命伤害时保留 1 点生命（写进 fired_effects 防重复）。
+		# 放在 hp 归零之后、璃月重嶂累计之前 —— 这一下仍然算「受过伤」，可正常累计重嶂。
+		if hp <= 0 and not is_hq and has_keyword("undying") and not has_fired("kw_undying"):
+			fired_effects.append("kw_undying")
+			hp = 1
 		# 【璃月·契约】累计受伤 4 点 → 1 层重嶂（上限 1 层）。
 		# 口径见 docs/七国流派设计.md §2「专属特效·重嶂」与 §552 的实装记录：
 		# **1 层、只受伤 -1、不加攻击**。2 层版本实测把璃月顶到 74%，已砍掉。
