@@ -792,8 +792,8 @@ func _load_reaction_names() -> void:
 	_h_anim._load_reaction_names()
 
 
-func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
-	_h_anim._play(card, target, at_pos)
+func _play(card: Card, target: Unit, at_pos: int = -1, targets: Array = []) -> void:
+	_h_anim._play(card, target, at_pos, targets)
 	if _h_lesson != null:
 		_h_lesson.note("play_" + str(card.type))
 
@@ -951,8 +951,16 @@ func _deploy_target_n() -> int:
 	return _h_multi._deploy_target_n()
 
 
-func _order_target_n() -> int:
-	return _h_multi._order_target_n()
+func _order_target_n(card: Card = null) -> int:
+	return _h_multi._order_target_n(card)
+
+
+func _order_slot_legal_targets(card: Card, slot_idx: int = 0) -> Array:
+	return _h_multi._order_slot_legal_targets(card, slot_idx)
+
+
+func _order_multi_first(card: Card, first_target: Unit, from_point: Vector2 = Vector2.ZERO) -> bool:
+	return _h_multi._order_multi_first(card, first_target, from_point)
 
 
 func set_deploy_target_count(n: int) -> void:

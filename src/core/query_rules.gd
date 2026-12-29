@@ -112,6 +112,17 @@ func legal_targets(card: Card) -> Array[Unit]:
 	# 能量不够时没有任何合法目标：这是 core 的判定，UI 只认这里给出的集合。
 	if card.cost > b.energy:
 		return out
+	# 【指令卡】旧版只看 card.target（"enemy"/"self"）—— 但 card.target 是按主效果 kind 推的
+	# 默认值，数据里 95 张单槽卡的 card.target 与真正要指的那一侧对不上（如 o017 主效果是
+	# 全体友军护盾 → target=self，但唯一要玩家选的是 also 里的敌方单位）。UI 的箭头按
+	# effect scope 判合法、这里按 card.target 给集合 → 箭头红、松手打不出去。
+	# 现在带 effect 的指令卡一律按 order_target_slots 的槽算：legal_targets 就是槽 0
+	# （玩家要选的第一个目标）的合法集合，与 order_slot_targets(card, 0) 是同一份实现。
+	if card.type == "order" and str(card.effect) != "" \
+			and not b.effect_engine.get_effect(card.effect).is_empty():
+		if b.order_target_slots(card).is_empty():
+			return out
+		return order_slot_targets(card, 0)
 	var want := str(card.target)
 	for line in Board.LINES:
 		for u in b.board.units_in(line):
@@ -120,6 +131,39 @@ func legal_targets(card: Card) -> Array[Unit]:
 			if want == "enemy" and u.owner != "enemy":
 				continue
 			if want == "self" and u.owner != "player":
+				continue
+			out.append(u)
+	return out
+
+
+## 指令卡第 slot_idx 个「目标槽」的合法目标（玩家视角，纯读）。
+## 槽的定义在 Battle.order_target_slots：effect 树里每种 scope（enemy_unit / friendly_unit /
+## ally_unit）一个槽，按首次出现排序。判据：活着 + 在棋盘上 + 阵营对得上 + 不是 HQ 禁区
+## （位移三兄弟不能指总部，和 UI _scope_ok / hq_target_forbidden 同一份 HQ_UNSAFE_KINDS）。
+func order_slot_targets(card: Card, slot_idx: int = 0) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if card == null:
+		return out
+	if card.cost > b.energy:
+		return out
+	if str(card.effect) == "":
+		return out
+	var slots: Array = b.order_target_slots(card)
+	if slot_idx < 0 or slot_idx >= slots.size():
+		return out
+	var sl: Dictionary = slots[slot_idx]
+	var scope := str(sl.get("scope", ""))
+	var want_enemy: bool = scope == "enemy_unit"
+	var hq_unsafe: bool = bool(sl.get("hq_unsafe", false))
+	for line in Board.LINES:
+		for u in b.board.units_in(line):
+			if u == null or u.hp <= 0:
+				continue
+			if want_enemy and u.owner != "enemy":
+				continue
+			if not want_enemy and u.owner != "player":
+				continue
+			if u.is_hq and hq_unsafe:
 				continue
 			out.append(u)
 	return out

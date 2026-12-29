@@ -139,6 +139,12 @@ func _card_is_targeted(card: Card) -> bool:
 	if card == null or card.type != "order":
 		return false
 	if card.effect != "":
+		# 【多目标】不能只看主效果的 scope —— 「主效果是全体友军护盾 / 抽牌，also 里才有
+		# 指向单位的那一段」（o017、o022 等）会被当成无目标指令：连箭头都不出、松手直接
+		# 按自动目标打出去。判据交给 core 的目标槽：只要 effect 树里有任何要指向的槽就算。
+		if screen.battle != null and screen.battle.has_method("order_target_slots"):
+			var slots = screen.battle.call("order_target_slots", card)
+			return slots is Array and not (slots as Array).is_empty()
 		var e := screen.battle.effect_engine.get_effect(card.effect)
 		return str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
 	return str(card.target) == "enemy" or str(card.kind) in ["damage", "shield", "heal", "buff"]
@@ -290,6 +296,12 @@ func _order_needs_target_card(card: Card) -> bool:
 		return false
 	if str(card.effect) == "":
 		return not (str(card.kind) in ["draw", "energy"])
+	# 【多目标】带 effect 的卡：effect 树里只要有指向单位的槽（主效果或 also）就需要目标。
+	# 只认主效果 scope 的话，o022（主效果抽 2）会被 UI 当成无目标牌 —— 拖到空白处
+	# 直接出牌，两个要玩家选的槽（友军 +1 攻 / 敌军 1 点伤害）全走随机自动目标。
+	if screen.battle != null and screen.battle.has_method("order_target_slots"):
+		var slots = screen.battle.call("order_target_slots", card)
+		return slots is Array and not (slots as Array).is_empty()
 	var e := screen.battle.effect_engine.get_effect(card.effect)
 	if e.is_empty():
 		return true
@@ -336,11 +348,11 @@ func _drag_valid(global_pos: Vector2) -> bool:
 			# 场地牌不指定目标：拖到桌面任意处松手就铺（代价只是能量 + 一个槽）
 			return screen._drag_card.cost <= screen._energy_now()
 		if screen._drag_card.effect != "":
-			var e := screen.battle.effect_engine.get_effect(screen._drag_card.effect)
-			var sc := str(e.get("scope", ""))
-			if sc in ["enemy_unit", "friendly_unit", "ally_unit"]:
-				return screen._scope_ok(sc, tu, "player", e)
-			return true
+			if not screen._order_needs_target_card(screen._drag_card):
+				return true
+			# 拖动中要选的是第 1 个槽：合法集 = core 的 legal_targets(card)
+			# （= order_slot_targets(card, 0)，与第 1 个槽的点击/松手校验同一份实现）。
+			return (screen.battle.legal_targets(screen._drag_card) as Array).has(tu)
 		# 老式指令卡（没有 effect）：draw / energy 不需要目标，拖到哪儿都合法；
 		# damage / shield / heal / buff 必须拖到单位上。
 		if str(screen._drag_card.kind) in ["draw", "energy"]:
@@ -481,54 +493,14 @@ func _on_card_drag_released(index: int, global_pos: Vector2, _button: int) -> vo
 		screen._refresh()
 		return
 	elif valid and t is Unit:
-		# 【多目标指令】N > 1 时这一下「松手」只是**第 1 个目标**，不立刻出牌：
-		# 记下之后进入悬停模式，第 2 个起改成「移动鼠标画箭头 + 左键点击」。
+		# 【多目标指令】目标槽数按这张卡的 effect 树自动算（不再靠外部设 order_target_count）：
+		# N > 1 时这一下「松手」只是**第 1 个目标**，不立刻出牌：记下之后进入悬停模式，
+		# 第 2 个起改成「移动鼠标画箭头 + 左键点击」。
 		# 用户原话：「指令第一次指向的时候，箭头绘画应该是按住的时候开始绘画，
 		# 松手选定，第二次及以后指向就应该是与单位部署的方式相同」。
-		var nt := screen._order_target_n()
-		if nt > 1:
-			var sheet_m := screen._sheet_with_targets(screen.battle.snapshot())
-			if not bool(screen.play_ctl.call("begin_targets", sheet_m, card, nt)):
-				screen.play_ctl.call("click_card", sheet_m, card)
-				screen.play_ctl.call("begin_targets", sheet_m, card, nt)
-			var rm: Dictionary = screen.play_ctl.call("accept_target", sheet_m, t)
-			if str(rm.get("action", "")) == "target_collected":
-				# 【别把人晾在灰箭头上】收下一个之后场上已经没有别的合法目标时，
-				# 继续等下去箭头永远是灰的、点哪都不生效。按已收到的目标收摊。
-				screen._multi_card = card
-				if screen._multi_legal_targets().is_empty():
-					var got0: Array = screen.play_ctl.call("targets_collected")
-					screen._multi_card = null
-					screen._drag_kind = ""
-					screen._drag_card = null
-					screen._target_hint = ""
-					if screen._hint != null:
-						screen._hint.tooltip_text = ""
-					screen._drag_layer.call("end")
-					screen._drag_layer.visible = false
-					screen.play_ctl.call("notify_played")
-					screen.hand_ctl.call("clear_selection")
-					screen._pin_card(null)
-					screen._board_view.call("set_deploy_hint", {})
-					var first0: Unit = null
-					if not got0.is_empty() and got0[0] is Unit:
-						first0 = got0[0]
-					if first0 != null:
-						screen._play(card, first0)
-					screen._refresh()
-					return
-				var im := int(rm.get("index", 1))
-				var tm := int(rm.get("total", 1))
-				screen._drag_card = card
-				screen._drag_kind = "order_target"
-				screen._target_hint = screen._multi_hint(screen._order_effect_name(card, im + 1), im + 1, tm)
-				screen._say_text = ""
-				screen._gesture_tip("multi_target_hover_tip")
-				# 箭头从松手前那一刻的起点续上（_drag_layer 记着最后一次 set_from）。
-				screen._enter_hover_mode(screen._drag_layer.call("from_point"))
-				screen.hand_ctl.call("clear_selection")
-				screen._board_view.call("set_deploy_hint", {})
-				screen._refresh()
+		if screen._order_target_n(card) > 1:
+			var fp = screen._drag_layer.call("from_point") if screen._drag_layer != null else screen._hover_src
+			if screen._order_multi_first(card, t, fp if fp is Vector2 else screen._hover_src):
 				return
 		var sheet := screen._sheet_with_targets(screen.battle.snapshot())
 		var resp: Dictionary = screen.play_ctl.call("click_target", sheet, t)

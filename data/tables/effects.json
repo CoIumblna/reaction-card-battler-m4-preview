@@ -435,14 +435,14 @@
     {
       "id": "bc16",
       "name": "水仙之梦",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +4，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 4,
       "stat": "attack",
       "also": [
         {
@@ -451,20 +451,20 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Give an allied unit +3 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +4 Attack and draw 1 card.",
       "name_en": "Nymph's Dream"
     },
     {
       "id": "bc17",
       "name": "深林的记忆",
-      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌",
+      "desc": "全体友军攻击力 +4；我方下回合少抽 1 张牌",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 4,
       "stat": "attack",
       "also": [
         {
@@ -473,20 +473,20 @@
           "value": 1
         }
       ],
-      "desc_en": "All allied units have +3 Attack; you draw 1 fewer card next turn.",
+      "desc_en": "All allied units have +4 Attack; you draw 1 fewer card next turn.",
       "name_en": "Deepwood Memories"
     },
     {
       "id": "bc18",
       "name": "猜先有方",
-      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "desc": "使 1 个友军单位攻击力 +4，并重新蓄势。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 4,
       "stat": "attack",
       "also": [
         {
@@ -494,7 +494,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Give an allied unit +3 Attack and reset its action.",
+      "desc_en": "Give an allied unit +4 Attack and reset its action.",
       "name_en": "Turn Control"
     },
     {
@@ -572,14 +572,14 @@
     {
       "id": "bc21",
       "name": "绪风之拥",
-      "desc": "使 1 个友军单位攻击力 +2，并本回合它受伤 -1。",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合它受伤 -1。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -588,7 +588,7 @@
           "duration": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack; it takes 1 less damage this turn.",
+      "desc_en": "Give an allied unit +3 Attack; it takes 1 less damage this turn.",
       "name_en": "Embrace of the Gentle Wind"
     },
     {
@@ -637,7 +637,7 @@
     {
       "id": "bc24",
       "name": "落羽的裁择",
-      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -651,22 +651,27 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +3 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +3 Attack and draw 1 card. Your HQ restores 1 HP.",
       "name_en": "Feather's Choice"
     },
     {
       "id": "bc25",
       "name": "角斗士的凯旋",
-      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌",
+      "desc": "全体友军攻击力 +2；我方下回合少抽 1 张牌",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 2,
       "stat": "attack",
       "also": [
         {
@@ -675,7 +680,7 @@
           "value": 1
         }
       ],
-      "desc_en": "All allied units have +3 Attack; you draw 1 fewer card next turn.",
+      "desc_en": "All allied units have +2 Attack; you draw 1 fewer card next turn.",
       "name_en": "Gladiator's Triumphus"
     },
     {
@@ -702,7 +707,7 @@
     {
       "id": "bc27",
       "name": "霹雳连霄",
-      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势。",
+      "desc": "使 1 个友军单位攻击力 +3，并重新蓄势，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -715,9 +720,14 @@
         {
           "kind": "reset_action",
           "value": 1
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +3 Attack and reset its action.",
+      "desc_en": "Give an allied unit +3 Attack and reset its action. Your HQ restores 1 HP.",
       "name_en": "Thunderclap Unending"
     },
     {
@@ -808,14 +818,14 @@
     {
       "id": "bc30",
       "name": "丛山锻火驰行",
-      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +3，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -830,7 +840,7 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +3 Attack and draw 1 card.",
       "name_en": "Fire-Forged Mountain Stride"
     },
     {
@@ -913,7 +923,7 @@
     {
       "id": "bc34",
       "name": "寒天宣命祝词",
-      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位，为 1 个友方单位恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -927,22 +937,27 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit.",
+      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit. Restore 1 HP to 1 allied unit.",
       "name_en": "Blessing of the Bitter Cold"
     },
     {
       "id": "bc35",
       "name": "抵天雷罚",
-      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 6,
       "stat": "attack",
       "also": [
         {
@@ -951,7 +966,7 @@
           "value": 2
         }
       ],
-      "desc_en": "Give an allied unit +5 Attack; your HQ takes 2 damage.",
+      "desc_en": "Give an allied unit +6 Attack; your HQ takes 2 damage.",
       "name_en": "Thundering Penance"
     },
     {
@@ -979,22 +994,27 @@
     {
       "id": "bc37",
       "name": "月桂的宝冠",
-      "desc": "使 1 个友军单位攻击力 +2，并给它加夜魂（再 +1 攻）。",
+      "desc": "使 1 个友军单位攻击力 +3，并给它加夜魂（再 +1 攻），我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
           "kind": "nightsoul",
           "value": 1
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and Nightsoul (+1 more Attack).",
+      "desc_en": "Give an allied unit +3 Attack and Nightsoul (+1 more Attack). Your HQ restores 1 HP.",
       "name_en": "Laurel Coronet"
     },
     {
@@ -1071,7 +1091,7 @@
     {
       "id": "bc40",
       "name": "砰砰礼物",
-      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1085,22 +1105,27 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +2 Attack and draw 1 card. Your HQ restores 1 HP.",
       "name_en": "Boom-Boom Gift"
     },
     {
       "id": "bc41",
       "name": "祭礼弓",
-      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "desc": "使 1 个友军单位攻击力 +1，并给它 2 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1108,20 +1133,20 @@
           "value": 2
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and 2 Shield.",
+      "desc_en": "Give an allied unit +1 Attack and 2 Shield.",
       "name_en": "Sacrificial Bow"
     },
     {
       "id": "bc42",
       "name": "突角龙",
-      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势。",
+      "desc": "使 1 个友军单位攻击力 +1，并重新蓄势。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1129,7 +1154,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and reset its action.",
+      "desc_en": "Give an allied unit +1 Attack and reset its action.",
       "name_en": "Tatankasaurus"
     },
     {
@@ -1157,36 +1182,41 @@
     {
       "id": "bc44",
       "name": "膨膨兽",
-      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
           "kind": "mill",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and discard the top 1 card of your opponent's deck.",
+      "desc_en": "Give an allied unit +3 Attack and discard the top 1 card of your opponent's deck. Your HQ restores 1 HP.",
       "name_en": "Blubberbeast"
     },
     {
       "id": "bc45",
       "name": "诸圣的礼冠",
-      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
+      "desc": "使 1 个友军单位攻击力 +1，并本回合获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1195,13 +1225,13 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and gain 1 Kredit this turn.",
+      "desc_en": "Give an allied unit +1 Attack and gain 1 Kredit this turn.",
       "name_en": "Crown of the Saints"
     },
     {
       "id": "bc46",
       "name": "酒渍船帽",
-      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1215,43 +1245,53 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit.",
+      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit. Your HQ restores 1 HP.",
       "name_en": "Wine-Stained Tricorne"
     },
     {
       "id": "bc47",
       "name": "重力场域",
-      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "desc": "使 1 个友军单位攻击力 +3，并使它进入烟幕，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
           "kind": "smoke",
           "value": 1
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and Smokescreen.",
+      "desc_en": "Give an allied unit +3 Attack and Smokescreen. Your HQ restores 1 HP.",
       "name_en": "Gravity Field"
     },
     {
       "id": "bc48",
       "name": "镜锢之笼",
-      "desc": "使 1 个友军单位攻击力 +2，并给它重嶂 1 层。",
+      "desc": "使 1 个友军单位攻击力 +3，并给它重嶂 1 层。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
@@ -1259,7 +1299,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and 1 stack of Bulwark.",
+      "desc_en": "Give an allied unit +3 Attack and 1 stack of Bulwark.",
       "name_en": "Mirror's Cage"
     },
     {
@@ -1431,14 +1471,14 @@
     {
       "id": "bc54",
       "name": "天空之翼",
-      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 3 点伤害",
+      "desc": "使 1 个友军单位攻击力 +4；我方总部受到 3 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 4,
       "stat": "attack",
       "also": [
         {
@@ -1447,7 +1487,7 @@
           "value": 3
         }
       ],
-      "desc_en": "Give an allied unit +5 Attack; your HQ takes 3 damage.",
+      "desc_en": "Give an allied unit +4 Attack; your HQ takes 3 damage.",
       "name_en": "Skyward Harp"
     },
     {
@@ -1475,14 +1515,14 @@
     {
       "id": "bc56",
       "name": "恶龙的单片镜",
-      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "desc": "使 1 个友军单位攻击力 +4；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 4,
       "stat": "attack",
       "also": [
         {
@@ -1491,7 +1531,7 @@
           "value": 2
         }
       ],
-      "desc_en": "Give an allied unit +5 Attack; your HQ takes 2 damage.",
+      "desc_en": "Give an allied unit +4 Attack; your HQ takes 2 damage.",
       "name_en": "Fell Dragon's Monocle"
     },
     {
@@ -1612,36 +1652,41 @@
     {
       "id": "bc61",
       "name": "沿途百景会心",
-      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
+      "desc": "使 1 个友军单位攻击力 +3，并本回合获得 1 点指挥点，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "stat": "attack",
       "also": [
         {
           "kind": "ramp",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and gain 1 Kredit this turn.",
+      "desc_en": "Give an allied unit +3 Attack and gain 1 Kredit this turn. Your HQ restores 1 HP.",
       "name_en": "Countless Sights to See"
     },
     {
       "id": "bc62",
       "name": "狼的末路",
-      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 3 点伤害",
+      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 3 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "stat": "attack",
       "also": [
         {
@@ -1650,13 +1695,13 @@
           "value": 3
         }
       ],
-      "desc_en": "Give an allied unit +6 Attack; your HQ takes 3 damage.",
+      "desc_en": "Give an allied unit +7 Attack; your HQ takes 3 damage.",
       "name_en": "Wolf's Gravestone"
     },
     {
       "id": "bc63",
       "name": "白铁大剑",
-      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 2 点伤害，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1670,9 +1715,14 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 2
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Give an allied unit +5 Attack; your HQ takes 2 damage.",
+      "desc_en": "Give an allied unit +5 Attack; your HQ takes 2 damage. Give 1 allied unit 1 Shield.",
       "name_en": "White Iron Greatsword"
     },
     {
@@ -1699,14 +1749,14 @@
     {
       "id": "bc65",
       "name": "破夜的明焰",
-      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "desc": "使 1 个友军单位攻击力 +1，并压制一个敌方单位。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1715,7 +1765,7 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit.",
+      "desc_en": "Give an allied unit +1 Attack and suppress an enemy unit.",
       "name_en": "Bright Flame That Breaks the Night"
     },
     {
@@ -1763,7 +1813,7 @@
     {
       "id": "bc68",
       "name": "脉冲的魔女",
-      "desc": "使 1 个友军单位攻击力 +2，并封印一个敌方单位 1 回合。",
+      "desc": "使 1 个友军单位攻击力 +2，并封印一个敌方单位 1 回合，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1777,15 +1827,20 @@
           "kind": "seal",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and seal an enemy unit for 1 turn.",
+      "desc_en": "Give an allied unit +2 Attack and seal an enemy unit for 1 turn. Your HQ restores 1 HP.",
       "name_en": "Witch of the Pulse"
     },
     {
       "id": "bc69",
       "name": "苍雷奔涌",
-      "desc": "使 1 个友军单位攻击力 +2，并对 1 个敌方单位造成 2 点伤害。",
+      "desc": "使 1 个友军单位攻击力 +2，并对 1 个敌方单位造成 2 点伤害，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1799,44 +1854,54 @@
           "kind": "damage",
           "value": 2,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and deal 2 damage to an enemy unit.",
+      "desc_en": "Give an allied unit +2 Attack and deal 2 damage to an enemy unit. Your HQ restores 1 HP.",
       "name_en": "Surging Thunder"
     },
     {
       "id": "bc7",
       "name": "如影流露的冷刃",
-      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 3 点伤害",
+      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 3 点伤害，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 5,
       "stat": "attack",
       "also": [
         {
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 3
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +6 Attack; your HQ takes 3 damage.",
+      "desc_en": "Give an allied unit +5 Attack; your HQ takes 3 damage. Your HQ restores 1 HP.",
       "name_en": "Cold Blade in the Shadows"
     },
     {
       "id": "bc70",
       "name": "若水",
-      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +1，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1845,13 +1910,13 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +1 Attack and draw 1 card.",
       "name_en": "Aqua Simulacra"
     },
     {
       "id": "bc71",
       "name": "血之灶火",
-      "desc": "使 1 个友军单位攻击力 +2，并给它添加辩护（抵挡 1 次伤害）。",
+      "desc": "使 1 个友军单位攻击力 +2，并给它添加辩护（抵挡 1 次伤害），我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1864,22 +1929,27 @@
         {
           "kind": "advocate",
           "value": 1
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and Advocate (blocks 1 instance of damage).",
+      "desc_en": "Give an allied unit +2 Attack and Advocate (blocks 1 instance of damage). Your HQ restores 1 HP.",
       "name_en": "Hearth of Bloodfire"
     },
     {
       "id": "bc72",
       "name": "被浸染的缨盔",
-      "desc": "使 1 个友军单位攻击力 +2，并给它加夜魂（再 +1 攻）。",
+      "desc": "使 1 个友军单位攻击力 +1，并给它加夜魂（再 +1 攻）。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1887,20 +1957,20 @@
           "value": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and Nightsoul (+1 more Attack).",
+      "desc_en": "Give an allied unit +1 Attack and Nightsoul (+1 more Attack).",
       "name_en": "Tainted Tasseled Helm"
     },
     {
       "id": "bc73",
       "name": "裁叶萃光",
-      "desc": "使 1 个友军单位攻击力 +2，并本回合它受伤 -1。",
+      "desc": "使 1 个友军单位攻击力 +1，并本回合它受伤 -1。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1909,20 +1979,20 @@
           "duration": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack; it takes 1 less damage this turn.",
+      "desc_en": "Give an allied unit +1 Attack; it takes 1 less damage this turn.",
       "name_en": "Light of Foliar Incision"
     },
     {
       "id": "bc74",
       "name": "贯月矢",
-      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +1，并弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -1931,13 +2001,13 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and discard the top 1 card of your opponent's deck.",
+      "desc_en": "Give an allied unit +1 Attack and discard the top 1 card of your opponent's deck.",
       "name_en": "Moonpiercer"
     },
     {
       "id": "bc75",
       "name": "赌徒的耳环",
-      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1951,15 +2021,20 @@
           "kind": "ramp",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and gain 1 Kredit this turn.",
+      "desc_en": "Give an allied unit +2 Attack and gain 1 Kredit this turn. Your HQ restores 1 HP.",
       "name_en": "Gambler's Earrings"
     },
     {
       "id": "bc76",
       "name": "轻盈水沫",
-      "desc": "使 1 个友军单位攻击力 +2，并给它 2 点护盾。",
+      "desc": "使 1 个友军单位攻击力 +2，并给它 3 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1971,16 +2046,16 @@
       "also": [
         {
           "kind": "shield",
-          "value": 2
+          "value": 3
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and 2 Shield.",
+      "desc_en": "Give an allied unit +2 Attack and 3 Shield.",
       "name_en": "Light Seafoam"
     },
     {
       "id": "bc77",
       "name": "辰砂往生录",
-      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势。",
+      "desc": "使 1 个友军单位攻击力 +2，并重新蓄势，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -1993,22 +2068,27 @@
         {
           "kind": "reset_action",
           "value": 1
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and reset its action.",
+      "desc_en": "Give an allied unit +2 Attack and reset its action. Your HQ restores 1 HP.",
       "name_en": "Vermillion Hereafter"
     },
     {
       "id": "bc78",
       "name": "镜华风姿",
-      "desc": "使 1 个友军单位攻击力 +2，并使它进入烟幕。",
+      "desc": "使 1 个友军单位攻击力 +1，并使它进入烟幕。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -2016,13 +2096,13 @@
           "value": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and Smokescreen.",
+      "desc_en": "Give an allied unit +1 Attack and Smokescreen.",
       "name_en": "Mirror's Grace"
     },
     {
       "id": "bc79",
       "name": "降魔·护法夜叉",
-      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位。",
+      "desc": "使 1 个友军单位攻击力 +2，并压制一个敌方单位，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -2036,9 +2116,14 @@
           "kind": "suppress",
           "value": 1,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit.",
+      "desc_en": "Give an allied unit +2 Attack and suppress an enemy unit. Give 1 allied unit 1 Shield.",
       "name_en": "Demon Subjugation: Guardian Yaksha"
     },
     {
@@ -2073,7 +2158,7 @@
     {
       "id": "bc80",
       "name": "魔导绪论",
-      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -2087,22 +2172,27 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +2 Attack and draw 1 card. Give 1 allied unit 1 Shield.",
       "name_en": "An Introduction to Magic"
     },
     {
       "id": "bc81",
       "name": "鳍游龙",
-      "desc": "使 1 个友军单位攻击力 +2，并给它重嶂 1 层。",
+      "desc": "使 1 个友军单位攻击力 +1，并给它重嶂 1 层。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -2110,20 +2200,20 @@
           "value": 1
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and 1 stack of Bulwark.",
+      "desc_en": "Give an allied unit +1 Attack and 1 stack of Bulwark.",
       "name_en": "Koholasaurus"
     },
     {
       "id": "bc82",
       "name": "黄金剧团",
-      "desc": "使 1 个友军单位攻击力 +2，并封印一个敌方单位 1 回合。",
+      "desc": "使 1 个友军单位攻击力 +1，并封印一个敌方单位 1 回合。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
       "also": [
         {
@@ -2132,7 +2222,7 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and seal an enemy unit for 1 turn.",
+      "desc_en": "Give an allied unit +1 Attack and seal an enemy unit for 1 turn.",
       "name_en": "Golden Troupe"
     },
     {
@@ -2308,7 +2398,7 @@
       "trigger": "counter",
       "scope": "self",
       "kind": "no_counter",
-      "value": 0,
+      "value": 6,
       "cost": 3,
       "once_per_turn": false,
       "implemented": true,
@@ -2324,7 +2414,7 @@
       "trigger": "counter",
       "scope": "self",
       "kind": "no_counter",
-      "value": 0,
+      "value": 1,
       "cost": 1,
       "once_per_turn": false,
       "implemented": true,
@@ -2836,17 +2926,22 @@
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "kind": "stat_mod",
       "stat": "attack",
-      "value": 3,
+      "value": 2,
       "scope": "friendly_unit",
       "also": [
         {
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
         }
       ],
-      "desc": "使1个友军单位攻击力 +3，并抽1张牌。",
-      "desc_en": "Give an allied unit +3 Attack and draw 1 card.",
+      "desc": "使1个友军单位攻击力 +2，并抽1张牌，为全体友方单位恢复 1 点生命。",
+      "desc_en": "Give an allied unit +2 Attack and draw 1 card. Restore 1 HP to all allied units.",
       "name_en": "Dockyard Longsword"
     },
     {
@@ -2874,14 +2969,14 @@
     {
       "id": "dc29",
       "name": "饕噬尽吞",
-      "desc": "抽 2 张牌，并弃掉对手牌库顶 1 张牌。",
+      "desc": "抽 3 张牌，并弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "also": [
         {
           "kind": "mill",
@@ -2889,7 +2984,7 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Draw 2 cards and discard the top 1 card of your opponent's deck.",
+      "desc_en": "Draw 3 cards and discard the top 1 card of your opponent's deck.",
       "name_en": "All-Devouring Gluttony"
     },
     {
@@ -2929,14 +3024,14 @@
     {
       "id": "dc30",
       "name": "饰金之梦",
-      "desc": "抽 2 张牌，并封印一个敌方单位 1 回合。",
+      "desc": "抽 3 张牌，并封印一个敌方单位 1 回合。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 3,
       "also": [
         {
           "kind": "seal",
@@ -2944,7 +3039,7 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Draw 2 cards and seal an enemy unit for 1 turn.",
+      "desc_en": "Draw 3 cards and seal an enemy unit for 1 turn.",
       "name_en": "Gilded Dreams"
     },
     {
@@ -3664,7 +3759,7 @@
     {
       "id": "fld_f03",
       "name": "「流泉之众」",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/3 的召唤物，回复我方总部 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -3675,35 +3770,47 @@
         "id": "token_auto",
         "name": "召唤物",
         "attack": 1,
-        "hp": 2
+        "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "\"People of the Springs\""
+      "desc_en": "Summon a 1/3 summon. Restore 1 HP to your HQ.",
+      "name_en": "\"People of the Springs\"",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ],
+      "token": "token_auto",
+      "token_name": "召唤物",
+      "token_attack": 1,
+      "token_hp": 3
     },
     {
       "id": "fld_f04",
       "name": "「烟谜主」",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
+      "desc": "持续 1 回合：我方全体单位受到的伤害 -2。",
       "trigger": "passive",
       "scope": "all_friendly",
       "kind": "reduce_damage",
       "implemented": true,
-      "value": 1,
+      "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
-      "name_en": "\"Masters of the Night-Wind\""
+      "desc_en": "Lasts 1 turn: All allied units take 2 less damage.",
+      "name_en": "\"Masters of the Night-Wind\"",
+      "duration": 1
     },
     {
       "id": "fld_f05",
       "name": "「花羽会」",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
-      "trigger": "passive",
+      "desc": "持续 2 回合：回合开始时，我方全体单位获得 1 点护盾。",
+      "trigger": "turn_start",
       "scope": "all_friendly",
-      "kind": "reduce_damage",
+      "kind": "shield",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
+      "desc_en": "Lasts 2 turns: At the start of each turn, give your units 1 Shield.",
       "name_en": "\"Flower-Feather Clan\""
     },
     {
@@ -3722,15 +3829,22 @@
     {
       "id": "fld_f07",
       "name": "冒险家协会",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 2 点指挥点，回复我方总部 1 点生命。",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "ramp",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Gain 2 Kredit.",
-      "name_en": "Adventurers' Guild"
+      "desc_en": "Gain 2 Kredit. Restore 1 HP to your HQ.",
+      "name_en": "Adventurers' Guild",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "fld_f08",
@@ -3748,28 +3862,47 @@
     {
       "id": "fld_f09",
       "name": "千柱之殿",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 2 点指挥点，回复我方总部 1 点生命，使我方全体单位获得 1 点护盾。",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "ramp",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Gain 2 Kredit.",
-      "name_en": "Hall of a Thousand Pillars"
+      "desc_en": "Gain 2 Kredit. Restore 1 HP to your HQ. Give your units 1 Shield.",
+      "name_en": "Hall of a Thousand Pillars",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f10",
       "name": "噩梦的预兆",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 2 张牌，对手下回合少抽 1 张牌。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 1,
+      "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Omen of Nightmares"
+      "desc_en": "Draw 2 card. The opponent draws 1 fewer card next turn.",
+      "name_en": "Omen of Nightmares",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "all_enemy"
+        }
+      ]
     },
     {
       "id": "fld_f11",
@@ -3796,7 +3929,7 @@
     {
       "id": "fld_f12",
       "name": "墨色酒馆",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/2 的召唤物，使我方全体单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -3806,11 +3939,22 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
+        "attack": 2,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "The Ink Tavern"
+      "desc_en": "Summon a 2/2 summon. Give your units 1 Shield.",
+      "name_en": "The Ink Tavern",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ],
+      "token": "token_auto",
+      "token_name": "召唤物",
+      "token_attack": 2,
+      "token_hp": 2
     },
     {
       "id": "fld_f13",
@@ -3837,28 +3981,42 @@
     {
       "id": "fld_f14",
       "name": "天蛇船",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，对敌方总部造成 1 点伤害。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Heavenly Serpent Ship"
+      "desc_en": "Draw 1 card. Deal 1 damage to the enemy HQ.",
+      "name_en": "Heavenly Serpent Ship",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "fld_f15",
       "name": "层岩巨渊",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，使我方全体单位恢复 1 点生命。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "The Chasm"
+      "desc_en": "Draw 1 card. Restore 1 HP to all your units.",
+      "name_en": "The Chasm",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f16",
@@ -3874,10 +4032,14 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 3
+        "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Constellation Metropole"
+      "desc_en": "Summon 1 1/2 summon.",
+      "name_en": "Constellation Metropole",
+      "token": "token_auto",
+      "token_name": "据点",
+      "token_attack": 1,
+      "token_hp": 2
     },
     {
       "id": "fld_f17",
@@ -3910,53 +4072,60 @@
     {
       "id": "fld_f18",
       "name": "月矩力试验设计局",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，回复我方总部 2 点生命。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Kuuvahki Experimental Design Bureau"
+      "desc_en": "Draw 1 card. Restore 2 HP to your HQ.",
+      "name_en": "Kuuvahki Experimental Design Bureau",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 2,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "fld_f19",
       "name": "望舒客栈",
-      "desc": "恢复 1 个友军 2 点生命。",
+      "desc": "恢复我方总部 2 点生命。",
       "trigger": "turn_start",
       "scope": "friendly_hq",
       "kind": "heal",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Restore 2 Health to an allied unit.",
+      "desc_en": "Restore 2 HP to your HQ.",
       "name_en": "Wangshu Inn"
     },
     {
       "id": "fld_f20",
       "name": "桓那兰那",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
-      "trigger": "passive",
+      "desc": "持续 2 回合：回合开始时，我方全体单位恢复 1 点生命。",
+      "trigger": "turn_start",
       "scope": "all_friendly",
-      "kind": "reduce_damage",
+      "kind": "heal",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
+      "desc_en": "Lasts 2 turns: At the start of each turn, restore 1 HP to all your units.",
       "name_en": "Vanarana"
     },
     {
       "id": "fld_f21",
       "name": "梅洛彼得堡",
-      "desc": "恢复 1 个友军 1 点生命。",
+      "desc": "恢复我方总部 1 点生命。",
       "trigger": "turn_start",
       "scope": "friendly_hq",
       "kind": "heal",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Restore 1 Health to an allied unit.",
+      "desc_en": "Restore 1 HP to your HQ.",
       "name_en": "Fortress of Meropide"
     },
     {
@@ -3984,15 +4153,22 @@
     {
       "id": "fld_f23",
       "name": "汐印石",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
-      "trigger": "passive",
+      "desc": "持续 2 回合：回合开始时，我方全体单位获得 1 点护盾，回复我方总部 1 点生命。",
+      "trigger": "turn_start",
       "scope": "all_friendly",
-      "kind": "reduce_damage",
+      "kind": "shield",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
-      "name_en": "Tideseal Stone"
+      "desc_en": "Lasts 2 turns: At the start of each turn, give your units 1 Shield and restore 1 HP to your HQ.",
+      "name_en": "Tideseal Stone",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "fld_f24",
@@ -4010,72 +4186,105 @@
     {
       "id": "fld_f25",
       "name": "清籁岛",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
-      "trigger": "passive",
+      "desc": "持续 2 回合：回合开始时，我方全体单位恢复 1 点生命，并使我方全体单位获得 1 点护盾。",
+      "trigger": "turn_start",
       "scope": "all_friendly",
-      "kind": "reduce_damage",
+      "kind": "heal",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
-      "name_en": "Seirai Island"
+      "desc_en": "Lasts 2 turns: At the start of each turn, restore 1 HP to all your units and give them 1 Shield.",
+      "name_en": "Seirai Island",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f26",
       "name": "湖中垂柳",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，对手下回合少抽 1 张牌。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Weeping Willow of the Lake"
+      "desc_en": "Draw 1 card. The opponent draws 1 fewer card next turn.",
+      "name_en": "Weeping Willow of the Lake",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "all_enemy"
+        }
+      ]
     },
     {
       "id": "fld_f27",
       "name": "特佩利舞台",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
-      "trigger": "passive",
-      "scope": "all_friendly",
-      "kind": "reduce_damage",
+      "desc": "持续 2 回合：回合开始时，对 1 个敌方单位造成 1 点伤害。",
+      "trigger": "turn_start",
+      "scope": "enemy_unit",
+      "kind": "damage",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
+      "desc_en": "Lasts 2 turns: At the start of each turn, deal 1 damage to 1 enemy unit.",
       "name_en": "Stage Tepetl"
     },
     {
       "id": "fld_f28",
       "name": "珊瑚宫",
-      "desc": "恢复 1 个友军 1 点生命。",
+      "desc": "恢复我方总部 1 点生命，并使我方全体单位恢复 1 点生命。",
       "trigger": "turn_start",
       "scope": "friendly_hq",
       "kind": "heal",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Restore 1 Health to an allied unit.",
-      "name_en": "Sangonomiya Shrine"
+      "desc_en": "Restore 1 HP to your HQ and restore 1 HP to all your units.",
+      "name_en": "Sangonomiya Shrine",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f29",
       "name": "璃月港口",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，回复我方总部 1 点生命，使我方全体单位获得 1 点护盾。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Liyue Harbor"
+      "desc_en": "Draw 1 card. Restore 1 HP to your HQ. Give your units 1 Shield.",
+      "name_en": "Liyue Harbor",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f30",
       "name": "群玉阁",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/2 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -4085,11 +4294,15 @@
       "unit": {
         "id": "token_auto",
         "name": "据点",
-        "attack": 1,
-        "hp": 3
+        "attack": 2,
+        "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Jade Chamber"
+      "desc_en": "Summon 1 2/2 summon.",
+      "name_en": "Jade Chamber",
+      "token": "token_auto",
+      "token_name": "据点",
+      "token_attack": 2,
+      "token_hp": 2
     },
     {
       "id": "fld_f31",
@@ -4108,28 +4321,47 @@
     {
       "id": "fld_f32",
       "name": "西风大教堂",
-      "desc": "恢复 1 个友军 2 点生命。",
+      "desc": "恢复我方总部 2 点生命，并使我方全体单位获得 1 点护盾。",
       "trigger": "turn_start",
       "scope": "friendly_hq",
       "kind": "heal",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Restore 2 Health to an allied unit.",
-      "name_en": "Favonius Cathedral"
+      "desc_en": "Restore 2 HP to your HQ and give your units 1 Shield.",
+      "name_en": "Favonius Cathedral",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f33",
       "name": "赤王陵",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，使我方全体单位恢复 1 点生命，使我方全体单位获得 1 点护盾。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Mausoleum of King Deshret"
+      "desc_en": "Draw 1 card. Restore 1 HP to all your units. Give your units 1 Shield.",
+      "name_en": "Mausoleum of King Deshret",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f34",
@@ -4224,7 +4456,7 @@
     {
       "id": "fld_f38",
       "name": "须弥城",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/3 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -4237,60 +4469,85 @@
         "attack": 1,
         "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Sumeru City"
+      "desc_en": "Summon 1 1/3 summon.",
+      "name_en": "Sumeru City",
+      "token": "token_auto",
+      "token_name": "据点",
+      "token_attack": 1,
+      "token_hp": 3
     },
     {
       "id": "fld_f39",
       "name": "风龙废墟",
-      "desc": "持续 2 回合：我方全体单位受到的伤害 -1。",
-      "trigger": "passive",
-      "scope": "all_friendly",
-      "kind": "reduce_damage",
+      "desc": "持续 2 回合：回合开始时，对敌方总部造成 1 点伤害。",
+      "trigger": "turn_start",
+      "scope": "enemy_hq",
+      "kind": "damage",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Lasts 2 turns: All allied units take 1 less damage.",
+      "desc_en": "Lasts 2 turns: At the start of each turn, deal 1 damage to the enemy HQ.",
       "name_en": "Stormterror's Lair"
     },
     {
       "id": "fld_f40",
       "name": "骑士团图书馆",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 2 点指挥点，回复我方总部 2 点生命。",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "ramp",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Gain 2 Kredit.",
-      "name_en": "Knights of Favonius Library"
+      "desc_en": "Gain 2 Kredit. Restore 2 HP to your HQ.",
+      "name_en": "Knights of Favonius Library",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 2,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "fld_f41",
       "name": "鸣神大社",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 2 点指挥点，使我方全体单位获得 1 点护盾。",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "ramp",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Gain 2 Kredit.",
-      "name_en": "Grand Narukami Shrine"
+      "desc_en": "Gain 2 Kredit. Give your units 1 Shield.",
+      "name_en": "Grand Narukami Shrine",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "fld_f42",
       "name": "黄金屋",
-      "desc": "获得 2 点指挥点。",
+      "desc": "获得 2 点指挥点，使我方全体单位获得 2 点护盾。",
       "trigger": "turn_start",
       "scope": "all_friendly",
       "kind": "ramp",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·场地牌",
-      "desc_en": "Gain 2 Kredit.",
-      "name_en": "Golden House"
+      "desc_en": "Gain 2 Kredit. Give your units 2 Shield.",
+      "name_en": "Golden House",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "front_pressure",
@@ -4445,14 +4702,14 @@
     {
       "id": "hc13",
       "name": "光辉的季节",
-      "desc": "恢复 1 个友军 4 点生命，并抽 1 张牌。",
+      "desc": "恢复 1 个友军 5 点生命，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 5,
       "also": [
         {
           "kind": "draw",
@@ -4466,7 +4723,7 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Restore 4 Health to an allied unit and draw 1 card.",
+      "desc_en": "Restore 5 Health to an allied unit and draw 1 card.",
       "name_en": "Radiant Season"
     },
     {
@@ -4926,14 +5183,14 @@
     {
       "id": "hc30",
       "name": "少女易逝的芳颜",
-      "desc": "恢复 1 个友军 5 点生命，并召回它（收回手牌）。",
+      "desc": "恢复 1 个友军 6 点生命，并召回它（收回手牌）。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 6,
       "also": [
         {
           "kind": "recall",
@@ -4941,7 +5198,7 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Restore 5 Health to an allied unit and recall it (return it to your hand).",
+      "desc_en": "Restore 6 Health to an allied unit and recall it (return it to your hand).",
       "name_en": "The Maiden's Fleeting Bloom"
     },
     {
@@ -6386,15 +6643,27 @@
     {
       "id": "jp_yashiro",
       "name": "社奉行",
-      "desc": "场地（1 费，2 回合）：每回合开始抽 1 张牌。",
+      "desc": "场地（1 费，2 回合）：每回合开始抽 1 张牌，对敌方总部造成 1 点伤害，回复我方总部 1 点生命。",
       "trigger": "turn_start",
       "scope": "self",
       "kind": "draw",
       "value": 1,
       "implemented": true,
       "src": "本项目（稻妻三奉行）",
-      "desc_en": "Field (1 Cost, 2 turns): At the start of each turn, draw 1 card.",
-      "name_en": "Yashiro Commission"
+      "desc_en": "Field (1 Cost, 2 turns): At the start of each turn, draw 1 card. Deal 1 damage to the enemy HQ. Restore 1 HP to your HQ.",
+      "name_en": "Yashiro Commission",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ka1",
@@ -6462,7 +6731,7 @@
     {
       "id": "kb1",
       "name": "强制转移",
-      "desc": "把 1 个敌方单位逼退回它的支援阵线；若无法退，则退回手牌。",
+      "desc": "把 1 个敌方单位逼退回它的支援阵线；若无法退，则退回手牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "bounce",
@@ -6470,8 +6739,15 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 1,
-      "desc_en": "Push an enemy unit back to its support line; if it cannot be pushed back, return it to its owner's hand.",
-      "name_en": "Forced Redeployment"
+      "desc_en": "Push an enemy unit back to its support line; if it cannot be pushed back, return it to its owner's hand. Your HQ restores 1 HP.",
+      "name_en": "Forced Redeployment",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "kb2",
@@ -6608,14 +6884,14 @@
     {
       "id": "kc13",
       "name": "心识蕴藏之种",
-      "desc": "对 1 个敌方单位造成 4 点伤害，并压制它。",
+      "desc": "对 1 个敌方单位造成 5 点伤害，并压制它。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 5,
       "also": [
         {
           "kind": "suppress",
@@ -6623,7 +6899,7 @@
         }
       ],
       "element": "fire",
-      "desc_en": "Deal 4 damage to an enemy unit and suppress it.",
+      "desc_en": "Deal 5 damage to an enemy unit and suppress it.",
       "name_en": "The Seed of Stored Knowledge"
     },
     {
@@ -6806,28 +7082,7 @@
     {
       "id": "kc21",
       "name": "炸鱼薯条",
-      "desc": "恢复 1 个友军 5 点生命，并抽 1 张牌。",
-      "trigger": "on_deploy",
-      "scope": "friendly_unit",
-      "kind": "heal",
-      "implemented": true,
-      "order": true,
-      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
-      "also": [
-        {
-          "kind": "draw",
-          "value": 1,
-          "scope": "self"
-        }
-      ],
-      "desc_en": "Restore 5 Health to an allied unit and draw 1 card.",
-      "name_en": "Fish and Chips"
-    },
-    {
-      "id": "kc22",
-      "name": "白灵果派",
-      "desc": "为 1 个友军单位恢复 6 点生命。",
+      "desc": "恢复 1 个友军 6 点生命，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
@@ -6835,8 +7090,36 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 6,
-      "desc_en": "Restore 6 Health to an allied unit.",
-      "name_en": "Lakkaberry Pie"
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ],
+      "desc_en": "Restore 6 Health to an allied unit and draw 1 card.",
+      "name_en": "Fish and Chips"
+    },
+    {
+      "id": "kc22",
+      "name": "白灵果派",
+      "desc": "为 1 个友军单位恢复 5 点生命，使 1 个友军单位获得 1 点护盾。",
+      "trigger": "on_deploy",
+      "scope": "friendly_unit",
+      "kind": "heal",
+      "implemented": true,
+      "order": true,
+      "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
+      "value": 5,
+      "desc_en": "Restore 5 Health to an allied unit. Give 1 allied unit 1 Shield.",
+      "name_en": "Lakkaberry Pie",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "kc23",
@@ -6883,14 +7166,14 @@
     {
       "id": "kc25",
       "name": "衍溢的汐潮",
-      "desc": "对 1 个敌方单位造成 4 点伤害，并对同阵线其它敌人造成 1 点穿透伤害。",
+      "desc": "对 1 个敌方单位造成 5 点伤害，并对同阵线其它敌人造成 1 点穿透伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 5,
       "also": [
         {
           "kind": "splash",
@@ -6898,7 +7181,7 @@
         }
       ],
       "element": "water",
-      "desc_en": "Deal 4 damage to an enemy unit and 1 splash damage to other enemies on the same line.",
+      "desc_en": "Deal 5 damage to an enemy unit and 1 splash damage to other enemies on the same line.",
       "name_en": "Overflowing Tide"
     },
     {
@@ -6947,14 +7230,14 @@
     {
       "id": "kc28",
       "name": "长野原龙势流星群",
-      "desc": "对 1 个敌方单位造成 4 点伤害，并压制它。",
+      "desc": "对 1 个敌方单位造成 3 点伤害，并压制它。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 4,
+      "value": 3,
       "also": [
         {
           "kind": "suppress",
@@ -6962,7 +7245,7 @@
         }
       ],
       "element": "fire",
-      "desc_en": "Deal 4 damage to an enemy unit and suppress it.",
+      "desc_en": "Deal 3 damage to an enemy unit and suppress it.",
       "name_en": "Naganohara Dragonfire Meteor Shower"
     },
     {
@@ -7038,14 +7321,14 @@
     {
       "id": "kc31",
       "name": "龙伙伴的聚餐",
-      "desc": "全体友军恢复 3 点生命，并抽 1 张牌。",
+      "desc": "全体友军恢复 4 点生命，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
+      "value": 4,
       "also": [
         {
           "kind": "draw",
@@ -7053,13 +7336,13 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Restore 3 Health to all allied units and draw 1 card.",
+      "desc_en": "Restore 4 Health to all allied units and draw 1 card.",
       "name_en": "Feast with Dragon Companions"
     },
     {
       "id": "kc32",
       "name": "龙龙饼干",
-      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -7073,9 +7356,14 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
         }
       ],
-      "desc_en": "Give an allied unit +2 Attack and draw 1 card.",
+      "desc_en": "Give an allied unit +2 Attack and draw 1 card. Deal 1 damage to the enemy HQ.",
       "name_en": "Dragon-Dragon Cookies"
     },
     {
@@ -7331,7 +7619,7 @@
     {
       "id": "kd1",
       "name": "封锁补给线",
-      "desc": "对手下回合不抽牌。",
+      "desc": "对手下回合不抽牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "all_enemy",
       "kind": "deny_draw",
@@ -7339,8 +7627,15 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 1,
-      "desc_en": "Your opponent draws no cards next turn.",
-      "name_en": "Blockade Supply Lines"
+      "desc_en": "Your opponent draws no cards next turn. Your HQ restores 1 HP.",
+      "name_en": "Blockade Supply Lines",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "kd2",
@@ -7367,17 +7662,24 @@
     {
       "id": "kf1",
       "name": "全线突击",
-      "desc": "所有友军单位攻击力 +2。",
+      "desc": "所有友军单位攻击力 +1，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 2,
+      "value": 1,
       "stat": "attack",
-      "desc_en": "Give all friendly units +2 Attack.",
-      "name_en": "All-Out Assault"
+      "desc_en": "Give all friendly units +1 Attack. Your HQ restores 1 HP.",
+      "name_en": "All-Out Assault",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "kf2",
@@ -7457,14 +7759,14 @@
     {
       "id": "kh2",
       "name": "加固指挥部",
-      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 7 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 8,
+      "value": 7,
       "also": [
         {
           "kind": "damage",
@@ -7472,7 +7774,7 @@
           "value": 2
         }
       ],
-      "desc_en": "Give 1 friendly unit 8 Shield; your HQ takes 2 damage.",
+      "desc_en": "Give 1 friendly unit 7 Shield; your HQ takes 2 damage.",
       "name_en": "Fortify Command Post"
     },
     {
@@ -7592,16 +7894,23 @@
     {
       "id": "km1",
       "name": "情报突袭",
-      "desc": "弃掉对手牌库顶 3 张牌。",
+      "desc": "弃掉对手牌库顶 4 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "mill",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 3,
-      "desc_en": "Discard the top 3 cards of your opponent's deck.",
-      "name_en": "Intelligence Strike"
+      "value": 4,
+      "desc_en": "Discard the top 4 cards of your opponent's deck. Your HQ restores 1 HP.",
+      "name_en": "Intelligence Strike",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "km2",
@@ -7780,14 +8089,14 @@
     {
       "id": "ksa1",
       "name": "壮士断腕",
-      "desc": "恢复 1 个友军 5 点生命，并给它 2 点护盾。",
+      "desc": "恢复 1 个友军 6 点生命，并给它 2 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 6,
       "also": [
         {
           "kind": "shield",
@@ -7795,7 +8104,7 @@
           "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Heal 1 friendly unit for 5 HP and give it 2 Shield.",
+      "desc_en": "Heal 1 friendly unit for 6 HP and give it 2 Shield.",
       "name_en": "Sever the Wrist"
     },
     {
@@ -8008,7 +8317,7 @@
     {
       "id": "kx1",
       "name": "斩首行动",
-      "desc": "消灭 1 个攻击力 ≤3 的敌方单位。",
+      "desc": "消灭 1 个攻击力 ≤3 的敌方单位，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "execute",
@@ -8016,8 +8325,15 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 3,
-      "desc_en": "Destroy 1 enemy unit with at most 3 Attack.",
-      "name_en": "Decapitation Strike"
+      "desc_en": "Destroy 1 enemy unit with at most 3 Attack. Your HQ restores 1 HP.",
+      "name_en": "Decapitation Strike",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "kx2",
@@ -8103,16 +8419,16 @@
     {
       "id": "lk_a002_1",
       "name": "岩盔",
-      "desc": "受到的所有伤害减 1。",
+      "desc": "受到的所有伤害减 2。",
       "trigger": "passive",
       "scope": "self",
       "kind": "reduce_damage",
-      "value": 1,
+      "value": 2,
       "implemented": true,
       "unique": true,
       "owner": "a002",
       "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "desc_en": "This unit takes 1 less damage from all sources.",
+      "desc_en": "This unit takes 2 less damage from all sources.",
       "name_en": "Geo Helm"
     },
     {
@@ -8251,7 +8567,7 @@
       "name": "珍珠的辉光",
       "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
+      "scope": "enemy_hq",
       "kind": "siphon",
       "value": 1,
       "implemented": true,
@@ -8883,7 +9199,7 @@
       "name": "汲取",
       "desc": "部署：敌方失去 1 点指挥点，我方获得 1 点指挥点。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
+      "scope": "enemy_hq",
       "kind": "siphon",
       "value": 1,
       "implemented": true,
@@ -8944,7 +9260,7 @@
       "name": "月明",
       "desc": "部署：抽 1 张牌。",
       "trigger": "on_deploy",
-      "scope": "friendly_unit",
+      "scope": "self",
       "kind": "draw",
       "value": 1,
       "implemented": true,
@@ -9134,7 +9450,7 @@
     {
       "id": "lk_a036_0",
       "name": "灵觉的封锁",
-      "desc": "压制 1 个敌方单位 1 回合。",
+      "desc": "压制 1 个敌方单位 1 回合，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "suppress",
@@ -9143,8 +9459,15 @@
       "unique": true,
       "owner": "a036",
       "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "desc_en": "Suppress 1 enemy unit for 1 turn.",
-      "name_en": "Psyche Seal"
+      "desc_en": "Suppress 1 enemy unit for 1 turn. Deal 1 damage to the enemy HQ.",
+      "name_en": "Psyche Seal",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "lk_a036_1",
@@ -9380,16 +9703,16 @@
     {
       "id": "lk_a046_0",
       "name": "侵蚀回忆",
-      "desc": "部署：对手弃掉牌库顶 3 张牌。",
+      "desc": "部署：对手弃掉牌库顶 2 张牌。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
+      "scope": "all_enemy",
       "kind": "mill",
-      "value": 3,
+      "value": 2,
       "implemented": true,
       "unique": true,
       "owner": "a046",
       "src": "2026-12-08 原神背景故事重构（lore-designer）",
-      "desc_en": "Deploy: Your opponent discards the top 3 cards of their deck.",
+      "desc_en": "Deploy: Your opponent discards the top 2 cards of their deck.",
       "name_en": "Eroding Memories"
     },
     {
@@ -10959,7 +11282,7 @@
       "name": "震响的记忆",
       "desc": "部署：对手弃掉牌库顶 3 张牌。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
+      "scope": "all_enemy",
       "kind": "mill",
       "value": 3,
       "implemented": true,
@@ -11467,7 +11790,7 @@
     {
       "id": "ord_ao010",
       "name": "「流泉之众」",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
+      "desc": "召唤 1 个 1/3 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -11478,7 +11801,7 @@
         "id": "token_auto",
         "name": "召唤物",
         "attack": 1,
-        "hp": 2
+        "hp": 3
       },
       "also": [
         {
@@ -11489,7 +11812,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon 1 1/2 summon token. Deal 1 Hydro damage to 1 enemy unit and attach Hydro to it.",
+      "desc_en": "Summon 1 1/3 summon token. Deal 1 Hydro damage to 1 enemy unit and attach Hydro to it.",
       "name_en": "\"People of the Springs\""
     },
     {
@@ -11730,7 +12053,7 @@
     {
       "id": "ord_ao023",
       "name": "七循之理",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点风元素伤害（使其附着风元素）",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 2 点风元素伤害（使其附着风元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -11746,13 +12069,13 @@
       "also": [
         {
           "kind": "damage",
-          "value": 1,
+          "value": 2,
           "element": "wind",
           "scope": "enemy_unit",
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon 1 1/2 summon token. Deal 1 Anemo damage to 1 enemy unit and attach Anemo to it.",
+      "desc_en": "Summon 1 1/2 summon token. Deal 2 Anemo damage to 1 enemy unit and attach Anemo to it.",
       "name_en": "The Sevenfold Cycle"
     },
     {
@@ -12344,12 +12667,12 @@
     {
       "id": "ord_ao056",
       "name": "元素共鸣：强能之雷",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "获得 4 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 4,
       "src": "七圣召唤·事件牌自动转译",
       "also": [
         {
@@ -12360,7 +12683,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
+      "desc_en": "Gain 4 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
       "name_en": "Elemental Resonance: High Voltage"
     },
     {
@@ -12456,12 +12779,12 @@
     {
       "id": "ord_ao061",
       "name": "元素幻变：火岩祝佑",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
+      "desc": "获得 4 点指挥点，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 4,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -12472,7 +12795,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Gain 3 Kredits. Deal 1 Pyro damage to 1 enemy unit and attach Pyro to it.",
+      "desc_en": "Gain 4 Kredits. Deal 1 Pyro damage to 1 enemy unit and attach Pyro to it.",
       "name_en": "Elemental Shift: Pyro-Geo Blessing"
     },
     {
@@ -12506,12 +12829,12 @@
     {
       "id": "ord_ao063",
       "name": "元素幻变：绽放祝佑",
-      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
+      "desc": "抽 3 张牌，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -12528,7 +12851,7 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Draw 2 cards. Deal 1 Hydro damage to 1 enemy unit and attach Hydro to it.",
+      "desc_en": "Draw 3 cards. Deal 1 Hydro damage to 1 enemy unit and attach Hydro to it.",
       "name_en": "Elemental Shift: Bloom Blessing"
     },
     {
@@ -12573,12 +12896,12 @@
     {
       "id": "ord_ao067",
       "name": "元素幻变：雷草祝佑",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "获得 2 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 2,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -12589,13 +12912,13 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
+      "desc_en": "Gain 2 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
       "name_en": "Elemental Shift: Electro-Dendro Blessing"
     },
     {
       "id": "ord_ao068",
       "name": "元素幻变：雷风祝佑",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素），我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -12609,9 +12932,14 @@
           "element": "lightning",
           "scope": "enemy_unit",
           "name": "元素附着"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
+      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it. Your HQ restores 1 HP.",
       "name_en": "Elemental Shift: Electro-Anemo Blessing"
     },
     {
@@ -12795,7 +13123,7 @@
     {
       "id": "ord_ao080",
       "name": "刘苏",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素），使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -12809,9 +13137,14 @@
           "element": "lightning",
           "scope": "enemy_unit",
           "name": "元素附着"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
+      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it. Give 1 allied unit 1 Shield.",
       "name_en": "Liu Su"
     },
     {
@@ -12843,7 +13176,7 @@
     {
       "id": "ord_ao083",
       "name": "化种匣",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
+      "desc": "召唤 1 个 1/3 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -12854,7 +13187,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 2
+        "hp": 3
       },
       "also": [
         {
@@ -12865,13 +13198,13 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon 1 1/2 summon token. Deal 1 Dendro damage to 1 enemy unit and attach Dendro to it.",
+      "desc_en": "Summon 1 1/3 summon token. Deal 1 Dendro damage to 1 enemy unit and attach Dendro to it.",
       "name_en": "Seed Dispensary"
     },
     {
       "id": "ord_ao084",
       "name": "匣中玉栉",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "召唤 1 个 2/1 的召唤物，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -12881,8 +13214,8 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 1
       },
       "also": [
         {
@@ -12893,7 +13226,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon 1 1/2 summon token. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
+      "desc_en": "Summon 1 2/1 summon token. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
       "name_en": "Jade Comb in the Box"
     },
     {
@@ -12965,7 +13298,7 @@
     {
       "id": "ord_ao090",
       "name": "华饰之兜",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素），对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -12979,9 +13312,14 @@
           "element": "lightning",
           "scope": "enemy_unit",
           "name": "元素附着"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
         }
       ],
-      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it.",
+      "desc_en": "Gain 3 Kredits. Deal 1 Electro damage to 1 enemy unit and attach Electro to it. Deal 1 damage to the enemy HQ.",
       "name_en": "Adorned Kabuto"
     },
     {
@@ -13224,7 +13562,7 @@
     {
       "id": "ord_ao104",
       "name": "噬枝之麋",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
+      "desc": "召唤 1 个 2/1 的召唤物，并对 1 个敌方单位造成 1 点冰元素伤害（使其附着冰元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -13234,8 +13572,8 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 1
       },
       "also": [
         {
@@ -13246,7 +13584,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon a 1/2 summon and deal 1 Cryo damage to an enemy unit, applying Cryo to it.",
+      "desc_en": "Summon a 2/1 summon and deal 1 Cryo damage to an enemy unit, applying Cryo to it.",
       "name_en": "Branch-Devouring Stag"
     },
     {
@@ -13427,7 +13765,7 @@
     {
       "id": "ord_ao115",
       "name": "地脉异常·掠阵气势",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
+      "desc": "召唤 1 个 1/3 的召唤物，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -13438,7 +13776,7 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 2
+        "hp": 3
       },
       "also": [
         {
@@ -13449,13 +13787,13 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon a 1/2 summon and deal 1 Pyro damage to an enemy unit, applying Pyro to it.",
+      "desc_en": "Summon a 1/3 summon and deal 1 Pyro damage to an enemy unit, applying Pyro to it.",
       "name_en": "Ley Line Disorder: Raiding Momentum"
     },
     {
       "id": "ord_ao116",
       "name": "地脉异常·蔓生",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
+      "desc": "召唤 1 个 2/1 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -13465,8 +13803,8 @@
       "unit": {
         "id": "token_auto",
         "name": "据点",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 1
       },
       "also": [
         {
@@ -13477,7 +13815,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon a 1/2 summon and deal 1 Dendro damage to an enemy unit, applying Dendro to it.",
+      "desc_en": "Summon a 2/1 summon and deal 1 Dendro damage to an enemy unit, applying Dendro to it.",
       "name_en": "Ley Line Disorder: Overgrowth"
     },
     {
@@ -13518,12 +13856,12 @@
     {
       "id": "ord_ao119",
       "name": "地脉异常·霆雷",
-      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
+      "desc": "抽 3 张牌，并对 1 个敌方单位造成 1 点雷元素伤害（使其附着雷元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -13540,18 +13878,18 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Draw 2 cards and deal 1 Electro damage to an enemy unit, applying Electro to it.",
+      "desc_en": "Draw 3 cards and deal 1 Electro damage to an enemy unit, applying Electro to it.",
       "name_en": "Ley Line Disorder: Thunderbolt"
     },
     {
       "id": "ord_ao120",
       "name": "地脉异常·高热",
-      "desc": "抽 2 张牌，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
+      "desc": "抽 3 张牌，并对 1 个敌方单位造成 1 点火元素伤害（使其附着火元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -13568,7 +13906,7 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Draw 2 cards and deal 1 Pyro damage to an enemy unit, applying Pyro to it.",
+      "desc_en": "Draw 3 cards and deal 1 Pyro damage to an enemy unit, applying Pyro to it.",
       "name_en": "Ley Line Disorder: High Heat"
     },
     {
@@ -13587,7 +13925,7 @@
     {
       "id": "ord_ao122",
       "name": "墨色酒馆",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
+      "desc": "召唤 1 个 2/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -13597,7 +13935,7 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
+        "attack": 2,
         "hp": 2
       },
       "also": [
@@ -13609,7 +13947,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon a 1/2 summon and deal 1 Hydro damage to an enemy unit, applying Hydro to it.",
+      "desc_en": "Summon a 2/2 summon and deal 1 Hydro damage to an enemy unit, applying Hydro to it.",
       "name_en": "The Ink Tavern"
     },
     {
@@ -13628,7 +13966,7 @@
     {
       "id": "ord_ao124",
       "name": "夜域赐礼·波涛顶底",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 2 点水元素伤害（使其附着水元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -13644,13 +13982,13 @@
       "also": [
         {
           "kind": "damage",
-          "value": 1,
+          "value": 2,
           "element": "water",
           "scope": "enemy_unit",
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon a 1/2 summon and deal 1 Hydro damage to an enemy unit, applying Hydro to it.",
+      "desc_en": "Summon a 1/2 summon and deal 2 Hydro damage to an enemy unit, applying Hydro to it.",
       "name_en": "Night Realm's Gift: Crests and Troughs"
     },
     {
@@ -13812,7 +14150,7 @@
     {
       "id": "ord_ao136",
       "name": "太郎丸",
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
+      "desc": "召唤 1 个 2/2 的召唤物，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -13822,7 +14160,7 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
+        "attack": 2,
         "hp": 2
       },
       "also": [
@@ -13834,7 +14172,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Summon a 1/2 summon and deal 1 Dendro damage to an enemy unit, applying Dendro to it.",
+      "desc_en": "Summon a 2/2 summon and deal 1 Dendro damage to an enemy unit, applying Dendro to it.",
       "name_en": "Taroumaru"
     },
     {
@@ -13926,15 +14264,22 @@
     {
       "id": "ord_ao143",
       "name": "婕德",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，弃掉对手牌库顶 2 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Jade"
+      "desc_en": "Gain 3 Kredit. Discard the top 2 cards of your opponent's deck.",
+      "name_en": "Jade",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 2,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao144",
@@ -14009,7 +14354,7 @@
     {
       "id": "ord_ao148",
       "name": "宵世幻奏",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/3 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -14020,9 +14365,9 @@
         "id": "token_auto",
         "name": "召唤物",
         "attack": 1,
-        "hp": 2
+        "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 1/3 summon.",
       "name_en": "Nocturnal Phantasmal Symphony"
     },
     {
@@ -14042,15 +14387,22 @@
     {
       "id": "ord_ao150",
       "name": "寻宝仙灵",
-      "desc": "抽 3 张牌。",
+      "desc": "抽 3 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 3 cards.",
-      "name_en": "Treasure-Seeking Seelie"
+      "desc_en": "Draw 3 cards. Your HQ restores 1 HP.",
+      "name_en": "Treasure-Seeking Seelie",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao151",
@@ -14068,28 +14420,42 @@
     {
       "id": "ord_ao152",
       "name": "小小灵蕈大幻戏",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Little Fungi's Grand Fantasia"
+      "desc_en": "Draw 2 cards. Gain 1 Kredit.",
+      "name_en": "Little Fungi's Grand Fantasia",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao153",
       "name": "小嵴锋龙！发现宝藏！",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Little Tepetlisaurus! Treasure Found!"
+      "desc_en": "Draw 2 cards. Your HQ restores 1 HP.",
+      "name_en": "Little Tepetlisaurus! Treasure Found!",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao154",
@@ -14183,15 +14549,22 @@
     {
       "id": "ord_ao160",
       "name": "常九爷",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Chang the Ninth"
+      "desc_en": "Draw 2 cards. Give 1 allied unit 1 Shield.",
+      "name_en": "Chang the Ninth",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao161",
@@ -14209,20 +14582,27 @@
     {
       "id": "ord_ao162",
       "name": "幻戏倒计时：3",
-      "desc": "抽 4 张牌。",
+      "desc": "抽 4 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 4,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 4 cards.",
-      "name_en": "Countdown to the Show: 3"
+      "desc_en": "Draw 4 cards. Your HQ restores 1 HP.",
+      "name_en": "Countdown to the Show: 3",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao163",
       "name": "庄谐并举",
-      "desc": "使 1 个友军单位攻击力 +1。",
+      "desc": "使 1 个友军单位攻击力 +1，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -14230,13 +14610,20 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack",
-      "desc_en": "Give an ally unit +1 Attack.",
-      "name_en": "Decorous Harmony"
+      "desc_en": "Give an ally unit +1 Attack. Your HQ restores 1 HP.",
+      "name_en": "Decorous Harmony",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao164",
       "name": "应当有适当的休憩",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/2 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -14246,11 +14633,18 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
+        "attack": 2,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Requires Appropriate Rest"
+      "desc_en": "Summon a 2/2 summon. Your HQ restores 1 HP.",
+      "name_en": "Requires Appropriate Rest",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao165",
@@ -14268,15 +14662,22 @@
     {
       "id": "ord_ao166",
       "name": "异变之石",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，对 1 个敌方单位造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Mutation Stone"
+      "desc_en": "Gain 3 Kredit. Deal 1 damage to 1 enemy unit.",
+      "name_en": "Mutation Stone",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao167",
@@ -14492,15 +14893,22 @@
     {
       "id": "ord_ao183",
       "name": "战欲涌现",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，为 1 个友方单位恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Wellspring of War-Lust"
+      "desc_en": "Gain 3 Kredit. Restore 1 HP to 1 allied unit.",
+      "name_en": "Wellspring of War-Lust",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao184",
@@ -14545,15 +14953,23 @@
     {
       "id": "ord_ao187",
       "name": "拨开雪翳之幕",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Part the Veil of Snow"
+      "desc_en": "Gain 3 Kredit. 1 allied unit takes 1 less damage this turn.",
+      "name_en": "Part the Veil of Snow",
+      "also": [
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
+        }
+      ]
     },
     {
       "id": "ord_ao188",
@@ -14578,41 +14994,62 @@
     {
       "id": "ord_ao189",
       "name": "拳力斗技！",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Pankration!"
+      "desc_en": "Draw 2 cards. Deal 1 damage to the enemy HQ.",
+      "name_en": "Pankration!",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao190",
       "name": "拾慧铸熔",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，为全体友方单位恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Flame-Forged Insight"
+      "desc_en": "Gain 3 Kredit. Restore 1 HP to all allied units.",
+      "name_en": "Flame-Forged Insight",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "ord_ao191",
       "name": "指挥的礼帽",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，为 1 个友方单位恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Conductor's Top Hat"
+      "desc_en": "Draw 2 cards. Restore 1 HP to 1 allied unit.",
+      "name_en": "Conductor's Top Hat",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao192",
@@ -14637,15 +15074,22 @@
     {
       "id": "ord_ao193",
       "name": "提米",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Timmie"
+      "desc_en": "Draw 1 card. Your HQ restores 1 HP.",
+      "name_en": "Timmie",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao194",
@@ -14670,15 +15114,22 @@
     {
       "id": "ord_ao195",
       "name": "收获时间",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，使我方全体单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Harvest Time"
+      "desc_en": "Gain 3 Kredit. Give all allied units 1 Shield.",
+      "name_en": "Harvest Time",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "ord_ao196",
@@ -14756,7 +15207,7 @@
     {
       "id": "ord_ao201",
       "name": "明珠固化",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/3 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -14766,24 +15217,43 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Pearl Solidification"
+      "desc_en": "Summon a 2/3 summon. Your HQ restores 1 HP.",
+      "name_en": "Pearl Solidification",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao202",
       "name": "昔日宗室之仪",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，我方总部恢复 1 点生命，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Noblesse Oblige"
+      "desc_en": "Gain 3 Kredit. Your HQ restores 1 HP. Deal 1 damage to the enemy HQ.",
+      "name_en": "Noblesse Oblige",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao203",
@@ -14828,7 +15298,7 @@
     {
       "id": "ord_ao206",
       "name": "星轨王城",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 3/1 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -14838,10 +15308,10 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 3,
+        "hp": 1
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 3/1 summon.",
       "name_en": "Constellation Metropole"
     },
     {
@@ -14867,7 +15337,7 @@
     {
       "id": "ord_ao208",
       "name": "晨曦酒庄",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -14880,8 +15350,15 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Dawn Winery"
+      "desc_en": "Summon a 1/2 summon. The opponent draws 1 fewer card next turn.",
+      "name_en": "Dawn Winery",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao209",
@@ -14940,12 +15417,12 @@
     {
       "id": "ord_ao213",
       "name": "月兆·满辉",
-      "desc": "为 1 个友军单位恢复 9 点生命；我方下回合少抽 1 张牌",
+      "desc": "为 1 个友军单位恢复 8 点生命；我方下回合少抽 1 张牌",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
-      "value": 9,
+      "value": 8,
       "src": "七圣召唤·事件牌自动转译",
       "also": [
         {
@@ -14954,7 +15431,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Restore 9 HP to an ally unit; you draw 1 less card next turn.",
+      "desc_en": "Restore 8 HP to an ally unit; you draw 1 less card next turn.",
       "name_en": "Moonsign: Ascendant Gleam"
     },
     {
@@ -14974,12 +15451,12 @@
     {
       "id": "ord_ao215",
       "name": "月矩力试验设计局",
-      "desc": "抽 4 张牌；我方总部受到 2 点伤害",
+      "desc": "抽 3 张牌；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 4,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -14988,7 +15465,7 @@
           "value": 2
         }
       ],
-      "desc_en": "Draw 4 cards; your HQ takes 2 damage.",
+      "desc_en": "Draw 3 cards; your HQ takes 2 damage.",
       "name_en": "Kuuvahki Experimental Design Bureau"
     },
     {
@@ -15007,15 +15484,27 @@
     {
       "id": "ord_ao217",
       "name": "本大爷还没有输！",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，我方总部恢复 1 点生命，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "I Haven't Lost Yet!"
+      "desc_en": "Gain 3 Kredit. Your HQ restores 1 HP. Discard the top 1 card of your opponent's deck.",
+      "name_en": "I Haven't Lost Yet!",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao218",
@@ -15047,7 +15536,7 @@
     {
       "id": "ord_ao220",
       "name": "机巧符术·元素连缀",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/1 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -15057,16 +15546,16 @@
       "unit": {
         "id": "token_auto",
         "name": "据点",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 1
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 2/1 summon.",
       "name_en": "Mastery Talisman: The Elements Entwined"
     },
     {
       "id": "ord_ao221",
       "name": "机巧符术·决战阵势",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/3 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -15077,10 +15566,17 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 2
+        "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Mastery Talisman: Decisive Battle"
+      "desc_en": "Summon a 1/3 summon. Your HQ restores 1 HP.",
+      "name_en": "Mastery Talisman: Decisive Battle",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao222",
@@ -15216,28 +15712,47 @@
     {
       "id": "ord_ao231",
       "name": "欧庇克莱歌剧院",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Opera Epiclese"
+      "desc_en": "Draw 2 cards. The opponent draws 1 fewer card next turn.",
+      "name_en": "Opera Epiclese",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao232",
       "name": "正义英雄的凯旋",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，我方总部恢复 1 点生命，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "A Hero of Justice's Triumph"
+      "desc_en": "Gain 3 Kredit. Your HQ restores 1 HP. Give 1 allied unit 1 Shield.",
+      "name_en": "A Hero of Justice's Triumph",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao233",
@@ -15296,20 +15811,32 @@
     {
       "id": "ord_ao237",
       "name": "永远的友谊",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，抽 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Friendship Eternal"
+      "desc_en": "Gain 3 Kredit. Draw 1 card. Your HQ restores 1 HP.",
+      "name_en": "Friendship Eternal",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao238",
       "name": "汇流",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/4 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -15320,9 +15847,9 @@
         "id": "token_auto",
         "name": "召唤物",
         "attack": 1,
-        "hp": 2
+        "hp": 4
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 1/4 summon.",
       "name_en": "Flow Convergence"
     },
     {
@@ -15461,15 +15988,27 @@
     {
       "id": "ord_ao249",
       "name": "流放者头冠",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，弃掉对手牌库顶 1 张牌，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Exile's Circlet"
+      "desc_en": "Gain 3 Kredit. Discard the top 1 card of your opponent's deck. Deal 1 damage to the enemy HQ.",
+      "name_en": "Exile's Circlet",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao250",
@@ -15526,15 +16065,22 @@
     {
       "id": "ord_ao254",
       "name": "浮烁的四叶印",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，对 1 个敌方单位造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Flickering Four-Leaf Sigil"
+      "desc_en": "Draw 2 cards. Deal 1 damage to 1 enemy unit.",
+      "name_en": "Flickering Four-Leaf Sigil",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao255",
@@ -15565,15 +16111,27 @@
     {
       "id": "ord_ao257",
       "name": "涅朵奇卡",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，对 1 个敌方单位造成 1 点伤害，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Netochka"
+      "desc_en": "Gain 3 Kredit. Deal 1 damage to 1 enemy unit. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Netochka",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao258",
@@ -15605,7 +16163,7 @@
     {
       "id": "ord_ao260",
       "name": "混元熵增论",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 3/2 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -15615,10 +16173,10 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
+        "attack": 3,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 3/2 summon.",
       "name_en": "Chaotic Entropy"
     },
     {
@@ -15645,15 +16203,22 @@
     {
       "id": "ord_ao262",
       "name": "温妮莎传奇",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "The Legend of Vennessa"
+      "desc_en": "Draw 2 cards. Draw 1 card.",
+      "name_en": "The Legend of Vennessa",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao263",
@@ -15671,7 +16236,7 @@
     {
       "id": "ord_ao264",
       "name": "温泉时光",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 4/1 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -15681,10 +16246,10 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 4,
+        "hp": 1
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 4/1 summon.",
       "name_en": "Hot Spring O'Clock"
     },
     {
@@ -15703,15 +16268,27 @@
     {
       "id": "ord_ao266",
       "name": "湖中垂柳",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，我方总部恢复 1 点生命，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Weeping Willow of the Lake"
+      "desc_en": "Draw 2 cards. Your HQ restores 1 HP. Give 1 allied unit 1 Shield.",
+      "name_en": "Weeping Willow of the Lake",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao267",
@@ -15768,7 +16345,7 @@
     {
       "id": "ord_ao271",
       "name": "炊金馔玉",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 3/3 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -15778,11 +16355,18 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 3,
+        "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Dominance of Earth"
+      "desc_en": "Summon a 3/3 summon. Your HQ restores 1 HP.",
+      "name_en": "Dominance of Earth",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao272",
@@ -15831,7 +16415,7 @@
       "order": true,
       "src": "七圣召唤·装备牌自动转译",
       "kind": "heal",
-      "value": 4,
+      "value": 5,
       "scope": "friendly_unit",
       "also": [
         {
@@ -15840,8 +16424,8 @@
           "scope": "self"
         }
       ],
-      "desc": "为1个友军单位恢复4点生命，并获得1点指挥点。",
-      "desc_en": "Restore 4 HP to an ally unit and gain 1 Kredit.",
+      "desc": "为1个友军单位恢复5点生命，并获得1点指挥点。",
+      "desc_en": "Restore 5 HP to an ally unit and gain 1 Kredit.",
       "name_en": "Scroll of the Hero of Cinder City"
     },
     {
@@ -15886,15 +16470,27 @@
     {
       "id": "ord_ao279",
       "name": "燃素充盈",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，我方总部恢复 1 点生命，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Abundant Phlogiston"
+      "desc_en": "Draw 2 cards. Your HQ restores 1 HP. Deal 1 damage to the enemy HQ.",
+      "name_en": "Abundant Phlogiston",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao280",
@@ -15979,20 +16575,32 @@
     {
       "id": "ord_ao286",
       "name": "玛梅赫",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，我方总部恢复 1 点生命，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Mamere"
+      "desc_en": "Draw 2 cards. Your HQ restores 1 HP. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Mamere",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao287",
       "name": "玻娜与「绿松石」",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/2 的召唤物，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16002,11 +16610,18 @@
       "unit": {
         "id": "token_auto",
         "name": "据点",
-        "attack": 1,
+        "attack": 2,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Bona and Cocouik"
+      "desc_en": "Summon a 2/2 summon. Give 1 allied unit 1 Shield.",
+      "name_en": "Bona and Cocouik",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao288",
@@ -16024,20 +16639,32 @@
     {
       "id": "ord_ao289",
       "name": "琴音之诗",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，使 1 个友军单位获得 1 点护盾，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Lyresong"
+      "desc_en": "Gain 3 Kredit. Give 1 allied unit 1 Shield. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Lyresong",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao290",
       "name": "瑟琳",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/1 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16048,41 +16675,65 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 2
+        "hp": 1
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 1/1 summon.",
       "name_en": "Serene"
     },
     {
       "id": "ord_ao291",
       "name": "瓦格纳",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，使 1 个友军单位获得 1 点护盾，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Wagner"
+      "desc_en": "Draw 2 cards. Give 1 allied unit 1 Shield. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Wagner",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao292",
       "name": "田铁嘴",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，为 1 个友方单位恢复 1 点生命，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Iron Tongue Tian"
+      "desc_en": "Gain 3 Kredit. Restore 1 HP to 1 allied unit. Your HQ restores 1 HP.",
+      "name_en": "Iron Tongue Tian",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao293",
       "name": "留念镜",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/3 的召唤物，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16092,11 +16743,18 @@
       "unit": {
         "id": "token_auto",
         "name": "据点",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 3
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Memento Lens"
+      "desc_en": "Summon a 2/3 summon. Give 1 allied unit 1 Shield.",
+      "name_en": "Memento Lens",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao294",
@@ -16153,10 +16811,15 @@
           "kind": "draw",
           "value": 1,
           "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
         }
       ],
-      "desc": "使1个友军单位攻击力 +2，并抽1张牌。",
-      "desc_en": "Give an ally unit +2 Attack and draw 1 card.",
+      "desc": "使1个友军单位攻击力 +2，并抽1张牌，为 1 个友方单位恢复 1 点生命。",
+      "desc_en": "Give an ally unit +2 Attack and draw 1 card. Restore 1 HP to 1 allied unit.",
       "name_en": "Book of White Radiance"
     },
     {
@@ -16176,7 +16839,7 @@
     {
       "id": "ord_ao299",
       "name": "百川奔流",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/4 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16186,29 +16849,41 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 4
       },
-      "desc_en": "Summon a 1/2 summon.",
+      "desc_en": "Summon a 2/4 summon.",
       "name_en": "Rushing Torrents"
     },
     {
       "id": "ord_ao300",
       "name": "盈满之实",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，对 1 个敌方单位造成 1 点伤害，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Fruit of Fulfillment"
+      "desc_en": "Draw 2 cards. Deal 1 damage to 1 enemy unit. Your HQ restores 1 HP.",
+      "name_en": "Fruit of Fulfillment",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao301",
       "name": "眼识殊明",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/1 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16219,10 +16894,17 @@
         "id": "token_auto",
         "name": "召唤物",
         "attack": 1,
-        "hp": 2
+        "hp": 1
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Clear-Sighted Insight"
+      "desc_en": "Summon a 1/1 summon. Your HQ restores 1 HP.",
+      "name_en": "Clear-Sighted Insight",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao302",
@@ -16283,7 +16965,7 @@
     {
       "id": "ord_ao306",
       "name": "破碎之海",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 2 个 1/2 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16296,21 +16978,42 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "The Shattered Sea"
+      "desc_en": "Summon a 1/2 summon. Your HQ restores 1 HP.",
+      "name_en": "The Shattered Sea",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ],
+      "count": 2
     },
     {
       "id": "ord_ao307",
       "name": "磐岩盟契",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，使 1 个友军单位获得 1 点护盾，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Pact of the Bedrock"
+      "desc_en": "Gain 3 Kredit. Give 1 allied unit 1 Shield. 1 allied unit takes 1 less damage this turn.",
+      "name_en": "Pact of the Bedrock",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
+        }
+      ]
     },
     {
       "id": "ord_ao308",
@@ -16328,7 +17031,7 @@
     {
       "id": "ord_ao309",
       "name": "神性之陨",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16341,8 +17044,15 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Fall of Divinity"
+      "desc_en": "Summon a 1/2 summon. Your HQ restores 1 HP.",
+      "name_en": "Fall of Divinity",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao310",
@@ -16361,7 +17071,7 @@
     {
       "id": "ord_ao311",
       "name": "祭星者之望",
-      "desc": "使 1 个友军单位攻击力 +1。",
+      "desc": "使 1 个友军单位攻击力 +1，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -16369,8 +17079,15 @@
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
       "stat": "attack",
-      "desc_en": "Give an ally unit +1 Attack.",
-      "name_en": "Starcaller's Watch"
+      "desc_en": "Give an ally unit +1 Attack. Give 1 allied unit 1 Shield.",
+      "name_en": "Starcaller's Watch",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao312",
@@ -16430,12 +17147,12 @@
     {
       "id": "ord_ao316",
       "name": "科研的动力",
-      "desc": "抽 5 张牌；我方下回合少抽 1 张牌",
+      "desc": "抽 4 张牌；我方下回合少抽 1 张牌",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 5,
+      "value": 4,
       "src": "七圣召唤·事件牌自动转译",
       "also": [
         {
@@ -16444,7 +17161,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Draw 5 cards; you draw 1 less card next turn.",
+      "desc_en": "Draw 4 cards; you draw 1 less card next turn.",
       "name_en": "The Drive of Science"
     },
     {
@@ -16464,28 +17181,42 @@
     {
       "id": "ord_ao318",
       "name": "立本",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 1 张牌，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 2,
+      "value": 1,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Liben"
+      "desc_en": "Draw 1 cards. Give 1 allied unit 1 Shield.",
+      "name_en": "Liben",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao319",
       "name": "竭泽",
-      "desc": "抽 1 张牌。",
+      "desc": "抽 1 张牌，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 1,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Draw 1 card.",
-      "name_en": "Draining the Waters"
+      "desc_en": "Draw 1 card. Deal 1 damage to the enemy HQ.",
+      "name_en": "Draining the Waters",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao320",
@@ -16516,7 +17247,7 @@
     {
       "id": "ord_ao322",
       "name": "红羽团扇",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 3/1 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16526,11 +17257,18 @@
       "unit": {
         "id": "token_auto",
         "name": "据点",
-        "attack": 1,
-        "hp": 2
+        "attack": 3,
+        "hp": 1
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Red-Feather Fan"
+      "desc_en": "Summon a 3/1 summon. Your HQ restores 1 HP.",
+      "name_en": "Red-Feather Fan",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao323",
@@ -16548,12 +17286,12 @@
     {
       "id": "ord_ao324",
       "name": "纵声欢唱",
-      "desc": "抽 5 张牌；我方下回合少抽 1 张牌",
+      "desc": "抽 6 张牌；我方下回合少抽 1 张牌",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 5,
+      "value": 6,
       "src": "七圣召唤·事件牌自动转译",
       "also": [
         {
@@ -16562,7 +17300,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Draw 5 cards; you draw 1 less card next turn.",
+      "desc_en": "Draw 6 cards; you draw 1 less card next turn.",
       "name_en": "Raise Your Voice"
     },
     {
@@ -16582,12 +17320,12 @@
     {
       "id": "ord_ao326",
       "name": "绒翼龙",
-      "desc": "抽 4 张牌；我方总部受到 2 点伤害",
+      "desc": "抽 5 张牌；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 4,
+      "value": 5,
       "src": "七圣召唤·装备牌自动转译",
       "also": [
         {
@@ -16596,34 +17334,58 @@
           "value": 2
         }
       ],
-      "desc_en": "Draw 4 cards; your HQ takes 2 damage.",
+      "desc_en": "Draw 5 cards; your HQ takes 2 damage.",
       "name_en": "Qucusaurus"
     },
     {
       "id": "ord_ao327",
       "name": "绝云锅巴",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，对 1 个敌方单位造成 1 点伤害，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Jueyun Guoba"
+      "desc_en": "Gain 3 Kredit. Deal 1 damage to 1 enemy unit. Your HQ restores 1 HP.",
+      "name_en": "Jueyun Guoba",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao328",
       "name": "绝缘之旗印",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，弃掉对手牌库顶 1 张牌，抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Emblem of Severed Fate"
+      "desc_en": "Gain 3 Kredit. Discard the top 1 card of your opponent's deck. Draw 1 card.",
+      "name_en": "Emblem of Severed Fate",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao329",
@@ -16669,28 +17431,42 @@
     {
       "id": "ord_ao332",
       "name": "罔极盛怒",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 2 点指挥点，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 2,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Boundless Rage"
+      "desc_en": "Gain 2 Kredit. Your HQ restores 1 HP.",
+      "name_en": "Boundless Rage",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao333",
       "name": "罗网勾针",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 2 点指挥点，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 2,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Net and Hook"
+      "desc_en": "Gain 2 Kredit. Give 1 allied unit 1 Shield.",
+      "name_en": "Net and Hook",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao334",
@@ -16790,15 +17566,27 @@
     {
       "id": "ord_ao341",
       "name": "自由的新风",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 2 点指挥点，抽 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 2,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "New Wind of Freedom"
+      "desc_en": "Gain 2 Kredit. Draw 1 card. Your HQ restores 1 HP.",
+      "name_en": "New Wind of Freedom",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao342",
@@ -16829,20 +17617,27 @@
     {
       "id": "ord_ao344",
       "name": "艾琳",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 1 张牌，对 1 个敌方单位造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 2,
+      "value": 1,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Ellin"
+      "desc_en": "Draw 1 cards. Deal 1 damage to 1 enemy unit.",
+      "name_en": "Ellin",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao345",
       "name": "花散里",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16855,27 +17650,39 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Hanachirusato"
+      "desc_en": "Summon a 1/2 summon. Give 1 allied unit 1 Shield.",
+      "name_en": "Hanachirusato",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao346",
       "name": "花海甘露之光",
-      "desc": "恢复 1 个友军 3 点生命，抽 1 张牌。",
+      "desc": "恢复 1 个友军 4 点生命，抽 1 张牌，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
-      "value": 3,
+      "value": 4,
       "src": "七圣召唤·装备牌自动转译",
       "also": [
         {
           "kind": "draw",
           "scope": "self",
           "value": 1
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Restore 3 HP to an ally and draw 1 card.",
+      "desc_en": "Restore 4 HP to an ally and draw 1 card. Your HQ restores 1 HP.",
       "name_en": "Light of Nectar in the Sea of Flowers"
     },
     {
@@ -16935,15 +17742,22 @@
     {
       "id": "ord_ao351",
       "name": "苦舍桓",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 3 张牌，对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
-      "value": 2,
+      "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Kusava"
+      "desc_en": "Draw 3 cards. The opponent draws 1 fewer card next turn.",
+      "name_en": "Kusava",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao352",
@@ -16974,7 +17788,7 @@
     {
       "id": "ord_ao354",
       "name": "落染五色",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -16987,8 +17801,15 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Falling Dye of Five Hues"
+      "desc_en": "Summon a 1/2 summon. Draw 1 card.",
+      "name_en": "Falling Dye of Five Hues",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao355",
@@ -17007,7 +17828,7 @@
     {
       "id": "ord_ao356",
       "name": "蒂玛乌斯",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/4 的召唤物，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17018,10 +17839,17 @@
         "id": "token_auto",
         "name": "据点",
         "attack": 1,
-        "hp": 2
+        "hp": 4
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Timaeus"
+      "desc_en": "Summon a 1/4 summon. Your HQ restores 1 HP.",
+      "name_en": "Timaeus",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao357",
@@ -17039,28 +17867,47 @@
     {
       "id": "ord_ao358",
       "name": "薙草之稻光",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 4 点指挥点，对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 4,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Engulfing Lightning"
+      "desc_en": "Gain 4 Kredit. The opponent draws 1 fewer card next turn.",
+      "name_en": "Engulfing Lightning",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao359",
       "name": "藏锋何处",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，我方总部恢复 1 点生命，为 1 个友方单位恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Where the Blade Lies Hid"
+      "desc_en": "Gain 3 Kredit. Your HQ restores 1 HP. Restore 1 HP to 1 allied unit.",
+      "name_en": "Where the Blade Lies Hid",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao360",
@@ -17159,15 +18006,28 @@
     {
       "id": "ord_ao367",
       "name": "西摩尔",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，对敌方总部造成 1 点伤害，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Seymour"
+      "desc_en": "Gain 3 Kredit. Deal 1 damage to the enemy HQ. 1 allied unit takes 1 less damage this turn.",
+      "name_en": "Seymour",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        },
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
+        }
+      ]
     },
     {
       "id": "ord_ao368",
@@ -17186,15 +18046,27 @@
     {
       "id": "ord_ao369",
       "name": "觉醒",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，对 1 个敌方单位造成 1 点伤害，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Awakening"
+      "desc_en": "Gain 3 Kredit. Deal 1 damage to 1 enemy unit. Give 1 allied unit 1 Shield.",
+      "name_en": "Awakening",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao370",
@@ -17320,15 +18192,22 @@
     {
       "id": "ord_ao379",
       "name": "赤王陵",
-      "desc": "抽 4 张牌。",
+      "desc": "抽 4 张牌，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 4,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 4 cards.",
-      "name_en": "Mausoleum of King Deshret"
+      "desc_en": "Draw 4 cards. Give 1 allied unit 1 Shield.",
+      "name_en": "Mausoleum of King Deshret",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao380",
@@ -17407,7 +18286,7 @@
     {
       "id": "ord_ao385",
       "name": "迪娜泽黛",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 2 个 1/2 的召唤物，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17420,21 +18299,46 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Dunyarzad"
+      "desc_en": "Summon a 1/2 summon. Give 1 allied unit 1 Shield.",
+      "name_en": "Dunyarzad",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ],
+      "count": 2
     },
     {
       "id": "ord_ao386",
       "name": "追忆之注连",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，我方总部恢复 1 点生命，抽 1 张牌，对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Shimenawa's Reminiscence"
+      "desc_en": "Gain 3 Kredit. Your HQ restores 1 HP. Draw 1 card. The opponent draws 1 fewer card next turn.",
+      "name_en": "Shimenawa's Reminiscence",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        },
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao387",
@@ -17465,15 +18369,28 @@
     {
       "id": "ord_ao389",
       "name": "遍照花海，隐入群山",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，弃掉对手牌库顶 1 张牌，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Illuminating the Sea of Flowers, Fading into the Mountains"
+      "desc_en": "Gain 3 Kredit. Discard the top 1 card of your opponent's deck. 1 allied unit takes 1 less damage this turn.",
+      "name_en": "Illuminating the Sea of Flowers, Fading into the Mountains",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
+        }
+      ]
     },
     {
       "id": "ord_ao390",
@@ -17491,7 +18408,7 @@
     {
       "id": "ord_ao391",
       "name": "酌盈剂虚",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17504,8 +18421,15 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Balancing Surplus and Shortfall"
+      "desc_en": "Summon a 1/2 summon. Deal 1 damage to the enemy HQ.",
+      "name_en": "Balancing Surplus and Shortfall",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao392",
@@ -17578,15 +18502,27 @@
     {
       "id": "ord_ao397",
       "name": "野猪公主",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，对敌方总部造成 1 点伤害，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·事件牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "The Boar Princess"
+      "desc_en": "Gain 3 Kredit. Deal 1 damage to the enemy HQ. Give 1 allied unit 1 Shield.",
+      "name_en": "The Boar Princess",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        },
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao398",
@@ -17617,7 +18553,7 @@
     {
       "id": "ord_ao400",
       "name": "银月之庭",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，为 1 个友方单位恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17630,13 +18566,20 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Court of the Silver Moon"
+      "desc_en": "Summon a 1/2 summon. Restore 1 HP to 1 allied unit.",
+      "name_en": "Court of the Silver Moon",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao401",
       "name": "镇守之森",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，使 1 个友军单位获得 2 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17649,8 +18592,15 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Chinju Forest"
+      "desc_en": "Summon a 1/2 summon. Give 1 allied unit 2 Shield.",
+      "name_en": "Chinju Forest",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 2,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao402",
@@ -17730,9 +18680,16 @@
       "stat": "attack",
       "value": 4,
       "scope": "friendly_unit",
-      "desc": "使1个友军单位攻击力 +4。",
-      "desc_en": "Give an ally unit +4 Attack.",
-      "name_en": "Amos' Bow"
+      "desc": "使1个友军单位攻击力 +4，我方总部恢复 1 点生命。",
+      "desc_en": "Give an ally unit +4 Attack. Your HQ restores 1 HP.",
+      "name_en": "Amos' Bow",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_ao408",
@@ -17764,12 +18721,12 @@
     {
       "id": "ord_ao410",
       "name": "霜月之坊",
-      "desc": "恢复 1 个友军 3 点生命，抽 2 张牌。",
+      "desc": "恢复 1 个友军 2 点生命，抽 2 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
-      "value": 3,
+      "value": 2,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -17778,7 +18735,7 @@
           "value": 2
         }
       ],
-      "desc_en": "Restore 3 HP to an ally and draw 2 cards.",
+      "desc_en": "Restore 2 HP to an ally and draw 2 cards.",
       "name_en": "Court of the Frost Moon"
     },
     {
@@ -17811,7 +18768,7 @@
     {
       "id": "ord_ao413",
       "name": "须弥城",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，使我方全体单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17824,13 +18781,20 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Sumeru City"
+      "desc_en": "Summon a 1/2 summon. Give all allied units 1 Shield.",
+      "name_en": "Sumeru City",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
     },
     {
       "id": "ord_ao414",
       "name": "颂时风若",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17843,26 +18807,45 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Ode to the Winds of Time"
+      "desc_en": "Summon a 1/2 summon. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Ode to the Winds of Time",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao415",
       "name": "预算师的技艺",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，对敌方总部造成 1 点伤害，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Art of the Budgeteer"
+      "desc_en": "Draw 2 cards. Deal 1 damage to the enemy HQ. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Art of the Budgeteer",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        },
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao416",
       "name": "预言女神的礼物",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，对 1 个敌方单位造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17875,13 +18858,20 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Gift of the Prophetess"
+      "desc_en": "Summon a 1/2 summon. Deal 1 damage to 1 enemy unit.",
+      "name_en": "Gift of the Prophetess",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_unit"
+        }
+      ]
     },
     {
       "id": "ord_ao417",
       "name": "风物之诗咏",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 1/2 的召唤物，获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -17894,8 +18884,15 @@
         "attack": 1,
         "hp": 2
       },
-      "desc_en": "Summon a 1/2 summon.",
-      "name_en": "Song of Wind and Scenery"
+      "desc_en": "Summon a 1/2 summon. Gain 1 Kredit.",
+      "name_en": "Song of Wind and Scenery",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao418",
@@ -18000,28 +18997,48 @@
     {
       "id": "ord_ao425",
       "name": "魔蝎烈祸",
-      "desc": "获得 3 点指挥点。",
+      "desc": "获得 3 点指挥点，获得 1 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "value": 3,
       "src": "七圣召唤·装备牌自动转译",
-      "desc_en": "Gain 3 Kredit.",
-      "name_en": "Scorpion's Fierce Calamity"
+      "desc_en": "Gain 3 Kredit. Gain 1 Kredit.",
+      "name_en": "Scorpion's Fierce Calamity",
+      "also": [
+        {
+          "kind": "ramp",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_ao426",
       "name": "鲸井小弟",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 2 张牌，使 1 个友军单位获得 1 点护盾，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "value": 2,
       "src": "七圣召唤·支援牌自动转译",
-      "desc_en": "Draw 2 cards.",
-      "name_en": "Little Kujirai"
+      "desc_en": "Draw 2 cards. Give 1 allied unit 1 Shield. 1 allied unit takes 1 less damage this turn.",
+      "name_en": "Little Kujirai",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        },
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
+        }
+      ]
     },
     {
       "id": "ord_ao427",
@@ -18054,12 +19071,12 @@
     {
       "id": "ord_ao429",
       "name": "鹤归之时",
-      "desc": "为 1 个友军单位恢复 9 点生命；我方下回合少抽 1 张牌",
+      "desc": "为 1 个友军单位恢复 10 点生命；我方下回合少抽 1 张牌",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
       "implemented": true,
-      "value": 9,
+      "value": 10,
       "src": "七圣召唤·事件牌自动转译",
       "also": [
         {
@@ -18068,7 +19085,7 @@
           "value": 1
         }
       ],
-      "desc_en": "Restore 9 HP to an ally unit; you draw 1 less card next turn.",
+      "desc_en": "Restore 10 HP to an ally unit; you draw 1 less card next turn.",
       "name_en": "When the Crane Returns"
     },
     {
@@ -18101,12 +19118,12 @@
     {
       "id": "ord_ao432",
       "name": "黄金屋",
-      "desc": "获得 3 点指挥点，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
+      "desc": "获得 4 点指挥点，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
-      "value": 3,
+      "value": 4,
       "src": "七圣召唤·支援牌自动转译",
       "also": [
         {
@@ -18117,7 +19134,7 @@
           "name": "元素附着"
         }
       ],
-      "desc_en": "Gain 3 Kredit and deal 1 Geo damage to an enemy unit, applying Geo to it.",
+      "desc_en": "Gain 4 Kredit and deal 1 Geo damage to an enemy unit, applying Geo to it.",
       "name_en": "Golden House"
     },
     {
@@ -19430,15 +20447,15 @@
     {
       "id": "ord_o020",
       "name": "元素共鸣：愈疗之水",
-      "desc": "全体友军恢复 4 点生命。",
+      "desc": "全体友军恢复 5 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 4,
-      "desc_en": "Heal all allied units for 4 HP.",
+      "value": 5,
+      "desc_en": "Heal all allied units for 5 HP.",
       "name_en": "Elemental Resonance: Soothing Water"
     },
     {
@@ -19486,15 +20503,15 @@
     {
       "id": "ord_o024",
       "name": "星天之兆",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 4 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
+      "value": 4,
+      "desc_en": "Gain 4 Kredit this turn.",
       "name_en": "Starsigns"
     },
     {
@@ -19537,21 +20554,21 @@
     {
       "id": "ord_o027",
       "name": "元素共鸣：交织之冰",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 2 点指挥点。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
+      "value": 2,
+      "desc_en": "Gain 2 Kredit this turn.",
       "name_en": "Elemental Resonance: Woven Ice"
     },
     {
       "id": "ord_o028",
       "name": "元素共鸣：交织之雷",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 3 点指挥点，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -19559,8 +20576,15 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
-      "name_en": "Elemental Resonance: Woven Thunder"
+      "desc_en": "Gain 3 Kredit this turn. Your HQ restores 1 HP.",
+      "name_en": "Elemental Resonance: Woven Thunder",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_o029",
@@ -19579,7 +20603,7 @@
     {
       "id": "ord_o030",
       "name": "元素共鸣：交织之水",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 3 点指挥点，对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -19587,8 +20611,15 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
-      "name_en": "Elemental Resonance: Woven Waters"
+      "desc_en": "Gain 3 Kredit this turn. Deal 1 damage to the enemy HQ.",
+      "name_en": "Elemental Resonance: Woven Waters",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_o031",
@@ -19621,15 +20652,15 @@
     {
       "id": "ord_o033",
       "name": "海中寻宝",
-      "desc": "抽 3 张牌。",
+      "desc": "抽 4 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
-      "desc_en": "Draw 3 cards.",
+      "value": 4,
+      "desc_en": "Draw 4 cards.",
       "name_en": "Underwater Treasure Hunt"
     },
     {
@@ -19849,7 +20880,7 @@
     {
       "id": "ord_o048",
       "name": "斩首行动",
-      "desc": "消灭一个攻击力不高于 2 的敌方单位。",
+      "desc": "消灭一个攻击力不高于 2 的敌方单位，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "execute",
@@ -19857,8 +20888,15 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 2,
-      "desc_en": "Destroy an enemy unit with 2 or less Attack.",
-      "name_en": "Decapitation Strike"
+      "desc_en": "Destroy an enemy unit with 2 or less Attack. Your HQ restores 1 HP.",
+      "name_en": "Decapitation Strike",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_o049",
@@ -19973,7 +21011,7 @@
     {
       "id": "ord_o055",
       "name": "神宝迁宫祝词",
-      "desc": "一个友军单位攻击力 +2 且获得 2 点护盾。",
+      "desc": "一个友军单位攻击力 +2，并获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "stat_mod",
@@ -19982,9 +21020,15 @@
       "src": "七圣召唤·事件牌转译",
       "value": 2,
       "stat": "attack",
-      "extra": "shield2",
-      "desc_en": "Give an allied unit +2 Attack and give it 2 Shield.",
-      "name_en": "Blessing of the Divine Relic's Installation"
+      "desc_en": "Give an allied unit +2 Attack and give it 1 Shield.",
+      "name_en": "Blessing of the Divine Relic's Installation",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "ord_o056",
@@ -20135,7 +21179,7 @@
     {
       "id": "ord_o064",
       "name": "归火圣夜巡礼",
-      "desc": "全体友军攻击力 +2。",
+      "desc": "全体友军攻击力 +2，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "stat_mod",
@@ -20144,8 +21188,15 @@
       "src": "七圣召唤·事件牌转译",
       "value": 2,
       "stat": "attack",
-      "desc_en": "All allied units gain +2 Attack.",
-      "name_en": "Pilgrimage of the Return of the Sacred Flame"
+      "desc_en": "All allied units gain +2 Attack. Your HQ restores 1 HP.",
+      "name_en": "Pilgrimage of the Return of the Sacred Flame",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_o065",
@@ -20165,7 +21216,7 @@
     {
       "id": "ord_o066",
       "name": "丰稔之赐",
-      "desc": "恢复一个友军单位 5 点生命。",
+      "desc": "恢复一个友军单位 5 点生命，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "heal",
@@ -20173,27 +21224,34 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 5,
-      "desc_en": "Heal an allied unit for 5 HP.",
-      "name_en": "Harvest's Boon"
+      "desc_en": "Heal an allied unit for 5 HP. Your HQ restores 1 HP.",
+      "name_en": "Harvest's Boon",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_o067",
       "name": "快问快答",
-      "desc": "抽 2 张牌。",
+      "desc": "抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "draw",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 2,
-      "desc_en": "Draw 2 cards.",
+      "value": 1,
+      "desc_en": "Draw 1 cards.",
       "name_en": "Quick Quiz"
     },
     {
       "id": "ord_o068",
       "name": "快快缝补术",
-      "desc": "压制一个敌方单位，它下个回合不能行动。",
+      "desc": "压制一个敌方单位，它下个回合不能行动，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "suppress",
@@ -20201,13 +21259,20 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 1,
-      "desc_en": "Suppress an enemy unit; it cannot act next turn.",
-      "name_en": "Quick Knit"
+      "desc_en": "Suppress an enemy unit; it cannot act next turn. Your HQ restores 1 HP.",
+      "name_en": "Quick Knit",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
     },
     {
       "id": "ord_o069",
       "name": "交给我吧！",
-      "desc": "将一个敌方单位退回它的支援阵线（清除它的行动状态）。",
+      "desc": "将一个敌方单位退回它的支援阵线（清除它的行动状态），对敌方总部造成 1 点伤害。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "bounce",
@@ -20215,21 +21280,28 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 1,
-      "desc_en": "Push an enemy unit back to its support line (clears its action state).",
-      "name_en": "Leave It to Me!"
+      "desc_en": "Push an enemy unit back to its support line (clears its action state). Deal 1 damage to the enemy HQ.",
+      "name_en": "Leave It to Me!",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
     },
     {
       "id": "ord_o070",
       "name": "一掷乾坤",
-      "desc": "对手弃掉牌库顶的 3 张牌。",
+      "desc": "对手弃掉牌库顶的 2 张牌。",
       "trigger": "on_deploy",
-      "scope": "enemy_unit",
+      "scope": "self",
       "kind": "mill",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
-      "desc_en": "The opponent discards the top 3 cards of their deck.",
+      "value": 2,
+      "desc_en": "The opponent discards the top 2 cards of their deck.",
       "name_en": "Toss-Up"
     },
     {
@@ -20272,7 +21344,7 @@
     {
       "id": "ord_o073",
       "name": "大梦的曲调",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 3 点指挥点，对手下回合少抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -20280,22 +21352,36 @@
       "order": true,
       "src": "七圣召唤·事件牌转译",
       "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
-      "name_en": "Rhythm of the Great Dream"
+      "desc_en": "Gain 3 Kredit this turn. The opponent draws 1 fewer card next turn.",
+      "name_en": "Rhythm of the Great Dream",
+      "also": [
+        {
+          "kind": "deny_draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_o074",
       "name": "万家灶火",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 2 点指挥点，抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
       "implemented": true,
       "order": true,
       "src": "七圣召唤·事件牌转译",
-      "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
-      "name_en": "In Every House a Stove"
+      "value": 2,
+      "desc_en": "Gain 2 Kredit this turn. Draw 1 card.",
+      "name_en": "In Every House a Stove",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ord_o075",
@@ -20409,7 +21495,7 @@
     {
       "id": "rc2",
       "name": "元素共鸣：交织之风",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 3 点指挥点，使 1 个友军单位获得 1 点护盾。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -20417,8 +21503,15 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
-      "name_en": "Elemental Resonance: Woven Winds"
+      "desc_en": "Gain 3 Kredit this turn. Give 1 allied unit 1 Shield.",
+      "name_en": "Elemental Resonance: Woven Winds",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "friendly_unit"
+        }
+      ]
     },
     {
       "id": "rc3",
@@ -20442,7 +21535,7 @@
     {
       "id": "rc4",
       "name": "元素共鸣：交织之岩",
-      "desc": "本回合获得 3 点指挥点。",
+      "desc": "本回合获得 3 点指挥点，弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "ramp",
@@ -20450,8 +21543,15 @@
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
       "value": 3,
-      "desc_en": "Gain 3 Kredit this turn.",
-      "name_en": "Elemental Resonance: Woven Stone"
+      "desc_en": "Gain 3 Kredit this turn. Discard the top 1 card of your opponent's deck.",
+      "name_en": "Elemental Resonance: Woven Stone",
+      "also": [
+        {
+          "kind": "mill",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "regen_small",
@@ -20837,22 +21937,27 @@
     {
       "id": "sc22",
       "name": "拉娜",
-      "desc": "为 1 个友军单位添加 5 点护盾，并对 1 个敌方单位造成 2 点伤害。",
+      "desc": "为 1 个友军单位添加 6 点护盾，并对 1 个敌方单位造成 2 点伤害，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 6,
       "also": [
         {
           "kind": "damage",
           "value": 2,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give 1 allied unit 5 Shield and deal 2 damage to 1 enemy unit.",
+      "desc_en": "Give 1 allied unit 6 Shield and deal 2 damage to 1 enemy unit. Your HQ restores 1 HP.",
       "name_en": "Rana"
     },
     {
@@ -20899,14 +22004,14 @@
     {
       "id": "sc25",
       "name": "机巧符术·巍然不动",
-      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 9 点护盾；我方总部受到 2 点伤害",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 8,
+      "value": 9,
       "also": [
         {
           "kind": "damage",
@@ -20914,7 +22019,7 @@
           "value": 2
         }
       ],
-      "desc_en": "Give 1 allied unit 8 Shield; deal 2 damage to your HQ.",
+      "desc_en": "Give 1 allied unit 9 Shield; deal 2 damage to your HQ.",
       "name_en": "Mastery Talisman: Immovable"
     },
     {
@@ -20941,14 +22046,14 @@
     {
       "id": "sc27",
       "name": "死域的侵蚀",
-      "desc": "为 1 个友军单位添加 6 点护盾，并压制一个敌方单位。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并压制一个敌方单位。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "suppress",
@@ -20956,7 +22061,7 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and suppress an enemy unit.",
+      "desc_en": "Give 1 allied unit 7 Shield and suppress an enemy unit.",
       "name_en": "Withering Corrosion"
     },
     {
@@ -21112,14 +22217,14 @@
     {
       "id": "sc34",
       "name": "猫爪冰摇",
-      "desc": "为 1 个友军单位添加 6 点护盾，并封印一个敌方单位 1 回合。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并封印一个敌方单位 1 回合。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "seal",
@@ -21127,7 +22232,7 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and seal an enemy unit for 1 turn.",
+      "desc_en": "Give 1 allied unit 7 Shield and seal an enemy unit for 1 turn.",
       "name_en": "Shaken, Not Purred"
     },
     {
@@ -21153,14 +22258,14 @@
     {
       "id": "sc36",
       "name": "祭礼残章",
-      "desc": "为 1 个友军单位添加 6 点护盾，并压制一个敌方单位。",
+      "desc": "为 1 个友军单位添加 5 点护盾，并压制一个敌方单位。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 5,
       "also": [
         {
           "kind": "suppress",
@@ -21168,20 +22273,20 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and suppress an enemy unit.",
+      "desc_en": "Give 1 allied unit 5 Shield and suppress an enemy unit.",
       "name_en": "Sacrificial Fragments"
     },
     {
       "id": "sc37",
       "name": "红土之逆",
-      "desc": "为 1 个友军单位添加 6 点护盾，并本回合它受伤 -1。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并本回合它受伤 -1。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "reduce_damage",
@@ -21189,33 +22294,33 @@
           "duration": 1
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield; it takes 1 less damage this turn.",
+      "desc_en": "Give 1 allied unit 7 Shield; it takes 1 less damage this turn.",
       "name_en": "Defiance of the Red Earth"
     },
     {
       "id": "sc38",
       "name": "老章",
-      "desc": "为 1 个友军单位添加 6 点护盾，并给它重嶂 1 层。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并给它重嶂 1 层。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "bulwark",
           "value": 1
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and give it 1 stack of Bulwark.",
+      "desc_en": "Give 1 allied unit 7 Shield and give it 1 stack of Bulwark.",
       "name_en": "Old Zhang"
     },
     {
       "id": "sc39",
       "name": "舞袂翩兮扬玉霓",
-      "desc": "为 1 个友军单位添加 5 点护盾，并对 1 个敌方单位造成 2 点伤害。",
+      "desc": "为 1 个友军单位添加 5 点护盾，并对 1 个敌方单位造成 2 点伤害，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
@@ -21228,9 +22333,15 @@
           "kind": "damage",
           "value": 2,
           "scope": "enemy_unit"
+        },
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
         }
       ],
-      "desc_en": "Give 1 allied unit 5 Shield and deal 2 damage to 1 enemy unit.",
+      "desc_en": "Give 1 allied unit 5 Shield and deal 2 damage to 1 enemy unit. 1 allied unit takes 1 less damage this turn.",
       "name_en": "Fluttering Sleeves, Rising Jade Radiance"
     },
     {
@@ -21263,14 +22374,14 @@
     {
       "id": "sc40",
       "name": "苇海信标",
-      "desc": "为 1 个友军单位添加 6 点护盾，并抽 1 张牌。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并抽 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "draw",
@@ -21278,13 +22389,13 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and draw 1 card.",
+      "desc_en": "Give 1 allied unit 7 Shield and draw 1 card.",
       "name_en": "Beacon of the Reed Sea"
     },
     {
       "id": "sc41",
       "name": "苦痛奉还",
-      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 3 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 3 点伤害，我方总部恢复 1 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
@@ -21297,22 +22408,27 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 3
+        },
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
         }
       ],
-      "desc_en": "Give 1 allied unit 8 Shield; deal 3 damage to your HQ.",
+      "desc_en": "Give 1 allied unit 8 Shield; deal 3 damage to your HQ. Your HQ restores 1 HP.",
       "name_en": "Returned Suffering"
     },
     {
       "id": "sc42",
       "name": "虺雷之姿",
-      "desc": "为 1 个友军单位添加 6 点护盾，并弃掉对手牌库顶 1 张牌。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并弃掉对手牌库顶 1 张牌。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "mill",
@@ -21320,33 +22436,33 @@
           "scope": "self"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and discard the top 1 card of the opponent's deck.",
+      "desc_en": "Give 1 allied unit 7 Shield and discard the top 1 card of the opponent's deck.",
       "name_en": "Serpent Thunder's Stance"
     },
     {
       "id": "sc43",
       "name": "西尔弗和迈勒斯",
-      "desc": "为 1 个友军单位添加 6 点护盾，并重新蓄势。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并重新蓄势。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "reset_action",
           "value": 1
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and reset its action.",
+      "desc_en": "Give 1 allied unit 7 Shield and reset its action.",
       "name_en": "Silver and Melus"
     },
     {
       "id": "sc44",
       "name": "贯虹之槊",
-      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害",
+      "desc": "为 1 个友军单位添加 8 点护盾；我方总部受到 2 点伤害，使 1 个友军单位本回合受到的伤害 -1。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
@@ -21359,9 +22475,15 @@
           "kind": "damage",
           "scope": "friendly_hq",
           "value": 2
+        },
+        {
+          "kind": "reduce_damage",
+          "value": 1,
+          "scope": "friendly_unit",
+          "duration": 1
         }
       ],
-      "desc_en": "Give 1 allied unit 8 Shield; deal 2 damage to your HQ.",
+      "desc_en": "Give 1 allied unit 8 Shield; deal 2 damage to your HQ. 1 allied unit takes 1 less damage this turn.",
       "name_en": "Vortex Vanquisher"
     },
     {
@@ -21394,21 +22516,21 @@
     {
       "id": "sc46",
       "name": "阿伽娅",
-      "desc": "为 1 个友军单位添加 5 点护盾，并恢复它 3 点生命。",
+      "desc": "为 1 个友军单位添加 6 点护盾，并恢复它 3 点生命。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 5,
+      "value": 6,
       "also": [
         {
           "kind": "heal",
           "value": 3
         }
       ],
-      "desc_en": "Give 1 allied unit 5 Shield and heal it for 3 HP.",
+      "desc_en": "Give 1 allied unit 6 Shield and heal it for 3 HP.",
       "name_en": "Agalia"
     },
     {
@@ -21435,14 +22557,14 @@
     {
       "id": "sc48",
       "name": "风龙废墟",
-      "desc": "为 1 个友军单位添加 6 点护盾，并对 1 个敌方单位造成 2 点伤害。",
+      "desc": "为 1 个友军单位添加 7 点护盾，并对 1 个敌方单位造成 2 点伤害。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 7,
       "also": [
         {
           "kind": "damage",
@@ -21450,20 +22572,20 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and deal 2 damage to 1 enemy unit.",
+      "desc_en": "Give 1 allied unit 7 Shield and deal 2 damage to 1 enemy unit.",
       "name_en": "Stormterror's Lair"
     },
     {
       "id": "sc49",
       "name": "黄金剧团的奖赏",
-      "desc": "为 1 个友军单位添加 6 点护盾，并封印一个敌方单位 1 回合。",
+      "desc": "为 1 个友军单位添加 5 点护盾，并封印一个敌方单位 1 回合。",
       "trigger": "on_deploy",
       "scope": "friendly_unit",
       "kind": "shield",
       "implemented": true,
       "order": true,
       "src": "KARDS 特效词汇转译（M4 特效多样化批次）",
-      "value": 6,
+      "value": 5,
       "also": [
         {
           "kind": "seal",
@@ -21471,7 +22593,7 @@
           "scope": "enemy_unit"
         }
       ],
-      "desc_en": "Give 1 allied unit 6 Shield and seal an enemy unit for 1 turn.",
+      "desc_en": "Give 1 allied unit 5 Shield and seal an enemy unit for 1 turn.",
       "name_en": "Golden Troupe's Reward"
     },
     {
@@ -21633,7 +22755,7 @@
     {
       "id": "sk_a024",
       "name": "雾虚之召",
-      "desc": "召唤 1 个 1/2 的召唤物。",
+      "desc": "召唤 1 个 2/1 的召唤物。",
       "trigger": "on_deploy",
       "scope": "self",
       "kind": "summon",
@@ -21643,10 +22765,10 @@
       "unit": {
         "id": "token_auto",
         "name": "召唤物",
-        "attack": 1,
-        "hp": 2
+        "attack": 2,
+        "hp": 1
       },
-      "desc_en": "Summon 1 summon token (1/2).",
+      "desc_en": "Summon 1 summon token (2/1).",
       "name_en": "Phantom Call of Mist"
     },
     {
@@ -22613,7 +23735,7 @@
     {
       "id": "sk_g033",
       "name": "太素诊要",
-      "desc": "部署：全体友军恢复 3 点生命。",
+      "desc": "部署：全体友军恢复 4 点生命。",
       "trigger": "on_deploy",
       "scope": "all_friendly",
       "kind": "heal",
@@ -22621,8 +23743,8 @@
       "unique": true,
       "owner": "g033",
       "src": "七圣召唤·原技能转译",
-      "value": 3,
-      "desc_en": "Deploy: Heal all allied units for 3 HP.",
+      "value": 4,
+      "desc_en": "Deploy: Heal all allied units for 4 HP.",
       "name_en": "Universal Diagnosis"
     },
     {
@@ -24522,17 +25644,17 @@
     {
       "id": "ord_fire_burst",
       "name": "炎爆",
-      "desc": "对 1 个敌方单位造成 5 点火元素伤害，并附着 2U 火元素。",
+      "desc": "对 1 个敌方单位造成 6 点火元素伤害，并附着 2U 火元素。",
       "trigger": "on_deploy",
       "scope": "enemy_unit",
       "kind": "damage",
       "implemented": true,
       "order": true,
       "src": "基础卡池",
-      "value": 5,
+      "value": 6,
       "element": "fire",
       "aura_amount": 2.0,
-      "desc_en": "Deal 5 Pyro damage to 1 enemy unit and apply 2U Pyro.",
+      "desc_en": "Deal 6 Pyro damage to 1 enemy unit and apply 2U Pyro.",
       "name_en": "Fireburst"
     },
     {
@@ -25394,6 +26516,175 @@
       "element": "geo",
       "desc_en": "While this unit is on the field, all allied units gain +1 Defense.",
       "name_en": "Bedrock Oath"
+    },
+    {
+      "id": "fld_f29_s",
+      "name": "璃月港口",
+      "desc": "抽 1 张牌，回复我方总部 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "value": 1,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Draw 1 card. Restore 1 HP to your HQ.",
+      "name_en": "Liyue Harbor",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "friendly_hq"
+        }
+      ]
+    },
+    {
+      "id": "fld_f08_s",
+      "name": "化城郭",
+      "desc": "抽 1 张牌，使我方全体单位获得 1 点护盾。",
+      "trigger": "turn_start",
+      "scope": "self",
+      "kind": "draw",
+      "implemented": true,
+      "value": 1,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Draw 1 card. Give your units 1 Shield.",
+      "name_en": "Gandharva Ville",
+      "also": [
+        {
+          "kind": "shield",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "fld_f07_s",
+      "name": "冒险家协会",
+      "desc": "获得 2 点指挥点，对敌方总部造成 1 点伤害。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "ramp",
+      "implemented": true,
+      "value": 2,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Gain 2 Kredit. Deal 1 damage to the enemy HQ.",
+      "name_en": "Adventurers' Guild",
+      "also": [
+        {
+          "kind": "damage",
+          "value": 1,
+          "scope": "enemy_hq"
+        }
+      ]
+    },
+    {
+      "id": "fld_f40_s",
+      "name": "骑士团图书馆",
+      "desc": "获得 2 点指挥点，使我方全体单位恢复 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "ramp",
+      "implemented": true,
+      "value": 2,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Gain 2 Kredit. Restore 1 HP to all your units.",
+      "name_en": "Knights of Favonius Library",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "fld_f41_s",
+      "name": "鸣神大社",
+      "desc": "获得 2 点指挥点，抽 1 张牌。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "ramp",
+      "implemented": true,
+      "value": 2,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Gain 2 Kredit. Draw 1 card.",
+      "name_en": "Grand Narukami Shrine",
+      "also": [
+        {
+          "kind": "draw",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "fld_f09_s",
+      "name": "千柱之殿",
+      "desc": "获得 3 点指挥点。",
+      "trigger": "turn_start",
+      "scope": "all_friendly",
+      "kind": "ramp",
+      "implemented": true,
+      "value": 3,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Gain 3 Kredit.",
+      "name_en": "Hall of a Thousand Pillars"
+    },
+    {
+      "id": "fld_f32_s",
+      "name": "西风大教堂",
+      "desc": "恢复我方总部 3 点生命。",
+      "trigger": "turn_start",
+      "scope": "friendly_hq",
+      "kind": "heal",
+      "implemented": true,
+      "value": 3,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Restore 3 HP to your HQ.",
+      "name_en": "Favonius Cathedral"
+    },
+    {
+      "id": "fld_f19_s",
+      "name": "望舒客栈",
+      "desc": "恢复我方总部 2 点生命，并使我方全体单位恢复 1 点生命。",
+      "trigger": "turn_start",
+      "scope": "friendly_hq",
+      "kind": "heal",
+      "implemented": true,
+      "value": 2,
+      "src": "七圣召唤·场地牌",
+      "desc_en": "Restore 2 HP to your HQ and restore 1 HP to all your units.",
+      "name_en": "Wangshu Inn",
+      "also": [
+        {
+          "kind": "heal",
+          "value": 1,
+          "scope": "all_friendly"
+        }
+      ]
+    },
+    {
+      "id": "fld_f30_s",
+      "name": "群玉阁",
+      "desc": "召唤 1 个 2/3 的召唤物。",
+      "trigger": "on_deploy",
+      "scope": "self",
+      "kind": "summon",
+      "implemented": true,
+      "value": 1,
+      "src": "七圣召唤·场地牌",
+      "unit": {
+        "id": "token_auto",
+        "name": "据点",
+        "attack": 2,
+        "hp": 3
+      },
+      "desc_en": "Summon 1 2/3 summon.",
+      "name_en": "Jade Chamber",
+      "token": "token_auto",
+      "token_name": "据点",
+      "token_attack": 2,
+      "token_hp": 3
     }
   ]
 }

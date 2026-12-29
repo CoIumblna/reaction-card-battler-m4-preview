@@ -24,6 +24,10 @@ func _init(host: BattleScreenBase) -> void:
 func _on_card_right_clicked(index: int) -> void:
 	if screen.battle == null:
 		return
+	# 正在逐个指定多目标时右键看牌 = 放弃这次指定（与点空白 / 拖别的牌同一个出口）。
+	if screen._multi_card != null:
+		screen._abort_targeting("multi_target_cleared")
+		screen._refresh()
 	var hand: Array = screen.battle.hand
 	if index < 0 or index >= hand.size():
 		return
@@ -40,6 +44,9 @@ func _on_card_clicked(index: int) -> void:
 	var hand: Array = sheet.get("hand", [])
 	if index < 0 or index >= hand.size():
 		return
+	# 等第 2 个目标期间单击别的牌 = 放弃这次多目标指定（等待态不能留半截）。
+	if screen._multi_card != null:
+		screen._abort_targeting("multi_target_cleared")
 	# 先手换牌阶段：点牌 = 勾选要换掉的
 	if bool(screen.hand_ctl.call("is_mulligan_visible", sheet)):
 		screen.hand_ctl.call("toggle_mulligan", index)
@@ -88,6 +95,21 @@ func _on_unit_clicked(u: Unit) -> void:
 		return
 	var sheet := screen._sheet_with_targets(screen.battle.snapshot())
 	if str(screen.play_ctl.call("state")) == "card_selected":
+		# 【多槽指令】「点牌→点目标」也要逐个指定：第 1 个目标收下后与拖拽松手一样
+		# 切到「悬停画箭头 + 左键点击」的第 2 个起等待态（_collect_multi_target 接手）。
+		# 不接这一步的话，一张 2 槽指令点两次就按旧的单目标路径打出去了 —— 另一槽
+		# 走自动目标，玩家白选。
+		var sel_card: Card = screen.play_ctl.get("selected_card")
+		if sel_card != null and sel_card.type == "order" and screen._order_target_n(sel_card) > 1:
+			var fp: Vector2 = screen._hover_src
+			if screen._drag_layer != null:
+				var fp2 = screen._drag_layer.call("from_point")
+				if fp2 is Vector2 and (fp2 as Vector2) != Vector2.ZERO:
+					fp = fp2
+			if fp == Vector2.ZERO:
+				fp = Vector2(640.0, 400.0)
+			if screen._order_multi_first(sel_card, u, fp):
+				return
 		var resp: Dictionary = screen.play_ctl.call("click_target", sheet, u)
 		if str(resp.get("action", "")) == "play_card":
 			screen._play(resp.get("card", null), resp.get("target", null))
@@ -145,6 +167,10 @@ func _on_lane_clicked(line: String) -> void:
 ## 右键点按单位（没拖动）= 释放「不需要目标」的技能。
 ## 用户约定：无目标技能右键点按释放，有目标技能右键拖到目标上释放。
 func _on_unit_right_clicked(u: Unit) -> void:
+	# 等目标期间右键单位 = 放弃这次指定（不吞掉这次右键的详情/技能行为，清完再走原路）。
+	if screen._multi_card != null:
+		screen._abort_targeting("multi_target_cleared")
+		screen._refresh()
 	if u == null or u.owner != "player":
 		return
 	if not bool(screen.turn_ctl.call("input_allowed", screen.battle.snapshot())):

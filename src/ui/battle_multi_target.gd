@@ -106,9 +106,75 @@ func _deploy_target_n() -> int:
 	return maxi(1, screen._deploy_effect_scopes().size())
 
 
-## 这次指令要指定几个目标（外部传入，默认 1）。
-func _order_target_n() -> int:
-	return maxi(1, screen.order_target_count)
+## 这次指令要指定几个目标。
+##   · 默认（order_target_count == 1）→ 按这张卡的 effect 树自动推：core 的
+##     order_target_slots(card) 有几个槽就选几个（enemy 侧 + friendly 侧 → 2；
+##     同 scope 的多段只算 1；不需要指向的卡 → 1，走旧的单目标/无目标路径）。
+##   · 外部显式设过 >1（测试 / 脚本 / 教程：set_order_target_count(2)）→ 仍按设的值。
+##     老测试 ui_multi_target_arrow_test.gd 的 B 段就是靠这条：它给一张单槽伤害指令
+##     硬设 2 个目标，仍要能进入「第 2 个起点击」的等待态并打完。
+func _order_target_n(card: Card = null) -> int:
+	var explicit: int = maxi(1, screen.order_target_count)
+	if explicit > 1:
+		return explicit
+	if card == null:
+		card = screen._drag_card if screen._drag_card != null else screen._multi_card
+	if card == null or card.type != "order" or screen.battle == null:
+		return 1
+	return maxi(1, _order_slots(card).size())
+
+
+## 指令卡的目标槽（单一真源在 core：Battle.order_target_slots）。
+## 返回 [{"scope","name","hq_unsafe"}]，按描述顺序（scope 首次出现）。
+func _order_slots(card: Card) -> Array:
+	if card == null or screen.battle == null:
+		return []
+	if not screen.battle.has_method("order_target_slots"):
+		return []
+	var s = screen.battle.call("order_target_slots", card)
+	return s as Array if s is Array else []
+
+
+## 第 slot_idx 个槽（越界夹到最后一个：显式 set_order_target_count 超过槽数时沿用唯一槽）。
+func _order_slot_at(card: Card, slot_idx: int) -> Dictionary:
+	var slots := _order_slots(card)
+	if slots.is_empty():
+		return {}
+	var k: int = clampi(slot_idx, 0, slots.size() - 1)
+	var v = slots[k]
+	return v as Dictionary if v is Dictionary else {}
+
+
+## 指令卡第 slot_idx 个槽的合法目标（core 按该槽 scope 的合法集：活着 + 阵营 + HQ 禁区）。
+## 旧实现用 play_ctl.highlight()（core.legal_targets，只看 card.target）→ 第 2 个槽
+## （另一侧 scope）的合法集整个是错的。现在两个槽各用 core 的 order_slot_targets。
+func _order_slot_legal_targets(card: Card, slot_idx: int = 0) -> Array:
+	var out: Array = []
+	if card == null or screen.battle == null:
+		return out
+	var slots := _order_slots(card)
+	if slots.is_empty():
+		return out
+	if not screen.battle.has_method("order_slot_targets"):
+		return out
+	# 先夹到有效槽再问 core：显式 set_order_target_count 超过槽数时（老测试的 2 目标单槽卡）
+	# 第 2 轮仍沿用唯一那个槽的 scope，不能拿越界的 1 号槽去问（core 会返回空集）。
+	var k: int = clampi(slot_idx, 0, slots.size() - 1)
+	var arr = screen.battle.call("order_slot_targets", card, k)
+	if arr is Array:
+		out = (arr as Array).duplicate()
+	return out
+
+
+## 把「当前槽的合法目标」塞进 sheet["legal_targets"][card]，交给 play_controller 校验/记账。
+## controller 只认 sheet 给的那份集合；多 scope 指令每个槽的合法集不同，
+## 不能再用只按 card.target 算的旧表（否则第 2 个槽点对了也会被判非法）。
+func _order_slot_sheet(card: Card, slot_idx: int = 0) -> Dictionary:
+	var sheet := screen._sheet_with_targets(screen.battle.snapshot())
+	var table: Dictionary = sheet.get("legal_targets", {}) as Dictionary
+	table[card] = _order_slot_legal_targets(card, slot_idx)
+	sheet["legal_targets"] = table
+	return sheet
 
 
 ## 外部（AI / 教程 / 将来的 core）设置本局的部署目标个数。
@@ -189,14 +255,14 @@ func _deploy_legal_targets() -> Array:
 	return out
 
 
-## 指令多目标还剩哪些合法目标（core 的 legal_targets 减去已选的）。
+## 指令多目标当前槽还剩哪些合法目标（按当前槽 scope 的合法集，减去已选的）。
 func _multi_legal_targets() -> Array:
 	var out: Array = []
 	if screen._multi_card == null or screen.battle == null:
 		return out
-	var sheet := screen._sheet_with_targets(screen.battle.snapshot())
-	var all_t: Array = screen.play_ctl.call("highlight", sheet)
 	var got: Array = screen.play_ctl.call("targets_collected")
+	var idx: int = mini(got.size(), maxi(0, screen._order_target_n(screen._multi_card) - 1))
+	var all_t: Array = _order_slot_legal_targets(screen._multi_card, idx)
 	for u in all_t:
 		if not got.has(u):
 			out.append(u)
@@ -278,13 +344,77 @@ func _finish_deploy_multi(last_target) -> void:
 		screen._say(screen.U("deploy_invalid_target"))
 
 
-## 指令多目标：收下一个目标（左键点击）。
+## 多槽指令：收下第 1 个目标（拖拽松手 / 「点牌→点目标」两条路共用）。
+## 返回 true = 已接住：还没凑齐就进入「第 2 个起悬停点击」等待态；凑齐/收摊则已出牌。
+## 返回 false = 没接（不是多槽卡 / 第 1 个目标不在槽 0 的合法集里 / 状态机没同步上），
+##            调用方交回原来的单目标路径处理。
+func _order_multi_first(card: Card, first_target: Unit, from_point: Vector2 = Vector2.ZERO) -> bool:
+	if card == null or first_target == null or screen.battle == null:
+		return false
+	var nt := _order_target_n(card)
+	if nt <= 1:
+		return false
+	var sheet_m := _order_slot_sheet(card, 0)
+	if not bool(screen.play_ctl.call("begin_targets", sheet_m, card, nt)):
+		screen.play_ctl.call("click_card", sheet_m, card)
+		if not bool(screen.play_ctl.call("begin_targets", sheet_m, card, nt)):
+			return false
+	var rm: Dictionary = screen.play_ctl.call("accept_target", sheet_m, first_target)
+	var act := str(rm.get("action", "none"))
+	if act == "none":
+		# 第 1 个目标不在槽 0 的合法集里（点错阵营）：交回调用方（旧路径会给出「非法目标」的样子，
+		# 或者兜底判一次 legal_targets），这里不留半截等待态。
+		screen.play_ctl.call("cancel")
+		return false
+	if act == "play_card":
+		# 只有 nt == 1 才会第一次就凑齐，而上面已经挡掉了；保底按已收集目标出牌。
+		var tg: Array = rm.get("targets", [first_target])
+		if tg.is_empty():
+			tg = [first_target]
+		screen._clear_multi()
+		screen._play(card, first_target, -1, tg)
+		screen.play_ctl.call("notify_played")
+		screen.hand_ctl.call("clear_selection")
+		screen._refresh()
+		return true
+	# target_collected：还差至少一个目标 → 进入悬停点击等待态
+	screen._multi_card = card
+	screen._drag_card = card
+	screen._drag_kind = "order_target"
+	screen.hand_ctl.call("clear_selection")
+	screen._board_view.call("set_deploy_hint", {})
+	var got0: Array = screen.play_ctl.call("targets_collected")
+	# 【别把人晾在灰箭头上】下一轮那个槽可能一个合法目标都没有（例如我/敌方场上
+	# 没有可指向的人）。这时没有东西可点，直接把已收集的目标交给 core 收摊，
+	# 缺的槽由 core 走自动目标 —— 不能停在永远灰的箭头上。
+	if got0.size() < nt and _multi_legal_targets().is_empty():
+		screen._clear_multi()
+		screen._play(card, first_target, -1, got0)
+		screen.play_ctl.call("notify_played")
+		screen.hand_ctl.call("clear_selection")
+		screen._pin_card(null)
+		screen._refresh()
+		return true
+	var im := int(rm.get("index", 1))
+	var tm := int(rm.get("total", 1))
+	screen._target_hint = screen._multi_hint(screen._order_effect_name(card, im + 1), im + 1, tm)
+	screen._say_text = ""
+	screen._gesture_tip("multi_target_hover_tip")
+	screen._enter_hover_mode(from_point)
+	screen._refresh()
+	return true
+
+
+## 指令多目标：收下一个目标（第 2 个起，左键点击）。
 func _collect_multi_target(target: Unit) -> void:
 	var card := screen._multi_card
 	if card == null or screen.battle == null:
 		screen._clear_multi()
 		return
-	var sheet := screen._sheet_with_targets(screen.battle.snapshot())
+	# 当前要收的是第几个槽 = 已收集数（0 起；越界由 _order_slot_at 夹到最后一个）。
+	var got_before: Array = screen.play_ctl.call("targets_collected")
+	var slot_idx: int = got_before.size()
+	var sheet := _order_slot_sheet(card, slot_idx)
 	var r: Dictionary = screen.play_ctl.call("accept_target", sheet, target)
 	var act := str(r.get("action", "none"))
 	if act == "none":
@@ -294,17 +424,15 @@ func _collect_multi_target(target: Unit) -> void:
 	if act == "target_collected":
 		var idx := int(r.get("index", 1))
 		var total := int(r.get("total", 1))
-		# 【别把人晾在灰箭头上】收下一个之后若场上已经没有合法目标（例如这张指令
-		# 只认总部，而总部唯一），再继续等下去箭头永远是灰的、点哪都不生效。
-		# 这时按已收到的目标收摊（core 目前只吃单目标，见 _play 的注释）。
-		if screen._multi_legal_targets().is_empty():
+		# 下一轮没有合法目标 → 按已收集的目标收摊（缺的槽 core 走自动目标）。
+		if idx < total and screen._multi_legal_targets().is_empty():
 			var got: Array = screen.play_ctl.call("targets_collected")
 			var first: Unit = null
 			if not got.is_empty() and got[0] is Unit:
 				first = got[0]
 			screen._clear_multi()
 			if first != null:
-				screen._play(card, first)
+				screen._play(card, first, -1, got)
 				screen.play_ctl.call("notify_played")
 				screen.hand_ctl.call("clear_selection")
 			screen._refresh()
@@ -314,13 +442,15 @@ func _collect_multi_target(target: Unit) -> void:
 		screen._enter_hover_mode(screen._hover_src if screen._hover_src != Vector2.ZERO else screen._drag_layer.call("from_point"))
 		screen._refresh()
 		return
-	# 凑齐了：才真正出牌（core 侧同样只有单目标接口，见 _play 的注释）。
+	# 凑齐了：把按槽顺序收集到的全部目标交给 core（targets[i] → 第 i 个槽的 scope）。
 	var targets: Array = r.get("targets", [])
-	var first: Unit = target
-	if not targets.is_empty() and targets[0] is Unit:
-		first = targets[0]
+	if targets.is_empty():
+		targets = [target]
+	var first_t: Unit = target
+	if targets[0] is Unit:
+		first_t = targets[0]
 	screen._clear_multi()
-	screen._play(card, first)
+	screen._play(card, first_t, -1, targets)
 	screen.play_ctl.call("notify_played")
 	screen.hand_ctl.call("clear_selection")
 	screen._refresh()
@@ -427,18 +557,17 @@ func _deploy_effect_name(i: int) -> String:
 	return str(names[k])
 
 
-## 指令卡第 i 条（1 起）特效名（用卡自己的 abilities 顺序，和 core 一致）。
+## 指令卡第 i 个槽（1 起）的特效名。
+## 【旧实现的坑】它只遍历 card.abilities —— 而新卡池的指令卡 abilities 是空的，
+## 效果 id 在 card.effect 里，且第二段在 also 子效果里（多数连 name 都没写）。
+## 现在直接取 core 的 order_target_slots：每个槽的名字（自己 name → 主效果 name → 卡名）。
+## 越界夹到最后一个（显式 set_order_target_count 超过槽数的老测试仍拿到同一个名字）。
 func _order_effect_name(card: Card, i: int) -> String:
-	if card == null or screen.battle == null:
+	if card == null:
 		return ""
-	var names: Array = []
-	for aid in card.abilities:
-		var e: Dictionary = screen.battle.effect_engine.get_effect(str(aid))
-		if e.is_empty():
-			continue
-		if str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]:
-			names.append(str(e.get("name", "")))
-	if names.is_empty():
-		names = [card.display_name]
-	var k: int = clampi(i - 1, 0, names.size() - 1)
-	return str(names[k])
+	var slots := _order_slots(card)
+	if slots.is_empty():
+		return card.display_name
+	var k: int = clampi(i - 1, 0, slots.size() - 1)
+	var nm := str((slots[k] as Dictionary).get("name", ""))
+	return nm if nm != "" else card.display_name

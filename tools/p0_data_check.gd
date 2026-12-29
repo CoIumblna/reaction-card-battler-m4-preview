@@ -289,14 +289,15 @@ func _a7() -> void:
 	_ok(ally3.hp == 7, "[A7] o054 治疗 2 失效（5 → %d，应 7）" % ally3.hp)
 	_ok(ally3.shield == 1, "[A7] o054 第二段「护盾 +1」丢失（护盾 %d，应 1）" % ally3.shield)
 
-	# o055：攻击力 +2 且护盾 +2
+	# o055：攻击力 +2 且护盾 +1（第三十六轮去重：原 extra shield2 改为 also shield 1，
+	# 描述同步改成「获得 1 点护盾」—— 跟着数据改，判的是「写的就是结算的」）
 	var b4 := _battle(87)
 	var ally4 := _unit("o055_ally", 8, 2, "enemy")
 	_place(b4, ally4, "enemy_support", 2)
 	var played4 := _play_enemy(b4, "o055", ally4)
 	_ok(played4, "[A7] o055 经 _play_order_for 打不出去")
 	_ok(ally4.attack == 4, "[A7] o055 攻击力 +2 失效（2 → %d，应 4）" % ally4.attack)
-	_ok(ally4.shield == 2, "[A7] o055 第二段「护盾 +2」丢失（护盾 %d，应 2）" % ally4.shield)
+	_ok(ally4.shield == 1, "[A7] o055 第二段「护盾 +1」丢失（护盾 %d，应 1）" % ally4.shield)
 
 	# o059：全体友军治疗 3 且各 +1 护盾
 	var b5 := _battle(89)

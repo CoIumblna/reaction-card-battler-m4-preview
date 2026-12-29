@@ -209,6 +209,8 @@ var _drag_unit: Unit = null
 ##   · deploy_target_count = 0        → 自动：core 的 pending_deploy.effects 里
 ##                                      每条「指向单位」的特效算一个目标
 var deploy_target_count: int = 0
+## 指令卡目标数：1（默认）= 按卡的 effect 树自动推（core.order_target_slots）；
+## >1 = 外部显式设置（set_order_target_count，测试 / 脚本），仍按设的值覆盖。
 var order_target_count: int = 1
 ## 悬停模式的箭头起点（部署 = 新单位中心，指令 = 卡的下沿）。
 ## 存下来是因为「第 2 个目标起」没有按住状态，箭头要自己续上，不能重新 begin。
@@ -312,7 +314,7 @@ func _consume_await_style(u: Unit) -> bool: return false
 func _cast_hq_skill(effect_id: String, target: Unit = null) -> void: pass
 func _pick_enemy_target() -> Unit: return null
 func _on_restart() -> void: pass
-func _play(card: Card, target: Unit, at_pos: int = -1) -> void: pass
+func _play(card: Card, target: Unit, at_pos: int = -1, targets: Array = []) -> void: pass
 func _play_order_fx(card: Card, target: Unit) -> void: pass
 func _order_fx_kind(card: Card) -> String: return ""
 func _is_all_enemy_damage(card: Card) -> bool: return false
@@ -334,7 +336,9 @@ func _unit_fx_pos(u: Unit, lines: Variant) -> Vector2: return Vector2.ZERO
 func _sheet_with_targets(sheet: Dictionary) -> Dictionary: return {}
 func _sheet_with_legal(sheet: Dictionary) -> Dictionary: return {}
 func _deploy_target_n() -> int: return 0
-func _order_target_n() -> int: return 0
+func _order_target_n(card: Card = null) -> int: return 0
+func _order_slot_legal_targets(card: Card, slot_idx: int = 0) -> Array: return []
+func _order_multi_first(card: Card, first_target: Unit, from_point: Vector2 = Vector2.ZERO) -> bool: return false
 func set_deploy_target_count(n: int) -> void: pass
 func set_order_target_count(n: int) -> void: pass
 func _deploy_arrow_src() -> Vector2: return Vector2.ZERO

@@ -58,23 +58,62 @@ func _auto_target(src: Unit, scope: String) -> Unit:
 	return best
 
 
+## 这个目标能不能当这个 scope 的目标：活着 + 阵营对得上。
+## enemy_unit 要对方的人；friendly_unit / ally_unit 要自己人（和旧 _fill_target 的判据逐字一致）。
+func _target_fits_scope(src: Unit, scope: String, t: Unit) -> bool:
+	if src == null or t == null or t.hp <= 0:
+		return false
+	var want_enemy: bool = scope == "enemy_unit"
+	return (t.owner != src.owner) if want_enemy else (t.owner == src.owner)
+
+
+## 玩家是否亲手为这个 scope 指过目标（多目标槽表 / 旧单目标 _player_target）。
+## verdict 用它决定「要不要自动改判到已立案的人」—— 玩家自己点的目标不许偷偷换。
+func _player_chose_scope(extra: Dictionary, scope: String) -> bool:
+	if extra.get("_player_target") is Unit:
+		return true
+	var tb = extra.get("_target_by_scope")
+	return tb is Dictionary and (tb as Dictionary).get(scope) is Unit
+
+
 func _fill_target(src: Unit, scope: String, extra: Dictionary) -> void:
 	if not (scope in ["enemy_unit", "friendly_unit", "ally_unit"]):
 		return
 	if extra.get("target") is Unit:
 		return
+	# 【多目标槽】玩家为这个 scope 单独选的目标最优先。
+	# extra["_target_by_scope"] = {scope: Unit}（order_multi_target：一条指令 2 个槽各选各的）。
+	var by_scope = extra.get("_target_by_scope")
+	if by_scope is Dictionary:
+		var st = (by_scope as Dictionary).get(scope)
+		if st is Unit and _target_fits_scope(src, scope, st):
+			extra["target"] = st
+			return
 	# 玩家在 UI 里指的目标优先于自动目标（指向性指令「松手即选中」）。
 	# 只在 owner 与 scope 匹配时采纳，不匹配仍走自动 —— 防止指错阵营的脏数据。
 	var pt = extra.get("_player_target")
-	if pt is Unit:
-		var want_enemy: bool = scope == "enemy_unit"
-		var side_ok: bool = (pt as Unit).owner != src.owner if want_enemy else (pt as Unit).owner == src.owner
-		if side_ok and (pt as Unit).hp > 0:
-			extra["target"] = pt
-			return
+	if pt is Unit and _target_fits_scope(src, scope, pt):
+		extra["target"] = pt
+		return
 	var t := b._auto_target(src, scope)
 	if t != null:
 		extra["target"] = t
+
+
+## 把一条特效定义展开成「主效果 + also 子效果」的扁平列表（只读，按结算顺序）。
+## also 在数据里多数是 Array，rc1 / rc3 写成了单个 Dictionary —— 两种都认。
+## 目标槽（order_target_slots）与结算（_apply_effect_on_targets）共用这一份展开，
+## 两处对「这条特效树到底有哪些段」的口径不许出现第二份。
+func _effect_tree_parts(e: Dictionary) -> Array:
+	var parts: Array = [e]
+	var also_raw = e.get("also", [])
+	if typeof(also_raw) == TYPE_ARRAY:
+		for sub in (also_raw as Array):
+			if typeof(sub) == TYPE_DICTIONARY:
+				parts.append(sub)
+	elif typeof(also_raw) == TYPE_DICTIONARY:
+		parts.append(also_raw)
+	return parts
 
 
 func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, caption: String = "") -> bool:
@@ -105,7 +144,17 @@ func _apply_effect_on_targets(src: Unit, e: Dictionary, extra: Dictionary, capti
 		if not se.has("name"):
 			se["name"] = str(e.get("name", ""))
 		var sub_extra: Dictionary = extra.duplicate()
-		b._fill_target(src, str(se.get("scope", "")), sub_extra)
+		var sub_scope := str(se.get("scope", ""))
+		# 【混 scope 的 also 不能再沿用主效果的 target】
+		# extra["target"] 是 _fill_target 按主效果的 scope 填的（_play_order_effect 甚至
+		# 在进来之前就写死了主目标）。子效果 scope 不同却继承同一个 Unit，_effect_targets
+		# 会因为「阵营对不上」返回空数组 —— 整条子效果被静默吞掉（ao037 的治疗、
+		# o022 的攻击力 +1 都是这么丢的）。换 scope 就丢掉继承来的 target，交给
+		# _fill_target 按本 scope 重新取：_target_by_scope（多目标槽）→ _player_target → 自动目标。
+		# 同 scope 的子效果保留 target：一张牌对同一个敌人「造成伤害并附着」共用一个人。
+		if sub_scope != str(e.get("scope", "")):
+			sub_extra.erase("target")
+		b._fill_target(src, sub_scope, sub_extra)
 		b._apply_one_effect(src, se, sub_extra, caption)
 	return ok
 
@@ -975,7 +1024,7 @@ func _apply_kind_verdict(ctx: Dictionary) -> int:
 	# 语义不放松：**只能打已立案的敌人**，找不到就跳过，绝不退化成「随便打一个」。
 	# 例外：玩家在 UI 里亲手点了一个未立案目标时不改判 —— 那是他自己选的，
 	# 把伤害偷偷挪到另一个单位身上比打空更难理解。
-	if t.marked <= 0 and not (extra.get("_player_target") is Unit):
+	if t.marked <= 0 and not _player_chose_scope(extra, "enemy_unit"):
 		for cand in b.units_on_board(b._opposite(src.owner)):
 			if cand == null or cand.hp <= 0 or cand.is_hq or cand.marked <= 0:
 				continue

@@ -64,7 +64,7 @@ func _load_reaction_names() -> void:
 # 所有动作都是这个顺序：**先拍 before → 让 core 改数据 → 拍 after → 拿两份对账出动画**。
 # 动画永远在数据落地之后，所以被打断/关掉也不会留下半截状态。
 
-func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
+func _play(card: Card, target: Unit, at_pos: int = -1, targets: Array = []) -> void:
 	if card == null:
 		return
 	screen._pin_card(null)   # 牌已经出去了，牌效预览随之收起
@@ -72,7 +72,9 @@ func _play(card: Card, target: Unit, at_pos: int = -1) -> void:
 	if card.type == "unit":
 		screen.battle.play_card(card, screen.battle.player, at_pos)
 	else:
-		screen.battle.play_card(card, target)
+		# 【多目标指令】targets 按 order_target_slots(card) 的槽顺序给（target 仍是旧的主目标参数）。
+		# 旧调用不传 targets → 空数组 → play_card 走原来的单目标路径，一个字节不变。
+		screen.battle.play_card(card, target, at_pos, targets)
 	screen._animate(before, screen._fx_state(), target)
 	AudioBus.instance().play("card_play")
 	# 【A6 特色指令特效】指令卡不再只是「左侧竖一张牌 + 数字飘一下」。
@@ -274,7 +276,15 @@ func _attack(a: Unit, t: Unit) -> void:
 		# 之前所有攻击都是同一个白色 slash，看不出是谁在打、用什么打。
 		screen._fx_layer.call("attack_style", screen._to_fx(from), screen._to_fx(to), style, col, caster)
 		var dir: Vector2 = to - from
+		# 攻击者本体朝目标冲一下再弹回（单位牌自己的动作；之前只有刀光在动）。
+		if dir.length() > 1.0:
+			screen._board_view.call("lunge", a, dir.normalized() * 20.0)
 		screen._fx_layer.call("attack_signature", screen._to_fx(to), dir, caster, col)
+		# 【第三十六轮·动画补齐】狂怒（fury）的第二次攻击 → combo（星形连击光环）。
+		# combo 此前也只被 mechanic_lab 调过，真对局永远不出现。
+		# attack_count 是 core 的出手计数：第 1 次 =1，狂怒第 2 次 =2。
+		if int(a.attack_count) >= 2:
+			screen._fx_layer.call("combo", screen._to_fx(to), int(a.attack_count))
 		# 【音效也跟着「怎么打」分家】
 		# 原来所有攻击都只播 damage（= 挨打的声音），玩家听到的永远是「被打」，
 		# 听不出是谁在用什么打。刀刃类用 attack_slash（清脆划切），
@@ -362,10 +372,24 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 			continue
 		var dhp: int = int(bhp.get(au, ahp.get(au, 0))) - int(ahp.get(au, 0))
 		if dhp > 0:
-			screen._fx_layer.call("damage", pos, dhp)
+			# 【第三十六轮·动画补齐】三条演出入口此前在真对局里从没被调用过
+			# （只有 tools/mechanic_lab.gd 调过）：总部挨打没有 hq_hit 的大演出、
+			# 致命一击没有 special_damage 的「暴击」大数字。这里按情形分流：
+			#   · 总部 → hq_hit（白闪+大环+裂纹，比普通 damage 重一档）
+			#   · 这一下会把单位打死 → special_damage（白闪→双层大环→裂纹→大号红字）
+			#   · 其余 → 普通 damage
+			if au.is_hq:
+				screen._fx_layer.call("hq_hit", pos)
+			elif int(ahp.get(au, 0)) <= 0:
+				screen._fx_layer.call("special_damage", pos, dhp)
+			else:
+				screen._fx_layer.call("damage", pos, dhp)
+			# 受击者本体左右抖一下（单位牌本体的动作，之前只有数字在动）。
+			if not au.is_hq:
+				screen._board_view.call("hit_shake", au)
 			AudioBus.instance().play("damage")
 			if au.is_hq:
-				# 总部挨打要更重：damage 之外再叠一记 hq_hit（两条不同音色，
+				# 总部挨打要更重：hq_hit 之外再压一层 hq_hit 音色（两条不同音色，
 				# 玩家能从声音分辨「掉的是单位还是总部」）。
 				AudioBus.instance().play("hq_hit")
 		elif dhp < 0:
@@ -409,6 +433,13 @@ func _animate(before: Dictionary, after: Dictionary, focus: Unit = null) -> void
 		if bu.is_hq or after_units.has(bu):
 			continue
 		var p2: Vector2 = screen._unit_fx_pos(bu, before)
+		# 【第三十六轮·动画补齐】阵亡单位已经从 after.lines 被 _sweep_dead 摘掉，
+		# 上面的逐单位对账（按 after_units 遍历）永远轮不到它 —— 致死的那一下
+		# 以前只有一蓬烟，连伤害数字都没有。这里按「死前血量」补一记 special_damage
+		# （白闪 → 双层大环 → 裂纹 → 大号红字），再落 death。
+		var lethal: int = int(bhp.get(bu, 0))
+		if lethal > 0:
+			screen._fx_layer.call("special_damage", p2, lethal)
 		screen._fx_layer.call("death", p2)
 		AudioBus.instance().play("death")
 

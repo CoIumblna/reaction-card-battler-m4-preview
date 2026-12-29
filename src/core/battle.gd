@@ -1006,6 +1006,13 @@ func legal_targets(card: Card) -> Array[Unit]:
 	return _query.legal_targets(card)
 
 
+## 指令卡第 slot_idx 个「目标槽」的合法目标（玩家视角，纯读）。
+## legal_targets(card) 就是槽 0 的集合；UI 的第 2 个起的目标高亮用同一份实现
+## （order_multi_target：一条指令的 enemy 侧 + friendly 侧各是一个槽）。
+func order_slot_targets(card: Card, slot_idx: int = 0) -> Array[Unit]:
+	return _query.order_slot_targets(card, slot_idx)
+
+
 ## 这个单位现在能移动到哪些格子。元素是 [line, index]。
 ## 规则与 move_unit 保持一致：只有「支援线 → 前线」这一种移动，目标格必须空。
 func legal_moves(unit: Unit) -> Array:
@@ -1928,8 +1935,53 @@ func _order_needs_target(card: Card) -> bool:
 	return str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
 
 
+## 指令卡的「目标槽」：把 effect 树（主效果 + also 子效果，按结算顺序）里
+## scope ∈ {enemy_unit, friendly_unit, ally_unit} 的效果按 scope **首次出现**归类，
+## 每个 scope 一个槽 —— 同一 scope 的多条效果共用同一个目标
+## （「对 1 个敌方单位造成 3 点伤害并附着 1」只选一次敌人）。
+##
+## 返回 [{"scope": String, "name": String, "hq_unsafe": bool}]；不需要指向单位的卡返回 []。
+##   · 顺序 = 描述顺序（o022 主效果抽牌 → also 先友军后敌军 → [friendly_unit, enemy_unit]；
+##     ao037 主效果是敌方伤害 → [enemy_unit, friendly_unit]）；
+##   · name 的兜底顺序：该段特效自己的 name → 主效果 name → 卡名；
+##   · hq_unsafe：这个 scope 里任一段是位移三兄弟（会把总部从棋盘上摘掉）→ 总部不可选。
+## 全部 576 张带 effect 的指令卡里，最多 2 个槽（enemy 侧 + friendly 侧，47 张）；
+## 没有 ally_unit，也没有「同 scope 要选两个不同目标」的卡。
+## UI（battle_multi_target）按它决定选几个目标、每个槽高亮谁、提示里写哪条特效名；
+## 结算（_play_order_effect）按同一个顺序把 targets[i] 映射到第 i 个槽的 scope。
+func order_target_slots(card: Card) -> Array:
+	var out: Array = []
+	if card == null or str(card.effect) == "":
+		return out
+	var e := effect_engine.get_effect(card.effect)
+	if e.is_empty():
+		return out
+	var main_scope := str(e.get("scope", ""))
+	var main_name := str(e.get("name", ""))
+	if main_name == "":
+		main_name = card.display_name
+	var seen: Dictionary = {}
+	for p in _effect_rules._effect_tree_parts(e):
+		var part_scope := str(p.get("scope", ""))
+		if not p.has("scope"):
+			part_scope = main_scope
+		if not (part_scope in ["enemy_unit", "friendly_unit", "ally_unit"]):
+			continue
+		if not seen.has(part_scope):
+			seen[part_scope] = true
+			var nm := str(p.get("name", ""))
+			if nm == "":
+				nm = main_name
+			out.append({"scope": part_scope, "name": nm, "hq_unsafe": false})
+		if _kind_is_hq_unsafe(str(p.get("kind", ""))):
+			for sl in out:
+				if str((sl as Dictionary).get("scope", "")) == part_scope:
+					(sl as Dictionary)["hq_unsafe"] = true
+	return out
+
+
 ## 无目标指令卡的结算路径（与带目标那条共用 _play_order_effect，只是 extra 里没有 target）。
-func _play_order_no_target(card: Card) -> bool:
+func _play_order_no_target(card: Card, targets: Array = []) -> bool:
 	if card == null:
 		return false
 	# 与 play_card 同一条规矩：价钱在结算前锁死（insight 类卡会给自己打折）。
@@ -1944,7 +1996,7 @@ func _play_order_no_target(card: Card) -> bool:
 		_sweep_dead()
 		return true
 	if card.effect != "":
-		if not _play_order_effect(card, null):
+		if not _play_order_effect(card, null, targets):
 			return false
 		energy -= _pay
 		hand.erase(card)
@@ -1988,7 +2040,14 @@ func _choice_blocks() -> bool:
 	return choice_pending()
 
 
-func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
+## 打出一张牌。target 仍是旧的单目标参数（所有旧调用逐字等价）。
+## 【多目标指令】第 4 个参数 targets 按 order_target_slots(card) 的槽顺序给：
+##   targets[i] 作用于第 i 个槽的 scope（同 scope 的多条效果共用它）。
+##   · targets 为空 → 旧单目标路径（一个字节不变）；
+##   · targets 非空 → 每个 scope 用自己槽里的目标（extra["_target_by_scope"]）；
+##     少给的槽走自动目标，多给的忽略；给了但阵营/存活不对 → 整张拒收（不出牌不扣费）。
+##   target 可以是 null：会从 targets 里取第一个存活单位补成旧语义的主目标。
+func play_card(card: Card, target: Unit, at_pos: int = -1, targets: Array = []) -> bool:
 	if card == null:
 		return false
 	if _choice_blocks():
@@ -2037,11 +2096,20 @@ func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 	# 原来这里 `if target == null: return false` 一刀切，结果玩家在没有场上单位时
 	# （或者只是没把牌拖到单位身上）**一张抽牌卡都打不出去** —— 拖到桌上空白处
 	# 松手直接静默失败。现在先看这张卡的 effect 需不需要目标，不需要就允许 null。
-	if target == null:
+	if target == null and targets.is_empty():
 		if card.type == "order" and not _order_needs_target(card):
 			return _play_order_no_target(card)
 		return false
 	elif card.type == "order":
+		# 【多目标】只给 targets 不给 target：拿槽 1 的目标补上旧的主目标参数
+		# （后面的阵营校验 / 反制 / 动画 / _apply_extra 都照旧只认这一个「主目标」）。
+		if target == null:
+			for t0 in targets:
+				if t0 is Unit and (t0 as Unit).hp > 0:
+					target = t0
+					break
+			if target == null:
+				return false
 		var on_board = board.position_of(target) != []
 		var legacy = enemies.has(target) or target == player
 		if not on_board and not legacy: return false
@@ -2074,7 +2142,7 @@ func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 		# 新卡池的指令卡都带 effect（指向 effects.json 的一条特效），统一走特效引擎；
 		# 老卡没有 effect 时仍走下面的 kind/power 老分支，保持既有测试与数值不变。
 		if card.effect != "":
-			if _play_order_effect(card, target):
+			if _play_order_effect(card, target, targets):
 				energy -= _pay
 				hand.erase(card)
 				_discard_of("player").append(card)
@@ -2133,16 +2201,45 @@ func play_card(card: Card, target: Unit, at_pos: int = -1) -> bool:
 ## 打出一张「带 effect 的指令卡」：把 effects.json 里那条特效结算掉。
 ## 指令卡没有施法单位，所以把玩家总部当作 src（owner 正确、且不会被特效打掉）。
 ## 返回 false 表示这张卡这次打不出去（例如需要目标但没有合法目标）。
-func _play_order_effect(card: Card, target: Unit) -> bool:
+func _play_order_effect(card: Card, target: Unit, targets: Array = []) -> bool:
 	var e := effect_engine.get_effect(card.effect)
 	if e.is_empty():
 		return false
 	var extra := {}
-	var need_target := str(e.get("scope", "")) in ["enemy_unit", "friendly_unit", "ally_unit"]
+	var main_scope := str(e.get("scope", ""))
+	var unit_scopes := ["enemy_unit", "friendly_unit", "ally_unit"]
+	if not targets.is_empty():
+		# 【多目标指令】按 order_target_slots 的槽顺序把 targets[i] 映射到第 i 个槽的 scope。
+		# 同一 scope 只会有一个槽（order_target_slots 已按首次出现归类）。
+		# 校验口径与旧单目标入口一致：目标活着 + 阵营对得上，否则整张打不出去（不扣费）。
+		var slots := order_target_slots(card)
+		var by_scope: Dictionary = {}
+		var src0 := _hq_of("player")
+		for i in range(mini(targets.size(), slots.size())):
+			var ti = targets[i]
+			if not (ti is Unit):
+				return false
+			var slot_scope := str((slots[i] as Dictionary).get("scope", ""))
+			if not _effect_rules._target_fits_scope(src0, slot_scope, ti):
+				return false
+			if not by_scope.has(slot_scope):
+				by_scope[slot_scope] = ti
+		if by_scope.is_empty():
+			return false
+		extra["_target_by_scope"] = by_scope
+		# 主效果需要目标时 extra["target"] 仍是主效果本 scope 的那个目标（旧字段保持有值）。
+		if main_scope in unit_scopes and by_scope.has(main_scope):
+			extra["target"] = by_scope[main_scope]
+		# 只给了一个额外目标时，仍把它当作旧语义的 _player_target（没覆盖到的 scope 兜底用）；
+		# 两个槽各有各的目标时不再设 _player_target —— 免得 A 槽的目标串到 B 槽去。
+		if target != null and by_scope.size() <= 1:
+			extra["_player_target"] = target
+		return _play_order_effect_apply(card, target, e, extra)
+	var need_target := main_scope in unit_scopes
 	if need_target:
 		if target == null:
 			return false
-		var want_enemy := str(e.get("scope", "")) == "enemy_unit"
+		var want_enemy := main_scope == "enemy_unit"
 		if want_enemy and target.owner != "enemy":
 			return false
 		if not want_enemy and target.owner != "player":
@@ -2154,6 +2251,12 @@ func _play_order_effect(card: Card, target: Unit) -> bool:
 	# 记在 _player_target，_fill_target 优先取它（合法性在下面按子效果 scope 复核）。
 	if target != null:
 		extra["_player_target"] = target
+	return _play_order_effect_apply(card, target, e, extra)
+
+
+## _play_order_effect 的公共后半段：带着已经建好的 extra（target / _player_target /
+## _target_by_scope）去结算 effect 树 + extra 字段 + 召唤多段。
+func _play_order_effect_apply(card: Card, target: Unit, e: Dictionary, extra: Dictionary) -> bool:
 	var src := _hq_of("player")
 	var _prev_playing: Card = _playing_card
 	_playing_card = card

@@ -263,6 +263,10 @@ func set_skill_ready(units: Array) -> void:
 ##   · 已有一条朝同一目标的 Tween 在跑 → 不动（否则每帧 kill+重建 = 永远走不到头）
 ##   · 其余 → Tween 0.18s 滑到目标（TRANS_CUBIC / EASE_OUT，收尾不弹）
 func _slide_to(t: Control, target: Vector2, was_known: bool) -> void:
+	# 【第三十六轮·动画补齐】这张牌正在做「冲前 / 受击抖动」的小位移动画时，
+	# 补位逻辑先让路一条 —— 否则两边各开一条 Tween 抢同一个 position 属性，牌会抖。
+	if bool(_motion.get(t, false)):
+		return
 	var at_target: bool = absf(t.position.x - target.x) < 0.5 \
 		and absf(t.position.y - target.y) < 0.5
 	if not was_known:
@@ -297,6 +301,59 @@ func _stop_slide(t: Control) -> void:
 		(tw as Tween).kill()
 	_slide_tween.erase(t)
 	_slide_target.erase(t)
+
+
+# ================================================================ 单位牌本体的动作（第三十六轮·动画补齐）
+#
+# 以前攻击/受击时动的只有刀光、弹道和数字，**单位牌自己纹丝不动** ——
+# 谁在打、谁挨了打，只能从飘字读。这里给 tile 加两段小位移：
+#   · lunge()     攻击者朝目标方向冲一下再弹回（「冲上去砍」）
+#   · hit_shake() 受击者左右抖两下（「被打到」）
+# 期间把 tile 记进 _motion，_slide_to 对它让路，避免补位 Tween 把正在冲的牌拉回去。
+var _motion: Dictionary = {}
+
+func _tile_of(u: Unit) -> Control:
+	if u == null:
+		return null
+	for line in _tiles.keys():
+		for t in (_tiles[line] as Array):
+			if _tile_unit.get(t) == u:
+				return t
+	return null
+
+## 攻击者朝目标方向冲前再归位。
+func lunge(u: Unit, delta: Vector2, seconds: float = 0.24) -> void:
+	if u == null or delta.length() < 0.5:
+		return
+	var t: Control = _tile_of(u)
+	if t == null:
+		return
+	_stop_slide(t)
+	var base: Vector2 = t.position
+	_motion[t] = true
+	var tw := create_tween()
+	tw.tween_property(t, "position", base + delta, seconds * 0.42) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(t, "position", base, seconds * 0.58) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void: _motion.erase(t))
+
+## 受击者左右抖两下（幅度逐次衰减）。
+func hit_shake(u: Unit, strength: float = 9.0, seconds: float = 0.2) -> void:
+	if u == null or u.is_hq:
+		return
+	var t: Control = _tile_of(u)
+	if t == null:
+		return
+	_stop_slide(t)
+	var base: Vector2 = t.position
+	_motion[t] = true
+	var tw := create_tween()
+	tw.tween_property(t, "position", base + Vector2(strength, -2.0), seconds * 0.25)
+	tw.tween_property(t, "position", base + Vector2(-strength * 0.6, 0.0), seconds * 0.25)
+	tw.tween_property(t, "position", base + Vector2(strength * 0.28, 0.0), seconds * 0.2)
+	tw.tween_property(t, "position", base, seconds * 0.3)
+	tw.tween_callback(func() -> void: _motion.erase(t))
 
 
 ## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
