@@ -16,7 +16,7 @@ func _init() -> void:
 	# 【为什么从重云换成迪希雅】重云 g023 在 2026-12-08 的「原神背景故事重构」里
 	# 从「部署打 3」改成了「部署净化 + 主动压制」（更贴合驱邪缚魅的设定），
 	# 不再是单目标伤害。这条回归测的是「单体 scope 别退化成全体」，
-	# 所以改用当前仍带单目标伤害的 g060 迪希雅（部署：对 1 个敌方单位造成 3 点）。
+	# 所以改用当前仍带单目标伤害的 hc8（部署：对 1 个敌方单位造成 3 点）当夹具。
 	var b := Battle.new()
 	var me := _unit("p", 40, 2, "player", "")
 	var foes: Array[Unit] = [_unit("e1", 10, 2, "enemy", ""), _unit("e2", 10, 2, "enemy", ""), _unit("e3", 10, 2, "enemy", "")]
@@ -24,7 +24,7 @@ func _init() -> void:
 	for i in range(2):
 		var c := Card.new()
 		c.id = "g060"; c.display_name = "迪希雅"; c.type = "unit"; c.cost = 0
-		c.attack = 4; c.defense = 4; c.abilities = ["sk_g060"]
+		c.attack = 4; c.defense = 4; c.abilities = ["hc8"]
 		deck.append(c)
 	b.setup(me, foes, deck, table, 7)
 	b.board.setup()
@@ -48,7 +48,7 @@ func _init() -> void:
 		total += before[i] - foes[i].hp
 	_check(total == 3, "迪希雅部署总伤害 = 3（实际 %d）" % total)
 
-	# ---- 2) 部署 suppress 也只作用 1 个 ----
+	# ---- 2) 部署 suppress 也只作用 1 个（ks1，部署：压制 1 个敌方单位） ----
 	var b2 := Battle.new()
 	var me2 := _unit("p", 40, 2, "player", "")
 	var f1 := _unit("a", 10, 2, "enemy", "")
@@ -57,7 +57,7 @@ func _init() -> void:
 	var d2: Array[Card] = []
 	var c2 := Card.new()
 	c2.id = "g048"; c2.display_name = "压制者"; c2.type = "unit"; c2.cost = 0
-	c2.attack = 2; c2.defense = 2; c2.abilities = ["deploy_suppress"]
+	c2.attack = 2; c2.defense = 2; c2.abilities = ["ks1"]
 	d2.append(c2)
 	b2.setup(me2, foes2, d2, table, 9)
 	b2.board.setup()

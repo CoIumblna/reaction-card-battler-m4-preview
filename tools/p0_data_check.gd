@@ -221,10 +221,10 @@ func _a6() -> void:
 	var g038: Dictionary = _cards.get("g038", {})
 	_ok(not _arr(g038.get("abilities")).has("sk_g038"),
 		"[A6] g038 身上已没有卡面没写的 sk_g038（攻击后相邻友军 +3）")
-	# 效果定义必须留着：tools/target_check.gd 手工造卡还在用它当回归靶子
-	_ok(not _effects.get("sk_g060", {}).is_empty()
-		and not _effects.get("sk_g038", {}).is_empty(),
-		"[A6] effects.json 里 sk_g060 / sk_g038 的定义被删了（会打断 target_check）")
+	# 第三十八轮孤儿清理：这两个旧定义已删（target_check 的夹具已改挂 hc8 / ks1）
+	_ok(_effects.get("sk_g060", {}).is_empty()
+		and _effects.get("sk_g038", {}).is_empty(),
+		"[A6] effects.json 里 sk_g060 / sk_g038 的旧定义已清掉（孤儿清理）")
 
 	# 行为：g060 部署不再对敌方造成隐藏的 3 点伤害
 	var b := _battle(71)

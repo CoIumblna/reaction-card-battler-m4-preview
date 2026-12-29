@@ -180,14 +180,14 @@ func _test_data_contract() -> void:
 			bad += 1
 	_check_eq(bad, 0, "[1] 全部 %d 条 id/name/trigger/scope/kind 合法" % all.size())
 
-	var fp: Dictionary = engine.get_effect("front_pressure")
-	_check_eq(str(fp.get("kind", "")), "deny_draw", "[1] get_effect 能按 id 取到定义（front_pressure → deny_draw）")
+	var fp: Dictionary = engine.get_effect("lk_a032_2")
+	_check_eq(str(fp.get("kind", "")), "deny_draw", "[1] get_effect 能按 id 取到定义（lk_a032_2 → deny_draw）")
 
-	_check(bool(engine.has_effect("hq_barrage")) and not bool(engine.has_effect("no_such_effect")),
+	_check(bool(engine.has_effect("hq_inazuma")) and not bool(engine.has_effect("no_such_effect")),
 		"[1] has_effect：存在返回 true、不存在返回 false")
 
-	var front_unit := _unit("invader", "front_pressure")           # 触发式（非主动）
-	var hq := _hq_unit("hq_barrage")                              # 主动技能
+	var front_unit := _unit("invader", "lk_a032_2")           # 触发式（非主动）
+	var hq := _hq_unit("hq_inazuma")                              # 主动技能
 	var passives: Array = engine.passives_of(front_unit)
 	var actives: Array = engine.actives_of(hq)
 	_check_eq(passives.size(), 1, "[1] passives_of 只收 trigger != active 的特效（1 条）")
@@ -203,7 +203,7 @@ func _test_stat_bonus() -> void:
 
 	# 第 361 非洲兵团式的「相邻友军 +2」：工程营
 	var bd := _new_board()
-	var eng := _unit("eng", "engineer_battalion")
+	var eng := _unit("eng", "sk_g009")
 	var near := _unit("near")
 	var far := _unit("far")
 	var foe := Unit.from_dict({ "id": "foe", "name": "foe", "hp": 10, "attack": 1, "owner": "enemy" })
@@ -216,28 +216,31 @@ func _test_stat_bonus() -> void:
 	_check_eq(engine.stat_bonus(bd, far, "attack"), 0, "[2] 不相邻（同线隔 2 格）不加")
 	_check_eq(engine.stat_bonus(bd, foe, "attack"), 0, "[2] 只有友军吃，敌军不吃")
 
-	# M8 灰狗式的「前线时全体友军 +1」
+	# 条件光环 condition=self_in_front（数据里已没有卡用这个字段了，改直接对引擎契约断言）
 	var bd2 := _new_board()
-	var grey := _unit("grey", "greyhound")
+	var cond_src := _unit("cond_src")
 	var mate := _unit("mate")
-	bd2.place(grey, "front", 0)
+	bd2.place(cond_src, "front", 0)
 	bd2.place(mate, "front", 1)
-	_check_eq(engine.stat_bonus(bd2, mate, "attack"), 1, "[2] 灰狗在前线 → 前线友军 +1")
+	var cond_eff := {"kind": "stat_mod", "stat": "attack", "value": 1, "scope": "all_friendly", "condition": "self_in_front"}
+	_check(bool(engine.call("_applies", bd2, cond_src, cond_eff, mate)),
+		"[2] condition=self_in_front：源在前线 → 光环生效")
 
 	var bd3 := _new_board()
-	var grey2 := _unit("grey2", "greyhound")
+	var cond_src2 := _unit("cond_src2")
 	var mate2 := _unit("mate2")
-	bd3.place(grey2, "player_support", 1)
+	bd3.place(cond_src2, "player_support", 1)
 	bd3.place(mate2, "player_support", 2)
-	_check_eq(engine.stat_bonus(bd3, mate2, "attack"), 0, "[2] 灰狗不在前线 → condition=self_in_front 不满足，不加")
+	_check(not bool(engine.call("_applies", bd3, cond_src2, cond_eff, mate2)),
+		"[2] condition=self_in_front：源不在前线 → 不生效")
 
-	# 叠加：工程营相邻 + 灰狗在前线 = 2 + 1
+	# 叠加：两条相邻光环（sk_g009 +2 / sk_g018 +1）在同一目标上叠加 = 3
 	var bd4 := _new_board()
-	bd4.place(_unit("grey4", "greyhound"), "front", 0)
+	bd4.place(_unit("adj9", "sk_g009"), "front", 0)
 	bd4.place(_unit("mate4"), "front", 1)
-	bd4.place(_unit("eng4", "engineer_battalion"), "front", 2)
+	bd4.place(_unit("adj18", "sk_g018"), "front", 2)
 	var target4: Unit = bd4.unit_at("front", 1)
-	_check_eq(engine.stat_bonus(bd4, target4, "attack"), 3, "[2] 两条特效叠加：灰狗 +1 与工程营 +2 = +3")
+	_check_eq(engine.stat_bonus(bd4, target4, "attack"), 3, "[2] 两条相邻光环叠加：sk_g009 +2 与 sk_g018 +1 = +3")
 
 
 # ---------------------------------------------------------------- [3] reduce_damage
@@ -247,13 +250,13 @@ func _test_reduce_damage() -> void:
 	if not _need(engine, "damage_reduction", "[3]"):
 		return
 
-	_check_eq(engine.damage_reduction(_unit("armor1", "heavy_armor_1")), 1, "[3] Heavy Armor 1 → 减伤 1")
-	_check_eq(engine.damage_reduction(_unit("trench", "entrench")), 2, "[3] 固守 → 减伤 2")
+	_check_eq(engine.damage_reduction(_unit("armor1", "bulwark")), 1, "[3] Heavy Armor 1 → 减伤 1")
+	_check_eq(engine.damage_reduction(_unit("trench", "lk_a002_1")), 2, "[3] 固守 → 减伤 2")
 	_check_eq(engine.damage_reduction(_unit("plain")), 0, "[3] 没挂减伤特效 → 0")
 
 	var both := Unit.from_dict({
 		"id": "both", "name": "both", "hp": 30, "attack": 1,
-		"abilities": ["heavy_armor_1", "entrench"],
+		"abilities": ["bulwark", "lk_a002_1"],
 	})
 	_check_eq(engine.damage_reduction(both), 3, "[3] 两条减伤叠加 = 1 + 2 = 3")
 
@@ -262,7 +265,7 @@ func _test_reduce_damage() -> void:
 	var atk := Unit.from_dict({ "id": "atk", "name": "攻", "hp": 20, "attack": 3, "owner": "player" })
 	var tgt := Unit.from_dict({
 		"id": "tgt", "name": "靶", "hp": 10, "attack": 1, "owner": "enemy",
-		"abilities": ["entrench"],
+		"abilities": ["lk_a002_1"],
 	})
 	assert(b.board.place(atk, "front", 1), "攻击者必须放置成功")
 	assert(b.board.place(tgt, "enemy_support", 1), "靶子必须放置成功")
@@ -279,7 +282,7 @@ func _test_on_enter_front() -> void:
 
 	# 豹式坦克 A 型：移动进前线 → 对手下回合不抽牌
 	var b := _new_battle()
-	var tank := _unit("panther", "front_pressure")
+	var tank := _unit("panther", "lk_a032_2")
 	assert(b.board.place(tank, "player_support", 1), "坦克必须先在支援线")
 	var deck_before: int = b.enemy_deck.size()
 	var hand_before: int = b.enemy_hand.size()
@@ -296,7 +299,7 @@ func _test_on_enter_front() -> void:
 	var b2 := _new_battle()
 	var card := Card.from_dict({
 		"id": "panther_card", "name": "豹式", "type": "unit", "cost": 1,
-		"defense": 10, "attack": 2, "abilities": ["front_pressure"],
+		"defense": 10, "attack": 2, "abilities": ["lk_a032_2"],
 	})
 	var blocked_before: int = _blocked_of(b2, "enemy")
 	b2.play_card(card, b2.player)
@@ -305,15 +308,15 @@ func _test_on_enter_front() -> void:
 
 	# 第 361 非洲兵团：移动进前线 → 敌方总部吃 3 点
 	var b3 := _new_battle()
-	var afr := _unit("afrika", "afrika_korps")
+	var afr := _unit("afrika", "lk_a053_2")
 	assert(b3.board.place(afr, "player_support", 1), "非洲兵团必须先在支援线")
 	var ehq_before: int = b3.board.ENEMY_HQ.hp
 	assert(b3.move_unit(afr, "front", 0), "移动进前线必须成功")
 	_check_eq(b3.board.ENEMY_HQ.hp, ehq_before - 3, "[4] 非洲兵团进前线 → 敌方总部扣 3")
 
-	# 撤出再进 → 再触发一次（数据里 front_pressure 的 desc 明确写了可重复）
+	# 撤出再进 → 再触发一次（数据里 lk_a032_2 的 desc 明确写了可重复）
 	var b4 := _new_battle()
-	var t4 := _unit("panther4", "front_pressure")
+	var t4 := _unit("panther4", "lk_a032_2")
 	assert(b4.board.place(t4, "player_support", 1), "先摆支援线")
 	assert(b4.move_unit(t4, "front", 0), "第一次进前线")
 	var first: int = _blocked_of(b4, "enemy")
@@ -330,18 +333,18 @@ func _test_turn_start() -> void:
 		return
 
 	var b := _new_battle()
-	var medic := _unit("medic", "field_repair", 30)
+	var medic := _unit("medic", "lk_a015_1", 30)
 	medic.hp = 10
 	assert(b.board.place(medic, "player_support", 1), "医疗兵必须放置成功")
 	b.call("_begin_turn")
-	_check_eq(medic.hp, 30, "[5] 回合开始回满（field_repair 99 → 钳到 max_hp 30）")
+	_check_eq(medic.hp, 12, "[5] 回合开始回 2 血（lk_a015_1：10 → 12）")
 
 	var b2 := _new_battle()
-	var medic2 := _unit("medic2", "field_repair", 30)
-	medic2.hp = 25
+	var medic2 := _unit("medic2", "lk_a015_1", 30)
+	medic2.hp = 29
 	assert(b2.board.place(medic2, "player_support", 1), "医疗兵必须放置成功")
 	b2.call("_begin_turn")
-	_check_eq(medic2.hp, 30, "[5] 治疗不超上限（25 + 99 → 仍然是 30）")
+	_check_eq(medic2.hp, 30, "[5] 治疗不超上限（29 + 2 → 仍然是 30）")
 
 	var b3 := _new_battle()
 	var mob := _unit("mob", "mobilize")
@@ -352,10 +355,10 @@ func _test_turn_start() -> void:
 
 	# 总部也吃 turn_start：_begin_turn 那个循环里的 `|| u.is_hq: continue` 必须去掉 HQ 这一段
 	var b4 := _new_battle()
-	_install_hq(b4, _hq_unit("hq_fortify", 20))
+	_install_hq(b4, _hq_unit("fld_f21", 20))
 	b4.board.PLAYER_HQ.hp = 15
 	b4.call("_begin_turn")
-	_check_eq(b4.board.PLAYER_HQ.hp, 16, "[5] 总部也触发 turn_start（hq_fortify 回 1，15 → 16）")
+	_check_eq(b4.board.PLAYER_HQ.hp, 16, "[5] 总部也触发 turn_start（fld_f21 回 1，15 → 16）")
 
 
 # ---------------------------------------------------------------- [6] once 语义
@@ -367,24 +370,24 @@ func _test_once_semantics() -> void:
 	if not _need(engine, "mark_fired_once", "[6]"):
 		return
 
-	var shock := _unit("shock", "shock_first")
-	var eff: Dictionary = engine.get_effect("shock_first")
+	var shock := _unit("shock", "sk_g005")
+	var eff: Dictionary = engine.get_effect("sk_g005")
 	_check(bool(engine.can_fire_once(shock, eff)), "[6] 冲击（once=true）首次可触发")
 	engine.mark_fired_once(shock, eff)
 	_check(not bool(engine.can_fire_once(shock, eff)), "[6] 标记后不再可触发")
 
-	var other := _unit("shock2", "shock_first")
+	var other := _unit("shock2", "sk_g005")
 	_check(bool(engine.can_fire_once(other, eff)), "[6] once 是「每个单位一次」，另一个单位仍可触发")
 
 	# 总部主动技能：同一回合第二次必须被拒
 	var b := _new_battle()
 	if not _need_battle(b, "use_hq_active", "[6]"):
 		return
-	_install_hq(b, _hq_unit("hq_barrage", 20))
+	_install_hq(b, _hq_unit("hq_inazuma", 20))
 	var foe := Unit.from_dict({ "id": "foe", "name": "敌兵", "hp": 12, "attack": 1, "owner": "enemy" })
 	assert(b.board.place(foe, "enemy_support", 1), "敌兵必须放置成功")
-	var first_use: bool = bool(b.call("use_hq_active", "player", "hq_barrage", foe))
-	var second_use: bool = bool(b.call("use_hq_active", "player", "hq_barrage", foe))
+	var first_use: bool = bool(b.call("use_hq_active", "player", "hq_inazuma", foe))
+	var second_use: bool = bool(b.call("use_hq_active", "player", "hq_inazuma", foe))
 	_check(first_use and not second_use, "[6] once_per_turn：同回合第一次成功、第二次被拒")
 
 
@@ -397,50 +400,50 @@ func _test_hq_actives() -> void:
 
 	# 炮击：花 2 能量、目标敌军吃 4
 	var b := _new_battle()
-	_install_hq(b, _hq_unit("hq_barrage", 20))
+	_install_hq(b, _hq_unit("hq_inazuma", 20))
 	var foe := Unit.from_dict({ "id": "foe", "name": "敌兵", "hp": 12, "attack": 1, "owner": "enemy" })
 	assert(b.board.place(foe, "enemy_support", 1), "敌兵必须放置成功")
 	b.energy = 5
-	var ok: bool = bool(b.call("use_hq_active", "player", "hq_barrage", foe))
+	var ok: bool = bool(b.call("use_hq_active", "player", "hq_inazuma", foe))
 	_check(ok and b.energy == 3 and foe.hp == 8, "[7] 炮击：成功 + 扣 2 能量（5 → 3）+ 目标 12 → 8")
 
 	# 能量不足：拒绝，且能量不能变成负数
 	var b2 := _new_battle()
-	_install_hq(b2, _hq_unit("hq_barrage", 20))
+	_install_hq(b2, _hq_unit("hq_inazuma", 20))
 	var foe2 := Unit.from_dict({ "id": "foe2", "name": "敌兵", "hp": 12, "attack": 1, "owner": "enemy" })
 	assert(b2.board.place(foe2, "enemy_support", 1), "敌兵必须放置成功")
 	b2.energy = 1
-	var refused: bool = bool(b2.call("use_hq_active", "player", "hq_barrage", foe2))
+	var refused: bool = bool(b2.call("use_hq_active", "player", "hq_inazuma", foe2))
 	_check(not refused and b2.energy == 1, "[7] 能量不足 → 不发动、能量不变（1 → 1）")
 
 	# 目标为 null：拒绝
 	var b3 := _new_battle()
-	_install_hq(b3, _hq_unit("hq_barrage", 20))
+	_install_hq(b3, _hq_unit("hq_inazuma", 20))
 	b3.energy = 5
-	_check(not bool(b3.call("use_hq_active", "player", "hq_barrage", null)), "[7] 目标为 null → 拒绝发动")
+	_check(not bool(b3.call("use_hq_active", "player", "hq_inazuma", null)), "[7] 目标为 null → 拒绝发动")
 
-	# 征召：花 3、手牌 +1 且那张是 footman
+	# 奇思妙想（lk_a038_1）：花 2、手牌 +1 且那张是 footman
 	var b4 := _new_battle()
-	_install_hq(b4, _hq_unit("hq_conscription", 20))
+	_install_hq(b4, _hq_unit("lk_a038_1", 20))
 	b4.energy = 5
 	var hand_before: int = b4.hand.size()
-	var drafted: bool = bool(b4.call("use_hq_active", "player", "hq_conscription", null))
+	var drafted: bool = bool(b4.call("use_hq_active", "player", "lk_a038_1", null))
 	var top_ok := false
 	if b4.hand.size() == hand_before + 1:
 		top_ok = str(b4.hand[b4.hand.size() - 1].id) == "footman"
-	_check(drafted and b4.energy == 2 and top_ok, "[7] 征召：成功 + 扣 3 能量 + 手牌多一张 footman")
+	_check(drafted and b4.energy == 3 and top_ok, "[7] 奇思妙想：成功 + 扣 2 能量（5 → 3）+ 手牌多一张 footman")
 
 	# 跨回合重置：下一回合又能发动一次
 	if b4.has_method("_enemy_turn") and b4.has_method("_begin_turn"):
 		b4.call("_begin_turn")
 		b4.energy = 5
-		_check(bool(b4.call("use_hq_active", "player", "hq_conscription", null)), "[7] 新回合重置：同一主动技能可以再次发动")
+		_check(bool(b4.call("use_hq_active", "player", "lk_a038_1", null)), "[7] 新回合重置：同一主动技能可以再次发动")
 
 	# 总部没挂该技能：拒绝（hq_default 只有 20 防，没有任何 abilities）
 	var b5 := _new_battle()
 	_install_hq(b5, _hq_unit("", 20))
 	b5.energy = 5
-	_check(not bool(b5.call("use_hq_active", "player", "hq_barrage", foe2)), "[7] 总部没挂这个技能 → 拒绝发动")
+	_check(not bool(b5.call("use_hq_active", "player", "hq_inazuma", foe2)), "[7] 总部没挂这个技能 → 拒绝发动")
 
 
 # ---------------------------------------------------------------- [8] 不破坏既有
@@ -467,7 +470,7 @@ func _test_no_regression() -> void:
 	# 减伤只该在 attack_unit 里生效；compute_damage 是纯公式，不能减
 	var armored := Unit.from_dict({
 		"id": "armored", "name": "装甲", "hp": 20, "attack": 1, "owner": "enemy",
-		"abilities": ["entrench"],
+		"abilities": ["lk_a002_1"],
 	})
 	assert(b.board.place(armored, "enemy_support", 2), "装甲必须放置成功")
 	var dmg: Dictionary = b.compute_damage(5, Element.NONE, armored)
@@ -477,12 +480,12 @@ func _test_no_regression() -> void:
 	var b2 := _new_battle()
 	var card := Card.from_dict({
 		"id": "armor_card", "name": "装甲卡", "type": "unit", "cost": 1,
-		"defense": 10, "attack": 2, "abilities": ["heavy_armor_1"],
+		"defense": 10, "attack": 2, "abilities": ["bulwark"],
 	})
 	b2.play_card(card, b2.player)
 	var deployed: Unit = null
 	for u in b2.board.units_in("player_support"):
 		if u.id == "armor_card":
 			deployed = u
-	var has_ab := deployed != null and _abilities_of(deployed).has("heavy_armor_1")
+	var has_ab := deployed != null and _abilities_of(deployed).has("bulwark")
 	_check(has_ab, "[8] 部署后卡上的 abilities 落到 Unit.abilities（_deploy_unit → from_dict 不丢字段）")
