@@ -571,3 +571,12 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - **修后自对弈**：5 局全部正常结束、0 被拒/0 卡死：1 红 18 回合 170 动作；2 蓝 10/97；3 蓝 18/185；4 蓝 16/166；5 红 13/116。胜负只反映这 5 局（两侧同一贪心策略），不代表平衡。
 - 验证：pvp_check 18/18、ai_profile_check 82/82、check_ai_agent_path 26/26、ai_plays_via_port 12/12（窗口，临时 settings.cfg tutorial_done=true 后删）、balance_sim 200 seed42 → 玩家胜率 45.5%、平均回合 9.1、RUNNING 0.0%、先手侧 53.0%（改前 46.0/9.1/52.5%）；全量 run_tests.bat **ALL GREEN 63 files** + preflight **66 PASS / 0 提醒**（exit 0）。
 - 环境：`--headless` 跑 `tools/ai_plays_via_port.gd` 会 FAIL [1]（它要真窗口 + 真鼠标；且 settings.cfg 不存在时 G10 教程遮罩会吞鼠标，需临时写 `[settings]\ntutorial_done=true\n` 无 BOM，跑完删）。
+
+### 第三十五轮（2026-12-29）：Lead 本人在对话里亲自决策的一局
+
+- 用户 m57735：「你可以试试由你自己来做决策而不是你写的程序」。报告 `docs/第三十五轮-亲自决策的一局.md`。
+- 新 `tools/agent_play.gd`（**没有任何选择策略**）：读 `logs/agent_play_config.json` = `{"matchup": 1, "picks": [编号...]}` → 按 picks 从开局重放（每个 pick 是当时 `legal_actions()` 的下标）→ 打印【局面】+【带编号的合法动作表】+ 双方单位技能；lead 在对话里读输出、把编号追加回 picks 再重跑。日志 `logs/agent_play_transcript.txt`。
+- **对局**：matchup 1 = 蓝 `deck_01`(蒙德) vs 红 `deck_02`(璃月) · seed 1001 · 红先手。**红方胜，回合 11，97 个 picks**（终局 `[96] 红方：「甘雨」7攻 → 「西风大教堂」(0/20)`，蓝 HQ 4→0）。
+- 关键结论（实测）：非坦克 move/attack 互斥；守域在支援线 → 敌方近战够不到它（只有炮兵能打）；被攻击且没死的单位会反击；重嶂(bulwark) 对 HQ 不生效；bounce 对支援线=直接回手（buff 清）；`_auto_target` 挑 HP 最少的非 HQ 单位；`风之赌徒`(1 费) +3 能量（净赚 2）；`特瓦林` 攻击后全体 1 伤。
+- 这局的决定性结构：红 甘雨(炮兵，任意线) + 魈「夜叉的代价」+4 攻 + 钟离/法尔伽 嘲讽墙；蓝的 `交给我吧！` 弹 甘雨 两次逼出 6 费重下（清 buff），但最后 甘雨 7 攻打死 蓝 HQ。
+- 本轮未改任何 src/tests/data；只新增 tools/agent_play.gd + 文档。logs/ 被 gitignore。
