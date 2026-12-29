@@ -265,8 +265,14 @@ func set_skill_ready(units: Array) -> void:
 func _slide_to(t: Control, target: Vector2, was_known: bool) -> void:
 	# 【第三十六轮·动画补齐】这张牌正在做「冲前 / 受击抖动」的小位移动画时，
 	# 补位逻辑先让路一条 —— 否则两边各开一条 Tween 抢同一个 position 属性，牌会抖。
+	# 【第三十七轮·tile 复用防护】「正在做动作」的账是按 tile 节点记的，而 tile 来自按线复用的池
+	# （_render_line 按显示下标取 pool[i]）。动作还没播完，池位就可能已经换人（was_known == false：
+	# 旧单位阵亡/移走，新单位顶进同一个下标）。这时旧动作必须当场作废并归位，再照「新牌直接落位」
+	# 把新单位摆到目标格 —— 不能 return 让补位让路，否则新单位会停在旧单位的冲前/抖动位置上。
 	if bool(_motion.get(t, false)):
-		return
+		if was_known:
+			return
+		_clear_motion(t)
 	var at_target: bool = absf(t.position.x - target.x) < 0.5 \
 		and absf(t.position.y - target.y) < 0.5
 	if not was_known:
@@ -310,7 +316,19 @@ func _stop_slide(t: Control) -> void:
 #   · lunge()     攻击者朝目标方向冲一下再弹回（「冲上去砍」）
 #   · hit_shake() 受击者左右抖两下（「被打到」）
 # 期间把 tile 记进 _motion，_slide_to 对它让路，避免补位 Tween 把正在冲的牌拉回去。
+#
+# 【第三十七轮·tile 复用稳健性】tile 是单位池里按下标复用的节点，只记一个 _motion[t] 不够：
+#   · _motion_tw[t]   这条动作补间本身。收尾回调必须核对「我还是当前那条」才清账 ——
+#                     否则同一张牌上的旧补间（还没被 kill 干净/回调排队）会把新动作的 _motion 提前抹掉；
+#   · _motion_base[t] 本次动作的起点（= 这张牌动手前所在的格位）。同一张牌重入新动作、tile 被换给
+#                     另一个单位、tile 被隐藏回收时，统一走 _clear_motion()：杀旧补间 → 清三本账 →
+#                     归位到起点。既不拿「半路上的偏移位置」当新起点（偏移会越叠越远），
+#                     也不把旧单位的位置带给新单位。
 var _motion: Dictionary = {}
+## tile -> 正在跑的动作 Tween（lunge / hit_shake）
+var _motion_tw: Dictionary = {}
+## tile -> 本次动作的起点（结束后必须回到这里；换人时绝不能带给新单位）
+var _motion_base: Dictionary = {}
 
 func _tile_of(u: Unit) -> Control:
 	if u == null:
@@ -321,6 +339,46 @@ func _tile_of(u: Unit) -> Control:
 				return t
 	return null
 
+
+## 收掉某张 tile 上的「动作中」账目：杀补间 → 清三本账 → 把牌放回动作起点。
+## 只有挂着动作的 tile 才需要调（没记账时调用也安全：什么都不会发生）。
+func _clear_motion(t: Control, restore: bool = true) -> void:
+	if t == null:
+		return
+	var tw = _motion_tw.get(t, null)
+	if tw != null and (tw as Tween).is_valid() and (tw as Tween).is_running():
+		(tw as Tween).kill()
+	_motion_tw.erase(t)
+	_motion.erase(t)
+	if restore and _motion_base.has(t) and is_instance_valid(t):
+		t.position = _motion_base[t]
+	_motion_base.erase(t)
+
+
+## 开始一段新的「单位牌本体」动作：先收掉同一张 tile 上没跑完的旧动作（归位，避免偏移叠加），
+## 停掉补位补间，记下本次起点并登记新补间。返回这条补间，调用方只往里追加动作段。
+func _begin_motion(t: Control) -> Tween:
+	_clear_motion(t)
+	_stop_slide(t)
+	_motion[t] = true
+	_motion_base[t] = t.position
+	var tw := create_tween()
+	_motion_tw[t] = tw
+	return tw
+
+
+## 动作补间收尾：只有「我还是这张 tile 当前的动作补间」才清账。
+## 被 _clear_motion() kill 的旧补间不该再来收尾；即便回调已排队，也不能误清新动作的账。
+func _end_motion(t: Control, tw: Tween) -> void:
+	if not is_instance_valid(t):
+		return
+	if _motion_tw.get(t, null) != tw:
+		return
+	_motion_tw.erase(t)
+	_motion_base.erase(t)
+	_motion.erase(t)
+
+
 ## 攻击者朝目标方向冲前再归位。
 func lunge(u: Unit, delta: Vector2, seconds: float = 0.24) -> void:
 	if u == null or delta.length() < 0.5:
@@ -328,15 +386,13 @@ func lunge(u: Unit, delta: Vector2, seconds: float = 0.24) -> void:
 	var t: Control = _tile_of(u)
 	if t == null:
 		return
-	_stop_slide(t)
-	var base: Vector2 = t.position
-	_motion[t] = true
-	var tw := create_tween()
+	var tw := _begin_motion(t)
+	var base: Vector2 = _motion_base.get(t, t.position)
 	tw.tween_property(t, "position", base + delta, seconds * 0.42) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(t, "position", base, seconds * 0.58) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func() -> void: _motion.erase(t))
+	tw.tween_callback(func() -> void: _end_motion(t, tw))
 
 ## 受击者左右抖两下（幅度逐次衰减）。
 func hit_shake(u: Unit, strength: float = 9.0, seconds: float = 0.2) -> void:
@@ -345,15 +401,13 @@ func hit_shake(u: Unit, strength: float = 9.0, seconds: float = 0.2) -> void:
 	var t: Control = _tile_of(u)
 	if t == null:
 		return
-	_stop_slide(t)
-	var base: Vector2 = t.position
-	_motion[t] = true
-	var tw := create_tween()
+	var tw := _begin_motion(t)
+	var base: Vector2 = _motion_base.get(t, t.position)
 	tw.tween_property(t, "position", base + Vector2(strength, -2.0), seconds * 0.25)
 	tw.tween_property(t, "position", base + Vector2(-strength * 0.6, 0.0), seconds * 0.25)
 	tw.tween_property(t, "position", base + Vector2(strength * 0.28, 0.0), seconds * 0.2)
 	tw.tween_property(t, "position", base, seconds * 0.3)
-	tw.tween_callback(func() -> void: _motion.erase(t))
+	tw.tween_callback(func() -> void: _end_motion(t, tw))
 
 
 ## battle_screen 每次刷新调。签名与上一版一致，内部按「居中」重排。
@@ -411,6 +465,10 @@ func _render_line(line: String, sheet_lines: Dictionary, sheet: Dictionary = {})
 		var t: Control = pool[i]
 		if i >= count:
 			t.visible = false
+			# 【第三十七轮】这条线变短 / tile 被回收：旧单位没播完的冲前/抖动在这里一并收掉并归位，
+			# 别让隐藏的 tile 挂着动作补间，之后复用给新单位时带出偏移。
+			if bool(_motion.get(t, false)) or _motion_tw.has(t):
+				_clear_motion(t)
 			continue
 		var u: Unit = units[i]
 		var ri: int = i + off

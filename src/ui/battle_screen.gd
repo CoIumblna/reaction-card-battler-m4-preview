@@ -32,6 +32,13 @@ extends "res://src/ui/battle_screen_base.gd"
 ## 这里只做：拿到点击 → 问 controller → 拿到 {"action": ...} → 拿着参数调 core。
 
 # ---- 子域 helper 脚本（preload，不新增 class_name 全局类）
+const SaveState := preload("res://src/core/save_state.gd")
+## 【第三十七轮】性能浮层（F3 开关）。文件早已写好（docs/pvp-api §10.10 的「三行接入」），
+## 但一直没挂进战斗界面 → 本轮接上；同时把 PerfStats.note_refresh / note_snapshot 两个计数口接上。
+const PerfMonitorScript := preload("res://src/ui/perf_monitor.gd")
+## 【自动存档 · 无头门控】无头测试进程默认不写真实槽位 1（避免 run_tests 的 UI 测试覆盖玩家存档）；
+## 加用户参数 `-- --autosave-headless` 显式打开（无头验证自动存档用）。窗口游玩始终是开的。
+const AUTOSAVE_HEADLESS_ARG := "--autosave-headless"
 const BattleLayout := preload("res://src/ui/battle_layout.gd")
 const BattleTutorial := preload("res://src/ui/battle_tutorial.gd")
 const BattleLesson := preload("res://src/ui/battle_lesson.gd")
@@ -97,11 +104,31 @@ func _ready() -> void:
 	_new_battle(int(GameState.seed_value))
 	_refresh()
 	_maybe_show_tutorial()
+	# 性能浮层：最后挂（_ready 里要在 _build 之后），F3 切换，初始隐藏。
+	_perf_mon = PerfMonitorScript.new()
+	add_child(_perf_mon)
+	_perf_mon.call("setup", battle)
 
 
 # ================================================================ 开局
 
 func _new_battle(seed_value: int = 1) -> void:
+	# 【第三十七轮 · 继续存档】主菜单「继续」把整份存档暂存在 GameState.resume_state；
+	# 这里取走并立刻清空（「再来一局」/ 正常进新局都不会再读到旧档）。
+	var resumed: Dictionary = GameState.resume_state
+	GameState.resume_state = {}
+	# 进新局：本局的自动存档回合重置（下一次玩家回合开始会写一份新的槽位 1）。
+	_saved_turn = -1
+	# 继续：按存档 meta 重建同一局（牌组 / 关卡 / 种子）；存在才覆盖。
+	if not resumed.is_empty():
+		var meta = resumed.get("meta", {})
+		if typeof(meta) == TYPE_DICTIONARY:
+			if meta.has("deck_path"):
+				GameState.selected_deck = str(meta.get("deck_path", ""))
+			if meta.has("level_index"):
+				GameState.selected_level = int(meta.get("level_index", 0))
+			if meta.has("seed"):
+				seed_value = int(meta.get("seed", seed_value))
 	# 【重开】清掉上一局残留的「等目标 / 拖拽」态（ops-audit F2）：
 	# 对局若停在「等钳击搭档」时结束，再点「再来一局」→ 新局点单位会被 _resolve_pincer_pick 吞掉。
 	_pincer_pending = false
@@ -131,6 +158,9 @@ func _new_battle(seed_value: int = 1) -> void:
 	if deck.is_empty():
 		player_deck_path = PLAYER_DECK_PATH
 		deck = DataLoader.load_deck(player_deck_path)
+	# 自动存档 meta 用：本局真实的牌组路径与种子（不是菜单当前高亮 / GameState 的旧值）。
+	_battle_deck_path = player_deck_path
+	_battle_seed = int(seed_value)
 	var phq := DataLoader.load_deck_hq(player_deck_path)
 
 	# 【对手要真的不一样】主菜单选的关卡记在 GameState 里，这里按它取 enemies.json 的条目：
@@ -167,6 +197,12 @@ func _new_battle(seed_value: int = 1) -> void:
 		if lvl_el != "" and lvl_el != "none":
 			ehq = ehq.duplicate()
 			ehq["element"] = lvl_el
+	# 【第三十七轮 · 敌人元素盾】enemies.json 的 auras（水法师 12U 水盾 §42）以前只有测试读，
+	# 真对局从没接过 —— UI 的「对手」是牌组 + 总部，真正被打的是敌方总部 → 挂到敌方 HQ 上。
+	var e_auras = level.get("auras", [])
+	if typeof(e_auras) == TYPE_ARRAY and not (e_auras as Array).is_empty() and not ehq.is_empty():
+		ehq = ehq.duplicate()
+		ehq["auras"] = (e_auras as Array).duplicate(true)
 
 	var me := Unit.from_dict({
 		"id": "player", "name": UiText.t("battle_player_name"), "hp": 60, "attack": 0,
@@ -213,6 +249,12 @@ func _new_battle(seed_value: int = 1) -> void:
 	if GameState.story_chapter != "":
 		StoryRules.apply(battle, StoryState.chapter_by_id(GameState.story_chapter))
 	battle.start_battle()
+	# 【继续存档】把存档状态灌回刚 setup + start_battle 完的 Battle（同牌组 / 同关卡 / 同种子）。
+	# 存档只在玩家回合开始写，所以这里之后不会停在换牌阶段（opening_phase 已在存档里为 false）。
+	if not resumed.is_empty():
+		if SaveState.apply(battle, resumed):
+			# 取回合号走公开快照（UI 不裸读 Battle 内部字段，preflight [9]）。
+			_saved_turn = int(battle.snapshot().get("turn", 0))
 	# 【换牌阶段】start_battle() 之后停在 opening_phase，等玩家点「确认换牌」。
 	# 原来这里紧跟一句 begin_first_turn()，而它第一行就是 opening_phase = false，
 	# 于是换牌按钮永远不显示 —— 用户报的「没有换牌阶段」就是这个。
@@ -232,6 +274,9 @@ func _new_battle(seed_value: int = 1) -> void:
 			_h_lesson.start(TutorialState.lesson_for_deck(GameState.tutorial_deck))
 		else:
 			_h_lesson.stop()
+	# 换局后把性能浮层的被观测对象指到新的 Battle（否则「再来一局」后它还探着旧那一局）。
+	if _perf_mon != null:
+		_perf_mon.call("setup", battle)
 
 
 ## 取关卡条目（下标越界就回落第一条；enemies.json 为空就返回空字典）。
@@ -258,6 +303,8 @@ func _level_entry(index: int) -> Dictionary:
 		"deck": str(e.get("deck", "")),
 		"hq": str(e.get("hq", "")),
 		"nation": str(e.get("nation", "")),
+		# 【第三十七轮】敌人元素盾（§42）：只有 hydro_mage 有 auras；空数组 = 无盾。
+		"auras": e.get("auras", []),
 	}
 
 
@@ -330,9 +377,36 @@ func _say(text: String) -> void:
 # ================================================================ 刷新（总调度：快照 → 各子域 helper）
 
 func _refresh() -> void:
+	PerfMonitorScript.PerfStats.note_refresh()
 	if battle == null:
 		return
 	var sheet := battle.snapshot()
+	# 【自动存档 · 第三十七轮】玩家回合开始时存一次槽位 1（turn 没变就不重复写盘）。
+	# 判定一律走 snapshot()（sheet）的公开字段，UI 不裸读 Battle 内部字段（preflight [9]）。
+	# 剧情 / 教学 / --demo 不自动存档；普通对局结束（is_over）时清掉槽位 1。
+	# 【无头门控】无头自动化（run_tests 的若干 UI 测试会加载 battle.tscn 并真的走到玩家第 1 回合）
+	# 默认不写真实槽位 1，避免测试把玩家存档覆盖成测试局 / 跑完测试留下测试存档；
+	# 窗口游玩不受影响。无头验证自动存档时加用户参数 `-- --autosave-headless` 显式打开。
+	var can_autosave: bool = not _demo and (DisplayServer.get_name() != "headless"
+			or OS.get_cmdline_user_args().has(AUTOSAVE_HEADLESS_ARG))
+	if can_autosave:
+		var auto_mode: bool = GameState.story_chapter == "" and GameState.tutorial_deck == ""
+		if bool(sheet.get("is_over", false)):
+			if auto_mode and (_saved_turn != -1 or SaveSystem.has_save(1)):
+				SaveSystem.delete_save(1)
+			_saved_turn = -1
+		elif auto_mode and str(sheet.get("turn_owner", "")) == "player" \
+				and not bool(sheet.get("opening_phase", false)) \
+				and int(sheet.get("turn", 0)) > 0 \
+				and int(sheet.get("turn", 0)) != _saved_turn:
+			var st: Dictionary = SaveState.capture(battle)
+			st["meta"] = {
+				"deck_path": _battle_deck_path,
+				"level_index": int(GameState.selected_level),
+				"seed": int(_battle_seed),
+			}
+			if SaveSystem.save_game(st, 1):
+				_saved_turn = int(sheet.get("turn", 0))
 	# 【对局结束】把「还在等目标」的态清掉（ops-audit F2：play_like_human 在残局里停在
 	# 等钳击搭档，输了以后 _drag_kind='pincer_target' 一直残留；重开时也会被带进新局）。
 	if bool(sheet.get("is_over", false)) and (_pincer_pending or _deploy_pending or _multi_card != null
@@ -472,6 +546,7 @@ func _on_mulligan() -> void:
 
 
 func _on_restart() -> void:
+	_saved_turn = -1
 	_new_battle(int(Time.get_unix_time_from_system() * 1000.0) % 1000000007)
 	_refresh()
 
@@ -754,6 +829,7 @@ func _to_fx(p: Vector2) -> Vector2:
 
 
 func _fx_state() -> Dictionary:
+	PerfMonitorScript.PerfStats.note_snapshot()
 	return _h_fx._fx_state()
 
 

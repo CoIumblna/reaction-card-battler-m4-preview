@@ -69,13 +69,19 @@ func _play(card: Card, target: Unit, at_pos: int = -1, targets: Array = []) -> v
 		return
 	screen._pin_card(null)   # 牌已经出去了，牌效预览随之收起
 	var before := screen._fx_state()
+	# 【第三十七轮】出牌瞬间的飞卡：起点必须赶在 core 改数据 / _refresh 重排手牌之前取，
+	# 那一刻手牌节点还停在玩家刚点起 / 拖出的那张牌上（before.sheet.hand 与 _hand_view._cards 同序）。
+	var sheet0: Dictionary = before.get("sheet", {})
+	var fly_from := _hand_card_fx_pos(card, sheet0.get("hand", []))
 	if card.type == "unit":
 		screen.battle.play_card(card, screen.battle.player, at_pos)
 	else:
 		# 【多目标指令】targets 按 order_target_slots(card) 的槽顺序给（target 仍是旧的主目标参数）。
 		# 旧调用不传 targets → 空数组 → play_card 走原来的单目标路径，一个字节不变。
 		screen.battle.play_card(card, target, at_pos, targets)
-	screen._animate(before, screen._fx_state(), target)
+	var after := screen._fx_state()
+	screen._animate(before, after, target)
+	_play_card_fly(card, before, after, fly_from)
 	AudioBus.instance().play("card_play")
 	# 【A6 特色指令特效】指令卡不再只是「左侧竖一张牌 + 数字飘一下」。
 	# 按「元素 + 作用范围」挑一个战场级大特效：全屏轰炸 / 陨石 / 雷暴 / 潮涌 /
@@ -130,6 +136,81 @@ func _play(card: Card, target: Unit, at_pos: int = -1, targets: Array = []) -> v
 		screen._enter_hover_mode(p_src)
 		return
 	screen._refresh()
+
+
+## 这张手牌此刻在屏幕上的「可见中心」（演出层坐标）；找不到对应节点返回 Vector2.ZERO。
+##
+## 【为什么读 hand_view 的 _cards 而不是给 _play 加参数】
+## _play() 的签名被 battle_input / battle_targeting / battle_multi_target / 测试多处调用，不能改；
+## hand_view.refresh() 按 sheet.hand 的下标建 _cards（一一对应），所以拿「牌对象在 before 快照
+## hand 里的下标」即可反查到出牌前那一张手牌的节点，不改手牌状态、不新增信号。
+## 牌面带底边中心缩放 + 扇形旋转 + 悬停/选中抬升，所以直接乘节点自己的全局变换，不手算 offset。
+func _hand_card_fx_pos(card: Card, hand: Array) -> Vector2:
+	if card == null or screen._hand_view == null or not is_instance_valid(screen._hand_view):
+		return Vector2.ZERO
+	var idx: int = hand.find(card)
+	if idx < 0:
+		return Vector2.ZERO
+	var nodes = screen._hand_view.get("_cards")
+	if typeof(nodes) != TYPE_ARRAY or idx >= (nodes as Array).size():
+		return Vector2.ZERO
+	var v = (nodes as Array)[idx]
+	if not is_instance_valid(v) or not (v is Control):
+		return Vector2.ZERO
+	var ctl: Control = v as Control
+	var local_center := Vector2(CardView.CARD_W * 0.5, CardView.CARD_H * 0.5)
+	return screen._to_fx(ctl.get_global_transform() * local_center)
+
+
+## 【第三十七轮】出牌成功那一刻的飞卡：把 fx_layer.card_fly 从 mechanic_lab 接进真对局。
+##
+##   · 起点：_hand_card_fx_pos（出牌前那张手牌节点的可见中心）；拿不到（还没 refresh 出手牌排布）
+##     才退到手牌区中心（HAND_Y / HAND_H）。
+##   · 落点按牌型分流，一次出牌只飞一张，不跟现有演出叠在同一条路上：
+##       - 单位卡 → after 快照里新上场的那个单位（同 id、owner=player）的棋盘落点；
+##         小卡影先飞过去，_animate 的 card_drop / deploy_nation 接着在落点做落地 + 国家特效。
+##       - 指令 / 场地卡 → 指令展示窗中心（battle_cast._animate_cast_in 滑入的那个 CAST_* 区域）；
+##         战场上的效果仍由 order_fx 负责，飞影只走「手牌 → 展示窗」这一路，不重复轰炸战场。
+##   · 条件：core 真的把这张牌打出去了（before.hand 有、after.hand 没有）；出牌失败 / 牌不在手牌里 /
+##     动画关闭（fx.is_enabled() 为 false）/ 取不到落点 → 不播。
+## 不 await、不写 core、不改数据：只读两份快照、手牌节点坐标和 CAST 常量，立刻返回。
+func _play_card_fly(card: Card, before: Dictionary, after: Dictionary, fly_from: Vector2) -> void:
+	if card == null or screen._fx_layer == null:
+		return
+	if not bool(screen.fx.call("is_enabled")):
+		return
+	var bsheet: Dictionary = before.get("sheet", {})
+	var asheet: Dictionary = after.get("sheet", {})
+	var bhand: Array = bsheet.get("hand", [])
+	var ahand: Array = asheet.get("hand", [])
+	if not bhand.has(card) or ahand.has(card):
+		return
+	var col: Color = UiTheme.element_color(str(card.element))
+	if fly_from == Vector2.ZERO:
+		# 兜底：拿不到手牌节点（例如 _play 被直接调用、手牌排布还没 refresh）→ 手牌区中心。
+		fly_from = screen._to_fx(Vector2(640.0, screen.HAND_Y + screen.HAND_H * 0.5))
+	var fly_to := Vector2.ZERO
+	if card.type == "unit":
+		var before_units: Array = screen._units_in(before.get("lines", {}))
+		var fallback := Vector2.ZERO
+		for au in screen._units_in(after.get("lines", {})):
+			if au.is_hq or before_units.has(au):
+				continue
+			if fallback == Vector2.ZERO:
+				fallback = screen._unit_fx_pos(au, after)
+			if str(au.id) == str(card.id) and au.owner == "player":
+				fly_to = screen._unit_fx_pos(au, after)
+				break
+		if fly_to == Vector2.ZERO:
+			fly_to = fallback
+	elif card.type == "order" or card.type == "field":
+		# 展示窗中心：与 battle_layout 建窗 / battle_cast._animate_cast_in 用同一组 CAST_* 常量。
+		fly_to = screen._to_fx(Vector2(
+			screen.CAST_X + screen.CAST_W * 0.5,
+			screen.CAST_Y + screen.CAST_H * 0.5))
+	if fly_to == Vector2.ZERO or fly_to.distance_to(fly_from) < 1.0:
+		return
+	screen._fx_layer.call("card_fly", fly_from, fly_to, col)
 
 
 ## 指令卡的战场级特效。矩形取「敌方三条阵线的包围盒」（AOE）或目标单位所在格。

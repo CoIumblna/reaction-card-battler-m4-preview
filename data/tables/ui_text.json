@@ -1,6 +1,6 @@
 {
   "_note": "界面文案表。src/ui/*.gd 里不许出现中文字面量（tools/ui_check.ps1 [3] 会扫），所有要显示的中文都从这里读。加文案 = 改本文件，不用改代码。",
-  "schema_version": 15,
+  "schema_version": 16,
   "texts": {
     "battle_ai_thinking": "对手行动中……",
     "battle_back": "返回主菜单",
@@ -39,6 +39,7 @@
     "card_stats_unit": "攻 %d ／ 防 %d ／ 行动 %d",
     "card_target_enemy": "敌",
     "card_target_self": "己",
+    "fx_crit_fmt": "暴击 %d",
     "fx_turn_enemy": "对手回合",
     "fx_turn_player": "你的回合",
     "game_title": "共鸣卡牌战",
@@ -393,6 +394,7 @@
     "card_stats_unit": "ATK %d / DEF %d / Action %d",
     "card_target_enemy": "Enemy",
     "card_target_self": "Self",
+    "fx_crit_fmt": "CRIT %d",
     "fx_turn_enemy": "Opponent's Turn",
     "fx_turn_player": "Your Turn",
     "game_title": "Resonance Card Battle",

@@ -209,6 +209,22 @@ func _start() -> void:
 
 
 func _on_continue() -> void:
-	# 「继续」也是普通对局入口（不是接着上次剧情），清掉剧情标记。
+	# 【第三十七轮 · 自动存档】「继续」= 读槽位 1 的自动存档，回到上一回合的战场。
+	# 没有存档 / 坏档（load_game 返回空）→ 什么都不做（按钮本应已禁用，这里再兜一层）。
+	var st: Dictionary = SaveSystem.load_game(1)
+	if st.is_empty():
+		return
+	# 关卡 / 牌组 / 种子存在 meta 里，存在才写回；不存在就沿用当前选择。
+	var meta = st.get("meta", {})
+	if typeof(meta) == TYPE_DICTIONARY:
+		if meta.has("deck_path"):
+			GameState.selected_deck = str(meta.get("deck_path", ""))
+		if meta.has("level_index"):
+			GameState.selected_level = int(meta.get("level_index", 0))
+		if meta.has("seed"):
+			GameState.seed_value = int(meta.get("seed", GameState.seed_value))
+	GameState.resume_state = st
+	# 「继续」也是普通对局入口（不是接着上次剧情/教学），清掉剧情与教学标记。
 	GameState.story_chapter = ""
+	GameState.tutorial_deck = ""
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")

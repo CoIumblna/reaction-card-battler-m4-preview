@@ -2985,6 +2985,12 @@ func _settle_status(owner:String) -> void:
 				# 【盾重生放最后】§42.6：这回合刚回来的盾不会被同一回合的 dot 再打掉。
 				if u.tick_innate_shield():
 					_log("%s的元素盾重新凝聚" % u.display_name)
+	# 【第三十七轮】总部也要走 innate 元素盾的重生计时（§42.6：破盾后 3 回合重生）。
+	# 上面的循环 `u.is_hq: continue` 把总部整个跳过了 —— 水法师关卡总部的 12U 水盾
+	# 破了就永远回不来。这里只补 tick（dot/buff 对总部的语义不变）。
+	var hq_u: Unit = _hq_of(owner)
+	if hq_u != null and hq_u.hp > 0 and hq_u.tick_innate_shield():
+		_log("%s的元素盾重新凝聚" % hq_u.display_name)
 
 
 func _mulligan_of(owner:String) -> bool:

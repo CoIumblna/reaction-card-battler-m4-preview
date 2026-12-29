@@ -27,6 +27,10 @@ static var story_chapter: String = ""
 ## 空字符串 = 普通对局。非空时 battle_screen 强制用这套牌组、按 deck_tutorials.json
 ## 的 enemy 取对手，并在右侧显示教学面板（battle_lesson.gd）。
 static var tutorial_deck: String = ""
+## 【第三十七轮 · 自动存档】主菜单「继续」读到的整份存档（SaveSystem.load_game(1) 的结果）。
+## 非空 = 下一次 battle_screen._new_battle() 不走全新开局，而是把这份状态灌回建好的 Battle。
+## battle_screen 取走时立刻清空（「再来一局」/正常进普局都不会再读到旧档）。
+static var resume_state: Dictionary = {}
 
 
 static func reset() -> void:
@@ -37,3 +41,4 @@ static func reset() -> void:
 	deck_locked = false
 	story_chapter = ""
 	tutorial_deck = ""
+	resume_state = {}

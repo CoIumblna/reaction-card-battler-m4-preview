@@ -181,6 +181,15 @@ var _ai_accum: float = 0.0
 var _dirty: bool = true
 var _last_log_len: int = -1
 var _demo: bool = false
+## 【第三十七轮 · 自动存档】本局最近一次写进槽位 1 的回合号（-1 = 本局还没写过 / 已清）。
+## 每个玩家回合只在 _refresh() 里存一次：turn 没变就不重复写盘。
+var _saved_turn: int = -1
+## 本局实际用的随机种子 / 玩家牌组路径（_on_restart 会换新种子，不能只信 GameState）。
+## 自动存档的 meta 用它们，保证「继续」能按同一牌组、同一关卡、同一种子重建这一局。
+var _battle_seed: int = 1
+var _battle_deck_path: String = ""
+## 【第三十七轮】性能浮层节点（F3 开关；perf_monitor.gd）。_ready 末挂进来，换局时重新 setup(battle)。
+var _perf_mon = null
 
 
 ## 被「钉住」的悬停卡：点了手牌之后，放大卡不再跟着鼠标走，

@@ -110,7 +110,7 @@ func deploy_nation(from: Vector2, to: Vector2, nation_id: String, color: Color,
 
 # ================================================================ 其它表现力增强
 
-## 致命一击：白闪 → 双层大环 → 放射裂纹 → 大粒子 → 大号红字「暴击」。
+## 致命一击：白闪 → 双层大环 → 放射裂纹 → 大粒子 → 大号红字（文案读 UiText 的 fx_crit_fmt：暴击/CRIT）。
 func special_damage(pos: Vector2, amount: int, color: Color = Color(1.0, 0.28, 0.20)) -> void:
 	super.special_damage(pos, amount, color)
 

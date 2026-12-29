@@ -339,10 +339,19 @@ func attack(from: Vector2, to: Vector2, color: Color) -> void:
 	_batch().tween_callback(func() -> void: _hit_impact(to, color, dir, 1.05)).set_delay(0.045)
 
 
+## 真对局里 card_fly 实际播出的次数 / 最近一次的起点与落点（给测试和取证用；只记不改画面）。
+## 与 emit_count 同口径：_enabled=false 或函数没被调用时保持原值，不假装播过。
+var card_fly_calls: int = 0
+var last_card_fly_from: Vector2 = Vector2.ZERO
+var last_card_fly_to: Vector2 = Vector2.ZERO
+
 ## 部署 / 出牌：一张小卡影从起点飞到落点（带拖尾光点 + 落点环 + 落地粒子）。
 func card_fly(from: Vector2, to: Vector2, color: Color) -> void:
 	if not _enabled:
 		return
+	card_fly_calls += 1
+	last_card_fly_from = from
+	last_card_fly_to = to
 	var cw := 84.0
 	var ch := 122.0
 	# 层1：起手闪光 + 起手环（卡「被抽起来」的那一下，别让人以为卡是凭空出现的）
@@ -388,11 +397,18 @@ func card_fly(from: Vector2, to: Vector2, color: Color) -> void:
 		card.add_child(sheen)
 
 	var tw := _batch()
+	# 【弱引用】清场（clear_all_fx / set_enabled(false)）会把卡影节点立刻 queue_free 掉，
+	# 而补间的 tween_method 还会再跑几帧 —— 直接捕获节点会打 "Lambda capture ... was freed" 的
+	# SCRIPT ERROR（fx_smoke 的「关掉动画」那一步就撞到了）。改成捕获 WeakRef、每帧取一次。
+	var card_ref: WeakRef = weakref(card)
 	# 走一条上拱的弧线而不是直线：手牌区在手牌下面（fx 层在手牌下方），
 	# 直线飞行会整条被手牌挡住，只有起手和落点两点露出一点点。
 	# 抬个 70px 的拱，路径从手牌上方掠过，拖尾才读得出来是「一张卡飞过去」。
 	tw.tween_method(func(t: float) -> void:
-		card.position = _arc_point(from, to, t) - Vector2(cw * 0.5, ch * 0.5), 0.0, 1.0, 0.26)\
+		var c: Control = card_ref.get_ref()
+		if c == null:
+			return
+		c.position = _arc_point(from, to, t) - Vector2(cw * 0.5, ch * 0.5), 0.0, 1.0, 0.26)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(card, "scale", Vector2(1.34, 1.34), 0.26)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -435,9 +451,13 @@ func card_fly(from: Vector2, to: Vector2, color: Color) -> void:
 		gsb.set_corner_radius_all(9)
 		ghost.add_theme_stylebox_override("panel", gsb)
 		_host(ghost)
+		var ghost_ref: WeakRef = weakref(ghost)
 		var tg := _batch()
 		tg.tween_method(func(t2: float) -> void:
-			ghost.position = _arc_point(from, to, maxf(0.0, t2 - gt)) \
+			var g2: Control = ghost_ref.get_ref()
+			if g2 == null:
+				return
+			g2.position = _arc_point(from, to, maxf(0.0, t2 - gt)) \
 				- Vector2(cw * 0.5, ch * 0.5), 0.0, 1.0, 0.26)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tg.tween_property(ghost, "modulate:a", 0.0, 0.14).set_delay(0.16)
@@ -770,7 +790,7 @@ func skill(pos: Vector2, color: Color) -> void:
 
 # ================================================================ 其它表现力增强
 
-## 致命一击：白闪 → 双层大环 → 放射裂纹 → 大粒子 → 大号红字「暴击」。
+## 致命一击：白闪 → 双层大环 → 放射裂纹 → 大粒子 → 大号红字（文案走 UiText 的 fx_crit_fmt：暴击/CRIT）。
 func special_damage(pos: Vector2, amount: int, color: Color = Color(1.0, 0.28, 0.20)) -> void:
 	if not _enabled:
 		return
@@ -780,7 +800,9 @@ func special_damage(pos: Vector2, amount: int, color: Color = Color(1.0, 0.28, 0
 	_rays(pos, color, 10, 16.0, 96.0, 9.0)
 	_burst(pos, color, ART_SPARK, 34, 280.0, 22.0)
 	_burst(pos, Color(1.0, 0.70, 0.30), ART_FIRE, 14, 200.0, 26.0)
-	_float_text(pos, "!%d" % amount, color, true)
+	# 【第三十七轮·文案 i18n】致命一击的飘字改为读 UiText：zh「暴击 %d」/ en「CRIT %d」。
+	# 以前是写死在 fx 里的 "!%d"，切英文后玩家看到的仍是一块没有语义的「!」。
+	_float_text(pos, UiText.tf("fx_crit_fmt", [amount]), color, true)
 	# 冲击裂纹：四道「折」过的裂口（不是直线），一眼看得出地面被劈开
 	for k in range(4):
 		var a := float(k) / 4.0 * TAU + 0.5

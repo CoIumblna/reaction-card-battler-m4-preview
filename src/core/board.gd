@@ -70,6 +70,9 @@ func _make_hq(d: Dictionary, owner: String) -> Unit:
 		"owner": owner,
 		"element": str(d.get("element", Element.NONE)),
 		"abilities": d.get("abilities", []),
+		# 【第三十七轮】总部也可以带 innate 元素盾（§42 的 enemies.auras）。
+		# 以前这里只读 abilities → enemy 的 12U 水盾永远挂不上（数据有、真对局没有）。
+		"auras": d.get("auras", []),
 	})
 
 
