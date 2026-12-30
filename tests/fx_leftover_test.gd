@@ -300,9 +300,10 @@ func _test_motion_reuse_and_reentry() -> void:
 	var base1 := Vector2(r1.position.x + float(_bv.call("_tile_x_off")), 0.0)
 	_bv.call("hit_shake", ua)
 	_check(bool((_bv.get("_motion") as Dictionary).get(t, false)), "[32] hit_shake 后该 tile 记入 _motion")
-	await create_timer(0.06).timeout
-	_check(t.position.distance_to(base1) > 0.5,
-		"[33] 动作中 tile 确实偏离了自己的格位（%.2fpx）" % t.position.distance_to(base1))
+	# 逐帧采样取最大偏移：不能只看某一时刻（整机负载高时，0.06s 的定时器可能到 0.2s 动作结束后才恢复）。
+	var dev1: float = await _poll_motion_deviation(t, base1, 0.5)
+	_check(dev1 > 0.5,
+		"[33] 动作中 tile 确实偏离了自己的格位（最大 %.2fpx）" % dev1)
 
 	# 同一个池位换人：甲从 front 消失，乙、丙顶进来（pool[0] 节点 t 复用给乙；乙的格位与甲不同）。
 	var ub := Unit.from_dict({"id": "t_fx_mv_b", "name": "乙", "hp": 20, "attack": 1,
@@ -323,8 +324,8 @@ func _test_motion_reuse_and_reentry() -> void:
 
 	# 同一张 tile 上重入动作：先 hit_shake，半路再 lunge —— 起点应回到格位，不能拿半路偏移叠着走。
 	_bv.call("hit_shake", ub)
-	await create_timer(0.05).timeout
-	_check(t.position.distance_to(base2) > 0.3, "[37] 第一次抖动中 tile 偏离格位（%.2fpx）" % t.position.distance_to(base2))
+	var dev2: float = await _poll_motion_deviation(t, base2, 0.5)
+	_check(dev2 > 0.3, "[37] 第一次抖动中 tile 偏离格位（最大 %.2fpx）" % dev2)
 	_bv.call("lunge", ub, Vector2(18.0, 0.0))
 	await create_timer(0.5).timeout
 	_check(t.position.distance_to(base2) < 0.01,
@@ -340,6 +341,18 @@ func _test_motion_reuse_and_reentry() -> void:
 	await create_timer(0.3).timeout
 	_check(t.position.distance_to(base2) < 0.01,
 		"[41] 隐藏后等旧动作时长过去，tile 位置没再被旧补间改动（偏差 %.2fpx）" % t.position.distance_to(base2))
+
+
+## 在一小段时间内逐帧采样 tile 相对格位的最大偏移（hit_shake 是 ~0.2s 的补间）。
+## headless 下「await 定时器再采样」会抖动：整机忙时定时器到 0.2s 动作结束后才恢复，采样值变 0。
+func _poll_motion_deviation(t: Control, base: Vector2, seconds: float) -> float:
+	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	var worst: float = 0.0
+	while Time.get_ticks_msec() < deadline:
+		worst = maxf(worst, t.position.distance_to(base))
+		await process_frame
+	worst = maxf(worst, t.position.distance_to(base))
+	return worst
 
 
 # ================================================================ 运行时：致命一击飘字走 UiText

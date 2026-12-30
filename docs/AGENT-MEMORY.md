@@ -617,3 +617,15 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - 配套：`tools/gen_kw_icons.py`（+12 画法，图标 30 张）、`src/ui/icon_lib.gd` KW_ICON、`tools/gen_card_art.py` KW_EN/KW_CN（顺带补 pierce_smoke 中文）、`tools/validate_data.gd` KNOWN_KEYWORDS。
 - 测试：新 `tests/mech39_test.gd` EXPECTED 33（6 kind + 12 词条都有行为断言）；`tests/effect_kinds_test.gd` 48→54。`run_tests.bat` 见提交信息（70 files 期望）。`validate_data` 0/0。
 - 未做：`tools/mechanic_levels.gd` ALL_KINDS 仍 47（缺 attach + 本轮 6），只影响机制关卡演示；未做平衡回归。
+
+
+### 第四十轮（2026-12-30）：词条铺开 — 每种词条 ≥10 张牌并落进当前卡组（用户 m60017）
+
+- 需求：「每种词条至少 10 张牌，并且应用到当前卡组（这是对每个国家特殊词条的最低要求，通用词条只会更多）」。报告 `docs/第四十轮-词条铺开与卡组应用.md`。
+- 做法：以 `data/decks/*.json` 的 19 副卡组为「当前卡组」，按主题池给单位卡补关键词、**优先挑已在卡组里的卡**；同一张卡最多 +2 个新词条、总词条 ≤7；通用词条目标 12 张，七国专属目标 10 张且只发给对应国家单位。**没有改卡组文件**。
+- 结果：`cards.json` 125 张单位卡 +207 个词条实例；30 条词条全部 ≥10 张卡、且至少 1 张在卡组里（多数 5–15 副卡组有该词条；例：fury 12 张/11 张在卡组/17 副卡组，shock 12/11/5，mobilize 12/11/15，entrench_kw 12/11/16，pierce_smoke 12/10/15，veteran 12/10/12，undying 12/11/13，erudition 10/10/3，condemn 10/6/3，ballad 10/7/6）。通用词条：blitz 24、guard 32、overwatch 37、salvage 12、其余 12；`heavy_armor` 系 = :1 ×10 + :2 ×2 = 12。
+- 七国专属各 10 张、仅本国：ballad 蒙德 / contract 璃月 / static 稻妻 / erudition 须弥 / condemn 枫丹 / bloodlust 纳塔 / frostbite 至冬。
+- 125 张卡面重生成（cards_full + mini）；`validate_data` 0/0。`run_tests.bat` 见提交信息。
+
+- **平衡回补**：补词条后 `balance_sim 200 seed42` 玩家胜率 42.0% / 7.8 回合掉出带外（enemy_deck 里 9 张单位拿了防御向关键词）。把 undying×3、regen、heavy_armor:1、entrench_kw 从 enemy_deck 专属卡（g015 阿贝多、a018 塔利雅、a002 丘丘岩盔王、g010 诺艾尔）等量移到 player_deck 专属卡（a046、a050、a029）→ 复测 **46.0% / 8.0 回合 / 先手侧 55.5%**（全在带内；HEAD 改前 44.5%/8.9/52.0%）。
+- `tests/fx_leftover_test.gd` 的 [33]/[37] 改成逐帧采样取最大偏移（`_poll_motion_deviation`）：原来 `await create_timer(0.06)` 后再采样，全量跑时机器忙、采样落到了 0.2s 补间结束之后 → 偶发 0.00px 假红（单跑必过）。

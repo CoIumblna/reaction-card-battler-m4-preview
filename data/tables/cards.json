@@ -12,7 +12,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "pierce_smoke",
+        "alpine"
       ],
       "abilities": [
         "sk_g001",
@@ -41,7 +43,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "shock"
+        "shock",
+        "ballad"
       ],
       "abilities": [
         "lk_g002_0",
@@ -70,7 +73,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "pierce_smoke",
+        "alpine"
       ],
       "abilities": [
         "lk_g003_0",
@@ -100,7 +105,8 @@
       "unit_class": "artillery",
       "keywords": [
         "salvage",
-        "regen"
+        "regen",
+        "alpine"
       ],
       "abilities": [
         "sk_g004",
@@ -129,7 +135,9 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "heavy_armor:1"
+        "heavy_armor:1",
+        "sunder",
+        "zeal"
       ],
       "abilities": [
         "sk_g005",
@@ -158,7 +166,9 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "ballad",
+        "pincer"
       ],
       "abilities": [
         "sk_g006",
@@ -188,7 +198,9 @@
       "unit_class": "artillery",
       "keywords": [
         "alpine",
-        "ballad"
+        "ballad",
+        "mobilize",
+        "veteran"
       ],
       "abilities": [
         "lk_g007_0",
@@ -219,7 +231,9 @@
       "unit_class": "infantry",
       "keywords": [
         "salvage",
-        "ballad"
+        "ballad",
+        "mobilize",
+        "veteran"
       ],
       "abilities": [
         "sk_g008",
@@ -249,7 +263,9 @@
       "unit_class": "infantry",
       "keywords": [
         "bond",
-        "pincer"
+        "pincer",
+        "mobilize",
+        "undying"
       ],
       "abilities": [
         "sk_g009",
@@ -284,7 +300,9 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "undying"
+        "undying",
+        "ballad",
+        "pincer"
       ],
       "abilities": [
         "sk_g010",
@@ -313,7 +331,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "zeal",
+        "smokescreen"
       ],
       "abilities": [
         "lk_g011_0",
@@ -342,7 +362,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "pincer"
+        "pincer",
+        "mobilize",
+        "ambush"
       ],
       "abilities": [
         "sk_g012",
@@ -376,7 +398,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "covert"
+        "covert",
+        "intel",
+        "smokescreen"
       ],
       "abilities": [
         "lk_g013_0",
@@ -405,7 +429,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "guard"
+        "guard",
+        "ballad",
+        "pincer"
       ],
       "abilities": [
         "sk_g014",
@@ -463,7 +489,9 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "ambush"
+        "ambush",
+        "smokescreen",
+        "pincer"
       ],
       "abilities": [
         "sk_g016",
@@ -492,7 +520,9 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "heavy_armor:1"
+        "heavy_armor:1",
+        "trample",
+        "zeal"
       ],
       "abilities": [
         "lk_g017_0",
@@ -555,7 +585,9 @@
       "defense": 4,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "contract"
+      ],
       "abilities": [
         "sk_g019",
         "sk_g019_a"
@@ -582,7 +614,10 @@
       "defense": 5,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "bond",
+        "regen"
+      ],
       "abilities": [
         "sk_g020",
         "sk_g020_a"
@@ -610,7 +645,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "ambush"
+        "ambush",
+        "zeal"
       ],
       "abilities": [
         "sk_g021",
@@ -640,7 +676,9 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "contract"
+        "contract",
+        "entrench_kw",
+        "pierce_smoke"
       ],
       "abilities": [
         "lk_g022_0",
@@ -668,7 +706,9 @@
       "defense": 6,
       "operation_cost": 2,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "contract"
+      ],
       "abilities": [
         "lk_g023_0",
         "lk_g023_1"
@@ -755,7 +795,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "veteran",
+        "pierce_smoke"
       ],
       "abilities": [
         "lk_g026_0",
@@ -783,7 +825,9 @@
       "defense": 7,
       "operation_cost": 2,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "contract"
+      ],
       "abilities": [
         "sk_g027",
         "sk_g027_a"
@@ -811,7 +855,8 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "smokescreen"
       ],
       "abilities": [
         "sk_g028",
@@ -840,7 +885,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "alpine"
+        "alpine",
+        "pincer"
       ],
       "abilities": [
         "sk_g029",
@@ -870,7 +916,9 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "alpine"
+        "alpine",
+        "mobilize",
+        "bond"
       ],
       "abilities": [
         "sk_g030",
@@ -899,7 +947,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "covert"
+        "covert",
+        "ambush",
+        "intel"
       ],
       "abilities": [
         "sk_g031",
@@ -928,7 +978,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "salvage"
+        "salvage",
+        "bond",
+        "regen"
       ],
       "abilities": [
         "sk_g032_yuegui",
@@ -1045,7 +1097,9 @@
       "defense": 5,
       "operation_cost": 1,
       "unit_class": "artillery",
-      "keywords": [],
+      "keywords": [
+        "intel"
+      ],
       "abilities": [
         "sk_g036",
         "sk_g036_a"
@@ -1073,7 +1127,9 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "zeal",
+        "static"
       ],
       "abilities": [
         "lk_g037_0",
@@ -1103,7 +1159,8 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "blitz"
+        "blitz",
+        "covert"
       ],
       "abilities": [
         "sk_g038_a",
@@ -1133,7 +1190,9 @@
       "unit_class": "infantry",
       "keywords": [
         "pierce_smoke",
-        "static"
+        "static",
+        "shock",
+        "veteran"
       ],
       "abilities": [
         "sk_g039",
@@ -1163,7 +1222,8 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "salvage"
+        "salvage",
+        "static"
       ],
       "abilities": [
         "sk_g040",
@@ -1194,7 +1254,9 @@
       "keywords": [
         "overwatch",
         "pierce_smoke",
-        "static"
+        "static",
+        "shock",
+        "bond"
       ],
       "abilities": [
         "lk_g041_0",
@@ -1253,7 +1315,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "alpine"
+        "alpine",
+        "intel",
+        "covert"
       ],
       "abilities": [
         "sk_g043",
@@ -1313,7 +1377,8 @@
       "unit_class": "infantry",
       "keywords": [
         "salvage",
-        "static"
+        "static",
+        "covert"
       ],
       "abilities": [
         "sk_g045",
@@ -1342,7 +1407,8 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "blitz"
+        "blitz",
+        "static"
       ],
       "abilities": [
         "sk_g046",
@@ -1371,7 +1437,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "covert"
+        "covert",
+        "trample",
+        "intel"
       ],
       "abilities": [
         "sk_g047",
@@ -1400,7 +1468,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "static"
       ],
       "abilities": [
         "sk_g048",
@@ -1429,7 +1498,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "guard"
+        "guard",
+        "intel",
+        "covert"
       ],
       "abilities": [
         "sk_g049",
@@ -1458,7 +1529,10 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "shock",
+        "bond",
+        "fury"
       ],
       "abilities": [
         "lk_g050_0",
@@ -1488,7 +1562,9 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "erudition"
+        "erudition",
+        "bond",
+        "regen"
       ],
       "abilities": [
         "lk_g051_0",
@@ -1517,7 +1593,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "mobilize",
+        "bond"
       ],
       "abilities": [
         "sk_g052",
@@ -1545,7 +1623,10 @@
       "defense": 8,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "trample",
+        "zeal"
+      ],
       "abilities": [
         "sk_g053",
         "sk_g053_a"
@@ -1632,7 +1713,9 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "erudition"
+        "erudition",
+        "bond",
+        "pierce_smoke"
       ],
       "abilities": [
         "sk_g056",
@@ -1661,7 +1744,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "intel"
       ],
       "abilities": [
         "sk_g057",
@@ -1748,7 +1832,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "heavy_armor:2"
+        "heavy_armor:2",
+        "trample"
       ],
       "abilities": [
         "sk_g060_a"
@@ -1777,7 +1862,9 @@
       "unit_class": "infantry",
       "keywords": [
         "blitz",
-        "erudition"
+        "erudition",
+        "regen",
+        "sunder"
       ],
       "abilities": [
         "sk_g061",
@@ -1806,7 +1893,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "alpine"
+        "alpine",
+        "intel",
+        "covert"
       ],
       "abilities": [
         "lk_g062_0",
@@ -1835,7 +1924,8 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "smokescreen"
       ],
       "abilities": [
         "sk_g063",
@@ -1864,7 +1954,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "covert"
+        "covert",
+        "ambush",
+        "pierce_smoke"
       ],
       "abilities": [
         "sk_g064",
@@ -1893,7 +1985,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "heavy_armor:1"
+        "heavy_armor:1",
+        "smokescreen"
       ],
       "abilities": [
         "sk_g065",
@@ -1923,7 +2016,9 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "condemn"
+        "condemn",
+        "trample",
+        "undying"
       ],
       "abilities": [
         "lk_g066_0",
@@ -1951,7 +2046,9 @@
       "defense": 6,
       "operation_cost": 2,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "condemn"
+      ],
       "abilities": [
         "sk_g067",
         "sk_g067_a"
@@ -1979,7 +2076,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "salvage"
+        "salvage",
+        "bond",
+        "regen"
       ],
       "abilities": [
         "sk_g068",
@@ -2008,7 +2107,8 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "condemn"
       ],
       "abilities": [
         "sk_g069",
@@ -2037,7 +2137,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "heavy_armor:1"
+        "heavy_armor:1",
+        "zeal"
       ],
       "abilities": [
         "lk_g070_0",
@@ -2156,7 +2257,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "salvage"
+        "salvage",
+        "bond",
+        "regen"
       ],
       "abilities": [
         "sk_g074",
@@ -2185,7 +2288,8 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "intel"
       ],
       "abilities": [
         "lk_g075_0",
@@ -2214,7 +2318,8 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "blitz"
+        "blitz",
+        "bloodlust"
       ],
       "abilities": [
         "sk_g076",
@@ -2244,7 +2349,9 @@
       "unit_class": "infantry",
       "keywords": [
         "covert",
-        "bloodlust"
+        "bloodlust",
+        "ambush",
+        "sunder"
       ],
       "abilities": [
         "lk_g077_0",
@@ -2273,7 +2380,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "zeal"
       ],
       "abilities": [
         "sk_g078",
@@ -2332,7 +2440,9 @@
       "unit_class": "infantry",
       "keywords": [
         "heavy_armor:1",
-        "bloodlust"
+        "bloodlust",
+        "sunder",
+        "trample"
       ],
       "abilities": [
         "lk_g080_0",
@@ -2390,7 +2500,8 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "covert"
+        "covert",
+        "smokescreen"
       ],
       "abilities": [
         "sk_g082",
@@ -2420,7 +2531,9 @@
       "unit_class": "artillery",
       "keywords": [
         "blitz",
-        "zeal"
+        "zeal",
+        "sunder",
+        "trample"
       ],
       "abilities": [
         "lk_g083_0",
@@ -2480,7 +2593,9 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "frostbite"
+        "frostbite",
+        "pierce_smoke",
+        "regen"
       ],
       "abilities": [
         "lk_g085_0",
@@ -2564,7 +2679,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "bloodlust"
       ],
       "abilities": [
         "lk_fire_mage_0"
@@ -2788,7 +2904,8 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "entrench_kw"
+        "entrench_kw",
+        "bloodlust"
       ],
       "abilities": [
         "lk_fire_tree_0"
@@ -2817,7 +2934,8 @@
       "unit_class": "tank",
       "keywords": [
         "heavy_armor:2",
-        "trample"
+        "trample",
+        "contract"
       ],
       "abilities": [
         "lk_ret_0",
@@ -2849,7 +2967,8 @@
       "keywords": [
         "blitz",
         "fury",
-        "smokescreen"
+        "smokescreen",
+        "static"
       ],
       "abilities": [
         "lk_dog_0",
@@ -2900,7 +3019,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "ballad",
+        "alpine"
       ],
       "abilities": [
         "sk_s002"
@@ -3081,7 +3202,9 @@
       "defense": 4,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "sk_s010"
       ],
@@ -3157,7 +3280,11 @@
       "defense": 7,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "mobilize",
+        "veteran",
+        "fury"
+      ],
       "abilities": [
         "lk_a001_0",
         "lk_a001_1",
@@ -3185,7 +3312,9 @@
       "defense": 8,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "ballad"
+      ],
       "abilities": [
         "lk_a002_0",
         "lk_a002_1"
@@ -3213,7 +3342,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "sunder"
       ],
       "abilities": [
         "lk_a003_0",
@@ -3242,7 +3372,10 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "sunder",
+        "trample",
+        "fury"
       ],
       "abilities": [
         "lk_a004_0",
@@ -3300,7 +3433,9 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "blitz"
+        "blitz",
+        "bloodlust",
+        "fury"
       ],
       "abilities": [
         "lk_a006_0",
@@ -3330,7 +3465,9 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "guard"
+        "guard",
+        "entrench_kw",
+        "undying"
       ],
       "abilities": [
         "sk_a007"
@@ -3358,7 +3495,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "pincer"
+        "pincer",
+        "shock",
+        "static"
       ],
       "abilities": [
         "lk_a008_0",
@@ -3391,7 +3530,9 @@
       "defense": 10,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "lk_a009_0",
         "lk_a009_1"
@@ -3448,7 +3589,11 @@
       "defense": 8,
       "operation_cost": 1,
       "unit_class": "artillery",
-      "keywords": [],
+      "keywords": [
+        "trample",
+        "zeal",
+        "fury"
+      ],
       "abilities": [
         "lk_a011_0",
         "lk_a011_1"
@@ -3475,7 +3620,9 @@
       "defense": 7,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "frostbite"
+      ],
       "abilities": [
         "lk_a012_0",
         "lk_a012_1"
@@ -3503,7 +3650,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "condemn"
       ],
       "abilities": [
         "lk_a013_0",
@@ -3531,7 +3679,9 @@
       "defense": 9,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "lk_a014_0",
         "lk_a014_1"
@@ -3558,7 +3708,9 @@
       "defense": 8,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "regen"
+      ],
       "abilities": [
         "lk_a015_0",
         "lk_a015_1"
@@ -3613,7 +3765,9 @@
       "defense": 9,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "lk_a017_0",
         "lk_a017_1"
@@ -3790,7 +3944,9 @@
       "unit_class": "infantry",
       "keywords": [
         "intel",
-        "covert"
+        "covert",
+        "ambush",
+        "smokescreen"
       ],
       "abilities": [
         "lk_a023_0",
@@ -3820,7 +3976,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "shock",
+        "frostbite"
       ],
       "abilities": [
         "sk_a024",
@@ -3881,7 +4039,10 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "intel"
+        "intel",
+        "entrench_kw",
+        "frostbite",
+        "fury"
       ],
       "abilities": [
         "lk_a026_0",
@@ -3912,7 +4073,8 @@
       "unit_class": "infantry",
       "keywords": [
         "entrench_kw",
-        "regen"
+        "regen",
+        "condemn"
       ],
       "abilities": [
         "lk_a027_0",
@@ -3941,7 +4103,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "smokescreen"
+        "smokescreen",
+        "shock",
+        "ambush"
       ],
       "abilities": [
         "lk_a028_0",
@@ -3970,7 +4134,12 @@
       "defense": 10,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "ballad",
+        "pincer",
+        "undying",
+        "heavy_armor:1"
+      ],
       "abilities": [
         "lk_a029_0",
         "lk_a029_1"
@@ -3997,7 +4166,10 @@
       "defense": 8,
       "operation_cost": 1,
       "unit_class": "artillery",
-      "keywords": [],
+      "keywords": [
+        "shock",
+        "pierce_smoke"
+      ],
       "abilities": [
         "lk_a030_0",
         "lk_a030_1"
@@ -4025,7 +4197,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "condemn"
       ],
       "abilities": [
         "lk_a031_0",
@@ -4054,7 +4227,10 @@
       "defense": 10,
       "operation_cost": 1,
       "unit_class": "tank",
-      "keywords": [],
+      "keywords": [
+        "mobilize",
+        "ballad"
+      ],
       "abilities": [
         "lk_a032_0",
         "lk_a032_1",
@@ -4083,7 +4259,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "sunder"
+        "sunder",
+        "frostbite"
       ],
       "abilities": [
         "lk_a033_0",
@@ -4142,7 +4319,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "smokescreen"
+        "smokescreen",
+        "shock",
+        "ambush"
       ],
       "abilities": [
         "lk_a035_0",
@@ -4171,7 +4350,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "bloodlust"
       ],
       "abilities": [
         "lk_a036_0"
@@ -4199,7 +4379,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "condemn"
+        "condemn",
+        "entrench_kw"
       ],
       "abilities": [
         "lk_a037_0",
@@ -4228,7 +4409,9 @@
       "defense": 6,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "frostbite"
+      ],
       "abilities": [
         "lk_a038_0",
         "lk_a038_1"
@@ -4256,7 +4439,10 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "pincer"
+        "pincer",
+        "mobilize",
+        "veteran",
+        "fury"
       ],
       "abilities": [
         "lk_a039_0",
@@ -4289,7 +4475,9 @@
       "defense": 7,
       "operation_cost": 1,
       "unit_class": "artillery",
-      "keywords": [],
+      "keywords": [
+        "bloodlust"
+      ],
       "abilities": [
         "lk_a040_0",
         "lk_a040_1"
@@ -4317,7 +4505,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "undying",
+        "condemn"
       ],
       "abilities": [
         "sk_a041"
@@ -4345,7 +4535,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "shock",
+        "entrench_kw"
       ],
       "abilities": [
         "sk_a042"
@@ -4372,7 +4564,9 @@
       "defense": 10,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "lk_a043_0",
         "lk_a043_1",
@@ -4400,7 +4594,9 @@
       "defense": 7,
       "operation_cost": 1,
       "unit_class": "artillery",
-      "keywords": [],
+      "keywords": [
+        "frostbite"
+      ],
       "abilities": [
         "lk_a044_0"
       ],
@@ -4427,7 +4623,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "entrench_kw",
+        "undying"
       ],
       "abilities": [
         "lk_a045_0"
@@ -4455,7 +4653,10 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "bloodlust",
+        "undying",
+        "regen"
       ],
       "abilities": [
         "lk_a046_0",
@@ -4483,7 +4684,9 @@
       "defense": 8,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "lk_a047_0",
         "lk_a047_1"
@@ -4541,7 +4744,9 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "guard"
+        "guard",
+        "entrench_kw",
+        "contract"
       ],
       "abilities": [
         "lk_a049_0",
@@ -4571,7 +4776,11 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "fury"
+        "fury",
+        "pierce_smoke",
+        "sunder",
+        "undying",
+        "entrench_kw"
       ],
       "abilities": [
         "lk_a050_0",
@@ -4601,7 +4810,9 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "contract"
+        "contract",
+        "mobilize",
+        "veteran"
       ],
       "abilities": [
         "lk_a051_0",
@@ -4633,7 +4844,11 @@
       "keywords": [
         "overwatch",
         "guard",
-        "trample"
+        "trample",
+        "entrench_kw",
+        "undying",
+        "fury",
+        "heavy_armor:1"
       ],
       "abilities": [
         "lk_a052_0",
@@ -4662,7 +4877,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "ambush"
       ],
       "abilities": [
         "lk_a053_0",
@@ -4721,7 +4937,9 @@
       "defense": 9,
       "operation_cost": 1,
       "unit_class": "infantry",
-      "keywords": [],
+      "keywords": [
+        "erudition"
+      ],
       "abilities": [
         "lk_a055_0",
         "lk_a055_1"
@@ -4748,7 +4966,9 @@
       "defense": 5,
       "operation_cost": 1,
       "unit_class": "artillery",
-      "keywords": [],
+      "keywords": [
+        "frostbite"
+      ],
       "abilities": [
         "lk_a056_0",
         "lk_a056_1"
@@ -4776,7 +4996,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "smokescreen"
+        "smokescreen",
+        "shock",
+        "ambush"
       ],
       "abilities": [
         "lk_a057_0",
@@ -4805,7 +5027,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "zeal"
+        "zeal",
+        "veteran",
+        "sunder"
       ],
       "abilities": [
         "lk_a058_0",
@@ -4834,7 +5058,9 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "pierce_smoke"
+        "pierce_smoke",
+        "shock",
+        "static"
       ],
       "abilities": [
         "sk_a059"
@@ -4862,7 +5088,10 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "veteran",
+        "contract",
+        "fury"
       ],
       "abilities": [
         "lk_a060_0",
@@ -4892,7 +5121,8 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "undying"
+        "undying",
+        "contract"
       ],
       "abilities": [
         "lk_a061_0",
@@ -4922,7 +5152,9 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "pincer"
+        "pincer",
+        "mobilize",
+        "ambush"
       ],
       "abilities": [
         "lk_a062_0",
@@ -19320,7 +19552,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "condemn"
       ],
       "desc": "部署：为所有敌方单位立案，并对 1 个敌方单位造成 4 点水元素伤害（无视护盾）。我方回合开始时，对 1 个已立案的敌方单位造成 3 点水元素伤害（无视护盾）。",
       "count": 1,
