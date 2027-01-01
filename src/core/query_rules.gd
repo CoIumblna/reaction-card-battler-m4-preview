@@ -216,7 +216,8 @@ func _can_attack(attacker: Unit, target: Unit, log_reject: bool = false) -> bool
 		return false
 	if b._energy_of(attacker.owner) < attacker.operation_cost:
 		return false
-	if not b._line_span_to(attacker, str(apos[0]), str(tpos[0])):
+	# 【第四十一轮】狙击：无视相邻阵线限制，可攻击任意阵线的敌方单位。
+	if not b._line_span_to(attacker, str(apos[0]), str(tpos[0])) and not attacker.has_keyword("sniper"):
 		return false
 	if b._is_guarded(target) and not attacker.ignores_guard():
 		return false

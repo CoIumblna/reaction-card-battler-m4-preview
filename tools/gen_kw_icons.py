@@ -231,6 +231,19 @@ KW = {
     'condemn': lambda d: target(d),
     'bloodlust': lambda d: flame(d, cx=C - 1),
     'frostbite': lambda d: snow(d),
+    # 第四十一轮 · 12 条新词条
+    'thorns': lambda d: pickaxe(d, cx=C - 1),
+    'lifesteal': lambda d: drop(d),
+    'last_word': lambda d: star(d, r=6),
+    'sniper': lambda d: target(d),
+    'berserk': lambda d: flame(d),
+    'tailwind': lambda d: arrow_right(d),
+    'bounty': lambda d: gear(d),
+    'iai': lambda d: spark(d),
+    'growth': lambda d: plus(d),
+    'detain': lambda d: chains(d),
+    'relentless': lambda d: flame(d, cx=C - 1),
+    'winter_veil': lambda d: snow(d),
 }
 
 # 状态 / buff id -> 画法

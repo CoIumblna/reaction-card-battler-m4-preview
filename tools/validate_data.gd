@@ -25,7 +25,10 @@ const KNOWN_KEYWORDS := ["blitz", "guard", "smokescreen", "fury", "ambush",
 	"pierce_smoke",
 	# 【第三十九轮】12 条新词条（5 通用 + 7 国专属）
 	"trample", "undying", "zeal", "regen", "sunder",
-	"ballad", "contract", "static", "erudition", "condemn", "bloodlust", "frostbite"]
+	"ballad", "contract", "static", "erudition", "condemn", "bloodlust", "frostbite",
+# 【第四十一轮】12 条新词条（5 通用 + 7 国专属）
+"thorns", "lifesteal", "last_word", "sniper", "berserk",
+"tailwind", "bounty", "iai", "growth", "detain", "relentless", "winter_veil"]
 # 与 docs/adr/004-m3-keywords.md 决定 3 保持一致（5 类兵科；"" = 未标注，M3.4 补）
 const KNOWN_UNIT_CLASSES := ["", "infantry", "tank", "artillery", "fighter", "bomber"]
 # 卡牌可以填的元素：只有 6 个基础元素（+ none 占位）。

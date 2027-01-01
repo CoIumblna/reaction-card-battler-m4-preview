@@ -33,6 +33,8 @@ const KINDS: Array[String] = [
 	"push_back", "blood_pact", "attach",
 	"grant_keyword", "set_stat", "discard_random", "credit_freeze",
 	"clone_unit", "amplify",
+	# 【第四十一轮】6 种新机制
+	"pull", "silence", "copy_card", "steal_card", "swap_attack", "swap_hp",
 ]
 
 const TRIGGERS: Array[String] = [

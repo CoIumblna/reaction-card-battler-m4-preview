@@ -109,6 +109,9 @@ KW_EN = {
     'sunder': 'Sunder', 'ballad': 'Ballad', 'contract': 'Contract', 'static': 'Static',
     'erudition': 'Erudition', 'condemn': 'Condemn', 'bloodlust': 'Bloodlust',
     'frostbite': 'Frostbite',
+'thorns': 'Thorns', 'lifesteal': 'Lifesteal', 'last_word': 'Last Word', 'sniper': 'Sniper',
+'berserk': 'Berserk', 'tailwind': 'Tailwind', 'bounty': 'Bounty', 'iai': 'Iai',
+'growth': 'Growth', 'detain': 'Detain', 'relentless': 'Relentless', 'winter_veil': 'Winter Veil',
 }
 
 KW_CN = {
@@ -120,6 +123,9 @@ KW_CN = {
     'trample': '踏碎', 'undying': '不屈', 'zeal': '狂热', 'regen': '再生',
     'sunder': '穿甲', 'ballad': '诗篇', 'contract': '契约', 'static': '静电',
     'erudition': '博识', 'condemn': '定罪', 'bloodlust': '嗜战', 'frostbite': '霜噬',
+'thorns': '荆棘', 'lifesteal': '汲血', 'last_word': '遗言', 'sniper': '狙击',
+'berserk': '狂血', 'tailwind': '顺风', 'bounty': '悬赏', 'iai': '居合',
+'growth': '生长', 'detain': '关押', 'relentless': '战魂', 'winter_veil': '冬幕',
 }
 
 

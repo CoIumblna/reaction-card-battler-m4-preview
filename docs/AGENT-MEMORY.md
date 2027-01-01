@@ -629,3 +629,16 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 
 - **平衡回补**：补词条后 `balance_sim 200 seed42` 玩家胜率 42.0% / 7.8 回合掉出带外（enemy_deck 里 9 张单位拿了防御向关键词）。把 undying×3、regen、heavy_armor:1、entrench_kw 从 enemy_deck 专属卡（g015 阿贝多、a018 塔利雅、a002 丘丘岩盔王、g010 诺艾尔）等量移到 player_deck 专属卡（a046、a050、a029）→ 复测 **46.0% / 8.0 回合 / 先手侧 55.5%**（全在带内；HEAD 改前 44.5%/8.9/52.0%）。
 - `tests/fx_leftover_test.gd` 的 [33]/[37] 改成逐帧采样取最大偏移（`_poll_motion_deviation`）：原来 `await create_timer(0.06)` 后再采样，全量跑时机器忙、采样落到了 0.2s 补间结束之后 → 偶发 0.00px 假红（单跑必过）。
+
+
+### 第四十一轮（2027-01-02）：再添 6 种新机制 + 12 条新关键词（用户「继续补充」→ 选「继续加新内容」）
+
+- 报告 `docs/第四十一轮-新机制与关键词.md`。`EffectKinds.KINDS` 54→60、`keywords.json` 30→42、`effects.json` 981→1008。
+- **6 新 kind**：`pull`（把前线敌方单位拉回其支援线并 block_actions）、`silence`（清空目标词条 + smoke=false）、`copy_card`（复制对手牌库顶进手牌，全局 handler）、`steal_card`（随机夺对手手牌 1 张，全局 handler）、`swap_attack`（与目标交换 attack）、`swap_hp`（交换当前 hp，钳到各自 max_hp）。pull/silence/swap_attack/swap_hp 走 KIND_TARGET_HANDLERS，copy_card/steal_card 走 KIND_GLOBAL_HANDLERS。`effect_rules.gd` 顶部加 `const SaveStateScript := preload("res://src/core/save_state.gd")` 用 `card_to_dict` 复制卡。
+- **12 新词条**（5 通用 + 7 国专属）：通用 thorns 荆棘（被攻击后反 1）/ lifesteal 汲血（攻击造成伤害后回 1）/ last_word 遗言（阵亡打敌方总部 2）/ sniper 狙击（可打任意阵线）/ berserk 狂血（已受伤 +2 攻）；国专属 tailwind 顺风·蒙德（移上前线后 reset_actions 可再行动）/ bounty 悬赏·璃月（击杀 +1 指挥点）/ iai 居合·稻妻（打未受伤目标 +2）/ growth 生长·须弥（回合开始攻+血上限 +1，最多 3 次，`fired_effects` 里数 `kw_growth`）/ detain 关押·枫丹（被攻击者挂 forbid_move 1 回合）/ relentless 战魂·纳塔（受伤后攻 +1）/ winter_veil 冬幕·至冬（被攻击时 `credit_freeze[attacker.owner]+=1`）。
+- 钩子：`battle.attack_unit`（kw_atk 加 berserk/iai；主伤害后 thorns/lifesteal/winter_veil/detain；击杀分支 bounty）、`_kw_turn_extras`（growth）、`move_unit`（tailwind）、`_remove_unit`（last_word，仅 `u.hp<=0`）、`_note_damaged`（relentless）、`query_rules._can_attack`（sniper 豁免 `_line_span_to`）。
+- 数据：12 条 `r41_*` 特效（6 kind 各 2 条：主动 + 部署）落到 12 张**无主动技能**的在卡组单位（a041/a018/a009/a012/a055/a014/a007/a030/a060/a042/a045/a002）；125 张卡加新词条（每条 10–12 张，≥1 张在卡组；单卡 ≤7，a052 因此把 relentless 换给 g078）。103 张卡面重生成。工具：validate_data KNOWN_KEYWORDS、icon_lib KW_ICON、gen_kw_icons.py（30→42 图标）、gen_card_art.py KW_EN/KW_CN。
+- 测试：新 `tests/mech41_test.gd` EXPECTED 29（5 数据 + 6 kind 行为 + 12 词条行为）；`effect_kinds_test` 54→60；`mech39_test` 的 KINDS 断言 54→60。踩坑：**GDScript `c.get("keywords") or []` 返回 bool（不能 for 迭代 .has）**——要 `var kws: Array = c.get("keywords", [])`；**攻击只能用相邻线**（player_support→front），我最初把攻方放 front 导致「攻击没发生」的假绿；kind 注册表签名要求：target handler 必须返回 int、global handler 返回 bool（copy_card/steal_card 必须先放 global 才过 kind_registry_test）。
+- 已知未做：`tools/mechanic_levels.gd` ALL_KINDS 仍 47、`src/ui/mechanic_lab.gd` KIND_ORDER 同（第三十九轮+本轮的新 kind 未进机制关卡）。
+
+- 平衡回补（第四十一轮）：加完新内容后 43.0% / 7.6 回合（带外）。① tailwind 从 enemy_deck 的 g012/s002/a018 移到 g007/g008/g009（仍 12 张）→43.5%；② relentless 从 player_deck 的 a005/a006/a046/a050/fire_mage/g076/g077 移到 g079/g081/g082/a010/a036/a040/res_natlan_3b（仍 10 张）→ **46.5% / 8.0 回合 / 先手侧 55.0%** 回到带内。103 张卡面二次重生成。

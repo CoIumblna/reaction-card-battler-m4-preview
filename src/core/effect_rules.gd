@@ -4,6 +4,7 @@ extends RefCounted
 ## 需要 Battle 状态的读取与写入全部通过 b（Battle），跨子域结算仍走 Battle 的唯一入口。
 
 var _b_ref: WeakRef
+const SaveStateScript := preload("res://src/core/save_state.gd")
 
 ## 回指 Battle。用弱引用避免 RefCounted 强引用环导致整局 Battle 泄漏。
 var b: Battle:
@@ -422,6 +423,8 @@ const KIND_GLOBAL_HANDLERS := {
 	"intel_pick": "_apply_kind_intel_pick",
 	"discard_random": "_apply_kind_discard_random",
 	"credit_freeze": "_apply_kind_credit_freeze",
+	"copy_card": "_apply_kind_copy_card",
+	"steal_card": "_apply_kind_steal_card",
 }
 
 const KIND_TARGET_HANDLERS := {
@@ -460,6 +463,11 @@ const KIND_TARGET_HANDLERS := {
 	"set_stat": "_apply_kind_set_stat",
 	"clone_unit": "_apply_kind_clone_unit",
 	"amplify": "_apply_kind_amplify",
+	# 【第四十一轮】6 种新机制（copy_card / steal_card 是全局 handler，见上）
+	"pull": "_apply_kind_pull",
+	"silence": "_apply_kind_silence",
+	"swap_attack": "_apply_kind_swap_attack",
+	"swap_hp": "_apply_kind_swap_hp",
 }
 
 const KIND_TARGET_PRECHECKS := {
@@ -1558,4 +1566,126 @@ func _apply_kind_amplify(ctx: Dictionary) -> int:
 	t.attack = maxi(0, before * mult)
 	b._log("%s的「%s」令%s的攻击力变为 %d 倍（%d → %d）" % [
 		who_name, str(e.get("name", "")), t.display_name, mult, before, t.attack])
+	return KIND_TARGET_DONE
+
+# ───────────────────────────── 第四十一轮 · 6 种新机制 ─────────────────────────────
+# pull        拉拽：把前线的敌方单位拉回其支援阵线（与 push_back 相反方向）。
+# silence     沉默：清除目标单位的全部词条（词条越多越疼，专打词条怪）。
+# copy_card   拓印：复制对手牌库顶的 1 张牌进自己手牌（偷看/复制，不动对手牌库）。
+# steal_card  夺取：从对手手牌随机夺走 1 张（真的换主人，不是复制）。
+# swap_attack 换攻：与目标交换攻击力（把「缴械」变成自己的增益）。
+# swap_hp     换血：与目标交换当前生命值（残血翻身 / 满血换残）。
+
+## 拉拽：把前线的目标单位拉回其拥有者的支援阵线（支援线要有空位），并封住它本回合的行动。
+func _apply_kind_pull(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var t: Unit = ctx["t"]
+	if t == null or t.is_hq or t.hp <= 0:
+		return KIND_TARGET_CONTINUE
+	var pos: Array = b.board.position_of(t)
+	if pos.is_empty() or str(pos[0]) != "front":
+		return KIND_TARGET_CONTINUE
+	var back: String = b._line_of(t.owner)
+	var slot: int = b.board.first_empty_unit_slot(back)
+	if slot == -1:
+		b._log("%s的「%s」落空：%s的支援阵线没有空位" % [who_name, str(e.get("name", "")), t.display_name])
+		return KIND_TARGET_CONTINUE
+	if not b.board.move("front", int(pos[1]), back, slot):
+		return KIND_TARGET_CONTINUE
+	t.block_actions()
+	b._log("%s的「%s」把%s拉回支援阵线" % [who_name, str(e.get("name", "")), t.display_name])
+	return KIND_TARGET_DONE
+
+
+## 沉默：清掉目标身上的全部词条（smoke 标记一并熄掉；taunt 等独立字段不动）。
+func _apply_kind_silence(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var t: Unit = ctx["t"]
+	if t == null or t.is_hq:
+		return KIND_TARGET_CONTINUE
+	if t.keywords.is_empty():
+		return KIND_TARGET_CONTINUE
+	var n: int = t.keywords.size()
+	t.keywords.clear()
+	t.smoke = false
+	b._log("%s的「%s」沉默了%s（清除 %d 条词条）" % [
+		who_name, str(e.get("name", "")), t.display_name, n])
+	return KIND_TARGET_DONE
+
+
+## 拓印：复制对手牌库顶的 1 张牌，加入己方手牌（对手牌库不变）。
+func _apply_kind_copy_card(ctx: Dictionary) -> bool:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var src: Unit = ctx["src"]
+	var foe: String = str(ctx["foe"])
+	var foe_deck: Array = b._deck_of(foe)
+	if foe_deck.is_empty():
+		b._log("%s的「%s」落空：对手牌库已空" % [who_name, str(e.get("name", ""))])
+		return false
+	if b._hand_of(src.owner).size() >= b.MAX_HAND:
+		b._log("%s的「%s」落空：己方手牌已满" % [who_name, str(e.get("name", ""))])
+		return false
+	var top: Card = foe_deck[0]
+	var cp := Card.from_dict(SaveStateScript.card_to_dict(top))
+	b._hand_of(src.owner).append(cp)
+	b._log("%s的「%s」复制了对手牌库顶的「%s」" % [who_name, str(e.get("name", "")), top.display_name])
+	return true
+
+
+## 夺取：从对手手牌随机拿走 1 张，加入己方手牌（真换主人）。
+func _apply_kind_steal_card(ctx: Dictionary) -> bool:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var src: Unit = ctx["src"]
+	var foe: String = str(ctx["foe"])
+	var foe_hand: Array = b._hand_of(foe)
+	if foe_hand.is_empty():
+		b._log("%s的「%s」落空：对手没有手牌" % [who_name, str(e.get("name", ""))])
+		return false
+	if b._hand_of(src.owner).size() >= b.MAX_HAND:
+		b._log("%s的「%s」落空：己方手牌已满" % [who_name, str(e.get("name", ""))])
+		return false
+	var idx: int = b.rng.randi_range(0, foe_hand.size() - 1)
+	var card: Card = foe_hand[idx]
+	foe_hand.remove_at(idx)
+	b._hand_of(src.owner).append(card)
+	b._log("%s的「%s」夺走了%s的「%s」" % [
+		who_name, str(e.get("name", "")), "我方" if foe == "player" else "敌方", card.display_name])
+	return true
+
+
+## 换攻：与目标交换攻击力（HQ 不参与）。
+func _apply_kind_swap_attack(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var src: Unit = ctx["src"]
+	var t: Unit = ctx["t"]
+	if t == null or t.is_hq or src == null or src.is_hq or t == src:
+		return KIND_TARGET_CONTINUE
+	var before_a: int = src.attack
+	var before_t: int = t.attack
+	src.attack = before_t
+	t.attack = before_a
+	b._log("%s的「%s」交换了%s（%d）与自己的攻击力（%d）" % [
+		who_name, str(e.get("name", "")), t.display_name, before_t, before_a])
+	return KIND_TARGET_DONE
+
+
+## 换血：与目标交换当前生命值（超过各自上限时压回上限）。
+func _apply_kind_swap_hp(ctx: Dictionary) -> int:
+	var e: Dictionary = ctx["e"]
+	var who_name: String = ctx["who_name"]
+	var src: Unit = ctx["src"]
+	var t: Unit = ctx["t"]
+	if t == null or t.is_hq or src == null or src.is_hq or t == src:
+		return KIND_TARGET_CONTINUE
+	var before_s: int = src.hp
+	var before_t: int = t.hp
+	src.hp = mini(before_t, src.max_hp)
+	t.hp = mini(before_s, t.max_hp)
+	b._log("%s的「%s」交换了%s（%d）与自己的生命值（%d）" % [
+		who_name, str(e.get("name", "")), t.display_name, before_t, before_s])
 	return KIND_TARGET_DONE

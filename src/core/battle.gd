@@ -722,6 +722,17 @@ func _kw_turn_extras(owner: String) -> void:
 			if u.has_keyword("regen") and u.hp < u.max_hp:
 				u.heal(1)
 				_log("%s的「再生」回复 1 点生命" % u.display_name)
+			if u.has_keyword("growth"):
+				var grown: int = 0
+				for f in u.fired_effects:
+					if str(f) == "kw_growth":
+						grown += 1
+				if grown < 3:
+					u.fired_effects.append("kw_growth")
+					u.attack += 1
+					u.max_hp += 1
+					u.hp += 1
+					_log("%s的「生长」生效：攻击力与生命上限 +1（第 %d 次）" % [u.display_name, grown + 1])
 			if u.has_keyword("ballad") and not ballad_done:
 				var pos: Array = board.position_of(u)
 				if not pos.is_empty() and str(pos[0]) == "front":
@@ -2514,6 +2525,10 @@ func move_unit(unit: Unit, to_line: String, to_index: int) -> bool:
 	# 移动进前线 → 派发 on_enter_front（§45.4.2）
 	if to_line == "front":
 		_dispatch_on_enter_front(unit)
+		# 【第四十一轮】顺风（蒙德）：从支援线冲上前线后可再行动一次。
+		if unit.has_keyword("tailwind") and unit.hp > 0:
+			unit.reset_actions()
+			_log("%s的「顺风」生效：本回合可再行动一次" % unit.display_name)
 	# 警戒：敌方单位移动到它的射程内就挨一发（KARDS Overwatch）
 	_dispatch_overwatch(unit)
 	return true
@@ -2707,6 +2722,11 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		kw_atk += 2
 	if attacker.has_keyword("static") and not (target.auras as Array).is_empty():
 		kw_atk += 1
+	# 【第四十一轮】狂血（已受伤 +2）、居合（打未受伤的敌方单位 +2）。
+	if attacker.has_keyword("berserk") and attacker.hp < attacker.max_hp:
+		kw_atk += 2
+	if attacker.has_keyword("iai") and not target.is_hq and target.hp >= target.max_hp:
+		kw_atk += 2
 	var dam:Dictionary = compute_damage(stat_of(attacker,"attack") + pincer_atk + kw_atk,
 		attacker.element, target, attacker)
 	# 减伤只在这里生效，不进 compute_damage —— compute_damage 是纯公式，
@@ -2758,6 +2778,25 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 	if disc > 0:
 		_note_damaged(target, disc)
 		_dispatch_effects(target, EffectEngine.TRIGGER_ON_DAMAGED, {"target": attacker})
+	# 【第四十一轮】受击侧关键词：荆棘（反伤）、汲血（攻击者回 1）、冬幕（冻攻击者）、关押（封移动）。
+	if disc > 0 and target.hp > 0 and attacker.hp > 0 and target.has_keyword("thorns"):
+		var th: int = attacker.take_damage(1)
+		_log("%s的「荆棘」对%s造成 %d 点伤害" % [target.display_name, attacker.display_name, th])
+		_note_damaged(attacker, th)
+		if attacker.hp <= 0:
+			_dispatch_effects(attacker, EffectEngine.TRIGGER_ON_DESTROYED, {}, true)
+			_remove_unit(attacker)
+			_log("%s退场" % attacker.display_name)
+			return true
+	if disc > 0 and attacker.hp > 0 and attacker.has_keyword("lifesteal"):
+		attacker.heal(1)
+		_log("%s的「汲血」回复 1 点生命" % attacker.display_name)
+	if disc > 0 and target.has_keyword("winter_veil"):
+		credit_freeze[attacker.owner] = int(credit_freeze.get(attacker.owner, 0)) + 1
+		_log("%s的「冬幕」令%s下回合指挥点 -1" % [target.display_name, "我方" if attacker.owner == "player" else "敌方"])
+	if disc > 0 and target.hp > 0 and attacker.has_keyword("detain"):
+		target.add_buff(Buff.make("forbid_move", 1, 1))
+		_log("%s的「关押」令%s下回合无法移动" % [attacker.display_name, target.display_name])
 	# 【第三十九轮】关键词的伤害后效果：
 	# 踏碎：击杀时溢出伤害打敌方总部。霜噬：令敌方下回合指挥点 -1。
 	# 博识：攻击后抽 1 张牌。嗜战：击杀敌方单位后永久 +1 攻击（见下方阵亡分支）。
@@ -2802,6 +2841,10 @@ func attack_unit(attacker: Unit, target: Unit) -> bool:
 		if attacker.has_keyword("bloodlust") and attacker.hp > 0 and target.owner != attacker.owner:
 			attacker.attack += 1
 			_log("%s的「嗜战」生效：攻击力 +1" % attacker.display_name)
+		# 【第四十一轮】悬赏（璃月）：击杀敌方单位 → 己方 +1 指挥点。
+		if attacker.has_keyword("bounty") and attacker.hp > 0 and target.owner != attacker.owner:
+			_gain(attacker.owner, 1)
+			_log("%s的「悬赏」生效：己方获得 1 点指挥点" % attacker.display_name)
 		_remove_unit(target)
 		_log("%s退场"%target.display_name)
 	return true
@@ -2846,6 +2889,10 @@ func _note_damaged(u: Unit, dealt: int) -> void:
 			u.display_name, u.bulwark, u.bulwark_bonus(), u.bulwark_bonus()])
 	if u.hp > 0:
 		charge_event(u.owner, "survive")
+	# 【第四十一轮】战魂（纳塔）：受到伤害后永久 +1 攻击。
+	if u.has_keyword("relentless") and u.hp > 0:
+		u.attack += 1
+		_log("%s的「战魂」生效：攻击力 +1" % u.display_name)
 
 
 ## 记一次「弃牌」并推进须弥「每弃 2 张 +1 知识」。
@@ -2902,6 +2949,13 @@ func _enemy_names() -> String:
 func _remove_unit(u: Unit) -> void:
 	if u == null:
 		return
+	# 【第四十一轮】遗言：阵亡时对敌方总部造成 2 点伤害。
+	if u.has_keyword("last_word") and not u.is_hq and u.hp <= 0 and not u.has_fired("kw_last_word"):
+		u.fired_effects.append("kw_last_word")
+		var lw_hq: Unit = _opposite_hq(u.owner)
+		if lw_hq != null and lw_hq.hp > 0:
+			_effect_damage(lw_hq, 2, "", u, "遗言", u.display_name)
+			_log("%s的「遗言」对敌方总部造成 2 点伤害" % u.display_name)
 	# 【第三十九轮】契约（璃月）：此单位阵亡时，己方全体友军攻击力 +1（永久）。
 	if u.has_keyword("contract") and not u.is_hq and not u.has_fired("kw_contract"):
 		u.fired_effects.append("kw_contract")

@@ -77,7 +77,7 @@ func _test_data() -> void:
 	for k in ["grant_keyword", "set_stat", "discard_random", "credit_freeze", "clone_unit", "amplify"]:
 		if not K.has(k):
 			ok = false
-	_check(ok and K.size() == 54, "[0] EffectKinds.KINDS 含 6 个新 kind 且共 54 种")
+	_check(ok and K.size() == 60, "[0] EffectKinds.KINDS 含第三十九轮 6 个新 kind（现共 %d 种）" % K.size())
 
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tables/keywords.json"))
 	var kws := {}

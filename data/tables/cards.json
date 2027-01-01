@@ -14,7 +14,8 @@
       "keywords": [
         "overwatch",
         "pierce_smoke",
-        "alpine"
+        "alpine",
+        "tailwind"
       ],
       "abilities": [
         "sk_g001",
@@ -44,7 +45,8 @@
       "unit_class": "infantry",
       "keywords": [
         "shock",
-        "ballad"
+        "ballad",
+        "tailwind"
       ],
       "abilities": [
         "lk_g002_0",
@@ -75,7 +77,8 @@
       "keywords": [
         "overwatch",
         "pierce_smoke",
-        "alpine"
+        "alpine",
+        "tailwind"
       ],
       "abilities": [
         "lk_g003_0",
@@ -106,7 +109,8 @@
       "keywords": [
         "salvage",
         "regen",
-        "alpine"
+        "alpine",
+        "tailwind"
       ],
       "abilities": [
         "sk_g004",
@@ -137,7 +141,8 @@
       "keywords": [
         "heavy_armor:1",
         "sunder",
-        "zeal"
+        "zeal",
+        "berserk"
       ],
       "abilities": [
         "sk_g005",
@@ -168,7 +173,9 @@
       "keywords": [
         "blitz",
         "ballad",
-        "pincer"
+        "pincer",
+        "last_word",
+        "tailwind"
       ],
       "abilities": [
         "sk_g006",
@@ -200,7 +207,8 @@
         "alpine",
         "ballad",
         "mobilize",
-        "veteran"
+        "veteran",
+        "tailwind"
       ],
       "abilities": [
         "lk_g007_0",
@@ -233,7 +241,8 @@
         "salvage",
         "ballad",
         "mobilize",
-        "veteran"
+        "veteran",
+        "tailwind"
       ],
       "abilities": [
         "sk_g008",
@@ -265,7 +274,8 @@
         "bond",
         "pincer",
         "mobilize",
-        "undying"
+        "undying",
+        "tailwind"
       ],
       "abilities": [
         "sk_g009",
@@ -302,7 +312,8 @@
         "guard",
         "undying",
         "ballad",
-        "pincer"
+        "pincer",
+        "thorns"
       ],
       "abilities": [
         "sk_g010",
@@ -333,7 +344,9 @@
       "keywords": [
         "overwatch",
         "zeal",
-        "smokescreen"
+        "smokescreen",
+        "last_word",
+        "tailwind"
       ],
       "abilities": [
         "lk_g011_0",
@@ -400,7 +413,9 @@
       "keywords": [
         "covert",
         "intel",
-        "smokescreen"
+        "smokescreen",
+        "sniper",
+        "tailwind"
       ],
       "abilities": [
         "lk_g013_0",
@@ -431,7 +446,8 @@
       "keywords": [
         "guard",
         "ballad",
-        "pincer"
+        "pincer",
+        "tailwind"
       ],
       "abilities": [
         "sk_g014",
@@ -491,7 +507,8 @@
       "keywords": [
         "ambush",
         "smokescreen",
-        "pincer"
+        "pincer",
+        "tailwind"
       ],
       "abilities": [
         "sk_g016",
@@ -586,7 +603,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "contract"
+        "contract",
+        "bounty"
       ],
       "abilities": [
         "sk_g019",
@@ -646,7 +664,9 @@
       "unit_class": "infantry",
       "keywords": [
         "ambush",
-        "zeal"
+        "zeal",
+        "berserk",
+        "bounty"
       ],
       "abilities": [
         "sk_g021",
@@ -678,7 +698,8 @@
         "overwatch",
         "contract",
         "entrench_kw",
-        "pierce_smoke"
+        "pierce_smoke",
+        "thorns"
       ],
       "abilities": [
         "lk_g022_0",
@@ -707,7 +728,9 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "contract"
+        "contract",
+        "berserk",
+        "bounty"
       ],
       "abilities": [
         "lk_g023_0",
@@ -736,7 +759,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "last_word"
       ],
       "abilities": [
         "lk_g024_0",
@@ -766,7 +790,8 @@
       "unit_class": "infantry",
       "keywords": [
         "salvage",
-        "contract"
+        "contract",
+        "bounty"
       ],
       "abilities": [
         "sk_g025",
@@ -797,7 +822,8 @@
       "keywords": [
         "overwatch",
         "veteran",
-        "pierce_smoke"
+        "pierce_smoke",
+        "sniper"
       ],
       "abilities": [
         "lk_g026_0",
@@ -826,7 +852,10 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "contract"
+        "contract",
+        "lifesteal",
+        "berserk",
+        "bounty"
       ],
       "abilities": [
         "sk_g027",
@@ -856,7 +885,8 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "smokescreen"
+        "smokescreen",
+        "sniper"
       ],
       "abilities": [
         "sk_g028",
@@ -918,7 +948,9 @@
         "guard",
         "alpine",
         "mobilize",
-        "bond"
+        "bond",
+        "thorns",
+        "bounty"
       ],
       "abilities": [
         "sk_g030",
@@ -949,7 +981,8 @@
       "keywords": [
         "covert",
         "ambush",
-        "intel"
+        "intel",
+        "bounty"
       ],
       "abilities": [
         "sk_g031",
@@ -980,7 +1013,8 @@
       "keywords": [
         "salvage",
         "bond",
-        "regen"
+        "regen",
+        "bounty"
       ],
       "abilities": [
         "sk_g032_yuegui",
@@ -1011,7 +1045,8 @@
       "unit_class": "artillery",
       "keywords": [
         "salvage",
-        "regen"
+        "regen",
+        "bounty"
       ],
       "abilities": [
         "sk_g033",
@@ -1040,7 +1075,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "blitz"
+        "blitz",
+        "last_word"
       ],
       "abilities": [
         "lk_g034_0",
@@ -1129,7 +1165,8 @@
       "keywords": [
         "blitz",
         "zeal",
-        "static"
+        "static",
+        "berserk"
       ],
       "abilities": [
         "lk_g037_0",
@@ -1160,7 +1197,8 @@
       "keywords": [
         "overwatch",
         "blitz",
-        "covert"
+        "covert",
+        "last_word"
       ],
       "abilities": [
         "sk_g038_a",
@@ -1192,7 +1230,8 @@
         "pierce_smoke",
         "static",
         "shock",
-        "veteran"
+        "veteran",
+        "iai"
       ],
       "abilities": [
         "sk_g039",
@@ -1223,7 +1262,8 @@
       "unit_class": "artillery",
       "keywords": [
         "salvage",
-        "static"
+        "static",
+        "lifesteal"
       ],
       "abilities": [
         "sk_g040",
@@ -1256,7 +1296,8 @@
         "pierce_smoke",
         "static",
         "shock",
-        "bond"
+        "bond",
+        "iai"
       ],
       "abilities": [
         "lk_g041_0",
@@ -1286,7 +1327,8 @@
       "unit_class": "infantry",
       "keywords": [
         "heavy_armor:1",
-        "trample"
+        "trample",
+        "berserk"
       ],
       "abilities": [
         "sk_g042",
@@ -1347,7 +1389,9 @@
       "unit_class": "infantry",
       "keywords": [
         "blitz",
-        "zeal"
+        "zeal",
+        "last_word",
+        "berserk"
       ],
       "abilities": [
         "sk_g044",
@@ -1378,7 +1422,8 @@
       "keywords": [
         "salvage",
         "static",
-        "covert"
+        "covert",
+        "iai"
       ],
       "abilities": [
         "sk_g045",
@@ -1408,7 +1453,8 @@
       "unit_class": "artillery",
       "keywords": [
         "blitz",
-        "static"
+        "static",
+        "last_word"
       ],
       "abilities": [
         "sk_g046",
@@ -1469,7 +1515,8 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "static"
+        "static",
+        "thorns"
       ],
       "abilities": [
         "sk_g048",
@@ -1532,7 +1579,8 @@
         "overwatch",
         "shock",
         "bond",
-        "fury"
+        "fury",
+        "iai"
       ],
       "abilities": [
         "lk_g050_0",
@@ -1564,7 +1612,9 @@
         "overwatch",
         "erudition",
         "bond",
-        "regen"
+        "regen",
+        "sniper",
+        "growth"
       ],
       "abilities": [
         "lk_g051_0",
@@ -1595,7 +1645,8 @@
       "keywords": [
         "overwatch",
         "mobilize",
-        "bond"
+        "bond",
+        "growth"
       ],
       "abilities": [
         "sk_g052",
@@ -1715,7 +1766,9 @@
         "overwatch",
         "erudition",
         "bond",
-        "pierce_smoke"
+        "pierce_smoke",
+        "sniper",
+        "growth"
       ],
       "abilities": [
         "sk_g056",
@@ -1803,7 +1856,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "guard"
+        "guard",
+        "thorns"
       ],
       "abilities": [
         "sk_g059",
@@ -1864,7 +1918,8 @@
         "blitz",
         "erudition",
         "regen",
-        "sunder"
+        "sunder",
+        "growth"
       ],
       "abilities": [
         "sk_g061",
@@ -1956,7 +2011,9 @@
       "keywords": [
         "covert",
         "ambush",
-        "pierce_smoke"
+        "pierce_smoke",
+        "sniper",
+        "detain"
       ],
       "abilities": [
         "sk_g064",
@@ -1986,7 +2043,8 @@
       "unit_class": "infantry",
       "keywords": [
         "heavy_armor:1",
-        "smokescreen"
+        "smokescreen",
+        "detain"
       ],
       "abilities": [
         "sk_g065",
@@ -2018,7 +2076,8 @@
         "overwatch",
         "condemn",
         "trample",
-        "undying"
+        "undying",
+        "detain"
       ],
       "abilities": [
         "lk_g066_0",
@@ -2078,7 +2137,8 @@
       "keywords": [
         "salvage",
         "bond",
-        "regen"
+        "regen",
+        "detain"
       ],
       "abilities": [
         "sk_g068",
@@ -2108,7 +2168,8 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "condemn"
+        "condemn",
+        "sniper"
       ],
       "abilities": [
         "sk_g069",
@@ -2138,7 +2199,8 @@
       "unit_class": "infantry",
       "keywords": [
         "heavy_armor:1",
-        "zeal"
+        "zeal",
+        "berserk"
       ],
       "abilities": [
         "lk_g070_0",
@@ -2168,7 +2230,8 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "condemn"
+        "condemn",
+        "sniper"
       ],
       "abilities": [
         "lk_g071_0",
@@ -2198,7 +2261,8 @@
       "unit_class": "infantry",
       "keywords": [
         "blitz",
-        "sunder"
+        "sunder",
+        "last_word"
       ],
       "abilities": [
         "sk_g072",
@@ -2228,7 +2292,8 @@
       "unit_class": "infantry",
       "keywords": [
         "blitz",
-        "sunder"
+        "sunder",
+        "last_word"
       ],
       "abilities": [
         "sk_g073",
@@ -2259,7 +2324,8 @@
       "keywords": [
         "salvage",
         "bond",
-        "regen"
+        "regen",
+        "detain"
       ],
       "abilities": [
         "sk_g074",
@@ -2289,7 +2355,8 @@
       "unit_class": "artillery",
       "keywords": [
         "overwatch",
-        "intel"
+        "intel",
+        "sniper"
       ],
       "abilities": [
         "lk_g075_0",
@@ -2381,7 +2448,8 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "zeal"
+        "zeal",
+        "relentless"
       ],
       "abilities": [
         "sk_g078",
@@ -2410,7 +2478,9 @@
       "operation_cost": 2,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "sniper",
+        "relentless"
       ],
       "abilities": [
         "lk_g079_0",
@@ -2442,7 +2512,9 @@
         "heavy_armor:1",
         "bloodlust",
         "sunder",
-        "trample"
+        "trample",
+        "berserk",
+        "relentless"
       ],
       "abilities": [
         "lk_g080_0",
@@ -2471,7 +2543,8 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "salvage"
+        "salvage",
+        "relentless"
       ],
       "abilities": [
         "sk_g081",
@@ -2501,7 +2574,8 @@
       "unit_class": "artillery",
       "keywords": [
         "covert",
-        "smokescreen"
+        "smokescreen",
+        "relentless"
       ],
       "abilities": [
         "sk_g082",
@@ -2533,7 +2607,8 @@
         "blitz",
         "zeal",
         "sunder",
-        "trample"
+        "trample",
+        "winter_veil"
       ],
       "abilities": [
         "lk_g083_0",
@@ -2562,7 +2637,8 @@
       "operation_cost": 2,
       "unit_class": "infantry",
       "keywords": [
-        "heavy_armor:1"
+        "heavy_armor:1",
+        "lifesteal"
       ],
       "abilities": [
         "sk_g084",
@@ -2595,7 +2671,9 @@
         "overwatch",
         "frostbite",
         "pierce_smoke",
-        "regen"
+        "regen",
+        "lifesteal",
+        "winter_veil"
       ],
       "abilities": [
         "lk_g085_0",
@@ -2905,7 +2983,9 @@
       "unit_class": "artillery",
       "keywords": [
         "entrench_kw",
-        "bloodlust"
+        "bloodlust",
+        "relentless",
+        "last_word"
       ],
       "abilities": [
         "lk_fire_tree_0"
@@ -2935,7 +3015,8 @@
       "keywords": [
         "heavy_armor:2",
         "trample",
-        "contract"
+        "contract",
+        "bounty"
       ],
       "abilities": [
         "lk_ret_0",
@@ -2968,7 +3049,8 @@
         "blitz",
         "fury",
         "smokescreen",
-        "static"
+        "static",
+        "iai"
       ],
       "abilities": [
         "lk_dog_0",
@@ -3203,7 +3285,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "sk_s010"
@@ -3283,7 +3366,9 @@
       "keywords": [
         "mobilize",
         "veteran",
-        "fury"
+        "fury",
+        "lifesteal",
+        "winter_veil"
       ],
       "abilities": [
         "lk_a001_0",
@@ -3317,10 +3402,11 @@
       ],
       "abilities": [
         "lk_a002_0",
-        "lk_a002_1"
+        "lk_a002_1",
+        "r41_cursed_pact"
       ],
       "count": 1,
-      "desc": "被动：该单位在场时，敌方单位必须优先攻击它。 被动：受到的所有伤害减 2。",
+      "desc": "被动：该单位在场时，敌方单位必须优先攻击它。 被动：受到的所有伤害减 2。 部署：与 1 个敌方单位交换当前生命值（不超过各自上限）。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B8%98%E4%B8%98%E5%B2%A9%E7%9B%94%E7%8E%8B",
       "nation": "mondstadt",
@@ -3328,7 +3414,7 @@
       "limit": 2,
       "story": "千嶂漫行·丘丘岩盔王：绕道而行吧，因为前方是属于「王」的领域。",
       "name_en": "Stonehide Lawachurl",
-      "desc_en": "Passive: While this unit is in play, enemies must attack it first. Passive: Takes 2 less damage from all sources.",
+      "desc_en": "Passive: While this unit is in play, enemies must attack it first. Passive: Takes 2 less damage from all sources. Deploy: Swap current HP with 1 enemy unit (capped by each unit's max HP).",
       "story_en": "Wanderer of a Thousand Peaks Stonehide Lawachurl: Take a detour, for ahead lies the domain of the 'King.'"
     },
     {
@@ -3375,7 +3461,9 @@
         "overwatch",
         "sunder",
         "trample",
-        "fury"
+        "fury",
+        "lifesteal",
+        "winter_veil"
       ],
       "abilities": [
         "lk_a004_0",
@@ -3467,13 +3555,16 @@
         "overwatch",
         "guard",
         "entrench_kw",
-        "undying"
+        "undying",
+        "thorns",
+        "winter_veil"
       ],
       "abilities": [
-        "sk_a007"
+        "sk_a007",
+        "r41_extort"
       ],
       "count": 1,
-      "desc": "部署：全军步兵获得 +1 攻（占用 1 个制式装备槽）。",
+      "desc": "部署：全军步兵获得 +1 攻（占用 1 个制式装备槽）。 主动（1 费，每回合一次）：从对手手牌随机夺取 1 张牌，加入己方手牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%BC%8A%E6%B6%85%E8%8A%99",
       "nation": "snezhnaya",
@@ -3481,7 +3572,7 @@
       "limit": 2,
       "story": "轰隆雷鸣波·伊涅芙：白铁锻身，赤心铸魂。",
       "name_en": "Ineffa",
-      "desc_en": "Deploy: All Infantry gain +1 Attack (uses 1 equip slot).",
+      "desc_en": "Deploy: All Infantry gain +1 Attack (uses 1 equip slot). Active (Cost 1, once per turn): Steal 1 random card from the opponent's hand.",
       "story_en": "Boom Boom Thunderwave Ineffa: A body forged of white iron, a soul cast from a crimson heart."
     },
     {
@@ -3497,7 +3588,8 @@
       "keywords": [
         "pincer",
         "shock",
-        "static"
+        "static",
+        "iai"
       ],
       "abilities": [
         "lk_a008_0",
@@ -3531,14 +3623,16 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "lk_a009_0",
-        "lk_a009_1"
+        "lk_a009_1",
+        "r41_hush"
       ],
       "count": 1,
-      "desc": "部署：为 1 个友军单位提供 2 点护盾。 部署：抽 1 张牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）。",
+      "desc": "部署：为 1 个友军单位提供 2 点护盾。 部署：抽 1 张牌，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）。 主动（1 费，每回合一次）：沉默 1 个敌方单位（清除其全部词条）。",
       "src": "七圣召唤·角色牌（原生命 12）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8D%A1%E7%BB%B4",
       "nation": "sumeru",
@@ -3546,7 +3640,7 @@
       "limit": 2,
       "story": "天穹之镜·卡维：体悟、仁爱与识美之知。",
       "name_en": "Kaveh",
-      "desc_en": "Deploy: Give 1 allied unit 2 Shield. Deploy: Draw 1 card and deal 1 Dendro damage to 1 enemy (applies Dendro).",
+      "desc_en": "Deploy: Give 1 allied unit 2 Shield. Deploy: Draw 1 card and deal 1 Dendro damage to 1 enemy (applies Dendro). Active (Cost 1, once per turn): Silence 1 enemy unit (remove all its keywords).",
       "story_en": "Mirror of the Firmament Kaveh: The knowledge of empathy, benevolence, and the appreciation of beauty."
     },
     {
@@ -3561,7 +3655,8 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "blitz"
+        "blitz",
+        "relentless"
       ],
       "abilities": [
         "lk_a010_0",
@@ -3621,14 +3716,16 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "frostbite"
+        "frostbite",
+        "winter_veil"
       ],
       "abilities": [
         "lk_a012_0",
-        "lk_a012_1"
+        "lk_a012_1",
+        "r41_silent_night"
       ],
       "count": 1,
-      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。 我方回合开始时：我方回合开始时，全体友军回复 1 点生命，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）。",
+      "desc": "部署：移除 1 个敌方单位的全部增益与元素附着。 我方回合开始时：我方回合开始时，全体友军回复 1 点生命，并对 1 个敌方单位造成 1 点岩元素伤害（使其附着岩元素）。 部署：沉默 1 个敌方单位（清除其全部词条）。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8F%B6%E6%B4%9B%E4%BA%9A",
       "nation": "snezhnaya",
@@ -3636,7 +3733,7 @@
       "limit": 2,
       "story": "魇夜燃芯·叶洛亚：普照魇夜，方启明昼。",
       "name_en": "Illuga",
-      "desc_en": "Deploy: Remove all buffs and elemental attachments from 1 enemy. At the start of your turn: Heal all allies for 1 HP and deal 1 Geo damage to 1 enemy (applies Geo).",
+      "desc_en": "Deploy: Remove all buffs and elemental attachments from 1 enemy. At the start of your turn: Heal all allies for 1 HP and deal 1 Geo damage to 1 enemy (applies Geo). Deploy: Silence 1 enemy unit (remove all its keywords).",
       "story_en": "Cinder of the Nightmare Illuga: Only by lighting up the night of nightmares can the bright day begin."
     },
     {
@@ -3651,7 +3748,9 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "condemn"
+        "condemn",
+        "lifesteal",
+        "detain"
       ],
       "abilities": [
         "lk_a013_0",
@@ -3680,14 +3779,16 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "lk_a014_0",
-        "lk_a014_1"
+        "lk_a014_1",
+        "r41_plagiarize"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 3 点伤害，并按实际伤害回复自身生命。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合。",
+      "desc": "部署：对 1 个敌方单位造成 3 点伤害，并按实际伤害回复自身生命。 攻击后：攻击后，被攻击的敌方单位被压制 1 回合。 部署：复制对手牌库顶的 1 张牌，加入己方手牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%9C%A3%E9%AA%B8%E6%AF%92%E8%9D%8E",
       "nation": "sumeru",
@@ -3695,7 +3796,7 @@
       "limit": 2,
       "story": "亡骸遗毒·圣骸毒蝎：因为啃噬伟大的生命体，而扭曲异变的毒蝎，操纵着险恶的轰雷。",
       "name_en": "Consecrated Scorpion",
-      "desc_en": "Deploy: Deal 3 damage to 1 enemy and heal this unit for the damage actually dealt. After attack: The attacked enemy is suppressed for 1 turn.",
+      "desc_en": "Deploy: Deal 3 damage to 1 enemy and heal this unit for the damage actually dealt. After attack: The attacked enemy is suppressed for 1 turn. Deploy: Copy the top card of the opponent's deck into your hand.",
       "story_en": "Toxic Remnant Consecrated Scorpion: A scorpion twisted and mutated by gnawing on a great being, wielding sinister booming thunder."
     },
     {
@@ -3766,7 +3867,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "lk_a017_0",
@@ -3799,10 +3901,11 @@
       ],
       "abilities": [
         "lk_a018_0",
-        "lk_a018_1"
+        "lk_a018_1",
+        "r41_repel"
       ],
       "count": 1,
-      "desc": "部署：我方全体单位回复 2 点生命。 我方回合开始时：我方回合开始时，为 1 个友军单位提供 1 点护盾。",
+      "desc": "部署：我方全体单位回复 2 点生命。 我方回合开始时：我方回合开始时，为 1 个友军单位提供 1 点护盾。 部署：将 1 个前线的敌方单位推回其支援阵线。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%A1%94%E5%88%A9%E9%9B%85",
       "nation": "mondstadt",
@@ -3810,7 +3913,7 @@
       "limit": 2,
       "story": "颂礼祝祭·塔利雅：悠悠圣歌，酿风成诗。",
       "name_en": "Dahlia",
-      "desc_en": "Deploy: Heal all allied units for 2 HP. At the start of your turn: Give 1 allied unit 1 Shield.",
+      "desc_en": "Deploy: Heal all allied units for 2 HP. At the start of your turn: Give 1 allied unit 1 Shield. Deploy: Push 1 enemy unit on the front line back to its support line.",
       "story_en": "Hymn of Praise and Offering Dahlia: A lingering sacred hymn turns the wind into poetry."
     },
     {
@@ -3884,7 +3987,8 @@
       "keywords": [
         "guard",
         "veteran",
-        "frostbite"
+        "frostbite",
+        "winter_veil"
       ],
       "abilities": [
         "lk_a021_0",
@@ -3946,7 +4050,8 @@
         "intel",
         "covert",
         "ambush",
-        "smokescreen"
+        "smokescreen",
+        "lifesteal"
       ],
       "abilities": [
         "lk_a023_0",
@@ -4008,7 +4113,8 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "frostbite"
+        "frostbite",
+        "winter_veil"
       ],
       "abilities": [
         "lk_a025_0",
@@ -4074,7 +4180,8 @@
       "keywords": [
         "entrench_kw",
         "regen",
-        "condemn"
+        "condemn",
+        "detain"
       ],
       "abilities": [
         "lk_a027_0",
@@ -4168,14 +4275,16 @@
       "unit_class": "artillery",
       "keywords": [
         "shock",
-        "pierce_smoke"
+        "pierce_smoke",
+        "iai"
       ],
       "abilities": [
         "lk_a030_0",
-        "lk_a030_1"
+        "lk_a030_1",
+        "r41_pickpocket"
       ],
       "count": 1,
-      "desc": "部署：压制 1 个敌方单位 2 回合。 部署：抽 1 张牌。",
+      "desc": "部署：压制 1 个敌方单位 2 回合。 部署：抽 1 张牌。 部署：从对手手牌随机夺取 1 张牌，加入己方手牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%A2%A6%E8%A7%81%E6%9C%88%E7%91%9E%E5%B8%8C",
       "nation": "inazuma",
@@ -4183,7 +4292,7 @@
       "limit": 2,
       "story": "绮梦缱绻·梦见月瑞希：愁云拂散，梦间月明。",
       "name_en": "Yumemizuki Mizuki",
-      "desc_en": "Deploy: Suppress 1 enemy unit for 2 turns. Deploy: Draw 1 card.",
+      "desc_en": "Deploy: Suppress 1 enemy unit for 2 turns. Deploy: Draw 1 card. Deploy: Steal 1 random card from the opponent's hand.",
       "story_en": "Lingering Reverie · Yumemizuki Mizuki: Sorrowful clouds drift apart; the moon shines bright within the dream."
     },
     {
@@ -4198,7 +4307,8 @@
       "unit_class": "infantry",
       "keywords": [
         "overwatch",
-        "condemn"
+        "condemn",
+        "detain"
       ],
       "abilities": [
         "lk_a031_0",
@@ -4260,7 +4370,9 @@
       "unit_class": "infantry",
       "keywords": [
         "sunder",
-        "frostbite"
+        "frostbite",
+        "lifesteal",
+        "winter_veil"
       ],
       "abilities": [
         "lk_a033_0",
@@ -4351,7 +4463,8 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "bloodlust"
+        "bloodlust",
+        "relentless"
       ],
       "abilities": [
         "lk_a036_0"
@@ -4380,7 +4493,8 @@
       "unit_class": "infantry",
       "keywords": [
         "condemn",
-        "entrench_kw"
+        "entrench_kw",
+        "detain"
       ],
       "abilities": [
         "lk_a037_0",
@@ -4476,7 +4590,8 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "bloodlust"
+        "bloodlust",
+        "relentless"
       ],
       "abilities": [
         "lk_a040_0",
@@ -4507,13 +4622,16 @@
       "keywords": [
         "guard",
         "undying",
-        "condemn"
+        "condemn",
+        "thorns",
+        "detain"
       ],
       "abilities": [
-        "sk_a041"
+        "sk_a041",
+        "r41_whirlpool"
       ],
       "count": 1,
-      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）。",
+      "desc": "召唤 1 个 1/2 的召唤物，并对 1 个敌方单位造成 1 点水元素伤害（使其附着水元素）。 主动（1 费，每回合一次）：将 1 个前线的敌方单位卷回其支援阵线。",
       "src": "七圣召唤·角色牌（原生命 11）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%BA%AF%E6%B0%B4%E7%B2%BE%E7%81%B5%C2%B7%E6%B4%9B%E8%92%82%E5%A8%85",
       "nation": "fontaine",
@@ -4521,7 +4639,7 @@
       "limit": 2,
       "story": "净水之主·洛蒂娅：「但，只要百川奔流，雨露不休，水就不会消失…」",
       "name_en": "Rhodeia of Loch",
-      "desc_en": "Summon 1 1/2 summon and deal 1 Hydro damage to 1 enemy unit (applies Hydro).",
+      "desc_en": "Summon 1 1/2 summon and deal 1 Hydro damage to 1 enemy unit (applies Hydro). Active (Cost 1, once per turn): Pull 1 enemy unit on the front line back to its support line.",
       "story_en": "Lord of Clear Waters · Rhodeia of Loch: 'But as long as the rivers flow and the rain falls, water will never disappear...'"
     },
     {
@@ -4537,13 +4655,16 @@
       "keywords": [
         "guard",
         "shock",
-        "entrench_kw"
+        "entrench_kw",
+        "thorns",
+        "iai"
       ],
       "abilities": [
-        "sk_a042"
+        "sk_a042",
+        "r41_mirror_edge"
       ],
       "count": 1,
-      "desc": "为 1 个友军单位 2 点护盾",
+      "desc": "为 1 个友军单位 2 点护盾 部署：与 1 个敌方单位交换攻击力。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%BB%AE%E8%89%AF%E8%89%AF",
       "nation": "inazuma",
@@ -4551,7 +4672,7 @@
       "limit": 2,
       "story": "檐宇猫游·绮良良：歧尾骏足，通达万户。",
       "name_en": "Kirara",
-      "desc_en": "Grant 1 allied unit 2 Shield.",
+      "desc_en": "Grant 1 allied unit 2 Shield. Deploy: Swap Attack with 1 enemy unit.",
       "story_en": "Eaves-Roaming Cat · Kirara: With forked tail and swift paws, she reaches every door."
     },
     {
@@ -4565,7 +4686,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "lk_a043_0",
@@ -4625,13 +4747,15 @@
       "keywords": [
         "overwatch",
         "entrench_kw",
-        "undying"
+        "undying",
+        "winter_veil"
       ],
       "abilities": [
-        "lk_a045_0"
+        "lk_a045_0",
+        "r41_soul_swap"
       ],
       "count": 1,
-      "desc": "阵亡时：为全体友军单位添加 2 点护盾。",
+      "desc": "阵亡时：为全体友军单位添加 2 点护盾。 主动（2 费，每回合一次）：与 1 个敌方单位交换当前生命值（不超过各自上限）。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%8F%B2%E6%9E%97%E6%96%AF",
       "nation": "snezhnaya",
@@ -4639,7 +4763,7 @@
       "limit": 2,
       "story": "诡灯陌影·菲林斯：墓园灯火，引向深邃之暗。",
       "name_en": "Flins",
-      "desc_en": "On death: Grant 2 Shield to all allied units.",
+      "desc_en": "On death: Grant 2 Shield to all allied units. Active (Cost 2, once per turn): Swap current HP with 1 enemy unit (capped by each unit's max HP).",
       "story_en": "Eerie Lamp, Stranger's Shade · Flins: The graveyard lights lead into the deepest dark."
     },
     {
@@ -4685,7 +4809,8 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "lk_a047_0",
@@ -4714,7 +4839,8 @@
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
-        "overwatch"
+        "overwatch",
+        "growth"
       ],
       "abilities": [
         "lk_a048_0",
@@ -4746,7 +4872,8 @@
         "overwatch",
         "guard",
         "entrench_kw",
-        "contract"
+        "contract",
+        "thorns"
       ],
       "abilities": [
         "lk_a049_0",
@@ -4938,14 +5065,16 @@
       "operation_cost": 1,
       "unit_class": "infantry",
       "keywords": [
-        "erudition"
+        "erudition",
+        "growth"
       ],
       "abilities": [
         "lk_a055_0",
-        "lk_a055_1"
+        "lk_a055_1",
+        "r41_inscribe"
       ],
       "count": 1,
-      "desc": "部署：为 1 个友军单位回复 3 点生命。 阵亡时：阵亡时，全体友军获得 2 点护盾，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）。",
+      "desc": "部署：为 1 个友军单位回复 3 点生命。 阵亡时：阵亡时，全体友军获得 2 点护盾，并对 1 个敌方单位造成 1 点草元素伤害（使其附着草元素）。 主动（1 费，每回合一次）：复制对手牌库顶的 1 张牌，加入己方手牌。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%98%BF%E4%BD%A9%E6%99%AE%E7%9A%84%E7%BB%BF%E6%B4%B2%E5%AE%88%E6%9C%9B%E8%80%85",
       "nation": "sumeru",
@@ -4953,7 +5082,7 @@
       "limit": 2,
       "story": "智慧终景·阿佩普的绿洲守望者：阿佩普曾独自沉溺于末日的风景当中。所有的人、神、龙、走兽、飞鸟与游鱼，所有记忆、智慧、话语与仇恨将都磨为无色尘粉，最后一轮明月之光则化作白焰之雨落在荒土之上。 …… 阿佩普曾视沙海之底为自己的墓场，而非失乡之王的行宫。「智慧」的毒很快就会让它从无数个月亮的仇恨与愤怒中解脱。它已经对终末缺乏颜色的景象感到厌倦了。直到最终年轻的神明与金色的旅人让它再度回想起，即便自己曾经主宰的青绿土地已经化作饰金的荒原，即便自己与子嗣为了在其中生存而变得扭曲丑陋，但它的心中始终珍藏着那一角绿洲的景象。",
       "name_en": "Guardian of Apep's Oasis",
-      "desc_en": "Deploy: Heal 1 allied unit for 3 HP. On death: On death, all allied units gain 2 Shield, and deal 1 Dendro damage to 1 enemy unit (applies Dendro).",
+      "desc_en": "Deploy: Heal 1 allied unit for 3 HP. On death: On death, all allied units gain 2 Shield, and deal 1 Dendro damage to 1 enemy unit (applies Dendro). Active (Cost 1, once per turn): Copy the top card of the opponent's deck into your hand.",
       "story_en": "Wisdom's End · Guardian of Apep's Oasis: Apep once wallowed alone in the scenery of the end. All humans, gods, dragons, beasts, birds, and fish—all memories, wisdom, words, and hatred—would be ground into colorless dust, and the light of the last bright moon would fall as rain of white flame upon the barren land. ... Apep once regarded the bottom of the sand sea as its graveyard, not the palace of a king without a homeland. The poison of 'Wisdom' would soon free it from the hatred and wrath of countless moons. It had grown weary of the end's colorless vista. Until at last the young god and the golden traveler made it recall once more that even if the green land it once ruled had become a gilded wasteland, even if it and its offspring had grown twisted and ugly to survive therein, its heart had always treasured that corner of oasis."
     },
     {
@@ -4998,7 +5127,8 @@
       "keywords": [
         "smokescreen",
         "shock",
-        "ambush"
+        "ambush",
+        "iai"
       ],
       "abilities": [
         "lk_a057_0",
@@ -5029,7 +5159,9 @@
       "keywords": [
         "zeal",
         "veteran",
-        "sunder"
+        "sunder",
+        "lifesteal",
+        "berserk"
       ],
       "abilities": [
         "lk_a058_0",
@@ -5060,7 +5192,8 @@
       "keywords": [
         "pierce_smoke",
         "shock",
-        "static"
+        "static",
+        "iai"
       ],
       "abilities": [
         "sk_a059"
@@ -5095,10 +5228,11 @@
       ],
       "abilities": [
         "lk_a060_0",
-        "lk_a060_1"
+        "lk_a060_1",
+        "r41_exchange"
       ],
       "count": 1,
-      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。 部署：我方全体单位攻击力 +1。",
+      "desc": "部署：对 1 个敌方单位造成 2 点伤害；若在前线则逼回支援阵线。 部署：我方全体单位攻击力 +1。 主动（1 费，每回合一次）：与 1 个敌方单位交换攻击力。",
       "src": "七圣召唤·角色牌（原生命 10）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%BB%84%E9%87%91%E7%8E%8B%E5%85%BD",
       "nation": "liyue",
@@ -5106,7 +5240,7 @@
       "limit": 2,
       "story": "狼群魔主·黄金王兽：来自异界的扭曲魔兽，统领兽境群狼的王者，拥有指挥狼群溶解空间的权威。",
       "name_en": "Golden Wolflord",
-      "desc_en": "Deploy: Deal 2 damage to 1 enemy unit; if it is on the front line, force it back to the support line. Deploy: All allied units gain +1 Attack.",
+      "desc_en": "Deploy: Deal 2 damage to 1 enemy unit; if it is on the front line, force it back to the support line. Deploy: All allied units gain +1 Attack. Active (Cost 1, once per turn): Swap Attack with 1 enemy unit.",
       "story_en": "Lord of the Wolf Pack · Golden Wolflord: A twisted beast from another world, king who commands the Rifthounds, with the authority to order its pack to dissolve space."
     },
     {
@@ -5122,7 +5256,8 @@
       "keywords": [
         "guard",
         "undying",
-        "contract"
+        "contract",
+        "thorns"
       ],
       "abilities": [
         "lk_a061_0",
@@ -19637,7 +19772,8 @@
       "unit_class": "infantry",
       "keywords": [
         "guard",
-        "fury"
+        "fury",
+        "relentless"
       ],
       "desc": "部署：获得 2 层夜魂，全体友军攻击力 +2。攻击后：对所有敌方单位造成等同于其攻击力的火元素伤害。",
       "count": 1,

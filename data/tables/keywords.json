@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "_note": "词条（keyword）目录。作用有三：①卡面上显示什么中文名；②给作者看的规则说明；③implemented 标记「代码到底认不认这个词条」。加新词条 = 在这一项里加一条，然后同步 src/core/unit.gd 的 is_xxx()/has_keyword() 与 tools/validate_data.gd 的 KNOWN_KEYWORDS。用 tools/unit_maker.bat 的词条页签可以直接编辑本文件。",
   "keywords": [
     {
@@ -270,6 +270,114 @@
       "src": "第三十九轮 · 至冬专属",
       "name_en": "Frostbite",
       "desc_en": "After this unit attacks, the enemy has 1 less Credit next turn."
+    },
+    {
+      "id": "thorns",
+      "name": "荆棘",
+      "desc": "被敌方单位攻击后，对攻击者造成 1 点伤害。",
+      "implemented": true,
+      "src": "第四十一轮 · 通用",
+      "name_en": "Thorns",
+      "desc_en": "After being attacked by an enemy unit, deal 1 damage to the attacker."
+    },
+    {
+      "id": "lifesteal",
+      "name": "汲血",
+      "desc": "该单位攻击造成伤害后，回复 1 点生命。",
+      "implemented": true,
+      "src": "第四十一轮 · 通用",
+      "name_en": "Lifesteal",
+      "desc_en": "After this unit's attack deals damage, heal 1 HP."
+    },
+    {
+      "id": "last_word",
+      "name": "遗言",
+      "desc": "该单位阵亡时，对敌方总部造成 2 点伤害。",
+      "implemented": true,
+      "src": "第四十一轮 · 通用",
+      "name_en": "Last Word",
+      "desc_en": "When this unit dies, deal 2 damage to the enemy HQ."
+    },
+    {
+      "id": "sniper",
+      "name": "狙击",
+      "desc": "该单位可以攻击任意阵线的敌方单位（不受相邻阵线限制）。",
+      "implemented": true,
+      "src": "第四十一轮 · 通用",
+      "name_en": "Sniper",
+      "desc_en": "This unit can attack enemy units in any line (ignores the adjacent-line limit)."
+    },
+    {
+      "id": "berserk",
+      "name": "狂血",
+      "desc": "该单位已受伤时，攻击力 +2。",
+      "implemented": true,
+      "src": "第四十一轮 · 通用",
+      "name_en": "Berserk",
+      "desc_en": "+2 Attack while this unit is damaged."
+    },
+    {
+      "id": "tailwind",
+      "name": "顺风",
+      "desc": "该单位从支援线移动到前线后，本回合可立即再行动一次。",
+      "implemented": true,
+      "src": "第四十一轮 · 蒙德专属",
+      "name_en": "Tailwind",
+      "desc_en": "After this unit moves from the support line to the front, it may act again this turn."
+    },
+    {
+      "id": "bounty",
+      "name": "悬赏",
+      "desc": "该单位击杀敌方单位时，己方获得 1 点指挥点。",
+      "implemented": true,
+      "src": "第四十一轮 · 璃月专属",
+      "name_en": "Bounty",
+      "desc_en": "When this unit kills an enemy unit, gain 1 Credit."
+    },
+    {
+      "id": "iai",
+      "name": "居合",
+      "desc": "该单位攻击未受伤的敌方单位时，攻击力 +2。",
+      "implemented": true,
+      "src": "第四十一轮 · 稻妻专属",
+      "name_en": "Iai",
+      "desc_en": "+2 Attack when attacking an undamaged enemy unit."
+    },
+    {
+      "id": "growth",
+      "name": "生长",
+      "desc": "己方回合开始时，该单位攻击力与生命上限 +1（最多 3 次）。",
+      "implemented": true,
+      "src": "第四十一轮 · 须弥专属",
+      "name_en": "Growth",
+      "desc_en": "At the start of your turn, gain +1 Attack and +1 max HP (up to 3 times)."
+    },
+    {
+      "id": "detain",
+      "name": "关押",
+      "desc": "被该单位攻击的敌方单位，下回合不能移动。",
+      "implemented": true,
+      "src": "第四十一轮 · 枫丹专属",
+      "name_en": "Detain",
+      "desc_en": "An enemy unit attacked by this unit cannot move next turn."
+    },
+    {
+      "id": "relentless",
+      "name": "战魂",
+      "desc": "该单位受到伤害后，攻击力 +1（永久）。",
+      "implemented": true,
+      "src": "第四十一轮 · 纳塔专属",
+      "name_en": "Relentless",
+      "desc_en": "After this unit takes damage, gain +1 Attack permanently."
+    },
+    {
+      "id": "winter_veil",
+      "name": "冬幕",
+      "desc": "该单位被攻击时，令攻击者下回合的指挥点 -1。",
+      "implemented": true,
+      "src": "第四十一轮 · 至冬专属",
+      "name_en": "Winter Veil",
+      "desc_en": "When this unit is attacked, its attacker has 1 less Credit next turn."
     }
   ]
 }

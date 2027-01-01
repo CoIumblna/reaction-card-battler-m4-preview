@@ -47,6 +47,19 @@ const KW_ICON := {
 	"condemn": "condemn",
 	"bloodlust": "bloodlust",
 	"frostbite": "frostbite",
+# 【第四十一轮】12 条新词条（5 通用 + 7 国专属）
+"thorns": "thorns",
+"lifesteal": "lifesteal",
+"last_word": "last_word",
+"sniper": "sniper",
+"berserk": "berserk",
+"tailwind": "tailwind",
+"bounty": "bounty",
+"iai": "iai",
+"growth": "growth",
+"detain": "detain",
+"relentless": "relentless",
+"winter_veil": "winter_veil",
 }
 
 ## buff / 状态 id → 图标。卡片上的附着用 "attach"，护盾用 "shield"。
