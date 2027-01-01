@@ -56,13 +56,49 @@ EFFECT_BASE = {
     'akasha': 1.8, 'tutor_high': 2.2, 'tutor_type': 2.0, 'intel_pick': 2.2,
     'mirror': 2.5, 'recall': 1.8, 'sacrifice': 2.0, 'verdict': 1.8,
     'equip': 1.5, 'field': 1.5,
+    # 第 39/41 轮新增的 kind（此前缺条目，被默认值 1.0 低估）
+    'splash': 0.9, 'attach': 1.0, 'grant_keyword': 2.0, 'set_stat': 1.5,
+    'discard_random': 1.4, 'credit_freeze': 1.6, 'clone_unit': 3.0,
+    'amplify': 1.6, 'pull': 1.4, 'silence': 2.0, 'copy_card': 2.2,
+    'steal_card': 2.6, 'swap_attack': 1.5, 'swap_hp': 1.5,
 }
 KEYWORD_VALUE = {
     'guard': 1.5, 'blitz': 2.0, 'overwatch': 1.0, 'salvage': 0.8,
     'alpine': 0.6, 'covert': 1.2, 'veteran': 0.8, 'intel': 0.8,
     'shock': 0.6, 'ambush': 0.8, 'pierce_smoke': 0.6,
     'heavy_armor': 0.8,     # heavy_armor:N → 0.8*N
+    # 其余 30 条（第 17–41 轮陆续加入）此前落到默认 0.4
+    'smokescreen': 0.6, 'fury': 1.0, 'bond': 0.6, 'pincer': 0.6,
+    'mobilize': 0.6, 'entrench_kw': 0.4, 'trample': 0.8, 'undying': 1.2,
+    'zeal': 0.8, 'regen': 0.8, 'sunder': 0.8, 'ballad': 0.8,
+    'contract': 0.8, 'static': 0.8, 'erudition': 0.8, 'condemn': 0.8,
+    'bloodlust': 0.8, 'frostbite': 0.8, 'thorns': 1.0, 'lifesteal': 1.0,
+    'last_word': 1.0, 'sniper': 1.2, 'berserk': 1.0, 'tailwind': 1.2,
+    'bounty': 0.8, 'iai': 1.0, 'growth': 1.2, 'detain': 1.0,
+    'relentless': 1.0, 'winter_veil': 1.0,
 }
+# 老式 `effect.extra` 第二段效果的得分（battle.gd:_apply_extra 的 8 种）
+EXTRA_SCORE = {
+    'shield1': 0.9, 'shield2': 1.8, 'buff_attack': 0.8, 'draw': 1.0,
+    'ramp1': 1.2, 'mill': 0.5, 'heal_all1': 1.4, 'suppress': 2.0,
+}
+
+
+def _is_cost(sub):
+    """also 子效果是不是「代价」（对出牌方不利）。只看 kind + scope。"""
+    kind = str(sub.get('kind', ''))
+    scope = str(sub.get('scope', ''))
+    try:
+        val = float(sub.get('value', 1))
+    except (TypeError, ValueError):
+        val = 1.0
+    if kind in ('deny_draw', 'sacrifice', 'discard_random') and scope not in ('enemy_unit', 'enemy_hq', 'all_enemy'):
+        return True
+    if kind in ('damage', 'special_damage') and scope in ('friendly_hq', 'friendly_unit', 'all_friendly', 'self'):
+        return True
+    if kind == 'stat_mod' and val < 0 and scope in ('friendly_unit', 'all_friendly', 'self', 'friendly_hq'):
+        return True
+    return False
 UNIT_ATK_W = 1.0
 UNIT_DEF_W = 0.8
 # 【系数是用数据自身标定出来的，不是我拍的】
@@ -71,10 +107,20 @@ UNIT_DEF_W = 0.8
 #   指令卡：值 ≈ 1.41 × cost + 0.22   （2 费 3.73 / 4 费 6.42）
 # 好处：这套「期望」就是**整个卡池自己的平均线**，ratio 读到的是
 # 「这张卡相对同类有多离谱」，而不是相对我拍的某个公式。
-UNIT_BASE = 5.26
-UNIT_PER_COST = 1.20
-ORDER_BASE = 0.22
-ORDER_PER_COST = 1.41
+# 【2027-01-02 第四十二轮重标】EFFECT_BASE / KEYWORD_VALUE 补齐（第 39/41 轮的
+# 14 个新 kind、30 条新词条）并把 also 里「收益当成本扣分」的 bug 修掉之后，
+# 力量分的分布整体抬高了，旧系数对新口径不再成立（指令卡每档 ratio 掉到 0.8 上下
+# 就是它造成的）。对当前 778 张（去掉 res_* 研发牌）重新做最小二乘：
+#   单位卡：值 ≈ 1.38 × cost + 8.59   （1 费 9.97 / 4 费 14.11 / 8 费 19.63）
+#   指令卡：值 ≈ 1.20 × cost + 1.43   （1 费 2.63 / 4 费 6.23）
+#   场地卡：值 ≈ 1.88 × cost + 2.33   （1 费 4.21 / 2 费 6.09）
+# 复核命令：python logs/_fit.py 之类的一次性脚本；这里只写结论。
+UNIT_BASE = 8.59
+UNIT_PER_COST = 1.38
+ORDER_BASE = 1.43
+ORDER_PER_COST = 1.20
+FIELD_BASE = 2.33
+FIELD_PER_COST = 1.88
 
 
 def load(path, key):
@@ -89,7 +135,7 @@ def effect_score(e, depth=0):
     kind = str(e.get('kind', ''))
     val = e.get('value', 1)
     if kind == 'summon':
-        base = EFFECT_BASE['summon']
+        base = EFFECT_BASE['summon'] * int(e.get('count', 1) or 1)
     elif kind in ('akasha', 'tutor_high', 'tutor_type', 'intel_pick', 'resurrect',
                   'mirror', 'recall', 'purge', 'steal_buff', 'advocate', 'taunt',
                   'no_counter', 'forbid_move', 'reset_action', 'smoke'):
@@ -100,7 +146,10 @@ def effect_score(e, depth=0):
         except (TypeError, ValueError):
             base = EFFECT_BASE.get(kind, 1.0)
     if depth < 1:
-        for sub in (e.get('also') or []):
+        also = e.get('also') or []
+        if isinstance(also, dict):      # 个别老数据把 also 写成单个对象（rc1/rc3）
+            also = [also]
+        for sub in also:
             if not isinstance(sub, dict):
                 continue
             # 【代价要扣分】also 里 scope 打自己（friendly_hq / self）的伤害、
@@ -111,11 +160,17 @@ def effect_score(e, depth=0):
             sv = float(sv) if isinstance(sv, (int, float)) else 1.0
             # 代价按 0.35 折价：损失 3 点总部血换 6 点攻击是**赚**的（血是资源、
             # 攻击是节奏），但也不能当白送，所以不做 1:1 抵扣。
-            if sscope in ('friendly_hq', 'self') or skind in ('deny_draw', 'mill', 'sacrifice'):
-                penalty = EFFECT_BASE.get(skind, 1.0) * sv * 0.35
+            # 【2027-01 修】原来 `sscope in ('friendly_hq','self')` 一律当成本，
+            # 把「抽牌(scope=self)」「回复总部(friendly_hq)」这些**收益**也扣了分
+            # （o057/ao349 等被抓成偏弱多半是这个原因）。现在只认真正的代价。
+            if _is_cost(sub):
+                penalty = EFFECT_BASE.get(skind, 1.0) * abs(sv) * 0.35
                 base -= penalty
             else:
                 base += effect_score(sub, depth + 1) * 0.85
+        extra = str(e.get('extra', '') or '')
+        if extra:
+            base += EXTRA_SCORE.get(extra, 0.0)
     return base
 
 
@@ -199,9 +254,8 @@ def expected_of(c):
     if c.get('type') == 'unit':
         return UNIT_BASE + UNIT_PER_COST * cost
     if c.get('type') == 'field':
-        # 场地卡的数据样本太少（62 张、4 个费用档），沿用指令卡的斜率，
-        # 但起点抬高一点（它有「每回合都触发」的复利）。
-        return ORDER_BASE + ORDER_PER_COST * cost + 1.0
+        # 场地卡单独拟合（样本少但「每回合都触发」的复利让它的斜率最高）
+        return FIELD_BASE + FIELD_PER_COST * cost
     return ORDER_BASE + ORDER_PER_COST * cost
 
 
@@ -210,10 +264,25 @@ def main():
     effects = load(EFFECTS, 'effects')
     emap = {e['id']: e for e in effects}
 
+    # 【第四十二轮】期望改用「同类型 × 同费用档」的池均值（数据自身标定）：
+    # 线性拟合会被 389 张 2 费指令卡拖平，3 费档永远显得偏弱（拟合 5.03 vs 均值 4.17）。
+    # 逐档均值没有这个问题。res_* 是「研发/抉择」特殊牌（不是单条 effect），不参与统计。
+    res_ids = {c['id'] for c in cards if str(c['id']).startswith('res')}
+    vals = {c['id']: value_of(c, emap) for c in cards if c['id'] not in res_ids}
+    buckets = {}
+    for c in cards:
+        if c['id'] in res_ids:
+            continue
+        k = (c.get('type', 'order'), int(c.get('cost', 1) or 1))
+        buckets.setdefault(k, []).append(vals[c['id']])
+    tier_mean = {k: sum(v) / len(v) for k, v in buckets.items()}
+
     rows = []
     for c in cards:
+        if c['id'] in res_ids:
+            continue
         v = value_of(c, emap)
-        ex = expected_of(c)
+        ex = tier_mean.get((c.get('type', 'order'), int(c.get('cost', 1) or 1)), 0.0)
         rows.append({
             'id': c['id'], 'name': c.get('name', ''), 'type': c.get('type', ''),
             'cost': c.get('cost', 0), 'value': round(v, 2),

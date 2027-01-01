@@ -1100,8 +1100,8 @@
       "type": "unit",
       "cost": 5,
       "element": "wind",
-      "attack": 1,
-      "defense": 5,
+      "attack": 2,
+      "defense": 6,
       "operation_cost": 1,
       "unit_class": "artillery",
       "keywords": [
@@ -1112,7 +1112,7 @@
         "sk_g035_a"
       ],
       "count": 1,
-      "desc": "部署：全体友军攻击力 +1。 暮集竹星（主动）：消耗2点指挥点，对 1 个敌方单位造成 1 点伤害。",
+      "desc": "部署：全体友军攻击力 +1。 暮集竹星（主动）：消耗2点指挥点，对 1 个敌方单位造成 2 点伤害。",
       "src": "七圣召唤·角色牌（原生命 11 / 技能：朝起鹤云）",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%97%B2%E4%BA%91",
       "nation": "liyue",
@@ -1120,7 +1120,7 @@
       "limit": 2,
       "story": "鸾音鹤信·闲云：侠中影，云里客。",
       "name_en": "Xianyun",
-      "desc_en": "Deploy: All allies gain +1 Attack. Stars Gather at Dusk (Active): Spend 2 Kredits. Deal 1 damage to 1 enemy.",
+      "desc_en": "Deploy: All allies gain +1 Attack. Stars Gather at Dusk (Active): Spend 2 Kredits. Deal 2 damage to 1 enemy.",
       "story_en": "Heavenly Crane's Voice Xianyun: A shadow among heroes, a guest within the clouds."
     },
     {
@@ -5364,9 +5364,9 @@
       "element": "none",
       "kind": "damage",
       "target": "enemy",
-      "power": 3,
+      "power": 4,
       "count": 2,
-      "desc": "对所有敌方单位造成 3 点伤害。",
+      "desc": "对所有敌方单位造成 4 点伤害。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%8F%AF%E6%8E%A7%E6%80%A7%E5%8E%BB%E5%8D%B1%E5%AE%B3%E5%8C%96%E5%BC%8F%E5%AE%9A%E5%90%91%E7%88%86%E7%A0%B4",
       "effect": "ord_o003",
@@ -5375,7 +5375,7 @@
       "limit": 2,
       "story": "可控性去危害化式定向爆破：「…什么也没隐瞒，所有始基矿都得到了妥善处理。这次的爆炸，本来是一次『可控性去危害化式定向爆破』。」",
       "name_en": "Controlled Directional Blast",
-      "desc_en": "Deal 3 damage to all enemy units.",
+      "desc_en": "Deal 4 damage to all enemy units.",
       "story_en": "Controlled Directional Blast: '...Nothing was concealed. All the primordial ore was properly handled. This explosion was, in fact, a \"controlled hazard-removal directional blast.\"'"
     },
     {
@@ -5606,9 +5606,9 @@
       "element": "water",
       "kind": "heal",
       "target": "self",
-      "power": 4,
+      "power": 5,
       "count": 2,
-      "desc": "全体友军恢复 4 点生命。",
+      "desc": "全体友军恢复 5 点生命。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%9D%BE%E8%8C%B8%E9%85%BF%E8%82%89%E5%8D%B7",
       "effect": "ord_o014",
@@ -5617,7 +5617,7 @@
       "limit": 4,
       "story": "松茸酿肉卷：肉泥裹上松茸细火慢煎，使松茸内吸满了香浓的肉汁，令人垂涎欲滴。",
       "name_en": "Matsutake Meat Rolls",
-      "desc_en": "Restore 4 HP to all allied units.",
+      "desc_en": "Restore 5 HP to all allied units.",
       "story_en": "Matsutake Meat Rolls: Minced meat wrapped around matsutake and pan-fried over a low flame until the mushroom soaks up rich meat juices—mouthwatering."
     },
     {
@@ -5760,9 +5760,9 @@
       "element": "dendro",
       "kind": "draw",
       "target": "self",
-      "power": 3,
+      "power": 4,
       "count": 2,
-      "desc": "抽 3 张牌。",
+      "desc": "抽 4 张牌。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%BF%90%E7%AD%B9%E5%B8%B7%E5%B9%84",
       "effect": "ord_o021",
@@ -5771,7 +5771,7 @@
       "limit": 3,
       "story": "运筹帷幄：「形势虽然错综复杂，但不外乎一百八十七种情况。」",
       "name_en": "Strategize",
-      "desc_en": "Draw 3 cards.",
+      "desc_en": "Draw 4 cards.",
       "story_en": "Strategize: 'Though the situation may be intricate, it is no more than one hundred and eighty-seven possibilities.'"
     },
     {
@@ -6068,9 +6068,9 @@
       "element": "fire",
       "kind": "stat_mod",
       "target": "self",
-      "power": 6,
+      "power": 7,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +6；我方总部受到 3 点伤害",
+      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 3 点伤害",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%87%8D%E6%94%BB%E5%87%BB",
       "effect": "bc83",
@@ -6079,7 +6079,7 @@
       "limit": 4,
       "story": "劈石破岩法：对某些力气不是那么大的人来说… 最好把「劈石破岩」仅仅看为「一个比喻」。",
       "name_en": "Heavy Strike",
-      "desc_en": "Give 1 allied unit +6 Attack; your HQ takes 3 damage.",
+      "desc_en": "Give 1 allied unit +7 Attack; your HQ takes 3 damage.",
       "story_en": "Rock-Splitting Technique: For those not quite so strong... it is best to regard 'rock-splitting' as merely 'a figure of speech.'"
     },
     {
@@ -6114,7 +6114,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "全体友军攻击力 +1。",
+      "desc": "全体友军攻击力 +1，并抽 1 张牌。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%88%BA%E8%BA%AB%E6%8B%BC%E7%9B%98",
       "effect": "ord_o037",
@@ -6123,7 +6123,7 @@
       "limit": 4,
       "story": "刺身拼盘：在厨师高超的刀工下，食材保留着最为巅峰的口感。入口时，仿佛依然带着生命力在唇齿间跳跃… 等一等，难道这些食材真的还…",
       "name_en": "Sashimi Platter",
-      "desc_en": "All allied units gain +1 Attack.",
+      "desc_en": "All allied units gain +1 Attack and draw 1 card.",
       "story_en": "Sashimi Platter: Under the chef's masterful knife work, the ingredients keep their peak texture. On the tongue, they seem to leap between your teeth with life itself... Wait a moment—could these ingredients really still be..."
     },
     {
@@ -6134,9 +6134,9 @@
       "element": "fire",
       "kind": "stat_mod",
       "target": "self",
-      "power": 2,
+      "power": 4,
       "count": 2,
-      "desc": "全体友军攻击力 +2。",
+      "desc": "全体友军攻击力 +4。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%94%90%E6%9D%9C%E5%B0%94%E7%83%A4%E9%B8%A1",
       "effect": "ord_o038",
@@ -6145,7 +6145,7 @@
       "limit": 4,
       "story": "唐杜尔烤鸡：鸡肉在舌尖伴随着香料的节奏，跳了一支神秘迷人的须弥舞蹈，仿佛将人带入了节庆时分的宴会中… 但就像烤鸡总会吃完，宴会也终有落幕之时…",
       "name_en": "Tandoori Roast Chicken",
-      "desc_en": "All allied units gain +2 Attack.",
+      "desc_en": "All allied units gain +4 Attack.",
       "story_en": "Tandoori Roast Chicken: On the tongue, the chicken dances a mysterious, enchanting Sumeru dance to the rhythm of spices, as if carrying you into a festive banquet... But just as a roast chicken is always finished, every banquet must come to an end..."
     },
     {
@@ -6244,9 +6244,9 @@
       "element": "geo",
       "kind": "deny_draw",
       "target": "enemy",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "对手下回合少抽 1 张牌。",
+      "desc": "对手下回合少抽 2 张牌。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%A3%81%E5%AE%9A%E4%B9%8B%E6%97%B6",
       "effect": "ord_o043",
@@ -6255,7 +6255,7 @@
       "limit": 3,
       "story": "裁定之时：「是时候对这起案件做出最终的定夺了。」",
       "name_en": "Passing of Judgment",
-      "desc_en": "The opponent draws 1 fewer card next turn.",
+      "desc_en": "The opponent draws 2 fewer cards next turn.",
       "story_en": "Passing of Judgment: 'It is time to deliver the final verdict on this case.'"
     },
     {
@@ -6310,9 +6310,9 @@
       "element": "none",
       "kind": "mill",
       "target": "self",
-      "power": 3,
+      "power": 5,
       "count": 2,
-      "desc": "对手弃掉牌库顶3张牌。",
+      "desc": "弃掉对手牌库顶 5 张牌，并抽 1 张牌。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%B8%85%E6%89%AB%E6%97%B6%E9%97%B4",
       "effect": "ord_o046",
@@ -6321,7 +6321,7 @@
       "limit": 3,
       "story": "清扫时间：「正在执行清扫程序…根据已记录数据，格外提醒，请不要遗落摩拉、螺丝、齿轮、矿石、玩具、软糖、零食、发圈、袜子、拖鞋等细小物件。」",
       "name_en": "Cleaning Time",
-      "desc_en": "The opponent discards the top 3 cards of their deck.",
+      "desc_en": "Discard the top 5 cards of your opponent's deck and draw 1 card.",
       "story_en": "Cleaning Time: 'Executing cleaning protocol... According to recorded data, a special reminder: please do not leave behind Mora, screws, gears, ores, toys, gummies, snacks, hair ties, socks, slippers, or other small items.'"
     },
     {
@@ -6354,9 +6354,9 @@
       "element": "none",
       "kind": "execute",
       "target": "enemy",
-      "power": 2,
+      "power": 3,
       "count": 2,
-      "desc": "消灭一个攻击力不高于 2 的敌方单位，我方总部恢复 1 点生命。",
+      "desc": "消灭一个攻击力不高于 3 的敌方单位，我方总部恢复 1 点生命。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%96%A9%E9%A6%96%E8%A1%8C%E5%8A%A8",
       "effect": "ord_o048",
@@ -6365,7 +6365,7 @@
       "limit": 2,
       "story": "「斩首行动」——七圣召唤中流传的战术，曾在提瓦特各地牌手的对局里反复登场。",
       "name_en": "Decapitation Strike",
-      "desc_en": "Destroy an enemy unit with 2 or less Attack. Your HQ restores 1 HP.",
+      "desc_en": "Destroy an enemy unit with 3 or less Attack. Your HQ restores 1 HP.",
       "story_en": "'Decapitation Strike'—a tactic passed down in Genius Invokation, one that has appeared again and again in matches between card players across Teyvat."
     },
     {
@@ -6662,9 +6662,9 @@
       "element": "geo",
       "kind": "damage",
       "target": "enemy",
-      "power": 3,
+      "power": 4,
       "count": 2,
-      "desc": "对所有敌方单位造成 3 点岩元素伤害。",
+      "desc": "对所有敌方单位造成 4 点岩元素伤害。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%89%8A%E6%9C%88%E7%AD%91%E9%98%B3%E7%9C%9F%E5%90%9B",
       "effect": "ord_o062",
@@ -6673,7 +6673,7 @@
       "limit": 2,
       "story": "「削月筑阳真君」——七圣召唤中流传的战术，曾在提瓦特各地牌手的对局里反复登场。",
       "name_en": "Moon Carver",
-      "desc_en": "Deal 3 Geo damage to all enemy units.",
+      "desc_en": "Deal 4 Geo damage to all enemy units.",
       "story_en": "'Moon Carver'—a tactic passed down in Genius Invokation, one that has appeared again and again in matches between card players across Teyvat."
     },
     {
@@ -6772,9 +6772,9 @@
       "element": "none",
       "kind": "draw",
       "target": "enemy",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "抽 1 张牌。",
+      "desc": "抽 2 张牌。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%BF%AB%E9%97%AE%E5%BF%AB%E7%AD%94",
       "effect": "ord_o067",
@@ -6783,7 +6783,7 @@
       "limit": 3,
       "story": "「快问快答」——七圣召唤中流传的战术，曾在提瓦特各地牌手的对局里反复登场。",
       "name_en": "Quick Quiz",
-      "desc_en": "Draw 1 cards.",
+      "desc_en": "Draw 2 cards.",
       "story_en": "'Quick Quiz'—a tactic passed down in Genius Invokation, one that has appeared again and again in matches between card players across Teyvat."
     },
     {
@@ -6838,9 +6838,9 @@
       "element": "fire",
       "kind": "mill",
       "target": "enemy",
-      "power": 2,
+      "power": 4,
       "count": 2,
-      "desc": "对手弃掉牌库顶的 2 张牌。",
+      "desc": "弃掉对手牌库顶 4 张牌，并抽 1 张牌。",
       "src": "七圣召唤·事件牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E4%B8%80%E6%8E%B7%E4%B9%BE%E5%9D%A4",
       "effect": "ord_o070",
@@ -6849,7 +6849,7 @@
       "limit": 3,
       "story": "一掷乾坤：骰子掷下之前，无人知晓自己的命运。",
       "name_en": "Toss-Up",
-      "desc_en": "The opponent discards the top 2 cards of their deck.",
+      "desc_en": "Discard the top 4 cards of your opponent's deck and draw 1 card.",
       "story_en": "Toss-Up: Before the dice are cast, no one knows their own fate."
     },
     {
@@ -10227,9 +10227,9 @@
       "element": "water",
       "kind": "stat_mod",
       "target": "self",
-      "power": 5,
+      "power": 7,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +5；我方总部受到 3 点伤害，我方总部恢复 1 点生命。",
+      "desc": "使 1 个友军单位攻击力 +7；我方总部受到 3 点伤害，我方总部恢复 1 点生命。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%A6%82%E5%BD%B1%E6%B5%81%E9%9C%B2%E7%9A%84%E5%86%B7%E5%88%83",
       "nation": "fontaine",
@@ -10238,7 +10238,7 @@
       "limit": 4,
       "story": "琳妮特·如影流露的冷刃：「一点把戏。」",
       "name_en": "Cold Blade in the Shadows",
-      "desc_en": "Give 1 allied unit +5 Attack; your HQ takes 3 damage. Your HQ restores 1 HP.",
+      "desc_en": "Give 1 allied unit +7 Attack; your HQ takes 3 damage. Your HQ restores 1 HP.",
       "story_en": "Lynette · Cold Blade in the Shadows: 'Just a little trick.'"
     },
     {
@@ -10559,7 +10559,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1。",
+      "desc": "使 1 个友军单位攻击力 +1，并抽 1 张牌。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%B0%96%E5%85%B5%E5%8D%8F%E5%90%8C%E6%88%98%E6%B3%95",
       "nation": "fontaine",
@@ -10568,7 +10568,7 @@
       "limit": 4,
       "story": "夏沃蕾·尖兵协同战法：「特巡队专门应对各类危急凶案和恶劣罪犯，所以，我们在执法时会相对…强硬一些。」",
       "name_en": "Vanguard Coordinated Tactics",
-      "desc_en": "Give 1 allied unit +1 Attack.",
+      "desc_en": "Give 1 allied unit +1 Attack and draw 1 card.",
       "story_en": "Chevreuse · Vanguard Coordinated Tactics: 'The Special Patrol deals with all manner of dire crimes and vicious criminals, so we tend to be relatively... firm in enforcing the law.'"
     },
     {
@@ -10735,7 +10735,7 @@
       "target": "self",
       "power": 1,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，我方总部恢复 1 点生命。",
+      "desc": "使 1 个友军单位攻击力 +1，我方总部恢复 1 点生命，并抽 1 张牌。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E5%BA%84%E8%B0%90%E5%B9%B6%E4%B8%BE",
       "nation": "liyue",
@@ -10744,7 +10744,7 @@
       "limit": 4,
       "story": "云堇·庄谐并举：「戮力同心！」",
       "name_en": "Decorous Harmony",
-      "desc_en": "Give 1 friendly unit +1 Attack. Your HQ restores 1 HP.",
+      "desc_en": "Give 1 friendly unit +1 Attack. Your HQ restores 1 HP. Draw 1 card.",
       "story_en": "Yun Jin · Decorous Harmony: \"All as one!\""
     },
     {
@@ -11965,9 +11965,9 @@
       "element": "lightning",
       "kind": "stat_mod",
       "target": "self",
-      "power": 2,
+      "power": 3,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +3，并弃掉对手牌库顶 1 张牌。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%9C%BA%E5%B7%A7%E7%A5%9E%E9%80%9A",
       "nation": "inazuma",
@@ -11976,7 +11976,7 @@
       "limit": 4,
       "story": "剑豪人形：毫厘不差的斩击，或已斩出千万次。",
       "name_en": "Transcendent Automaton",
-      "desc_en": "Give 1 friendly unit +2 Attack and discard the top 1 card of the opponent's deck.",
+      "desc_en": "Give 1 friendly unit +3 Attack and discard the top 1 card of the opponent's deck.",
       "story_en": "Swordmaster Automaton: A slash accurate to a hair's breadth, perhaps already delivered ten million times."
     },
     {
@@ -12973,7 +12973,7 @@
       "id": "ao265",
       "name": "游医的方巾",
       "type": "order",
-      "cost": 2,
+      "cost": 1,
       "element": "water",
       "kind": "draw",
       "target": "self",
@@ -14033,9 +14033,9 @@
       "element": "fire",
       "kind": "stat_mod",
       "target": "self",
-      "power": 3,
+      "power": 4,
       "count": 2,
-      "desc": "全体友军攻击力 +3；我方总部受到 3 点伤害。",
+      "desc": "全体友军攻击力 +4；我方总部受到 3 点伤害。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%A5%AD%E7%A4%BC%E5%A4%A7%E5%89%91",
       "nation": "natlan",
@@ -14044,7 +14044,7 @@
       "limit": 4,
       "story": "气定神闲·祭礼大剑：经历漫长岁月的大剑，曾属于善战勇猛而早夭的斗士一族。",
       "name_en": "Sacrificial Greatsword",
-      "desc_en": "All allied units gain +3 Attack. Your HQ takes 3 damage.",
+      "desc_en": "All allied units gain +4 Attack. Your HQ takes 3 damage.",
       "story_en": "Unshaken Spirit: Sacrificial Greatsword — A greatsword that has weathered long ages, once belonging to a brave and warlike tribe of warriors who died young."
     },
     {
@@ -14143,9 +14143,9 @@
       "element": "dendro",
       "kind": "draw",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "抽 1 张牌，使 1 个友军单位获得 1 点护盾。",
+      "desc": "抽 2 张牌，使 1 个友军单位获得 1 点护盾。",
       "src": "七圣召唤·支援牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E7%AB%8B%E6%9C%AC",
       "nation": "sumeru",
@@ -14154,7 +14154,7 @@
       "limit": 3,
       "story": "百货奇货·立本：「这个世界马上就要发生大事了！我这里有一笔好生意，你可愿意听听？」",
       "name_en": "Liben",
-      "desc_en": "Draw 1 cards. Give 1 allied unit 1 Shield.",
+      "desc_en": "Draw 2 cards. Give 1 allied unit 1 Shield.",
       "story_en": "Marvelous Merchandise: Liben — “Something big is about to happen in this world! I've got a fine business proposition here—care to hear me out?”"
     },
     {
@@ -14715,9 +14715,9 @@
       "element": "lightning",
       "kind": "draw",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "抽 1 张牌，对 1 个敌方单位造成 1 点伤害。",
+      "desc": "抽 2 张牌，对 1 个敌方单位造成 1 点伤害。",
       "src": "七圣召唤·支援牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%89%BE%E7%90%B3",
       "nation": "inazuma",
@@ -14726,7 +14726,7 @@
       "limit": 3,
       "story": "骑士之梦·艾琳：「精神与力量都要修行到位，才能使出琴大人那样沉稳的剑法！」",
       "name_en": "Ellin",
-      "desc_en": "Draw 1 cards. Deal 1 damage to 1 enemy unit.",
+      "desc_en": "Draw 2 cards. Deal 1 damage to 1 enemy unit.",
       "story_en": "Knight's Dream: Ellin — “Both spirit and strength must be honed before I can wield a sword as steady as Lady Jean's!”"
     },
     {
@@ -14825,9 +14825,9 @@
       "element": "water",
       "kind": "stat_mod",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，并抽 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +2，并抽 1 张牌。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%8B%A5%E6%B0%B4",
       "nation": "natlan",
@@ -14836,7 +14836,7 @@
       "limit": 4,
       "story": "无常之智·若水：「为了保护源头的纯净，水的温柔意志亦当化作利刃，成为良弓。淡蓝满月之下，阴谋与密语交织之中游刃有余，是为水形之智。」",
       "name_en": "Aqua Simulacra",
-      "desc_en": "Give 1 allied unit +1 Attack and draw 1 card.",
+      "desc_en": "Give 1 allied unit +2 Attack and draw 1 card.",
       "story_en": "Wit of the Unchanging: Aqua Simulacra — “To protect the purity of its source, the gentle will of water must also turn to a blade and become a fine bow. Beneath the pale blue full moon, amid plots and whispers, it moves with ease—this is the wisdom of water's form.”"
     },
     {
@@ -15155,9 +15155,9 @@
       "element": "fire",
       "kind": "stat_mod",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，并给它加夜魂（再 +1 攻）。",
+      "desc": "使 1 个友军单位攻击力 +2，并给它加夜魂（再 +1 攻）。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%A2%AB%E6%B5%B8%E6%9F%93%E7%9A%84%E7%BC%A8%E7%9B%94",
       "nation": "natlan",
@@ -15166,7 +15166,7 @@
       "limit": 4,
       "story": "战士的传承·被浸染的缨盔：「那古老传说中幽蓝色的燎原之火，终将再度于新的战场灼烧…」",
       "name_en": "Tainted Tasseled Helm",
-      "desc_en": "Give 1 allied unit +1 Attack and grant it Nightsoul (+1 more Attack).",
+      "desc_en": "Give 1 allied unit +2 Attack and grant it Nightsoul (+1 more Attack).",
       "story_en": "Warrior's Legacy: Tainted Tasseled Helm — “That ancient legend's ghostly blue wildfire will one day blaze again on a new battlefield...”"
     },
     {
@@ -15177,9 +15177,9 @@
       "element": "dendro",
       "kind": "stat_mod",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，并本回合它受伤 -1。",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合它受伤 -1。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%A3%81%E5%8F%B6%E8%90%83%E5%85%89",
       "nation": "natlan",
@@ -15188,7 +15188,7 @@
       "limit": 4,
       "story": "白月枝芒·裁叶萃光：「若你以为他仍有资格在森林迷宫之中寻回荣誉，就引导他折去纯白枝条…」 「到那时，明月与新星将赐予他纯真的灵智，抛弃苦酒一般的回忆与欲望。」",
       "name_en": "Light of Foliar Incision",
-      "desc_en": "Give 1 allied unit +1 Attack; it takes 1 less damage this turn.",
+      "desc_en": "Give 1 allied unit +2 Attack; it takes 1 less damage this turn.",
       "story_en": "Pale Moon's Branchlight: Light of Foliar Incision — “If you believe he still deserves to reclaim honor within the forest maze, guide him to break off the pure white branch...” “Then the bright moon and new stars shall grant him pure, true wisdom, and he shall cast off memories and desires like bitter wine.”"
     },
     {
@@ -15243,9 +15243,9 @@
       "element": "wind",
       "kind": "stat_mod",
       "target": "self",
-      "power": 2,
+      "power": 3,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +2。",
+      "desc": "使 1 个友军单位攻击力 +3。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%A5%BF%E9%A3%8E%E5%89%91",
       "nation": "mondstadt",
@@ -15254,7 +15254,7 @@
       "limit": 3,
       "story": "顺风而行·西风剑：「传说那获授幼狼之名的骑士能将细雨斩落，剑锋卷起的风便足以将蔷薇摧折； 无人抵达过他昔日的境界，但骑士当初许诺守护的誓言，却依然传承到了今天。」",
       "name_en": "Favonius Sword",
-      "desc_en": "Give 1 allied unit +2 Attack.",
+      "desc_en": "Give 1 allied unit +3 Attack.",
       "story_en": "Riding the Wind: Favonius Sword — “Legend says that the knight once named the Lone Wolf could cut down the drizzling rain, and the wind raised by his blade was enough to snap roses; none have reached the heights he once stood upon, yet the oath of protection he swore is still passed down to this day.”"
     },
     {
@@ -15287,9 +15287,9 @@
       "element": "ice",
       "kind": "stat_mod",
       "target": "self",
-      "power": 2,
+      "power": 3,
       "count": 2,
-      "desc": "全体友军攻击力 +2；我方下回合少抽 1 张牌。",
+      "desc": "全体友军攻击力 +3；我方下回合少抽 1 张牌。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%A7%92%E6%96%97%E5%A3%AB%E7%9A%84%E5%87%AF%E6%97%8B",
       "nation": "snezhnaya",
@@ -15298,7 +15298,7 @@
       "limit": 4,
       "story": "百战不败·角斗士的凯旋：「只有在胜利时刻，奴隶仿佛成为了主人，自由的辉光却被虚荣掩盖。在凯旋时分，战士真正见识牢房外的天地，赎身的希望又多了半分。」",
       "name_en": "Gladiator's Triumphus",
-      "desc_en": "All allied units gain +2 Attack. You draw 1 fewer card next turn.",
+      "desc_en": "All allied units gain +3 Attack. You draw 1 fewer card next turn.",
       "story_en": "Ever-Victorious: Gladiator's Triumphus — “Only in the hour of victory does the slave seem to become the master, while the radiance of freedom is veiled by vanity. At the moment of triumph, the warrior truly glimpses the world beyond the cell, and hope of ransom grows half a step stronger.”"
     },
     {
@@ -15353,9 +15353,9 @@
       "element": "fire",
       "kind": "stat_mod",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，并本回合获得 1 点指挥点。",
+      "desc": "使 1 个友军单位攻击力 +2，并本回合获得 1 点指挥点。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%AF%B8%E5%9C%A3%E7%9A%84%E7%A4%BC%E5%86%A0",
       "nation": "natlan",
@@ -15364,7 +15364,7 @@
       "limit": 4,
       "story": "王酋之证·诸圣的礼冠：「在日轮的辉光下，各部族的战酋订下休战的盟约，夜域的诸圣也放下争执为他献上礼冠。」",
       "name_en": "Crown of the Saints",
-      "desc_en": "Give 1 allied unit +1 Attack; gain 1 Kredit this turn.",
+      "desc_en": "Give 1 allied unit +2 Attack and gain 1 Kredit this turn.",
       "story_en": "Crown of the Chieftain: Crown of the Saints — “Beneath the radiance of the sun disc, the chiefs of every tribe swore a truce, and the saints of the night realm too laid down their quarrels and offered him a crown.”"
     },
     {
@@ -15419,9 +15419,9 @@
       "element": "fire",
       "kind": "stat_mod",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，并弃掉对手牌库顶 1 张牌。",
+      "desc": "使 1 个友军单位攻击力 +2，并弃掉对手牌库顶 2 张牌。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E8%B4%AF%E6%9C%88%E7%9F%A2",
       "nation": "natlan",
@@ -15430,7 +15430,7 @@
       "limit": 4,
       "story": "幽林月影·贯月矢：「为月亮所迷的孩子望着月亮时会流泪，是因为月亮化成的细沙进入了眼中。在许许多多的故事里，没有一滴眼泪会是白流的。」",
       "name_en": "Moonpiercer",
-      "desc_en": "Give 1 allied unit +1 Attack and discard the top 1 card of your opponent's deck.",
+      "desc_en": "Give 1 allied unit +2 Attack and discard the top 2 cards of your opponent's deck.",
       "story_en": "Moonlit Shadow in the Deep Wood: Moonpiercer — “The child mesmerized by the moon weeps when gazing at it, for the fine sand the moon became has entered his eyes. In the many stories told, not one tear was ever shed in vain.”"
     },
     {
@@ -15683,9 +15683,9 @@
       "element": "geo",
       "kind": "buff",
       "target": "self",
-      "power": 2,
+      "power": 3,
       "count": 2,
-      "desc": "给 1 个友军单位重嶂 2 层。",
+      "desc": "给 1 个友军单位重嶂 3 层。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%80%9A%E6%98%8E%E5%BA%87%E4%BD%91",
       "nation": "liyue",
@@ -15694,7 +15694,7 @@
       "limit": 4,
       "story": "嘉明·通明庇佑：「文仔，到你出马！」",
       "name_en": "Radiant Blessing",
-      "desc_en": "Grant 1 allied unit 2 stacks of Bulwark.",
+      "desc_en": "Grant 1 allied unit 3 stacks of Bulwark.",
       "story_en": "Gaming — Radiant Blessing: “Man Chai, it's your turn!”"
     },
     {
@@ -16541,9 +16541,9 @@
       "element": "ice",
       "kind": "stat_mod",
       "target": "self",
-      "power": 1,
+      "power": 2,
       "count": 2,
-      "desc": "使 1 个友军单位攻击力 +1，并给它重嶂 1 层。",
+      "desc": "使 1 个友军单位攻击力 +2，并给它重嶂 1 层。",
       "src": "七圣召唤·装备牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E9%B3%8D%E6%B8%B8%E9%BE%99",
       "nation": "snezhnaya",
@@ -16552,7 +16552,7 @@
       "limit": 4,
       "story": "鳍游龙·游隙灵道：唯有鳍游龙，或是「流泉之众」中掌握了各种技巧的大人，才能自如地使用「游隙灵道」，趁着不断流动的燃素道路快速穿行…",
       "name_en": "Koholasaurus",
-      "desc_en": "Give 1 allied unit +1 Attack and grant it 1 stack of Bulwark.",
+      "desc_en": "Give 1 allied unit +2 Attack and grant it 1 stack of Bulwark.",
       "story_en": "Koholasaurus — Spiritway: Only Koholasaurs, or the skilled adults among the People of the Springs who have mastered the techniques, can freely use the Spiritways, traveling swiftly along the ever-flowing Phlogiston paths..."
     },
     {
@@ -16808,7 +16808,7 @@
         "fld_f05"
       ],
       "count": 2,
-      "desc": "持续 2 回合：回合开始时，我方全体单位获得 1 点护盾。",
+      "desc": "持续 2 回合：回合开始时，我方全体单位获得 2 点护盾。",
       "src": "七圣召唤·场地牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E3%80%8C%E8%8A%B1%E7%BE%BD%E4%BC%9A%E3%80%8D",
       "nation": "natlan",
@@ -16816,7 +16816,7 @@
       "limit": 4,
       "story": "「花羽会」：信仰执掌热量与焚风之流转的大灵，迅猛而孤高的龙骑士们的部族… 每日，与绒翼龙一起飞行的部族成员，都会在空中巡视他们的领地。",
       "name_en": "Flower-Feather Clan",
-      "desc_en": "Lasts 2 turns: At the start of each turn, give your units 1 Shield.",
+      "desc_en": "Lasts 2 turns: At the start of each turn, give your units 2 Shield.",
       "story_en": "Flower-Feather Clan: They revere the great spirit that governs heat and the flow of searing winds—a tribe of swift and aloof dragon riders... Each day, clan members soar with Qucusaurs to patrol their territory from the sky."
     },
     {
@@ -17138,7 +17138,7 @@
         "fld_f20"
       ],
       "count": 2,
-      "desc": "持续 2 回合：回合开始时，我方全体单位恢复 1 点生命。",
+      "desc": "持续 2 回合：回合开始时，我方全体单位恢复 2 点生命。",
       "src": "七圣召唤·场地牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%A1%93%E9%82%A3%E5%85%B0%E9%82%A3",
       "nation": "sumeru",
@@ -17146,7 +17146,7 @@
       "limit": 4,
       "story": "若循群林小径所至：「进入众多树木的记忆中吧，进入梦叶的苗圃，进入无忧的世界。」",
       "name_en": "Vanarana",
-      "desc_en": "Lasts 2 turns: At the start of each turn, restore 1 HP to all your units.",
+      "desc_en": "Lasts 2 turns: At the start of each turn, restore 2 HP to all your units.",
       "story_en": "Where the Forest Paths Lead: \"Enter the memories of the many trees, enter the nursery of dream-leaves, enter the world without care.\""
     },
     {
@@ -17160,7 +17160,7 @@
         "fld_f21"
       ],
       "count": 2,
-      "desc": "持续 2 回合：恢复我方总部 1 点生命。",
+      "desc": "持续 2 回合：恢复我方总部 2 点生命。",
       "src": "七圣召唤·场地牌",
       "url": "https://wiki.biligame.com/ys/%E5%8D%A1%E7%89%8C%EF%BC%9A%E6%A2%85%E6%B4%9B%E5%BD%BC%E5%BE%97%E5%A0%A1",
       "nation": "fontaine",
@@ -17168,7 +17168,7 @@
       "limit": 4,
       "story": "梅洛彼得堡：「黄铜与锻铁的要塞终有崩毁之日，律法与正义的坚城永无陨落之时。」",
       "name_en": "Fortress of Meropide",
-      "desc_en": "Lasts 2 turns: Restore 1 HP to your HQ.",
+      "desc_en": "Lasts 2 turns: Restore 2 HP to your HQ.",
       "story_en": "Fortress of Meropide: \"A fortress of brass and wrought iron will one day crumble; the stronghold of law and justice shall never fall.\""
     },
     {
@@ -17662,11 +17662,11 @@
       "limit": 2,
       "rarity": "common",
       "nation": "fontaine",
-      "desc": "反制（2 费）：敌方部署单位时，该单位攻击力 -2（战前收押，上来就弱）。",
+      "desc": "反制（2 费）：敌方部署单位时，该单位攻击力 -2，并被压制 1 回合（下回合不能行动）。",
       "src": "本项目（枫丹反制牌）",
       "story": "「伪证」——枫丹廷司法体系的反制手段，在敌方行动时出手打断其节奏。",
       "name_en": "Perjury",
-      "desc_en": "Counter (Cost 2): When the enemy deploys a unit, that unit gets -2 Attack (detained before battle—weak from the start).",
+      "desc_en": "Counter (2 Cost): When an enemy deploys a unit, that unit gets -2 Attack and is Suppressed for 1 turn (cannot act next turn).",
       "story_en": "\"Perjury\" — A countermeasure of Fontaine's judicial system, striking to break the enemy's rhythm when they act."
     },
     {
@@ -17790,7 +17790,7 @@
       "id": "f_sakoku",
       "name": "锁国令",
       "type": "field",
-      "cost": 3,
+      "cost": 2,
       "element": "lightning",
       "duration": 2,
       "abilities": [
@@ -17800,11 +17800,11 @@
       "limit": 2,
       "rarity": "special",
       "nation": "inazuma",
-      "desc": "场地（3 费，2 回合）：我方全体单位获得烟幕；我方下个回合开始少抽 1 张。",
+      "desc": "场地（2 费，2 回合）：我方全体单位获得烟幕；敌方下回合少抽 1 张牌。",
       "src": "本项目（稻妻）",
       "story": "「锁国令」——提瓦特大陆的著名场所，在七圣召唤的对局中作为场地生效，为一方提供持续支援。",
       "name_en": "Sakoku Decree",
-      "desc_en": "Field (Cost 3, 2 turns): All your units gain Smoke Screen; at the start of your next turn, draw 1 fewer card.",
+      "desc_en": "Field (Cost 2, 2 turns): All your units gain Smoke Screen; the opponent draws 1 fewer card next turn.",
       "story_en": "\"Sakoku Decree\" — A famous site in Teyvat, it takes effect as a field in Genius Invokation TCG matches, providing sustained support to one side."
     },
     {

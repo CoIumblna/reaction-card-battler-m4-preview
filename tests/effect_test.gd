@@ -358,7 +358,7 @@ func _test_turn_start() -> void:
 	_install_hq(b4, _hq_unit("fld_f21", 20))
 	b4.board.PLAYER_HQ.hp = 15
 	b4.call("_begin_turn")
-	_check_eq(b4.board.PLAYER_HQ.hp, 16, "[5] 总部也触发 turn_start（fld_f21 回 1，15 → 16）")
+	_check_eq(b4.board.PLAYER_HQ.hp, 17, "[5] 总部也触发 turn_start（fld_f21 回 2，15 → 17）")	# 第四十二轮：f21 回 1→2
 
 
 # ---------------------------------------------------------------- [6] once 语义

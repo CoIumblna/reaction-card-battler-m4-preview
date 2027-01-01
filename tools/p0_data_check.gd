@@ -119,7 +119,7 @@ func _desc_token_hp(desc: String) -> int:
 
 # ================================================================ A2
 func _a2() -> void:
-	for pair in [["o043", 1], ["o044", 2]]:
+	for pair in [["o043", 2], ["o044", 2]]:		# 第四十二轮：o043 断抽 1→2
 		var cid := str(pair[0])
 		var want := int(pair[1])
 		var b := _battle(31)

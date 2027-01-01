@@ -642,3 +642,22 @@ es_art_raw_v5`）；`%TEMP%\compose_v5.py`（裁底部 64 → assets/cards → c
 - 已知未做：`tools/mechanic_levels.gd` ALL_KINDS 仍 47、`src/ui/mechanic_lab.gd` KIND_ORDER 同（第三十九轮+本轮的新 kind 未进机制关卡）。
 
 - 平衡回补（第四十一轮）：加完新内容后 43.0% / 7.6 回合（带外）。① tailwind 从 enemy_deck 的 g012/s002/a018 移到 g007/g008/g009（仍 12 张）→43.5%；② relentless 从 player_deck 的 a005/a006/a046/a050/fire_mage/g076/g077 移到 g079/g081/g082/a010/a036/a040/res_natlan_3b（仍 10 张）→ **46.5% / 8.0 回合 / 先手侧 55.0%** 回到带内。103 张卡面二次重生成。
+
+
+### 第四十二轮（2027-01-02）：把亏模的卡做加强 / 重做（用户 m60605）
+
+- 报告 `docs/第四十二轮-弱卡加强.md`。只改数据 + 审计工具，不动 `src/`。
+- **先修 `tools/card_value.py`**（5 处）：① `also` 的 scope 为 friendly_hq/self 就一律当「代价」扣分（把「抽牌 / 回血」收益当成本）→ 新增 `_is_cost(sub)` 只认真正的代价；② `EFFECT_BASE` 缺第 39/41 轮 14 个新 kind、`KEYWORD_VALUE` 缺 30 条新词条 → 补齐；③ 不读老式 `effect.extra`（7 条）与 `summon.count` → 加 `EXTRA_SCORE`、summon×count；④ `also` 是单个 dict 的 rc1/rc3 被跳过 → 统一形状；⑤ 期望改成**同类型×同费用档的池均值**（`tier_mean`，res_* 不参与）。`python tools/card_value.py` 用法不变。
+- **改了 36 张**（33 数值加强 + 2 重做 + 1 修 bug）：
+  - 抽牌/磨牌：o067 抽1→2；o070 磨2→磨4+抽1；o046 磨3→磨5+抽1
+  - 2 费「+1 攻+小额外」→ +2 攻：ao349/ao365/ao373/ao427/ao364/ao376（磨1→2）；ao219 +2→+3；ao368 +2→+3
+  - 抽 1+零碎 → 抽 2：ao318、ao344；1 费 +1 攻补抽 1：ao155、ao163、o037
+  - 全体加攻档位：ao370 全体+2→+3（带少抽1）；o038 全体+2→+4（3费）；ao313 全体+3→+4（自伤3）
+  - 其它：o043 断抽1→2；ao140 +5→+7；o035 +6→+7；o014 全体回4→5；o021 抽3→4；o003/o062 全体3→4伤；o048 处决≤2→≤3；ao265 费用2→1；ao388 重嶂2→3层
+  - 场地：f20/f21 回1→2；f05 盾1→2；**f_sakoku 锁国令重做**（3费烟幕+自断抽1 → 2费烟幕+**敌方**少抽1）
+  - 单位：g035 闲云 1/5→2/6，主动伤害1→2
+  - 重做：**ct_perjury 伪证** 追加「并压制该单位 1 回合」；**bug 修**：ao231 欧庇克莱歌剧院 `also.deny_draw.scope` self→all_enemy（卡面写「对手少抽 1」但实际断自己）
+- **试过撤回**：nx26 燃魂一击（在 player_deck）+4→+6 → `ai_profile_check` 的 control 与 reactive 前 20 动作在 3 个种子全部相同（[5] 2 红）→ 已回滚 +4，82/82 复绿。**注意：改 player_deck 里卡的数值都可能动这个检查，改完要复跑 ai_profile_check。**
+- 同步改的测试断言：`tools/p0_data_check.gd` 的 `["o043", 1]`→2；`tests/effect_test.gd` 的 fld_f21 `15→16` 改 `15→17`。
+- 重生成：36 张 cards_full + 36 张 cards_full_en + mini/g035；`python tools/gen_card_index.py`（顺带把 39–41 轮后过期的旧快照刷到 827 卡/1008 特效）。
+- 验证：validate_data 0/0；run_tests **ALL GREEN 71 files**；preflight **66 项通过 0 提醒**；balance_sim 200 seed42 **46.5% / 8.0 回合 / 先手 55.0%**（与改前完全一致）；lore P0/P1/P2=0。
